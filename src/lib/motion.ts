@@ -1,13 +1,29 @@
 import type { Variants } from 'framer-motion'
 
+/** Apple's standard ease curve, for properties springs can't drive (opacity, colors, width). */
+export const appleEase = [0.32, 0.72, 0, 1] as const
+
+/** Entrance spring: settles without overshoot, so text never visibly bounces. */
+const settle = { type: 'spring', stiffness: 150, damping: 24, mass: 0.9 } as const
+
+/**
+ * Entrances rise and tip up out of the page a few degrees, like a card being set upright,
+ * instead of just sliding. Opacity eases on its own curve so it never lags the movement.
+ */
 export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
+  hidden: { opacity: 0, y: 28, rotateX: 9, transformPerspective: 1100 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    rotateX: 0,
+    transformPerspective: 1100,
+    transition: { y: settle, rotateX: settle, opacity: { duration: 0.6, ease: appleEase } },
+  },
 }
 
 export const fadeDown: Variants = {
   hidden: { opacity: 0, y: -24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
+  visible: { opacity: 1, y: 0, transition: { y: settle, opacity: { duration: 0.6, ease: appleEase } } },
 }
 
 export const fadeIn: Variants = {
@@ -50,6 +66,3 @@ export const trackSpring = { stiffness: 300, damping: 40, restDelta: 0.001 } as 
 
 /** For values that chase the pointer (tilt, magnetic pull): quick, with a hint of give. */
 export const pointerSpring = { stiffness: 300, damping: 22 } as const
-
-/** Apple's standard ease curve, for properties springs can't drive (opacity, colors, width). */
-export const appleEase = [0.32, 0.72, 0, 1] as const
