@@ -35,6 +35,8 @@ const Terminal = lazy(() => import('./components/shared/Terminal').then((m) => (
 
 const INTRO_SESSION_KEY = 'portfolio-intro-seen'
 const SUDO_SEQUENCE = ['s', 'u', 'd', 'o']
+const BACKTICK_SEQUENCE = ['`']
+const TILDE_SEQUENCE = ['~']
 const KONAMI_SEQUENCE = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a']
 
 function hasSeenIntro(): boolean {
@@ -66,6 +68,9 @@ function App() {
   useCommandPaletteShortcut(() => setOverlay(useUi.getState().overlay === 'palette' ? 'none' : 'palette'))
   useKeySequence(SUDO_SEQUENCE, () => setOverlay('terminal'))
   useKeySequence(KONAMI_SEQUENCE, unlockMatrix)
+  // Quake-style console: ` or ~ drops the terminal, like a game's dev console.
+  useKeySequence(BACKTICK_SEQUENCE, () => setOverlay('terminal'))
+  useKeySequence(TILDE_SEQUENCE, () => setOverlay('terminal'))
 
   return (
     <IntroContext.Provider value={introDone}>
@@ -77,17 +82,18 @@ function App() {
       <MatrixRain theme={theme} unlocked={matrix} />
       <CursorSpotlight />
       <ScrollProgressBar />
+      <div aria-hidden className="film-grain" />
       <Navbar theme={theme} onToggleTheme={toggle} />
       <VisorNotch />
 
       <main className="relative">
         <ErrorBoundary>
+          <Workstation />
+        </ErrorBoundary>
+        <ErrorBoundary>
           <CommandsContext.Provider value={commands}>
             <Hero />
           </CommandsContext.Provider>
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <Workstation />
         </ErrorBoundary>
         <ErrorBoundary>
           <About />

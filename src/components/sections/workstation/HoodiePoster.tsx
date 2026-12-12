@@ -1,54 +1,127 @@
 /**
- * Static stand-in for the 3D figure, for browsers without WebGL 2 (or when the GPU drops the
- * context). Same idea in flat shapes: hood up, headphones, the MacBook held out, screen lit.
+ * Stand-in for the 3D figure: shown at once while the 3D loads (then cross-faded away), and
+ * kept for browsers without WebGL 2 or when the GPU drops the context. The same opening shot in
+ * flat shapes: hood up with encrypted code where the face would be, over-ear headphones, and
+ * the MacBook held out with its lid shut and the logo catching the light.
  */
+const APPLE =
+  'M50,31 C43,31 37,26 29,26 C15,26 5,38 5,55 C5,75 17,97 29,97 C37,97 40,93 50,93 C60,93 63,97 71,97 C83,97 91,82 95,72 C84,67 79,59 79,50 C79,41 84,36 90,33 C85,27 78,26 72,26 C63,26 57,31 50,31 Z M50,23 C50,12 58,4 69,2 C69,13 61,22 50,23 Z'
+
+const ROWS = [
+  '7F 3A <> E1 9C',
+  '{ } 0B 44 /# D2',
+  'A9 $% 1F 6E <>',
+  '30 C7 ** 8B 2D',
+  'E4 // 5A {} 91',
+  '0x41 0x50 0x55',
+  'BF 7C 2E #$ 66',
+]
+
 export function HoodiePoster() {
   return (
-    <svg viewBox="0 0 400 420" className="h-full w-full" role="img" aria-label="A figure in a hooded gym hoodie and headphones, holding out an open MacBook">
+    <svg
+      viewBox="0 0 400 460"
+      className="h-full w-full"
+      role="img"
+      aria-label="A faceless figure in a hooded gym hoodie and headphones, holding a closed MacBook"
+    >
       <defs>
-        <linearGradient id="ws-hoodie" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#24242a" />
-          <stop offset="1" stopColor="#111114" />
+        <linearGradient id="hp-hoodie" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#25252b" />
+          <stop offset="1" stopColor="#0e0e11" />
         </linearGradient>
-        <linearGradient id="ws-rim" x1="1" y1="0" x2="0" y2="0">
-          <stop offset="0" stopColor="#ff2a1f" stopOpacity="0.9" />
-          <stop offset="0.35" stopColor="#ff2a1f" stopOpacity="0" />
+        <linearGradient id="hp-rim" x1="1" y1="0" x2="0" y2="0">
+          <stop offset="0" stopColor="#ff2a1f" stopOpacity="0.85" />
+          <stop offset="0.3" stopColor="#ff2a1f" stopOpacity="0" />
         </linearGradient>
-        <linearGradient id="ws-screen" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3a0a0a" />
-          <stop offset="1" stopColor="#0b0b12" />
+        <linearGradient id="hp-alu" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#5a5b62" />
+          <stop offset="0.5" stopColor="#3c3d43" />
+          <stop offset="1" stopColor="#2a2b30" />
         </linearGradient>
+        <linearGradient id="hp-band" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#3a3b41" />
+          <stop offset="0.5" stopColor="#8b8c94" />
+          <stop offset="1" stopColor="#3a3b41" />
+        </linearGradient>
+        <radialGradient id="hp-void" cx="0.5" cy="0.55" r="0.6">
+          <stop offset="0" stopColor="#1a0000" />
+          <stop offset="1" stopColor="#000" />
+        </radialGradient>
+        <radialGradient id="hp-cup" cx="0.4" cy="0.35" r="0.7">
+          <stop offset="0" stopColor="#3a3b41" />
+          <stop offset="1" stopColor="#141417" />
+        </radialGradient>
+        <linearGradient id="hp-shine" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id="hp-face">
+          <ellipse cx="200" cy="128" rx="38" ry="50" />
+        </clipPath>
       </defs>
-      {/* shoulders and body */}
-      <path d="M70 420 C70 330 95 285 150 268 L250 268 C305 285 330 330 330 420 Z" fill="url(#ws-hoodie)" />
-      <path d="M70 420 C70 330 95 285 150 268 L250 268 C305 285 330 330 330 420 Z" fill="url(#ws-rim)" />
-      {/* hood */}
-      <path d="M200 70 C140 70 118 120 120 180 C122 230 140 262 165 278 L235 278 C260 262 278 230 280 180 C282 120 260 70 200 70 Z" fill="url(#ws-hoodie)" />
-      <path d="M200 70 C140 70 118 120 120 180 C122 230 140 262 165 278 L235 278 C260 262 278 230 280 180 C282 120 260 70 200 70 Z" fill="url(#ws-rim)" />
-      {/* the dark opening, no face */}
-      <path d="M200 112 C166 112 152 150 154 190 C156 228 176 250 200 252 C224 250 244 228 246 190 C248 150 234 112 200 112 Z" fill="#000" />
-      {/* headphones */}
-      <path d="M112 175 C112 92 288 92 288 175" fill="none" stroke="#1d1d22" strokeWidth="10" strokeLinecap="round" />
-      <rect x="98" y="160" width="30" height="58" rx="13" fill="#1d1d22" />
-      <rect x="272" y="160" width="30" height="58" rx="13" fill="#1d1d22" />
-      <rect x="104" y="174" width="3" height="30" rx="1.5" fill="#ff2a2a" />
-      <rect x="293" y="174" width="3" height="30" rx="1.5" fill="#ff2a2a" />
-      {/* drawstrings */}
-      <path d="M188 280 L184 320 M212 280 L216 320" stroke="#d11f1f" strokeWidth="3" strokeLinecap="round" />
-      {/* the MacBook, screen out */}
-      <rect x="112" y="300" width="176" height="112" rx="7" fill="#3a3b40" />
-      <rect x="118" y="306" width="164" height="100" rx="4" fill="url(#ws-screen)" />
-      <rect x="185" y="306" width="30" height="6" rx="3" fill="#000" />
-      <g fontFamily="ui-monospace, Menlo, monospace" fontSize="8" fill="#e6edf3">
-        <text x="126" y="326" fill="#ff7b72">export</text>
-        <text x="158" y="326" fill="#d2a8ff">ship</text>
-        <text x="126" y="340" fill="#7d8590">  build → test → deploy</text>
-        <text x="126" y="354" fill="#5ee07a">● live</text>
+
+      {/* Body: shoulders, arms bent toward the laptop, ribbed hem. */}
+      <path d="M86 214 Q96 176 150 166 L250 166 Q304 176 314 214 L330 330 Q332 352 312 360 L88 360 Q68 352 70 330 Z" fill="url(#hp-hoodie)" />
+      <path d="M86 214 Q96 176 150 166 L250 166 Q304 176 314 214 L330 330 Q332 352 312 360 L88 360 Q68 352 70 330 Z" fill="url(#hp-rim)" />
+      <path d="M150 176 Q124 196 120 226 M250 176 Q276 196 280 226" stroke="#0a0a0c" strokeWidth="1.5" fill="none" opacity="0.8" />
+      <rect x="92" y="352" width="216" height="22" rx="8" fill="#141417" />
+      {Array.from({ length: 26 }, (_, i) => (
+        <line key={i} x1={98 + i * 8} y1="355" x2={98 + i * 8} y2="371" stroke="#0a0a0c" strokeWidth="1.5" />
+      ))}
+      {/* Gym patch on the sleeve. */}
+      <rect x="292" y="232" width="16" height="16" rx="3" fill="#d11f1f" transform="rotate(10 300 240)" />
+
+      {/* Hood: outer shell, rolled edge, the void with code inside. */}
+      <path d="M200 52 C258 52 282 98 282 142 C282 178 262 200 232 206 L168 206 C138 200 118 178 118 142 C118 98 142 52 200 52 Z" fill="url(#hp-hoodie)" />
+      <path d="M200 52 C258 52 282 98 282 142 C282 178 262 200 232 206" fill="none" stroke="#ff2a1f" strokeOpacity="0.5" strokeWidth="2.5" />
+      <ellipse cx="200" cy="128" rx="44" ry="56" fill="#141417" />
+      <ellipse cx="200" cy="128" rx="38" ry="50" fill="url(#hp-void)" />
+      <g clipPath="url(#hp-face)" fontFamily="'JetBrains Mono', ui-monospace, monospace" fontSize="9" fontWeight="700" textAnchor="middle">
+        {ROWS.map((row, i) => (
+          <text key={i} x="200" y={96 + i * 11} fill={i === 3 ? '#ffe6e6' : '#ff2a2a'} opacity={0.35 + ((i * 37) % 60) / 100} className="hp-code" style={{ animationDelay: `${i * 0.18}s` }}>
+            {row}
+          </text>
+        ))}
       </g>
-      <rect x="100" y="410" width="200" height="8" rx="3" fill="#2c2d31" />
-      {/* gloved hands */}
-      <ellipse cx="108" cy="404" rx="16" ry="11" fill="#0d0d10" />
-      <ellipse cx="292" cy="404" rx="16" ry="11" fill="#0d0d10" />
+      {/* Cowl and drawstrings. */}
+      <path d="M150 196 Q200 226 250 196 L246 214 Q200 236 154 214 Z" fill="#1b1b20" />
+      <path d="M186 214 L183 262 M214 214 L217 262" stroke="#d11f1f" strokeWidth="3.5" strokeLinecap="round" />
+      <rect x="179.5" y="260" width="7" height="12" rx="2" fill="#d4d4dc" />
+      <rect x="213.5" y="260" width="7" height="12" rx="2" fill="#d4d4dc" />
+
+      {/* Headphones: brushed band with a padded underside, sliders, yokes, oval cups. */}
+      <path d="M118 132 C114 52 286 52 282 132" fill="none" stroke="url(#hp-band)" strokeWidth="9" strokeLinecap="round" />
+      <path d="M128 112 C140 64 260 64 272 112" fill="none" stroke="#0b0b0d" strokeWidth="7" strokeLinecap="round" />
+      {[-1, 1].map((s) => {
+        const x = 200 + s * 92
+        return (
+          <g key={s}>
+            <line x1={x - s * 6} y1="118" x2={x - s * 2} y2="140" stroke="#cfd0d8" strokeWidth="2" />
+            <line x1={x - s * 1} y1="118" x2={x + s * 3} y2="140" stroke="#cfd0d8" strokeWidth="2" />
+            <path d={`M${x - 20} 152 Q${x} 128 ${x + 20} 152`} fill="none" stroke="#1d1d22" strokeWidth="4" />
+            <ellipse cx={x} cy="166" rx="24" ry="30" fill="url(#hp-cup)" stroke="#0a0a0c" strokeWidth="2" />
+            <ellipse cx={x + s * 2} cy="166" rx="17" ry="22" fill="#26272c" />
+            <ellipse cx={x + s * 2} cy="166" rx="17" ry="22" fill="none" stroke="#ff2a2a" strokeWidth="1.5" className="hp-ring" />
+            <text x={x + s * 2} y="170" textAnchor="middle" fontSize="10" fontWeight="800" fontFamily="'JetBrains Mono', monospace" fill="#ff4a4a">
+              {'</>'}
+            </text>
+          </g>
+        )
+      })}
+
+      {/* Forearms and gloved hands, then the closed MacBook. */}
+      <path d="M96 280 Q120 312 136 330" stroke="#1d1d22" strokeWidth="38" strokeLinecap="round" fill="none" />
+      <path d="M304 280 Q280 312 264 330" stroke="#1d1d22" strokeWidth="38" strokeLinecap="round" fill="none" />
+      <g transform="translate(200 326) skewX(-6)">
+        <rect x="-112" y="-4" width="224" height="16" rx="6" fill="#26272c" />
+        <rect x="-110" y="-34" width="220" height="34" rx="9" fill="url(#hp-alu)" />
+        <rect x="-110" y="-34" width="220" height="34" rx="9" fill="url(#hp-shine)" opacity="0.18" className="hp-sheen" />
+        <path d={APPLE} transform="translate(-9 -29) scale(0.18)" fill="#e9e9ee" />
+      </g>
+      <ellipse cx="128" cy="338" rx="18" ry="11" fill="#0d0d10" />
+      <ellipse cx="272" cy="338" rx="18" ry="11" fill="#0d0d10" />
     </svg>
   )
 }

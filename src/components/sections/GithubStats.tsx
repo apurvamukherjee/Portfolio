@@ -83,7 +83,7 @@ function StatTile({ icon: Icon, value, label, detail, accent, suffix, reduced }:
       whileHover={reduced ? undefined : { y: -5, transition: iosSpring }}
       whileTap={reduced ? undefined : { scale: 0.985 }}
       style={{ ['--tile-accent' as string]: color }}
-      className="group relative isolate flex flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-surface-raised p-5 transition-[border-color,box-shadow] duration-300 hover:border-[var(--tile-accent)]/45 hover:shadow-[0_14px_34px_-18px_var(--tile-accent)]"
+      className="group relative isolate flex flex-col gap-3 overflow-hidden rounded-2xl glass-card p-5 transition-[border-color,box-shadow] duration-300 hover:border-[var(--tile-accent)]/45 hover:shadow-[0_14px_34px_-18px_var(--tile-accent)]"
     >
       {/* Tint wash — sits behind content, blooms from the corner the icon lives in. */}
       <span

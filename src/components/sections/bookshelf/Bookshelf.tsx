@@ -25,7 +25,7 @@ export function Bookshelf({ projects, tech }: BookshelfProps) {
   const openProject = openId ? (projects.find((p) => p.name === openId) ?? null) : null
 
   return (
-    <div className="relative flex w-full flex-col gap-9 rounded-2xl border border-border bg-surface-raised pb-7 pt-4 shadow-card">
+    <div className="relative flex w-full flex-col gap-9 glass-card rounded-2xl pb-7 pt-4">
       <p className="px-4 font-mono text-[0.7rem] text-muted md:px-6">
         <span className="text-accent">$</span> open ~/projects/* <span className="text-accent">→</span>{' '}
         {fine ? 'hover a spine to turn its cover out, click the cover to read it' : 'tap a spine to turn its cover out, tap the cover to read it'}

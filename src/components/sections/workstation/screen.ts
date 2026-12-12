@@ -15,6 +15,12 @@ export interface ScreenState {
   /** Caret blink phase. */
   caret: boolean
   live: HTMLImageElement | null
+  /** Boot progress shown just after power-on: 0..1, or 1 once booted. */
+  boot: number
+  /** A message from an easter egg, shown as a notification over the app. */
+  egg: string | null
+  /** Hacker mode: the whole screen goes to green terminal rain. */
+  hacker: boolean
 }
 
 const ACCENT = '#ff2a2a'
@@ -256,6 +262,125 @@ function drawLive(ctx: CanvasRenderingContext2D, t: number, img: HTMLImageElemen
 }
 
 const APPS = ['Figma', 'Code', 'Terminal', 'Visor']
+const DOCK = ['#ff5a5a', '#5ea0ff', '#2b2b33', '#a970ff', '#28c840', '#ffb02e', '#ff2a2a']
+
+function appleMark(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
+  // A simple apple silhouette for the boot screen: body of two circles and a leaf.
+  const r = size * 0.28
+  ctx.beginPath()
+  ctx.arc(cx - r * 0.55, cy + r * 0.2, r, 0, Math.PI * 2)
+  ctx.arc(cx + r * 0.55, cy + r * 0.2, r, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.ellipse(cx + r * 0.25, cy - r * 1.15, r * 0.22, r * 0.45, 0.6, 0, Math.PI * 2)
+  ctx.fill()
+  // The bite.
+  ctx.save()
+  ctx.globalCompositeOperation = 'destination-out'
+  ctx.beginPath()
+  ctx.arc(cx + r * 1.55, cy - r * 0.05, r * 0.42, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+}
+
+function drawBoot(ctx: CanvasRenderingContext2D, k: number) {
+  ctx.fillStyle = '#000'
+  ctx.fillRect(0, 0, SCREEN_W, SCREEN_H)
+  ctx.fillStyle = '#f2f2f5'
+  appleMark(ctx, SCREEN_W / 2, SCREEN_H / 2 - 40, 150)
+  ctx.fillStyle = 'rgba(255,255,255,0.18)'
+  roundRect(ctx, SCREEN_W / 2 - 110, SCREEN_H / 2 + 80, 220, 6, 3)
+  ctx.fill()
+  ctx.fillStyle = '#f2f2f5'
+  roundRect(ctx, SCREEN_W / 2 - 110, SCREEN_H / 2 + 80, Math.max(6, 220 * clamp01(k)), 6, 3)
+  ctx.fill()
+}
+
+function drawDock(ctx: CanvasRenderingContext2D, step: number) {
+  const n = DOCK.length
+  const size = 40
+  const gap = 10
+  const w = n * size + (n - 1) * gap + 24
+  const x0 = (SCREEN_W - w) / 2
+  const y0 = SCREEN_H - size - 22
+  ctx.fillStyle = 'rgba(40,40,48,0.55)'
+  roundRect(ctx, x0, y0 - 8, w, size + 16, 18)
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)'
+  ctx.lineWidth = 1
+  ctx.stroke()
+  DOCK.forEach((c, i) => {
+    const x = x0 + 12 + i * (size + gap)
+    const g = ctx.createLinearGradient(0, y0, 0, y0 + size)
+    g.addColorStop(0, c)
+    g.addColorStop(1, 'rgba(0,0,0,0.55)')
+    ctx.fillStyle = g
+    roundRect(ctx, x, y0, size, size, 10)
+    ctx.fill()
+    if (i === step) {
+      ctx.fillStyle = '#e6edf3'
+      ctx.beginPath()
+      ctx.arc(x + size / 2, y0 + size + 5, 2, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  })
+}
+
+const GLYPHS = '01アイウエオカキクケコサシスセソ<>/{}[]#$%&*+=ABCDEF'
+
+function drawHacker(ctx: CanvasRenderingContext2D, t: number) {
+  ctx.fillStyle = '#020803'
+  ctx.fillRect(0, 0, SCREEN_W, SCREEN_H)
+  ctx.font = '600 18px "JetBrains Mono", ui-monospace, monospace'
+  ctx.textBaseline = 'top'
+  const cols = Math.floor(SCREEN_W / 18)
+  for (let c = 0; c < cols; c++) {
+    const speed = 0.6 + ((c * 7919) % 13) / 10
+    const head = ((t * speed * 40 + c * 17) % 46) - 6
+    for (let r = 0; r < 36; r++) {
+      const d = head - r
+      if (d < 0 || d > 14) continue
+      const ch = GLYPHS[(c * 31 + r * 17 + Math.floor(t * 6)) % GLYPHS.length]
+      ctx.fillStyle = d < 1 ? '#d8ffe0' : `rgba(40,255,110,${1 - d / 14})`
+      ctx.fillText(ch, c * 18, r * 18)
+    }
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'
+  roundRect(ctx, SCREEN_W / 2 - 200, SCREEN_H / 2 - 40, 400, 80, 12)
+  ctx.fill()
+  ctx.font = '700 26px "JetBrains Mono", ui-monospace, monospace'
+  ctx.fillStyle = '#5eff8a'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('ACCESS GRANTED', SCREEN_W / 2, SCREEN_H / 2)
+  ctx.textAlign = 'left'
+}
+
+function drawEgg(ctx: CanvasRenderingContext2D, text: string) {
+  const w = 460
+  const x = SCREEN_W - w - 24
+  const y = 44
+  ctx.fillStyle = 'rgba(28,28,34,0.92)'
+  roundRect(ctx, x, y, w, 86, 16)
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)'
+  ctx.stroke()
+  ctx.fillStyle = ACCENT
+  roundRect(ctx, x + 16, y + 18, 50, 50, 12)
+  ctx.fill()
+  ctx.font = '800 20px "JetBrains Mono", monospace'
+  ctx.fillStyle = '#fff'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('</>', x + 41, y + 44)
+  ctx.textAlign = 'left'
+  ctx.font = '700 16px Poppins, -apple-system, sans-serif'
+  ctx.fillStyle = '#e6edf3'
+  ctx.fillText('apurva.space', x + 82, y + 30)
+  ctx.font = '500 15px "JetBrains Mono", monospace'
+  ctx.fillStyle = 'rgba(230,237,243,0.75)'
+  ctx.fillText(text.slice(0, 44), x + 82, y + 58)
+}
 
 export function drawScreen(ctx: CanvasRenderingContext2D, s: ScreenState) {
   ctx.save()
@@ -268,11 +393,19 @@ export function drawScreen(ctx: CanvasRenderingContext2D, s: ScreenState) {
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, SCREEN_W, SCREEN_H)
 
-  if (s.step === 0) drawDesign(ctx, s.t)
-  else if (s.step === 1) drawCode(ctx, s.t, s.caret)
-  else if (s.step === 2) drawShip(ctx, s.t, s.caret)
-  else drawLive(ctx, s.t, s.live)
-  menuBar(ctx, APPS[s.step] ?? '')
+  if (s.hacker) {
+    drawHacker(ctx, s.t)
+  } else if (s.boot < 1) {
+    drawBoot(ctx, s.boot)
+  } else {
+    if (s.step === 0) drawDesign(ctx, s.t)
+    else if (s.step === 1) drawCode(ctx, s.t, s.caret)
+    else if (s.step === 2) drawShip(ctx, s.t, s.caret)
+    else drawLive(ctx, s.t, s.live)
+    if (s.step !== 3) drawDock(ctx, s.step)
+    menuBar(ctx, APPS[s.step] ?? '')
+    if (s.egg) drawEgg(ctx, s.egg)
+  }
 
   // The notch, drawn last so nothing paints over it.
   ctx.fillStyle = '#000'
@@ -289,5 +422,7 @@ export function drawScreen(ctx: CanvasRenderingContext2D, s: ScreenState) {
 /** A cheap fingerprint of what drawScreen would paint, so the texture only re-uploads on change. */
 export function screenKey(s: ScreenState): string {
   const fine = s.step === 1 ? 300 : 120
-  return `${s.step}|${Math.round(s.t * fine)}|${Math.round(s.power * 20)}|${s.caret ? 1 : 0}|${s.live?.complete ? 1 : 0}`
+  if (s.hacker) return `h|${Math.round(s.t * 400)}`
+  if (s.boot < 1) return `b|${Math.round(s.boot * 40)}|${Math.round(s.power * 20)}`
+  return `${s.step}|${Math.round(s.t * fine)}|${Math.round(s.power * 20)}|${s.caret ? 1 : 0}|${s.live?.complete ? 1 : 0}|${s.egg ?? ''}`
 }
