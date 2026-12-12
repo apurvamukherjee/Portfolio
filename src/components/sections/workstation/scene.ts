@@ -117,7 +117,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   const key = new THREE.DirectionalLight(0xffffff, 1.15)
   key.position.set(-2, 3, 3)
   scene.add(key)
-  const rim = new THREE.DirectionalLight(0xff2a1f, 4.4)
+  const rim = new THREE.DirectionalLight(0xff2a1f, 2.6)
   rim.position.set(1.8, 2.4, -2.6)
   scene.add(rim)
   const backFill = new THREE.DirectionalLight(0x6f7fff, 1.5)
@@ -126,13 +126,14 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   // A top light that catches the lid and its logo in the opening shot.
   const top = new THREE.SpotLight(0xffffff, 0, 3, 0.5, 0.6, 1.5)
   top.position.set(0.4, 2.4, 0.9)
-  top.target.position.set(0, 1.03, 0.3)
+  top.target.position.set(0, 1.03, 0.36)
   scene.add(top, top.target)
   const glow = new THREE.PointLight(0xc4d6ff, 0, 1.1, 2)
-  glow.position.set(0, 1.12, 0.34)
+  glow.position.set(0, 1.12, 0.4)
   scene.add(glow)
-  const hoodLight = new THREE.PointLight(0xff2020, 0.3, 0.45, 2)
-  hoodLight.position.set(0, 1.56, 0.16)
+  // Kept inside the hood, so the code lights the hood's inside and not the chest below it.
+  const hoodLight = new THREE.PointLight(0xff2020, 0.3, 0.26, 2)
+  hoodLight.position.set(0, 1.57, 0.09)
   scene.add(hoodLight)
 
   // Screen texture: drawn at 1024×640 logical size, sharper on capable devices.
@@ -354,13 +355,15 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
         stepSpring(s, Math.sin(time * 0.7 + i) * 0.04, 30, 2.4, dt)
       }
       // The cords hang from the hood, so undo the head's nod and tilt to keep them hanging down.
-      pivot.rotation.x = s.x - rig.head.rotation.x
+      // They lie on the chest, so they only swing outward, away from it, never into it.
+      pivot.rotation.x = Math.min(0, s.x) - rig.head.rotation.x
+      pivot.rotation.y = -rig.head.rotation.y
       pivot.rotation.z = s.x * 0.4 * (i ? 1 : -1) - rig.head.rotation.z
     })
 
     // The code in the hood: brighter when the screen is on.
     if (hood.update(time, 0.75 + power * 0.25)) codeTexture.needsUpdate = true
-    hoodLight.intensity = hacker ? 0.18 : 0.22 + power * 0.12
+    hoodLight.intensity = hacker ? 0.12 : 0.15 + power * 0.08
     hoodLight.color.setHex(hacker ? 0x30ff70 : 0xff2020)
 
     if (mixer && clipDuration > 0) mixer.setTime(p * clipDuration * 0.999)
