@@ -498,7 +498,7 @@ export function Workstation() {
           </motion.p>
         )}
         <p className="sr-only">
-          A stylised 3D figure in a blue hoodie with orange details and headphones, with scrolling code where the face would be, holds a
+          A stylised 3D figure in a black Bluorng hoodie and headphones, with scrolling code where the face would be, holds a
           MacBook. As you scroll, the lid opens and the screen moves from a design file, to code being typed, to a deploy
           log, to Visor running live.
         </p>

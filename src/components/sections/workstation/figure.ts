@@ -279,6 +279,26 @@ function emblemTexture(color = '#ff4a4a', glow: string | null = '#ff2020') {
   })
 }
 
+/** A wordmark set in wide-tracked capitals, light on transparent, for prints on the hoodie. */
+function wordmarkTexture(text: string, width = 512, height = 96) {
+  const tex = canvasTexture(width, height, (ctx) => {
+    ctx.clearRect(0, 0, width, height)
+    ctx.font = `800 ${Math.round(height * 0.56)}px "Helvetica Neue", Arial, Poppins, sans-serif`
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = '#ecebe6'
+    // Track the letters out by hand: canvas letterSpacing isn't everywhere yet.
+    const gap = height * 0.16
+    const widths = [...text].map((c) => ctx.measureText(c).width)
+    let x = (width - (widths.reduce((a, b) => a + b, 0) + gap * (text.length - 1))) / 2
+    ;[...text].forEach((c, i) => {
+      ctx.fillText(c, x, height / 2 + height * 0.03)
+      x += widths[i] + gap
+    })
+  })
+  tex.anisotropy = 4
+  return tex
+}
+
 /** Rib knit: fine vertical ridges, for the hem, cuffs and neckband. */
 function ribNoise() {
   const tex = canvasTexture(64, 16, (ctx) => {
@@ -434,15 +454,15 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   const ribBump = ribNoise()
   // Cloth: a soft sheen on capable devices gives the brushed-fleece look; plain on lite ones.
   const cloth = (params: THREE.MeshPhysicalMaterialParameters): THREE.MeshStandardMaterial =>
-    lite ? new THREE.MeshStandardMaterial(params) : new THREE.MeshPhysicalMaterial({ sheen: 0.55, sheenRoughness: 0.75, sheenColor: 0x9db6ff, ...params })
-  // Blue fleece with orange details.
-  const fabric = cloth({ color: 0x2752bd, roughness: 0.92, bumpMap: fabricBump, bumpScale: 0.6 })
-  const hoodFabric = cloth({ color: 0x2752bd, roughness: 0.92, bumpMap: fabricBump, bumpScale: 0.6 })
-  const lining = new THREE.MeshStandardMaterial({ color: 0xc9561a, roughness: 0.95, bumpMap: fabricBump, bumpScale: 0.5, side: THREE.BackSide })
-  const rib = cloth({ color: 0x1f449f, roughness: 1, bumpMap: ribBump, bumpScale: 1.4 })
-  const seam = new THREE.MeshStandardMaterial({ color: 0x173579, roughness: 1 })
-  const thread = new THREE.MeshStandardMaterial({ color: 0xff8a2a, roughness: 0.7 })
-  const string = new THREE.MeshStandardMaterial({ color: 0xff7417, roughness: 0.72, bumpMap: fabricBump, bumpScale: 0.4 })
+    lite ? new THREE.MeshStandardMaterial(params) : new THREE.MeshPhysicalMaterial({ sheen: 0.7, sheenRoughness: 0.7, sheenColor: 0x8f8f9c, ...params })
+  // Heavyweight black cotton, everything tonal: the only light colour is the Bluorng print.
+  const fabric = cloth({ color: 0x222226, roughness: 0.9, bumpMap: fabricBump, bumpScale: 0.6 })
+  const hoodFabric = cloth({ color: 0x222226, roughness: 0.9, bumpMap: fabricBump, bumpScale: 0.6 })
+  const lining = new THREE.MeshStandardMaterial({ color: 0x151518, roughness: 0.95, bumpMap: fabricBump, bumpScale: 0.5, side: THREE.BackSide })
+  const rib = cloth({ color: 0x18181b, roughness: 1, bumpMap: ribBump, bumpScale: 1.4 })
+  const seam = new THREE.MeshStandardMaterial({ color: 0x0f0f11, roughness: 1 })
+  const thread = new THREE.MeshStandardMaterial({ color: 0x34343a, roughness: 0.7 })
+  const string = new THREE.MeshStandardMaterial({ color: 0x141417, roughness: 0.72, bumpMap: fabricBump, bumpScale: 0.4 })
   const chrome = new THREE.MeshStandardMaterial({ color: 0xd9d9e0, metalness: 1, roughness: 0.16 })
   const glove = new THREE.MeshStandardMaterial({ color: 0x0d0d10, roughness: 0.55, bumpMap: fabricBump, bumpScale: 0.3 })
   const voidMat = new THREE.MeshBasicMaterial({ color: 0x000000 })
@@ -455,7 +475,10 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   const accent = new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xff1a1a, emissiveIntensity: 1, roughness: 0.4 })
   const led = new THREE.MeshBasicMaterial({ color: 0xff2a2a, toneMapped: false })
   const emblem = new THREE.MeshBasicMaterial({ map: emblemTexture(), transparent: true, toneMapped: false, depthWrite: false })
-  const chestPrint = new THREE.MeshStandardMaterial({ map: emblemTexture('#ff7a1f', null), transparent: true, roughness: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
+  const brandPrint = (map: THREE.Texture) =>
+    new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
+  const chestPrint = brandPrint(wordmarkTexture('BLUORNG'))
+  const sleevePrint = brandPrint(wordmarkTexture('BLUORNG', 512, 80))
   // MacBook
   const aluminium = new THREE.MeshStandardMaterial({ color: 0x3d3e44, metalness: 0.92, roughness: 0.36 })
   const deck = new THREE.MeshStandardMaterial({ map: deckTexture(), metalness: 0.6, roughness: 0.45 })
@@ -540,7 +563,7 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   body.scale.set(BODY_X, 1, BODY_Z)
   torso.add(body)
 
-  // Raglan seams from the collar to each underarm, with a row of orange stitching beside them.
+  // Raglan seams from the collar to each underarm, with a row of stitching beside them.
   for (const s of [-1, 1]) {
     const line = (lift: number, shift: number) =>
       new THREE.CatmullRomCurve3(
@@ -557,17 +580,12 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   neck.position.set(0, 1.441, 0.025)
   torso.add(neck)
 
-  // Ribbed hem with an orange tipping stripe.
+  // Ribbed hem.
   const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.238, 0.064, Math.round(56 * seg), 1, true), rib)
   hem.scale.set(BODY_X, 1, BODY_Z)
   hem.position.set(0, 0.802, 0)
   torso.add(hem)
   ribBump.repeat.set(36, 1)
-  const tipping = new THREE.Mesh(new THREE.TorusGeometry(0.241, 0.0022, 6, Math.round(72 * seg)), string)
-  tipping.rotation.x = Math.PI / 2
-  tipping.scale.set(BODY_X, BODY_Z, 1)
-  tipping.position.y = 0.828
-  torso.add(tipping)
 
   // Kangaroo pocket: a front panel, narrower at the top, with stitched edges.
   {
@@ -602,14 +620,20 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
     }
   }
 
-  // Small orange '</>' printed on the left chest.
+  // BLUORNG wordmark on the left chest, wrapped onto the curve of the body.
   {
-    const at = onBody(0.118, 1.31, 0.0015)
-    const n = bodyNormal(at)
-    const print = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.05), chestPrint)
-    print.position.copy(at)
-    print.rotation.y = Math.atan2(n.x, n.z)
-    torso.add(print)
+    const w = 0.088
+    const h = w * (96 / 512)
+    const cx = 0.112
+    const cy = 1.305
+    const geo = new THREE.PlaneGeometry(w, h, 16, 1)
+    const pos = geo.attributes.position
+    for (let i = 0; i < pos.count; i++) {
+      const at = onBody(cx + pos.getX(i), cy + pos.getY(i), 0.0016)
+      pos.setXYZ(i, at.x, at.y, at.z)
+    }
+    geo.computeVertexNormals()
+    torso.add(new THREE.Mesh(geo, chestPrint))
   }
 
   // ── Arms, holding the laptop out in front ─────────────────────────────────────────────
@@ -632,13 +656,29 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
     crease(elbow.clone().addScaledVector(up, -0.04), up, 0.069, s * 0.5)
     crease(elbow.clone().addScaledVector(dir, 0.035), dir, 0.064, s * 0.3 + 0.4)
     for (const [t, tilt] of [[0.52, 1.2], [0.64, 2.6], [0.75, 0.3]]) crease(elbow.clone().lerp(wrist, t), dir, 0.06, s * tilt)
-    // Ribbed cuff with an orange tipping stripe.
+    // Ribbed cuff.
     const cuffStart = wrist.clone().addScaledVector(dir, -0.05)
     torso.add(rod(cuffStart, wrist.clone().addScaledVector(dir, 0.006), 0.056, 0.059, rib, 28))
-    const tip = new THREE.Mesh(new THREE.TorusGeometry(0.057, 0.0019, 6, 32), string)
-    tip.position.copy(cuffStart).addScaledVector(dir, 0.008)
-    tip.quaternion.setFromUnitVectors(V(0, 0, 1), dir)
-    torso.add(tip)
+    // A small BLUORNG running down the outside of the left sleeve, turned toward the viewer.
+    if (s === 1) {
+      const axis = elbow.clone().sub(shoulder).normalize()
+      const centre = shoulder.clone().lerp(elbow, 0.5)
+      const out = V(1, 0, 1.1).normalize()
+      out.addScaledVector(axis, -out.dot(axis)).normalize()
+      const geo = new THREE.PlaneGeometry(0.075, 0.075 * (80 / 512), 12, 1)
+      const pos = geo.attributes.position
+      const across = out.clone().cross(axis).normalize()
+      for (let i = 0; i < pos.count; i++) {
+        // Letters run top to bottom along the arm; each column wraps round the sleeve's radius.
+        const along = pos.getX(i)
+        const angle = pos.getY(i) / 0.0712
+        const p = centre.clone().addScaledVector(axis, along)
+        p.addScaledVector(out, Math.cos(angle) * 0.0712).addScaledVector(across, Math.sin(angle) * 0.0712)
+        pos.setXYZ(i, p.x, p.y, p.z)
+      }
+      geo.computeVertexNormals()
+      torso.add(new THREE.Mesh(geo, sleevePrint))
+    }
     // Gloved hand: palm under the laptop's edge, fingers curled under, thumb on the deck.
     const palm = new THREE.Mesh(new THREE.SphereGeometry(0.044, 20, 14), glove)
     palm.scale.set(0.8, 0.6, 1.3)
@@ -654,11 +694,6 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
     strap.position.set(s * 0.19, 1.012, 0.305)
     torso.add(strap)
   }
-  // Orange patch on the left sleeve, stitched round its edge.
-  const patch = new THREE.Mesh(new RoundedBoxGeometry(0.006, 0.05, 0.05, 2, 0.004), string)
-  patch.position.set(0.338, 1.22, 0.025)
-  patch.rotation.z = 0.2
-  torso.add(patch)
 
   // ── Head: hood up, a field of encrypted code where a face would be, headphones ────────
   const head = new THREE.Group()
@@ -670,7 +705,7 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   head.add(hoodFrame)
   const hood = buildHood(hoodFabric, rib, seam, thread, seg)
   hoodFrame.add(hood.shell, hood.edge)
-  // Orange lining: the same shell, seen from inside.
+  // Lining: the same shell, seen from inside.
   hoodFrame.add(new THREE.Mesh(hood.shell.geometry, lining))
   // Code field: a recessed curved panel just inside the opening.
   const codeR = 0.14
