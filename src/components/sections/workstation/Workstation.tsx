@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   animate,
   motion,
@@ -10,19 +10,29 @@ import {
   useTransform,
   type MotionValue,
 } from 'framer-motion'
+import { TbArrowDown } from 'react-icons/tb'
 import { appleEase, trackSpring } from '../../../lib/motion'
 import { useFinePointer } from '../../../hooks/useFinePointer'
+import { useIntro } from '../../../hooks/useIntro'
+import { useKeySequence } from '../../../hooks/useKeySequence'
+import { useUi } from '../../../lib/ui'
 import { site } from '../../../data/site'
+import { ScrambleText } from '../HeroEffects'
 import { stepAt, stepRange, WORK_STEPS, type WorkStep } from './steps'
 import { canRunWebGL } from './webgl'
 import { HoodiePoster } from './HoodiePoster'
+import { HeroName } from './HeroName'
 import type { SceneHandle } from './scene'
 
 type Mode = 'idle' | 'loading' | 'ready' | 'poster'
 
 const FIRST_NAME = site.name.split(' ')[0].toUpperCase()
+const NAME_SEQUENCE = FIRST_NAME.toLowerCase().split('')
 // Autoplay length when the section isn't pinned (short landscape screens).
 const AUTOPLAY_S = 7
+const TAP_SLOP = 8
+const LONG_PRESS_MS = 600
+const DOUBLE_TAP_MS = 320
 
 function useMedia(query: string): boolean {
   const [match, setMatch] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches)
@@ -70,28 +80,36 @@ function Caption({
 }
 
 /**
- * "How I ship": a pinned scroll scene between the hero and About. A hooded figure in
- * headphones holds out a MacBook; scrolling opens the lid and walks the screen through design,
- * code, deploy and a live app, with the name set huge behind the figure.
+ * The hero: a pinned 3D scene that is the first thing on the page. A faceless hooded figure in
+ * headphones holds a MacBook with the lid shut and the name set huge behind; scrolling opens the
+ * lid and walks the screen through design, code, deploy and a live app.
  *
- * Degrades in steps: no WebGL 2 → an SVG poster; reduced motion → the finished scene, unpinned
- * and still; a short landscape screen → unpinned, plays once when it comes into view.
+ * Degrades in steps: while the 3D loads, and without WebGL 2, an SVG poster of the same shot;
+ * reduced motion → the finished scene, still, with the story in normal flow below; a short
+ * landscape screen → unpinned, plays once when it comes into view.
+ *
+ * Easter eggs: tap the MacBook, the hood or the headphones; double-tap the open MacBook;
+ * long-press the figure; type the name anywhere.
  */
 export function Workstation() {
   const reduced = !!useReducedMotion()
+  const introDone = useIntro()
   const tallEnough = useMedia('(min-height: 540px)')
   const wide = useMedia('(min-width: 998px)')
   const pinned = !reduced && tallEnough
   const fine = useFinePointer()
+  const matrix = useUi((s) => s.matrix)
 
   const track = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const sceneRef = useRef<SceneHandle | null>(null)
   const [mode, setMode] = useState<Mode>('idle')
-  const [near, setNear] = useState(false)
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(true)
   const [active, setActive] = useState(0)
+  const [decrypt, setDecrypt] = useState(0)
+  const [hacker, setHacker] = useState(false)
+  const [poked, setPoked] = useState(false)
 
   const { scrollYProgress } = useScroll({ target: track, offset: ['start start', 'end end'] })
   const smooth = useSpring(scrollYProgress, trackSpring)
@@ -99,20 +117,22 @@ export function Workstation() {
   const driver = pinned ? smooth : manual
   const pinnedRef = useRef(pinned)
   pinnedRef.current = pinned
+  const wideRef = useRef(wide)
+  wideRef.current = wide
 
-  // The name behind the figure drifts and settles as the scene plays.
-  const nameScaleScroll = useTransform(smooth, [0, 0.3, 1], [1.14, 1, 0.94])
-  const nameYScroll = useTransform(smooth, [0, 1], ['6%', '-6%'])
-  const nameScaleStatic = useTransform(manual, [0, 1], [1.08, 1])
+  // First look: name and one line. As the lid starts to open they make way for the story.
+  const heroOpacity = useTransform(smooth, [0.015, 0.08], [1, 0])
+  const heroY = useTransform(smooth, [0, 0.08], ['0rem', '-1.5rem'])
+  const storyOpacity = useTransform(smooth, [0.07, 0.15], [0, 1])
+  const storyY = useTransform(smooth, [0.07, 0.15], ['1.5rem', '0rem'])
+  const storyEvents = useTransform(smooth, (v) => (v > 0.07 ? 'auto' : 'none'))
+  const cueOpacity = useTransform(smooth, [0, 0.04], [1, 0])
 
-  // Load the 3D code once the section is within ~1.5 screens, never earlier.
-  useEffect(() => {
-    const el = track.current
-    if (!el) return
-    const io = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), { rootMargin: '150% 0px' })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
+  // The name behind the figure: settles as the scene plays and, on wide screens, slides right
+  // with the figure to clear the story column.
+  const nameScaleScroll = useTransform(smooth, [0, 0.3, 1], [1.06, 1, 0.94])
+  const nameYScroll = useTransform(smooth, [0, 1], ['4%', '-6%'])
+  const nameXScroll = useTransform(smooth, [0.06, 0.18], ['0vw', wide ? '13vw' : '0vw'])
 
   useEffect(() => {
     const el = track.current
@@ -122,10 +142,12 @@ export function Workstation() {
     return () => io.disconnect()
   }, [])
 
+  // The hero is the first screen, so the 3D starts loading right after the first paint.
   useEffect(() => {
-    if (!near || mode !== 'idle') return
-    setMode(canRunWebGL() ? 'loading' : 'poster')
-  }, [near, mode])
+    if (mode !== 'idle') return
+    const id = requestAnimationFrame(() => setMode(canRunWebGL() ? 'loading' : 'poster'))
+    return () => cancelAnimationFrame(id)
+  }, [mode])
 
   // Create the scene once its canvas exists. Rebuilt only if reduced motion flips; torn down
   // if the GPU drops the context (mode → poster).
@@ -143,7 +165,7 @@ export function Workstation() {
         handle = createScene(canvas, { reduced, lite, onContextLost: () => setMode('poster') })
         sceneRef.current = handle
         const rect = stage.current?.getBoundingClientRect()
-        if (rect) handle.resize(rect.width, rect.height, rect.width >= 998)
+        if (rect) handle.resize(rect.width, rect.height, wideRef.current && pinnedRef.current)
         handle.setProgress(pinnedRef.current ? scrollYProgress.get() : manual.get())
         setMode('ready')
       })
@@ -165,20 +187,21 @@ export function Workstation() {
     if (!el || mode !== 'ready') return
     const ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
-      sceneRef.current?.resize(width, height, width >= 998)
+      sceneRef.current?.resize(width, height, wideRef.current && pinnedRef.current)
     })
     ro.observe(el)
     return () => ro.disconnect()
-  }, [mode])
+  }, [mode, wide, pinned])
 
-  // Only render while on screen and the tab is visible.
+  // Only render while on screen, the tab is visible and the intro has finished (so the opening
+  // dolly plays where it can be seen).
   useEffect(() => {
     if (mode !== 'ready') return
-    const update = () => sceneRef.current?.setRunning(visible && document.visibilityState === 'visible')
+    const update = () => sceneRef.current?.setRunning(visible && introDone && document.visibilityState === 'visible')
     update()
     document.addEventListener('visibilitychange', update)
     return () => document.removeEventListener('visibilitychange', update)
-  }, [visible, mode])
+  }, [visible, mode, introDone])
 
   // Unpinned: play the story once when it first comes into view.
   useEffect(() => {
@@ -187,10 +210,10 @@ export function Workstation() {
       manual.set(1)
       return
     }
-    if (!visible || manual.get() > 0) return
+    if (!visible || !introDone || manual.get() > 0) return
     const controls = animate(manual, 1, { duration: AUTOPLAY_S, ease: 'linear' })
     return () => controls.stop()
-  }, [pinned, reduced, visible, manual])
+  }, [pinned, reduced, visible, introDone, manual])
 
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
     if (pinned) sceneRef.current?.setProgress(v)
@@ -205,83 +228,272 @@ export function Workstation() {
     if (pinned) setActive(stepAt(v))
   })
 
-  // The head turns toward the cursor (mouse and trackpad only; touch scrolls the page).
+  // ── Pointer: the head follows the cursor, or a finger as it scrolls, or a tilt on Android ──
   useEffect(() => {
-    if (!fine || reduced || mode !== 'ready') return
+    if (reduced || mode !== 'ready') return
+    const toScene = (x: number, y: number) =>
+      sceneRef.current?.setPointer((x / window.innerWidth) * 2 - 1, (y / window.innerHeight) * 2 - 1)
     const onMove = (e: PointerEvent) => {
-      sceneRef.current?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1)
+      if (e.pointerType === 'mouse' || e.pointerType === 'pen') toScene(e.clientX, e.clientY)
+    }
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0]
+      if (t) toScene(t.clientX, t.clientY)
+    }
+    // Back to rest, gently, when the pointer leaves the window or the finger lifts.
+    const onTouchEnd = () => sceneRef.current?.setPointer(0, 0)
+    const onLeave = (e: MouseEvent) => {
+      if (!e.relatedTarget) sceneRef.current?.setPointer(0, 0)
     }
     window.addEventListener('pointermove', onMove, { passive: true })
-    return () => window.removeEventListener('pointermove', onMove)
-  }, [fine, reduced, mode])
+    document.addEventListener('mouseout', onLeave)
+    window.addEventListener('blur', onTouchEnd)
+    const el = stage.current
+    el?.addEventListener('touchmove', onTouch, { passive: true })
+    el?.addEventListener('touchend', onTouchEnd, { passive: true })
+    // Tilt, where the browser gives it without a permission prompt (Android Chrome). iOS asks
+    // for permission, so it is skipped there rather than interrupting with a prompt.
+    const Orientation = window.DeviceOrientationEvent as unknown as { requestPermission?: unknown } | undefined
+    const tilt = !fine && Orientation && typeof Orientation.requestPermission !== 'function'
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return
+      sceneRef.current?.setPointer(e.gamma / 35, (e.beta - 50) / 40)
+    }
+    if (tilt) window.addEventListener('deviceorientation', onTilt, { passive: true })
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      document.removeEventListener('mouseout', onLeave)
+      window.removeEventListener('blur', onTouchEnd)
+      el?.removeEventListener('touchmove', onTouch)
+      el?.removeEventListener('touchend', onTouchEnd)
+      if (tilt) window.removeEventListener('deviceorientation', onTilt)
+    }
+  }, [reduced, mode, fine])
 
-  const showAll = reduced
+  // Parallax for the name's layers, from the pointer, as CSS variables (no React re-render).
+  useEffect(() => {
+    if (reduced || !fine) return
+    const el = stage.current
+    if (!el) return
+    let raf = 0
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        el.style.setProperty('--px', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3))
+        el.style.setProperty('--py', ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3))
+      })
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('pointermove', onMove)
+    }
+  }, [reduced, fine])
+
+  // ── Easter eggs ──────────────────────────────────────────────────────────────────────
+  useEffect(() => {
+    sceneRef.current?.setHacker(hacker || matrix)
+  }, [hacker, matrix, mode])
+
+  useKeySequence(NAME_SEQUENCE, () => {
+    setDecrypt((n) => n + 1)
+    sceneRef.current?.reveal(FIRST_NAME)
+  })
+
+  useEffect(() => {
+    console.info(
+      '%c</> apurva.space%c\nYou opened the console, so here are some secrets:\n· tap the hood, the headphones or the MacBook\n· long-press the figure\n· type "apurva" anywhere, "sudo" or ~ for a terminal, or the Konami code',
+      'color:#ff2a2a;font:700 14px JetBrains Mono,monospace',
+      'color:inherit;font:12px JetBrains Mono,monospace',
+    )
+  }, [])
+
+  const press = useRef<{ x: number; y: number; t: number; id: number; timer: number; long: boolean } | null>(null)
+  const lastTap = useRef({ t: 0, part: '' })
+  const hoverAt = useRef(0)
+
+  const pickAt = useCallback((clientX: number, clientY: number) => {
+    const el = stage.current
+    const scene = sceneRef.current
+    if (!el || !scene) return null
+    const rect = el.getBoundingClientRect()
+    return scene.pick(clientX - rect.left, clientY - rect.top)
+  }, [])
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (mode !== 'ready' || (e.target as HTMLElement).closest('a,button')) return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    const part = pickAt(e.clientX, e.clientY)
+    if (!part) return
+    const timer = window.setTimeout(() => {
+      if (!press.current) return
+      press.current.long = true
+      setHacker((h) => !h)
+      setPoked(true)
+      navigator.vibrate?.(30)
+    }, LONG_PRESS_MS)
+    press.current = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, timer, long: false }
+  }
+
+  const cancelPress = () => {
+    if (press.current) window.clearTimeout(press.current.timer)
+    press.current = null
+  }
+
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const p = press.current
+    if (p && p.id === e.pointerId && Math.hypot(e.clientX - p.x, e.clientY - p.y) > TAP_SLOP) cancelPress()
+    // A pointer cursor over the figure, on mouse, checked a few times a second.
+    if (e.pointerType === 'mouse' && mode === 'ready' && stage.current) {
+      const now = performance.now()
+      if (now - hoverAt.current > 120) {
+        hoverAt.current = now
+        stage.current.style.cursor = pickAt(e.clientX, e.clientY) ? 'pointer' : ''
+      }
+    }
+  }
+
+  const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const p = press.current
+    cancelPress()
+    if (!p || p.long || p.id !== e.pointerId) return
+    if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > TAP_SLOP) return
+    const part = pickAt(e.clientX, e.clientY)
+    const scene = sceneRef.current
+    if (!part || !scene) return
+    const now = performance.now()
+    const double = part === 'laptop' && lastTap.current.part === 'laptop' && now - lastTap.current.t < DOUBLE_TAP_MS
+    lastTap.current = { t: double ? 0 : now, part }
+    scene.poke(double ? 'laptop-double' : part)
+    setPoked(true)
+  }
+
+  const scrollOn = () => {
+    window.scrollBy({ top: window.innerHeight * 0.9, behavior: reduced ? 'auto' : 'smooth' })
+  }
+
+  const showAll = !pinned
   const current = WORK_STEPS[active]
+
+  const story = (
+    <motion.div
+      className="ws-copy"
+      style={pinned ? { opacity: storyOpacity, y: storyY, pointerEvents: storyEvents } : undefined}
+    >
+      <div className="ws-heading">
+        <p className="font-mono text-xs text-accent">// how I ship</p>
+        <h2 id="workstation-title" className="mt-2 text-2xl font-bold leading-tight tracking-[-0.02em] text-ink sm:text-3xl">
+          From idea to <span className="text-gradient-accent">live</span>, on one machine.
+        </h2>
+      </div>
+      <ol className="ws-steps">
+        {WORK_STEPS.map((step, i) => (
+          <Caption key={step.key} step={step} index={i} active={i === active} progress={driver} showAll={showAll} />
+        ))}
+      </ol>
+    </motion.div>
+  )
 
   return (
     <section
-      id="workstation"
+      id="home"
       ref={track}
-      aria-labelledby="workstation-title"
+      aria-labelledby="home-title"
       className={`ws-track relative w-full ${pinned ? 'ws-pinned' : ''}`}
     >
       <a
-        href="#about"
-        className="sr-only z-20 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:left-6 focus:top-24"
+        href="#intro"
+        className="sr-only z-30 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:left-6 focus:top-24"
       >
         Skip the 3D scene
       </a>
 
-      <div ref={stage} className="ws-stage">
+      <div
+        ref={stage}
+        className="ws-stage"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={cancelPress}
+        onPointerLeave={cancelPress}
+        onContextMenu={(e) => press.current && e.preventDefault()}
+      >
         <div aria-hidden className="ws-signal" />
+        <div aria-hidden className="ws-grid" />
 
-        <motion.p
+        <motion.div
           aria-hidden
           className="ws-name"
-          style={pinned ? { scale: nameScaleScroll, y: nameYScroll } : reduced ? undefined : { scale: nameScaleStatic }}
+          style={pinned ? { scale: nameScaleScroll, y: nameYScroll, x: nameXScroll } : undefined}
         >
-          <span className="ws-name-glow">{FIRST_NAME}</span>
-          <span className="ws-name-fill">{FIRST_NAME}</span>
-        </motion.p>
+          <HeroName word={FIRST_NAME} reduced={reduced} decrypt={decrypt} />
+        </motion.div>
 
         <div className="ws-figure" aria-hidden={mode !== 'poster'}>
-          {mode === 'poster' ? (
-            <div className="ws-poster">
+          {mode !== 'ready' && (
+            <div className={`ws-poster ${mode === 'loading' ? 'is-loading' : ''}`}>
               <HoodiePoster />
             </div>
-          ) : (
-            (mode === 'loading' || mode === 'ready') && (
-              <canvas ref={canvasRef} className={`ws-canvas ${mode === 'ready' ? 'is-ready' : ''}`} />
-            )
+          )}
+          {(mode === 'loading' || mode === 'ready') && (
+            <canvas ref={canvasRef} className={`ws-canvas ${mode === 'ready' ? 'is-ready' : ''}`} />
           )}
         </div>
 
-        <div className="ws-copy">
-          <div className="ws-heading">
-            <p className="font-mono text-xs text-accent">// how I ship</p>
-            <h2 id="workstation-title" className="mt-2 text-2xl font-bold leading-tight tracking-[-0.02em] text-ink sm:text-3xl">
-              From idea to <span className="text-gradient-accent">live</span>, on one machine.
-            </h2>
-          </div>
-          <ol className="ws-steps">
-            {WORK_STEPS.map((step, i) => (
-              <Caption key={step.key} step={step} index={i} active={i === active} progress={driver} showAll={showAll} />
-            ))}
-          </ol>
-        </div>
+        <motion.div
+          className="ws-hero"
+          style={pinned ? { opacity: heroOpacity, y: heroY } : undefined}
+          initial={reduced ? false : { opacity: 0, y: 16 }}
+          animate={introDone ? { opacity: 1, y: 0 } : undefined}
+          transition={{ duration: 0.9, ease: appleEase, delay: 0.2 }}
+        >
+          <p className="font-mono text-sm text-accent">
+            <ScrambleText text={site.greeting} play={introDone} className="cursor-default" />
+          </p>
+          <h1 id="home-title" className="ws-hero-title">
+            {site.name}
+          </h1>
+          <p className="ws-hero-line">Full-stack engineer. I build web and mobile apps with React, React Native and Node.js.</p>
+        </motion.div>
 
-        {!showAll && (
-          <p aria-hidden className="ws-counter font-mono">
+        {pinned && (
+          <motion.button
+            type="button"
+            onClick={scrollOn}
+            className="ws-cue"
+            style={{ opacity: cueOpacity }}
+            initial={{ opacity: 0 }}
+            animate={introDone ? { opacity: 1 } : undefined}
+            transition={{ delay: 1.1, duration: 0.6 }}
+          >
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em]">Scroll to open</span>
+            <TbArrowDown aria-hidden className="ws-cue-arrow h-4 w-4" />
+          </motion.button>
+        )}
+
+        {mode === 'ready' && !poked && (
+          <p aria-hidden className="ws-hint font-mono">
+            psst… {fine ? 'click' : 'tap'} the hood, the headphones or the MacBook
+          </p>
+        )}
+
+        {pinned && story}
+
+        {pinned && (
+          <motion.p aria-hidden className="ws-counter font-mono" style={{ opacity: storyOpacity }}>
             <span className="text-accent">0{active + 1}</span>
             <span className="text-muted"> / 0{WORK_STEPS.length}</span>
             {wide && <span className="ml-3 text-muted">~/apurva $ {current.cmd}</span>}
-          </p>
+          </motion.p>
         )}
         <p className="sr-only">
-          A stylised 3D figure in a hooded gym hoodie and headphones holds out an open MacBook. As you scroll, the
-          screen moves from a design file, to code being typed, to a deploy log, to Visor running live.
+          A stylised 3D figure in a hooded gym hoodie and headphones, with scrolling code where the face would be, holds a
+          MacBook. As you scroll, the lid opens and the screen moves from a design file, to code being typed, to a deploy
+          log, to Visor running live.
         </p>
       </div>
+
+      {!pinned && <div className="ws-story-flow">{story}</div>}
     </section>
   )
 }

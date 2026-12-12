@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { TbArrowRight, TbBrandGithub, TbBrandLinkedin, TbMail } from "react-icons/tb";
 import { jumpToSection } from "../../lib/sectionTransition";
-import { site } from "../../data/site";
 import { socialLinks } from "../../data/social";
 import { experience } from "../../data/experience";
 import { HeroIllustration } from "./HeroIllustration";
-import { GlowButton, IconLink, MagneticButton, ScrambleText, SpotlightName, TechWord } from "./HeroEffects";
+import { GlowButton, IconLink, MagneticButton, ScrambleText, TechWord } from "./HeroEffects";
 import {
   fadeUp,
   fadeIn,
@@ -39,22 +38,29 @@ const SOCIALS = [
 ] as const;
 const MAIL = linkFor("mail");
 
+/** The intro band right under the 3D hero: what I do, the calls to action, socials and the
+ *  live IST clock. The name and the first look belong to the hero; this plays when scrolled to. */
 export function Hero() {
   const reduced = useReducedMotion();
   const introDone = useIntro();
+  const ref = useRef<HTMLElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.25 });
+  const play = introDone && inView;
   const item = withMotionPreference(fadeUp, reduced);
   const time = useIstClock();
 
   return (
     <section
-      id="home"
-      className="relative flex min-h-[100svh] w-full items-center justify-center px-6 pb-20 pt-32 sm:px-8 md:px-12 lg:px-16 notch:pt-40"
+      ref={ref}
+      id="intro"
+      aria-labelledby="intro-title"
+      className="relative flex w-full scroll-mt-20 items-center justify-center px-6 py-24 sm:px-8 md:px-12 md:py-32 lg:px-16"
     >
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-14 lg:grid-cols-[1.08fr_1fr] lg:gap-12">
         <motion.div
           className="flex w-full min-w-0 flex-col items-start"
           initial="hidden"
-          animate={introDone ? "visible" : "hidden"}
+          animate={play ? "visible" : "hidden"}
           variants={staggerContainer(0.1)}
         >
           <motion.a
@@ -74,28 +80,28 @@ export function Hero() {
           </motion.a>
 
           <motion.p variants={item} className="mt-8 font-mono text-sm text-accent md:text-base">
-            <ScrambleText text={site.greeting} play={introDone} className="cursor-default" />
+            {"// whoami"}
           </motion.p>
 
-          <motion.h1
+          <motion.h2
+            id="intro-title"
             variants={item}
-            className="mt-2 text-[clamp(2.6rem,9vw,4.25rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-ink [text-wrap:balance] lg:text-[clamp(3rem,4.6vw,4.25rem)]"
+            className="mt-2 text-[clamp(2.2rem,7vw,3.6rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-ink [text-wrap:balance]"
           >
-            <SpotlightName name={site.name} />
-          </motion.h1>
+            <ScrambleText text="Full-stack engineer" play={play} className="cursor-default" /> in Kolkata.
+          </motion.h2>
 
           <motion.p
             variants={item}
             className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted md:text-xl"
           >
-            <ScrambleText text="Full-stack engineer" play={introDone} delay={500} className="cursor-default font-medium text-ink" />{" "}
-            in Kolkata. I design and build{" "}
-            <ScrambleText text="production-grade" play={introDone} delay={700} className="cursor-default text-ink/80" /> web
-            &amp; mobile apps with <TechWord color="#61dafb" play={introDone} delay={850}>React</TechWord>,{" "}
-            <TechWord color="#a78bfa" play={introDone} delay={950}>React Native</TechWord> and{" "}
-            <TechWord color="#6cc24a" play={introDone} delay={1050}>Node.js</TechWord> —{" "}
-            <ScrambleText text="end to end" play={introDone} delay={1150} className="cursor-default text-ink/80" />, from system
-            design to <ScrambleText text="deployment" play={introDone} delay={1250} className="cursor-default text-ink/80" />.
+            I design and build{" "}
+            <ScrambleText text="production-grade" play={play} delay={500} className="cursor-default text-ink/80" /> web
+            &amp; mobile apps with <TechWord color="#61dafb" play={play} delay={650}>React</TechWord>,{" "}
+            <TechWord color="#a78bfa" play={play} delay={750}>React Native</TechWord> and{" "}
+            <TechWord color="#6cc24a" play={play} delay={850}>Node.js</TechWord> —{" "}
+            <ScrambleText text="end to end" play={play} delay={950} className="cursor-default text-ink/80" />, from system
+            design to <ScrambleText text="deployment" play={play} delay={1050} className="cursor-default text-ink/80" />.
           </motion.p>
 
           <motion.div variants={item} className="mt-9 flex flex-wrap items-center gap-3">
@@ -156,7 +162,7 @@ export function Hero() {
 
         <motion.div
           initial="hidden"
-          animate={introDone ? "visible" : "hidden"}
+          animate={play ? "visible" : "hidden"}
           variants={withMotionPreference(fadeIn, reduced)}
           transition={{ delay: 0.35 }}
           className="relative w-full min-w-0"
@@ -167,25 +173,6 @@ export function Hero() {
         </motion.div>
       </div>
 
-      <motion.a
-        href="#about"
-        aria-label="Scroll to About"
-        onClick={(e) => {
-          if (jumpToSection("about")) e.preventDefault();
-        }}
-        initial={{ opacity: 0 }}
-        animate={introDone ? { opacity: 1 } : { opacity: 0 }}
-        transition={{ delay: 1.2, duration: 0.6 }}
-        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-muted transition-colors hover:text-accent lg:flex"
-      >
-        <span className="flex h-8 w-5 justify-center rounded-full border border-current pt-1.5">
-          <motion.span
-            className="h-1.5 w-1 rounded-full bg-current"
-            animate={reduced ? undefined : { y: [0, 10, 0], opacity: [1, 0.2, 1] }}
-            transition={reduced ? undefined : { duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-          />
-        </span>
-      </motion.a>
     </section>
   );
 }

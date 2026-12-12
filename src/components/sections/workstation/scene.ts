@@ -1,14 +1,16 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { CUSTOM_MODEL } from './model'
+import { buildFigure, disposeTree, LID_CLOSED, LID_OPEN } from './figure'
+import { createHoodCode } from './hoodCode'
 import { drawScreen, screenKey, SCREEN_H, SCREEN_W, type ScreenState } from './screen'
 import { LID_OPEN_END, SCREEN_ON, stepAt, stepRange } from './steps'
 
 /**
  * The scroll scene, in plain three.js (no React renderer: one canvas, one loop, nothing to
- * reconcile). React owns the layout and feeds this three inputs: scroll progress, pointer
- * position and whether the section is on screen. Everything that moves is eased toward its
- * target inside the render loop, so scroll input never shows up as a jump or a jitter.
+ * reconcile). React owns the layout and feeds this its inputs: scroll progress, pointer
+ * position, whether the section is on screen, and taps. Everything that moves eases or springs
+ * toward its target inside the render loop, so input never shows up as a jump or a jitter.
  */
 
 export interface SceneOptions {
@@ -18,18 +20,26 @@ export interface SceneOptions {
   onContextLost: () => void
 }
 
+export type ScenePart = 'laptop' | 'hood' | 'phones'
+export type Poke = ScenePart | 'laptop-double'
+
 export interface SceneHandle {
   setProgress(p: number): void
   /** -1..1 on both axes, 0 at the centre. */
   setPointer(x: number, y: number): void
   setRunning(running: boolean): void
-  /** shiftRight: nudge the figure right of centre, to clear the copy column on wide screens. */
+  /** shiftRight: nudge the figure right of centre once the story column shows, on wide screens. */
   resize(width: number, height: number, shiftRight: boolean): void
+  /** Which part of the figure is under a point given in canvas pixels, if any. */
+  pick(x: number, y: number): ScenePart | null
+  poke(what: Poke): void
+  setHacker(on: boolean): void
+  /** The code in the hood settles into a word for a moment. */
+  reveal(word: string): void
   dispose(): void
 }
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
-const UP = V(0, 1, 0)
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const smooth = (v: number) => {
   const t = clamp01(v)
@@ -40,285 +50,46 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const damp = (current: number, target: number, lambda: number, dt: number) =>
   lerp(current, target, 1 - Math.exp(-lambda * dt))
 
-const LID_CLOSED = Math.PI / 2
-const LID_OPEN = -0.2
+/** A damped spring, stepped at a fixed rate so it behaves the same at 30 or 120 fps. */
+interface Spring {
+  x: number
+  v: number
+}
+function stepSpring(s: Spring, target: number, stiffness: number, damping: number, dt: number) {
+  let left = dt
+  while (left > 0) {
+    const h = Math.min(left, 1 / 120)
+    s.v += ((target - s.x) * stiffness - s.v * damping) * h
+    s.x += s.v * h
+    left -= h
+  }
+}
+
 const LIVE_IMAGE = '/assets/projects/visor/home.webp'
+const STEP_TINT = [0xff6a6a, 0x7fa8ff, 0x8affb0, 0xffffff].map((c) => new THREE.Color(c))
+const GLOW_BASE = new THREE.Color(0xc4d6ff)
+const FORTUNES = [
+  'it works on my machine. ship it.',
+  'git commit -m "final final v2"',
+  '99 bugs in the code. fixed one. 117.',
+  'npm install sleep: not found',
+  'coffee.status === 200',
+  'you found an easter egg. there are more.',
+]
 
-function canvasTexture(width: number, height: number, paint: (ctx: CanvasRenderingContext2D) => void) {
+function particleTexture() {
   const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
+  canvas.width = canvas.height = 64
   const ctx = canvas.getContext('2d')
-  if (ctx) paint(ctx)
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  return texture
-}
-
-/** Fine knit noise for the hoodie fabric, tiled. */
-function fabricNoise() {
-  const tex = canvasTexture(128, 128, (ctx) => {
-    const img = ctx.createImageData(128, 128)
-    for (let i = 0; i < img.data.length; i += 4) {
-      // Rows of slightly brighter stitches plus random fibre noise.
-      const row = Math.floor(i / 4 / 128)
-      const v = 128 + (row % 3 === 0 ? 30 : 0) + (Math.random() - 0.5) * 70
-      img.data[i] = img.data[i + 1] = img.data[i + 2] = v
-      img.data[i + 3] = 255
-    }
-    ctx.putImageData(img, 0, 0)
-  })
-  tex.colorSpace = THREE.NoColorSpace
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
-  tex.repeat.set(6, 6)
-  return tex
-}
-
-function keyboardTexture() {
-  return canvasTexture(512, 352, (ctx) => {
-    ctx.fillStyle = '#2e2f34'
-    ctx.fillRect(0, 0, 512, 352)
-    // Keyboard well
-    ctx.fillStyle = '#141417'
-    ctx.fillRect(40, 14, 432, 180)
-    const rows = [14, 14, 13, 12, 10]
-    rows.forEach((count, r) => {
-      const gap = 4
-      const kw = (424 - gap * (count - 1)) / count
-      for (let k = 0; k < count; k++) {
-        const wide = r === 4 && k === 4
-        const x = 44 + k * (kw + gap)
-        ctx.fillStyle = '#0a0a0c'
-        ctx.fillRect(x, 18 + r * 35, wide ? kw * 3 + gap * 2 : kw, 30)
-        if (wide) k += 2
-      }
-    })
-    // Speaker grilles
-    ctx.fillStyle = '#1d1e22'
-    for (let y = 18; y < 190; y += 7) {
-      for (let x = 10; x < 34; x += 7) ctx.fillRect(x, y, 2, 2)
-      for (let x = 480; x < 504; x += 7) ctx.fillRect(x, y, 2, 2)
-    }
-    // Trackpad
-    ctx.fillStyle = '#34353b'
-    ctx.strokeStyle = '#25262a'
-    ctx.lineWidth = 2
-    ctx.beginPath()
-    ctx.roundRect(150, 212, 212, 128, 10)
-    ctx.fill()
-    ctx.stroke()
-  })
-}
-
-function emblemTexture() {
-  return canvasTexture(256, 256, (ctx) => {
-    ctx.clearRect(0, 0, 256, 256)
-    ctx.font = '800 92px "JetBrains Mono", ui-monospace, Menlo, monospace'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.shadowColor = '#ff2020'
-    ctx.shadowBlur = 24
-    ctx.fillStyle = '#ff3b3b'
-    ctx.fillText('</>', 128, 132)
-  })
-}
-
-/** A capsule from a to b. */
-function limb(a: THREE.Vector3, b: THREE.Vector3, radius: number, material: THREE.Material) {
-  const dir = b.clone().sub(a)
-  const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(radius, Math.max(0.001, dir.length()), 8, 20), material)
-  mesh.position.copy(a).add(b).multiplyScalar(0.5)
-  mesh.quaternion.setFromUnitVectors(UP, dir.normalize())
-  return mesh
-}
-
-/** A cylinder from a to b (strings, cuffs). */
-function rod(a: THREE.Vector3, b: THREE.Vector3, rTop: number, rBottom: number, material: THREE.Material, radial = 16) {
-  const dir = b.clone().sub(a)
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBottom, dir.length(), radial), material)
-  mesh.position.copy(a).add(b).multiplyScalar(0.5)
-  mesh.quaternion.setFromUnitVectors(UP, dir.normalize())
-  return mesh
-}
-
-interface Rig {
-  root: THREE.Group
-  torso: THREE.Group
-  head: THREE.Group
-  lid: THREE.Group
-  accent: THREE.MeshStandardMaterial
-  screenMaterial: THREE.MeshBasicMaterial
-}
-
-function buildFigure(screenTexture: THREE.Texture, lite: boolean): Rig {
-  const seg = lite ? 0.65 : 1
-  const fabricBump = fabricNoise()
-  const fabric = new THREE.MeshStandardMaterial({ color: 0x1a1a1f, roughness: 0.95, bumpMap: fabricBump, bumpScale: 0.6 })
-  const rib = new THREE.MeshStandardMaterial({ color: 0x121215, roughness: 1 })
-  const string = new THREE.MeshStandardMaterial({ color: 0xd11f1f, roughness: 0.55 })
-  const aglet = new THREE.MeshStandardMaterial({ color: 0xc9c9d1, metalness: 1, roughness: 0.25 })
-  const glove = new THREE.MeshStandardMaterial({ color: 0x0d0d10, roughness: 0.6 })
-  const shadowVoid = new THREE.MeshBasicMaterial({ color: 0x000000 })
-  const phone = new THREE.MeshStandardMaterial({ color: 0x1d1d22, roughness: 0.42, metalness: 0.35 })
-  const cushion = new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 0.92 })
-  const accent = new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xff1a1a, emissiveIntensity: 1, roughness: 0.4 })
-  const aluminium = new THREE.MeshStandardMaterial({ color: 0x3a3b40, metalness: 0.9, roughness: 0.33 })
-  const deck = new THREE.MeshStandardMaterial({ map: keyboardTexture(), metalness: 0.55, roughness: 0.5 })
-  const bezel = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.25, metalness: 0.2 })
-  const screenMaterial = new THREE.MeshBasicMaterial({ map: screenTexture, toneMapped: false })
-  const emblem = new THREE.MeshBasicMaterial({ map: emblemTexture(), transparent: true, toneMapped: false })
-
-  const root = new THREE.Group()
-  const torso = new THREE.Group()
-  root.add(torso)
-
-  // ── Hoodie body ────────────────────────────────────────────────────────────────────────
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.34, 10, Math.round(32 * seg)), fabric)
-  body.scale.set(1.34, 1, 0.8)
-  body.position.set(0, 1.08, 0)
-  torso.add(body)
-  for (const s of [-1, 1]) {
-    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.11, Math.round(24 * seg), 16), fabric)
-    shoulder.scale.set(1.05, 0.86, 0.95)
-    shoulder.position.set(s * 0.255, 1.32, -0.005)
-    torso.add(shoulder)
+  if (ctx) {
+    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32)
+    g.addColorStop(0, 'rgba(255,255,255,1)')
+    g.addColorStop(0.3, 'rgba(255,255,255,0.5)')
+    g.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, 64, 64)
   }
-  // The hood's fabric gathered at the back of the neck.
-  const gather = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 16), fabric)
-  gather.scale.set(1.25, 0.62, 0.85)
-  gather.position.set(0, 1.42, -0.07)
-  torso.add(gather)
-  // Neck cowl: where the hood meets the chest.
-  const cowl = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.045, 12, Math.round(32 * seg)), fabric)
-  cowl.rotation.x = Math.PI / 2 - 0.25
-  cowl.position.set(0, 1.405, 0.035)
-  cowl.scale.set(1.15, 1, 1)
-  torso.add(cowl)
-
-  // Drawstrings with metal aglets: the one red detail on the body.
-  for (const s of [-1, 1]) {
-    const top = V(s * 0.045, 1.405, 0.155)
-    const end = V(s * 0.058, 1.235, 0.185)
-    torso.add(rod(top, end, 0.0045, 0.0045, string, 8))
-    torso.add(rod(end, V(s * 0.06, 1.215, 0.188), 0.006, 0.006, aglet, 10))
-  }
-
-  // ── Arms, holding the laptop out in front ─────────────────────────────────────────────
-  for (const s of [-1, 1]) {
-    const shoulder = V(s * 0.27, 1.3, 0)
-    const elbow = V(s * 0.315, 1.06, 0.06)
-    const wrist = V(s * 0.205, 1.0, 0.27)
-    torso.add(limb(shoulder, elbow, 0.07, fabric))
-    torso.add(limb(elbow, wrist, 0.062, fabric))
-    const cuffDir = wrist.clone().sub(elbow).normalize()
-    torso.add(rod(wrist.clone().addScaledVector(cuffDir, -0.045), wrist.clone().addScaledVector(cuffDir, 0.005), 0.055, 0.058, rib, 20))
-    // Gloved hand under the laptop's edge, thumb resting on top.
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.046, 18, 14), glove)
-    hand.scale.set(0.85, 0.62, 1.35)
-    hand.position.set(s * 0.178, 1.005, 0.31)
-    torso.add(hand)
-    torso.add(limb(V(s * 0.176, 1.04, 0.29), V(s * 0.158, 1.046, 0.33), 0.014, glove))
-  }
-  // Gym patch on the left sleeve.
-  const patch = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.05, 0.05), string)
-  patch.position.set(0.345, 1.22, 0.025)
-  patch.rotation.z = 0.2
-  torso.add(patch)
-
-  // ── Head: hood up, no face, headphones over the hood ──────────────────────────────────
-  const head = new THREE.Group()
-  head.position.set(0, 1.565, 0.01)
-  torso.add(head)
-  const OPEN = 0.72
-  const hood = new THREE.Mesh(
-    new THREE.SphereGeometry(0.178, Math.round(44 * seg), 30, Math.PI / 2 + OPEN, Math.PI * 2 - OPEN * 2, 0, Math.PI * 0.8),
-    new THREE.MeshStandardMaterial({ color: 0x1a1a1f, roughness: 0.95, bumpMap: fabricBump, bumpScale: 0.6, side: THREE.DoubleSide }),
-  )
-  hood.scale.set(1, 1.13, 1.1)
-  hood.rotation.x = -0.16
-  head.add(hood)
-  // Inside the hood there is only shadow.
-  const darkness = new THREE.Mesh(new THREE.SphereGeometry(0.152, 24, 18), shadowVoid)
-  darkness.scale.set(1, 1.08, 1)
-  darkness.position.set(0, -0.012, -0.004)
-  head.add(darkness)
-
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.212, 0.014, 12, 56, Math.PI), phone)
-  band.position.set(0, 0.0, -0.005)
-  band.scale.set(1, 1.08, 1)
-  head.add(band)
-  for (const s of [-1, 1]) {
-    const cup = new THREE.Group()
-    cup.position.set(s * 0.205, -0.03, -0.005)
-    cup.rotation.z = Math.PI / 2
-    head.add(cup)
-    cup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.062, 0.05, 32), phone))
-    const pad = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.016, 10, 28), cushion)
-    pad.rotation.x = Math.PI / 2
-    pad.position.y = s * -0.028
-    cup.add(pad)
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.0045, 8, 40), accent)
-    ring.rotation.x = Math.PI / 2
-    ring.position.y = s * 0.027
-    cup.add(ring)
-    const yoke = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.06, 0.02), phone)
-    yoke.position.set(s * 0.008, 0.05, 0)
-    cup.add(yoke)
-  }
-
-  // ── The MacBook ───────────────────────────────────────────────────────────────────────
-  // Origin on the hinge line. The base reaches toward the camera; the lid stands at the hinge
-  // with its screen facing out, so the figure is showing you the work.
-  const laptop = new THREE.Group()
-  laptop.position.set(0, 1.03, 0.2)
-  laptop.rotation.x = 0.1
-  torso.add(laptop)
-  const W = 0.34
-  const D = 0.235
-  const H = 0.225
-  const base = new THREE.Mesh(new THREE.BoxGeometry(W, 0.012, D), aluminium)
-  base.position.set(0, -0.006, D / 2)
-  laptop.add(base)
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.008, D - 0.008), deck)
-  top.rotation.x = -Math.PI / 2
-  top.position.set(0, 0.0004, D / 2)
-  laptop.add(top)
-
-  const lid = new THREE.Group()
-  lid.position.set(0, 0.004, -0.002)
-  lid.rotation.x = LID_CLOSED
-  laptop.add(lid)
-  const shell = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.007), aluminium)
-  shell.position.set(0, H / 2, -0.0035)
-  lid.add(shell)
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.006, H - 0.006), bezel)
-  glass.position.set(0, H / 2, 0.0003)
-  lid.add(glass)
-  const sw = W - 0.03
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(sw, sw / (SCREEN_W / SCREEN_H)), screenMaterial)
-  screen.position.set(0, H / 2 - 0.002, 0.0006)
-  lid.add(screen)
-  const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.06), emblem)
-  mark.rotation.y = Math.PI
-  mark.position.set(0, H / 2 + 0.005, -0.0075)
-  lid.add(mark)
-
-  return { root, torso, head, lid, accent, screenMaterial }
-}
-
-function disposeTree(object: THREE.Object3D) {
-  object.traverse((child) => {
-    const mesh = child as THREE.Mesh
-    if (!mesh.isMesh) return
-    mesh.geometry.dispose()
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-    for (const material of materials) {
-      for (const value of Object.values(material)) {
-        if (value instanceof THREE.Texture) value.dispose()
-      }
-      material.dispose()
-    }
-  })
+  return new THREE.CanvasTexture(canvas)
 }
 
 export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): SceneHandle {
@@ -328,52 +99,82 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   renderer.setPixelRatio(maxRatio)
   renderer.setClearColor(0x000000, 0)
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.05
+  renderer.toneMappingExposure = 1.08
 
   const scene = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer)
   const room = new RoomEnvironment()
   const envMap = pmrem.fromScene(room, 0.04).texture
   scene.environment = envMap
-  scene.environmentIntensity = 0.3
-  room.traverse((c) => {
-    const m = c as THREE.Mesh
-    if (m.isMesh) {
-      m.geometry.dispose()
-      ;(m.material as THREE.Material).dispose()
-    }
-  })
+  scene.environmentIntensity = 0.34
+  disposeTree(room)
 
   const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 30)
 
-  // Lighting: a cool key, a hard red rim from behind (the silhouette), a cold back fill, and the
-  // screen's own glow on the hands.
+  // Lighting: a cool key, a hard red rim from behind (the silhouette), a cold back fill, the
+  // screen's glow on the hands, and a faint red light from the code inside the hood.
   scene.add(new THREE.HemisphereLight(0x8a93a8, 0x08080a, 0.45))
-  const key = new THREE.DirectionalLight(0xffffff, 1.1)
+  const key = new THREE.DirectionalLight(0xffffff, 1.15)
   key.position.set(-2, 3, 3)
   scene.add(key)
-  const rim = new THREE.DirectionalLight(0xff2a1f, 4.2)
+  const rim = new THREE.DirectionalLight(0xff2a1f, 4.4)
   rim.position.set(1.8, 2.4, -2.6)
   scene.add(rim)
-  const backFill = new THREE.DirectionalLight(0x6f7fff, 1.4)
+  const backFill = new THREE.DirectionalLight(0x6f7fff, 1.5)
   backFill.position.set(-2.2, 1.6, -2.2)
   scene.add(backFill)
+  // A top light that catches the lid and its logo in the opening shot.
+  const top = new THREE.SpotLight(0xffffff, 0, 3, 0.5, 0.6, 1.5)
+  top.position.set(0.4, 2.4, 0.9)
+  top.target.position.set(0, 1.03, 0.3)
+  scene.add(top, top.target)
   const glow = new THREE.PointLight(0xc4d6ff, 0, 1.1, 2)
   glow.position.set(0, 1.12, 0.34)
   scene.add(glow)
+  const hoodLight = new THREE.PointLight(0xff2020, 0.3, 0.45, 2)
+  hoodLight.position.set(0, 1.56, 0.16)
+  scene.add(hoodLight)
 
-  // Screen texture: drawn at 1024×640 logical size, scaled down on lite devices.
-  const scale = lite ? 0.75 : 1
+  // Screen texture: drawn at 1024×640 logical size, sharper on capable devices.
+  const scale = lite ? 0.85 : 1.5
   const screenCanvas = document.createElement('canvas')
   screenCanvas.width = Math.round(SCREEN_W * scale)
   screenCanvas.height = Math.round(SCREEN_H * scale)
   const screenCtx = screenCanvas.getContext('2d')
   const screenTexture = new THREE.CanvasTexture(screenCanvas)
   screenTexture.colorSpace = THREE.SRGBColorSpace
-  screenTexture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
+  screenTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
 
-  const rig = buildFigure(screenTexture, lite)
+  const hood = createHoodCode(lite ? 192 : 256, reduced ? 1 : 18)
+  const codeTexture = new THREE.CanvasTexture(hood.canvas)
+  codeTexture.colorSpace = THREE.SRGBColorSpace
+
+  const rig = buildFigure(screenTexture, codeTexture, lite)
   scene.add(rig.root)
+
+  // Dust in the light: slow points drifting up through the rim light.
+  const dustCount = reduced ? 0 : lite ? 120 : 260
+  const dustGeo = new THREE.BufferGeometry()
+  const dustPos = new Float32Array(dustCount * 3)
+  const dustSpeed = new Float32Array(dustCount)
+  for (let i = 0; i < dustCount; i++) {
+    dustPos[i * 3] = (Math.random() - 0.5) * 2.2
+    dustPos[i * 3 + 1] = 0.5 + Math.random() * 1.6
+    dustPos[i * 3 + 2] = (Math.random() - 0.5) * 1.6 - 0.2
+    dustSpeed[i] = 0.02 + Math.random() * 0.05
+  }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3))
+  const dustMat = new THREE.PointsMaterial({
+    size: 0.012,
+    map: particleTexture(),
+    color: 0xff6a5a,
+    transparent: true,
+    opacity: 0.55,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  })
+  const dust = new THREE.Points(dustGeo, dustMat)
+  if (dustCount) scene.add(dust)
 
   let liveImage: HTMLImageElement | null = null
   function loadLiveImage() {
@@ -418,16 +219,37 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   }
 
   // ── State ────────────────────────────────────────────────────────────────────────────
-  let target = reduced ? 1 : 0
-  let progress = target
+  let target = 0
+  let progress = 0
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 }
   let width = 1
   let height = 1
+  let shift = false
+  let shiftK = -1
   let running = false
   let disposed = false
   let lastKey = ''
   let last = performance.now()
   let clock = 0
+  // Intro: a one-time slow dolly in when the scene first appears.
+  let intro = reduced ? 1 : 0
+  // Springs: the lid and the head overshoot a touch and settle, like real things with weight.
+  const lid: Spring = { x: LID_CLOSED, v: 0 }
+  const headX: Spring = { x: 0.24, v: 0 }
+  const headY: Spring = { x: 0, v: 0 }
+  const strings: Spring[] = [
+    { x: 0, v: 0 },
+    { x: 0, v: 0 },
+  ]
+  let prevTorsoY = 0
+  // Easter eggs
+  let lidEggUntil = -1
+  let lidEggAngle = 0
+  let bassUntil = -1
+  let eggUntil = -1
+  let egg: string | null = null
+  let fortune = 0
+  let hacker = false
   // Adaptive resolution: if frames run long, step the pixel ratio down (never back up, so it
   // can't oscillate between two sizes).
   let ratio = maxRatio
@@ -438,52 +260,122 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   function placeCamera(p: number) {
     const aspect = width / height
     const portrait = aspect < 0.85
-    const fitH = portrait ? 1.3 : 1.02
+    const fitH = portrait ? 1.34 : 1.02
     const fitW = 0.95
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
     const base = Math.max(fitH / 2 / tanHalf, fitW / 2 / (tanHalf * aspect))
-    const intro = smooth(p / (LID_OPEN_END + 0.08))
+    const open = smooth(p / (LID_OPEN_END + 0.08))
     const outro = smooth((p - 0.7) / 0.3)
-    const yaw = lerp(-0.42, 0, intro) + 0.22 * outro + pointer.x * 0.06
-    const pitch = lerp(0.52, 0.07, intro) + pointer.y * 0.03
-    const dist = base * lerp(1.14, 1, intro) * lerp(1, 0.95, smooth((p - SCREEN_ON) / (1 - SCREEN_ON)))
-    lookAt.set(0, portrait ? 1.08 : 1.27, 0.08)
+    const introK = smooth(intro)
+    const yaw = lerp(-0.42, 0, open) + 0.22 * outro + pointer.x * 0.06 + (1 - introK) * -0.25
+    const pitch = lerp(0.34, 0.07, open) + pointer.y * 0.03 + (1 - introK) * 0.12
+    const dist =
+      base * lerp(1.12, 1, open) * lerp(1, 0.95, smooth((p - SCREEN_ON) / (1 - SCREEN_ON))) * lerp(1.4, 1, introK)
+    lookAt.set(0, portrait ? 1.1 : 1.27, 0.08)
     camera.position.set(
       lookAt.x + Math.sin(yaw) * Math.cos(pitch) * dist,
       lookAt.y + Math.sin(pitch) * dist,
       lookAt.z + Math.cos(yaw) * Math.cos(pitch) * dist,
     )
     camera.lookAt(lookAt)
+    // Slide the figure right of centre as the story column comes in on wide screens.
+    const want = shift ? smooth((p - 0.06) / 0.12) : 0
+    if (shiftK < 0 || Math.abs(want - shiftK) > 0.0005) {
+      shiftK = shiftK < 0 || reduced ? want : lerp(shiftK, want, 0.2)
+      if (shiftK > 0.001) camera.setViewOffset(width, height, -width * 0.13 * shiftK, 0, width, height)
+      else camera.clearViewOffset()
+      camera.updateProjectionMatrix()
+    }
   }
 
-  function pose(p: number, time: number) {
-    const lidK = smooth((p - 0.03) / (LID_OPEN_END - 0.03))
-    rig.lid.rotation.x = lerp(LID_CLOSED, LID_OPEN, lidK)
-    const power = smooth((p - LID_OPEN_END + 0.03) / (SCREEN_ON - LID_OPEN_END + 0.03))
-    glow.intensity = power * 0.9
-    rig.screenMaterial.color.setScalar(0.2 + power * 0.8)
+  function pose(p: number, time: number, dt: number) {
+    const scrollLid = lerp(LID_CLOSED, LID_OPEN, smooth((p - 0.03) / (LID_OPEN_END - 0.03)))
+    const lidTarget = time < lidEggUntil ? lidEggAngle : scrollLid
+    if (reduced) lid.x = lidTarget
+    else stepSpring(lid, lidTarget, 70, 11, dt)
+    rig.lid.rotation.x = lid.x
+    const openness = clamp01((LID_CLOSED - lid.x) / (LID_CLOSED - LID_OPEN))
 
-    // Music: a slow nod in time with the headphones once the screen is on.
-    const beat = reduced ? 0 : Math.sin(time * Math.PI * 2 * 0.85) * power
+    const power = smooth((p - LID_OPEN_END + 0.03) / (SCREEN_ON - LID_OPEN_END + 0.03)) * smooth(openness * 1.4)
+    const boot = reduced ? 1 : clamp01((p - (LID_OPEN_END - 0.01)) / (SCREEN_ON + 0.03 - LID_OPEN_END))
+    glow.intensity = power
+    rig.screenMaterial.color.setScalar(0.15 + power * 0.85)
+    const step = stepAt(p)
+    const tint = STEP_TINT[step]
+    rig.halo.color.copy(tint).multiplyScalar(power * 0.55)
+    glow.color.copy(tint).lerp(GLOW_BASE, 0.6)
+    rig.keyGlow.color.setScalar(power * 0.32)
+
+    // The Apple logo catches a sweep of light while the lid is shut (the opening shot).
+    const closed = 1 - smooth(openness * 3)
+    const sweep = reduced ? 0.4 : Math.pow(Math.max(0, Math.sin(time * 0.9)), 12)
+    rig.logo.emissiveIntensity = 0.04 + closed * (0.1 + sweep * 0.9)
+    top.intensity = 6 * closed + 1.2
+
+    // Music: a slow nod, lighter before the screen is on; a hard headbang after a tap.
+    const bass = time < bassUntil ? Math.min(1, (bassUntil - time) / 0.4) : 0
+    const tempo = bass > 0 ? 2.2 : 0.85
+    const beatAmp = reduced ? 0 : 0.35 + power * 0.65 + bass * 3
+    const beat = Math.sin(time * Math.PI * 2 * tempo) * beatAmp
     const breathe = reduced ? 0 : Math.sin(time * 1.6)
-    rig.torso.position.y = breathe * 0.004
+    rig.torso.position.y = breathe * 0.004 + (bass > 0 ? Math.abs(beat) * -0.004 : 0)
     rig.torso.rotation.z = reduced ? 0 : Math.sin(time * 0.55) * 0.012
-    rig.head.rotation.x = lerp(0.2, 0.02, lidK) + beat * 0.035 - pointer.y * 0.12
-    rig.head.rotation.y = pointer.x * 0.3
-    rig.head.rotation.z = beat * 0.012
-    rig.accent.emissiveIntensity = 0.5 + power * (0.8 + (reduced ? 0 : 0.5 * Math.max(0, Math.sin(time * Math.PI * 2 * 1.7))))
+    // The head follows the pointer, but only a little: a glance, not a swivel.
+    // Reduced motion keeps the head still; otherwise a tiny idle drift keeps it alive between moves.
+    const look = reduced ? 0 : 1
+    const idleX = reduced ? 0 : Math.sin(time * 0.37) * 0.012
+    const idleY = reduced ? 0 : Math.sin(time * 0.23 + 1.3) * 0.02
+    const hx = lerp(0.24, 0.02, openness) + beat * 0.035 + pointer.y * 0.09 * look + idleX
+    const hy = pointer.x * 0.22 * look + idleY
+    if (reduced) {
+      headX.x = hx
+      headY.x = hy
+    } else {
+      stepSpring(headX, hx, 55, 11, dt)
+      stepSpring(headY, hy, 40, 10.5, dt)
+    }
+    rig.head.rotation.x = headX.x
+    rig.head.rotation.y = headY.x
+    // A slight tilt into the turn, as a real head does.
+    rig.head.rotation.z = beat * 0.012 - headY.x * 0.12
+    // The shoulders follow a fraction of the turn, so it reads as a person turning, not a puppet's head.
+    rig.torso.rotation.y = headY.x * 0.08
+    rig.accent.emissiveIntensity =
+      0.5 + power * (0.8 + (reduced ? 0 : 0.6 * Math.max(0, Math.sin(time * Math.PI * 2 * tempo * 2)))) + bass * 2
+    rig.led.color.setRGB(1, 0.16, 0.16).multiplyScalar(reduced ? 1 : 0.5 + 0.5 * Math.sin(time * 3))
+
+    // Drawstrings swing from the body's movement and settle.
+    const vy = dt > 0 ? (rig.torso.position.y - prevTorsoY) / dt : 0
+    prevTorsoY = rig.torso.position.y
+    rig.strings.forEach((pivot, i) => {
+      const s = strings[i]
+      if (!reduced) {
+        s.v += -vy * 6 + (i ? 1 : -1) * headY.v * 0.05
+        stepSpring(s, Math.sin(time * 0.7 + i) * 0.04, 30, 2.4, dt)
+      }
+      pivot.rotation.x = s.x
+      pivot.rotation.z = s.x * 0.4 * (i ? 1 : -1)
+    })
+
+    // The code in the hood: brighter when the screen is on.
+    if (hood.update(time, 0.75 + power * 0.25)) codeTexture.needsUpdate = true
+    hoodLight.intensity = hacker ? 0.18 : 0.22 + power * 0.12
+    hoodLight.color.setHex(hacker ? 0x30ff70 : 0xff2020)
 
     if (mixer && clipDuration > 0) mixer.setTime(p * clipDuration * 0.999)
 
     // Screen
-    const step = stepAt(p)
+    if (time > eggUntil) egg = null
     const [a, b] = stepRange(step)
     const state: ScreenState = {
       step,
-      t: p <= SCREEN_ON ? 0 : clamp01((p - a) / (b - a)),
+      t: hacker ? time : p <= SCREEN_ON ? 0 : clamp01((p - a) / (b - a)),
       power,
       caret: Math.floor(time * 2) % 2 === 0,
       live: liveImage,
+      boot,
+      egg,
+      hacker,
     }
     if (step >= 2) loadLiveImage()
     const k = screenKey(state)
@@ -493,10 +385,22 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
       drawScreen(screenCtx, state)
       screenTexture.needsUpdate = true
     }
+
+    if (dustCount) {
+      const pos = dustGeo.attributes.position as THREE.BufferAttribute
+      for (let i = 0; i < dustCount; i++) {
+        let y = dustPos[i * 3 + 1] + dustSpeed[i] * dt
+        if (y > 2.2) y = 0.5
+        dustPos[i * 3 + 1] = y
+        dustPos[i * 3] += Math.sin(time * 0.4 + i) * 0.0006
+      }
+      pos.needsUpdate = true
+      dustMat.color.setHex(hacker ? 0x40ff80 : 0xff6a5a)
+    }
   }
 
   function frame(now: number) {
-    const dt = Math.min(1 / 30, (now - last) / 1000)
+    const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000))
     last = now
     clock += dt
     if (reduced) {
@@ -507,8 +411,9 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
       progress = damp(progress, target, 6, dt)
       pointer.x = damp(pointer.x, pointer.tx, 4, dt)
       pointer.y = damp(pointer.y, pointer.ty, 4, dt)
+      intro = Math.min(1, intro + dt / 2.2)
     }
-    pose(progress, clock)
+    pose(progress, clock, dt)
     placeCamera(progress)
     renderer.render(scene, camera)
 
@@ -545,8 +450,12 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   // Canvas text needs the web fonts; repaint the screen once they are in.
   document.fonts?.ready.then(() => {
     lastKey = ''
+    hood.burst()
     requestRender()
   })
+
+  const raycaster = new THREE.Raycaster()
+  const ndc = new THREE.Vector2()
 
   return {
     setProgress(p) {
@@ -554,8 +463,9 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
       if (reduced || !running) requestRender()
     },
     setPointer(x, y) {
-      pointer.tx = x
-      pointer.ty = y
+      pointer.tx = THREE.MathUtils.clamp(x, -1, 1)
+      pointer.ty = THREE.MathUtils.clamp(y, -1, 1)
+      if (reduced) requestRender()
     },
     setRunning(next) {
       // Reduced motion has nothing to animate: it renders on demand only.
@@ -574,11 +484,62 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
       if (w < 1 || h < 1) return
       width = w
       height = h
+      shift = shiftRight
+      shiftK = -1 // recompute the view offset on the next frame
       renderer.setSize(w, h, false)
       camera.aspect = w / h
-      if (shiftRight) camera.setViewOffset(w, h, -w * 0.12, 0, w, h)
-      else camera.clearViewOffset()
       camera.updateProjectionMatrix()
+      requestRender()
+    },
+    pick(x, y) {
+      if (width < 2 || height < 2 || !rig.root.visible) return null
+      ndc.set((x / width) * 2 - 1, -(y / height) * 2 + 1)
+      raycaster.setFromCamera(ndc, camera)
+      const order: [ScenePart, THREE.Object3D][] = [
+        ['phones', rig.parts.phones],
+        ['hood', rig.parts.hood],
+        ['laptop', rig.parts.laptop],
+      ]
+      let best: { part: ScenePart; d: number } | null = null
+      for (const [part, obj] of order) {
+        const hit = raycaster.intersectObject(obj, true)[0]
+        if (hit && (!best || hit.distance < best.d)) best = { part, d: hit.distance }
+      }
+      return best?.part ?? null
+    },
+    poke(what) {
+      const t = clock
+      const isOpen = rig.lid.rotation.x < LID_CLOSED - 0.6
+      if (what === 'laptop') {
+        if (!isOpen) {
+          // Peek: lift the lid a little and let it fall shut again.
+          lidEggAngle = LID_CLOSED - 0.9
+          lidEggUntil = t + 0.9
+        } else {
+          egg = FORTUNES[fortune++ % FORTUNES.length]
+          eggUntil = t + 3.6
+          lastKey = ''
+        }
+      } else if (what === 'laptop-double') {
+        if (isOpen) {
+          lidEggAngle = LID_CLOSED - 0.05
+          lidEggUntil = t + 0.65
+        }
+      } else if (what === 'hood') {
+        hood.burst()
+      } else if (what === 'phones') {
+        bassUntil = t + 1.8
+      }
+      requestRender()
+    },
+    setHacker(on) {
+      hacker = on
+      hood.setMode(on ? 'hacker' : 'normal')
+      lastKey = ''
+      requestRender()
+    },
+    reveal(word) {
+      hood.reveal(word)
       requestRender()
     },
     dispose() {
@@ -588,7 +549,11 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
       canvas.removeEventListener('webglcontextlost', onContextLost)
       disposeTree(rig.root)
       if (custom) disposeTree(custom)
+      dustGeo.dispose()
+      dustMat.map?.dispose()
+      dustMat.dispose()
       screenTexture.dispose()
+      codeTexture.dispose()
       envMap.dispose()
       pmrem.dispose()
       renderer.dispose()

@@ -44,7 +44,7 @@ export function GradientSweepCard({ children, className = '', tilt = true }: Gra
       whileHover={reduced ? undefined : { y: -6, scale: 1.01 }}
       whileTap={reduced ? undefined : { scale: 0.995 }}
       transition={iosSpring}
-      className={`group relative overflow-hidden bg-surface-raised shadow-card ${className}`}
+      className={`glass-card group relative overflow-hidden ${className}`}
     >
       <span
         aria-hidden
