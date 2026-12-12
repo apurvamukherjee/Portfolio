@@ -123,6 +123,46 @@ function fabricNoise() {
   return tex
 }
 
+/**
+ * Jersey knit as a normal map: rows of small V-shaped loops with fibre noise, so the cotton
+ * catches light as cloth rather than a smooth shell. Tiled finely over the garment.
+ */
+function knitNormal() {
+  const N = 256
+  const h = new Float32Array(N * N)
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      // Each loop is 8 px wide and 6 px tall; its two legs lean in, forming a V.
+      const cx = (x % 8) - 3.5
+      const cy = (y % 6) / 6
+      const leg = Math.abs(Math.abs(cx) - (1 - cy) * 2.2 - 0.6)
+      const loop = Math.max(0, 1 - leg / 1.6)
+      h[y * N + x] = loop * 0.8 + (Math.random() - 0.5) * 0.35
+    }
+  }
+  const tex = canvasTexture(N, N, (ctx) => {
+    const img = ctx.createImageData(N, N)
+    const at = (x: number, y: number) => h[((y + N) % N) * N + ((x + N) % N)]
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const dx = (at(x + 1, y) - at(x - 1, y)) * 1.4
+        const dy = (at(x, y + 1) - at(x, y - 1)) * 1.4
+        const len = Math.hypot(dx, dy, 1)
+        const i = (y * N + x) * 4
+        img.data[i] = Math.round((-dx / len) * 127 + 128)
+        img.data[i + 1] = Math.round((dy / len) * 127 + 128)
+        img.data[i + 2] = Math.round((1 / len) * 127 + 128)
+        img.data[i + 3] = 255
+      }
+    }
+    ctx.putImageData(img, 0, 0)
+  })
+  tex.colorSpace = THREE.NoColorSpace
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  tex.anisotropy = 4
+  return tex
+}
+
 /** Brushed-metal streaks, for the headband and the ear-cup caps. */
 function brushedNoise() {
   const tex = canvasTexture(256, 32, (ctx) => {
@@ -285,7 +325,7 @@ function wordmarkTexture(text: string, width = 512, height = 96) {
     ctx.clearRect(0, 0, width, height)
     ctx.font = `800 ${Math.round(height * 0.56)}px "Helvetica Neue", Arial, Poppins, sans-serif`
     ctx.textBaseline = 'middle'
-    ctx.fillStyle = '#ecebe6'
+    ctx.fillStyle = '#dedcd5'
     // Track the letters out by hand: canvas letterSpacing isn't everywhere yet.
     const gap = height * 0.16
     const widths = [...text].map((c) => ctx.measureText(c).width)
@@ -294,6 +334,13 @@ function wordmarkTexture(text: string, width = 512, height = 96) {
       ctx.fillText(c, x, height / 2 + height * 0.03)
       x += widths[i] + gap
     })
+    // Screen-print texture: the ink is broken by the knit underneath in tiny specks.
+    ctx.globalCompositeOperation = 'destination-out'
+    for (let i = 0; i < width * height * 0.05; i++) {
+      ctx.fillStyle = `rgba(0,0,0,${0.25 + Math.random() * 0.6})`
+      ctx.fillRect(Math.random() * width, Math.random() * height, 1 + Math.random() * 1.5, 1)
+    }
+    ctx.globalCompositeOperation = 'source-over'
   })
   tex.anisotropy = 4
   return tex
@@ -359,6 +406,48 @@ function stitches(
 }
 
 /**
+ * The rolled hood edge: a flattened band swept along the opening, folded over the edge so it
+ * reads as a strip of rib knit rather than a round tube. The rib ridges run across it.
+ */
+function hemBand(curve: THREE.Curve<THREE.Vector3>, count: number, normalAt: (p: THREE.Vector3) => THREE.Vector3) {
+  const RADIAL = 16
+  const HALF_WIDTH = 0.0088
+  const THICK = 0.0036
+  const positions: number[] = []
+  const uvs: number[] = []
+  const indices: number[] = []
+  const across = new THREE.Vector3()
+  for (let i = 0; i <= count; i++) {
+    const t = (i % count) / count
+    const p = curve.getPointAt(t)
+    const tangent = curve.getTangentAt(t)
+    const n = normalAt(p)
+    across.crossVectors(n, tangent).normalize()
+    for (let j = 0; j <= RADIAL; j++) {
+      const a = (j / RADIAL) * Math.PI * 2
+      // A flat oval, lifted so its inner face lies on the shell; slightly fuller at the fold.
+      const w = HALF_WIDTH * Math.cos(a)
+      const h = THICK * Math.sin(a) * (1 + 0.25 * Math.cos(a)) + THICK * 0.55
+      positions.push(p.x + across.x * w + n.x * h, p.y + across.y * w + n.y * h, p.z + across.z * w + n.z * h)
+      uvs.push((i / count) * 1.2, j / RADIAL)
+    }
+  }
+  for (let i = 0; i < count; i++) {
+    for (let j = 0; j < RADIAL; j++) {
+      const a = i * (RADIAL + 1) + j
+      const b = a + RADIAL + 1
+      indices.push(a, b, a + 1, b, b + 1, a + 1)
+    }
+  }
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
+  geo.setIndex(indices)
+  geo.computeVertexNormals()
+  return geo
+}
+
+/**
  * The hood: a sphere with an oval opening in the front. Vertices just inside the opening are
  * pulled out to its outline, so the cut is a clean curve and the rolled hem can stay slim.
  * Returns the shell, the hem, two rows of stitching and the seam over the crown.
@@ -410,10 +499,10 @@ function buildHood(material: THREE.Material, hemMaterial: THREE.Material, seamMa
   }
   const out = (p: THREE.Vector3) => p.clone().normalize()
   const edge = new THREE.Group()
-  edge.add(new THREE.Mesh(new THREE.TubeGeometry(outline(1, R * 1.002), Math.round(110 * seg), 0.0068, 10, true), hemMaterial))
-  // Two rows of contrast stitching: one holding the hem, one a finger's width back.
-  edge.add(stitches(outline(1.075, R * 1.0045), Math.round(70 * seg), threadMaterial, out))
-  edge.add(stitches(outline(1.16, R * 1.0045), Math.round(74 * seg), threadMaterial, out))
+  edge.add(new THREE.Mesh(hemBand(outline(1, R), Math.round(160 * seg), out), hemMaterial))
+  // Two rows of tonal stitching: one holding the hem, one a finger's width back.
+  edge.add(stitches(outline(1.115, R * 1.0045), Math.round(80 * seg), threadMaterial, out))
+  edge.add(stitches(outline(1.19, R * 1.0045), Math.round(84 * seg), threadMaterial, out))
 
   // Seam over the crown, front to the back of the neck, with a row of stitches either side.
   const crown = (dx: number, r: number) => {
@@ -452,17 +541,31 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   const fabricBump = fabricNoise()
   const brushed = brushedNoise()
   const ribBump = ribNoise()
+  const knit = knitNormal()
+  knit.repeat.set(26, 26)
   // Cloth: a soft sheen on capable devices gives the brushed-fleece look; plain on lite ones.
   const cloth = (params: THREE.MeshPhysicalMaterialParameters): THREE.MeshStandardMaterial =>
-    lite ? new THREE.MeshStandardMaterial(params) : new THREE.MeshPhysicalMaterial({ sheen: 0.7, sheenRoughness: 0.7, sheenColor: 0x8f8f9c, ...params })
+    lite
+      ? new THREE.MeshStandardMaterial({ envMapIntensity: 0.5, ...params })
+      : new THREE.MeshPhysicalMaterial({
+          // Cotton: a soft, low sheen at grazing angles and very little gloss head-on.
+          sheen: 0.32,
+          sheenRoughness: 0.9,
+          sheenColor: 0x34343c,
+          specularIntensity: 0.35,
+          envMapIntensity: 0.5,
+          ...params,
+        })
   // Heavyweight black cotton, everything tonal: the only light colour is the Bluorng print.
-  const fabric = cloth({ color: 0x222226, roughness: 0.9, bumpMap: fabricBump, bumpScale: 0.6 })
-  const hoodFabric = cloth({ color: 0x222226, roughness: 0.9, bumpMap: fabricBump, bumpScale: 0.6 })
-  const lining = new THREE.MeshStandardMaterial({ color: 0x151518, roughness: 0.95, bumpMap: fabricBump, bumpScale: 0.5, side: THREE.BackSide })
-  const rib = cloth({ color: 0x18181b, roughness: 1, bumpMap: ribBump, bumpScale: 1.4 })
-  const seam = new THREE.MeshStandardMaterial({ color: 0x0f0f11, roughness: 1 })
-  const thread = new THREE.MeshStandardMaterial({ color: 0x34343a, roughness: 0.7 })
-  const string = new THREE.MeshStandardMaterial({ color: 0x141417, roughness: 0.72, bumpMap: fabricBump, bumpScale: 0.4 })
+  const knitScale = new THREE.Vector2(0.55, 0.55)
+  const fabric = cloth({ color: 0x121214, roughness: 0.96, normalMap: knit, normalScale: knitScale })
+  const hoodFabric = cloth({ color: 0x121214, roughness: 0.96, normalMap: knit, normalScale: knitScale })
+  const lining = new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 1, normalMap: knit, normalScale: knitScale, envMapIntensity: 0.4, side: THREE.BackSide })
+  // Rib knit (hood edge, collar, cuffs, hem): matte, no sheen, deep ridges.
+  const rib = new THREE.MeshStandardMaterial({ color: 0x101012, roughness: 1, bumpMap: ribBump, bumpScale: 2.2, envMapIntensity: 0.45 })
+  const seam = new THREE.MeshStandardMaterial({ color: 0x0a0a0b, roughness: 1, envMapIntensity: 0.4 })
+  const thread = new THREE.MeshStandardMaterial({ color: 0x1d1d21, roughness: 0.95, envMapIntensity: 0.4 })
+  const string = new THREE.MeshStandardMaterial({ color: 0x111113, roughness: 0.9, bumpMap: fabricBump, bumpScale: 0.8, envMapIntensity: 0.45 })
   const chrome = new THREE.MeshStandardMaterial({ color: 0xd9d9e0, metalness: 1, roughness: 0.16 })
   const glove = new THREE.MeshStandardMaterial({ color: 0x0d0d10, roughness: 0.55, bumpMap: fabricBump, bumpScale: 0.3 })
   const voidMat = new THREE.MeshBasicMaterial({ color: 0x000000 })
@@ -476,7 +579,18 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   const led = new THREE.MeshBasicMaterial({ color: 0xff2a2a, toneMapped: false })
   const emblem = new THREE.MeshBasicMaterial({ map: emblemTexture(), transparent: true, toneMapped: false, depthWrite: false })
   const brandPrint = (map: THREE.Texture) =>
-    new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
+    new THREE.MeshStandardMaterial({
+      map,
+      transparent: true,
+      roughness: 0.82,
+      color: 0xd8d8d8,
+      normalMap: knit,
+      normalScale: new THREE.Vector2(0.35, 0.35),
+      envMapIntensity: 0.5,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    })
   const chestPrint = brandPrint(wordmarkTexture('BLUORNG'))
   const sleevePrint = brandPrint(wordmarkTexture('BLUORNG', 512, 80))
   // MacBook
@@ -511,10 +625,34 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   // neck. Its cross-section is an ellipse (wider than deep).
   const BODY_X = 1.12
   const BODY_Z = 0.66
-  const profile: [number, number][] = [
+  const keyProfile: [number, number][] = [
     [0.234, 0.78], [0.238, 0.84], [0.231, 0.95], [0.236, 1.08], [0.243, 1.19], [0.244, 1.26],
     [0.233, 1.32], [0.212, 1.37], [0.172, 1.415], [0.122, 1.445], [0.088, 1.462], [0.075, 1.47],
   ]
+  // Resample the outline smoothly into many rows, so the folds below have vertices to move.
+  const profile: [number, number][] = new THREE.SplineCurve(keyProfile.map(([r, y]) => new THREE.Vector2(r, y)))
+    .getSpacedPoints(Math.round(84 * seg))
+    .map((p) => [p.x, p.y])
+  /**
+   * How far the cloth stands out from the smooth shell at angle phi (0 is the front) and height
+   * y: bunching above the hem, drapes falling from under the hood, diagonal pulls from the
+   * armpits toward the laptop, and creases at the sides under the arms.
+   */
+  const foldAt = (phi: number, y: number) => {
+    const g = (c: number, w: number) => Math.exp(-(((y - c) / w) ** 2))
+    const front = Math.max(0, Math.cos(phi))
+    const side = Math.exp(-(((Math.abs(phi) - 1.35) / 0.3) ** 2))
+    const bunch = g(0.9, 0.07) * Math.sin(phi * 11 + Math.sin(phi * 3) * 1.4)
+    const drape = g(1.14, 0.16) * Math.sin(phi * 6 + 0.6) * front
+    // Under the hood the weight of the hood pulls soft vertical folds down the upper chest.
+    const neck = g(1.36, 0.06) * Math.sin(phi * 9 + 0.4) * front ** 2
+    // The arms reach forward, so the cloth pulls in shallow diagonals from each armpit.
+    const pull = g(1.2, 0.09) * Math.sin(Math.abs(phi) * 7 - (y - 1.2) * 38) * front * Math.min(1, Math.abs(phi) * 2.5)
+    const pit = g(1.2, 0.05) * Math.sin(y * 150 + Math.abs(phi) * 4) * side
+    // Flat where the laptop's back edge rests against the stomach, so the folds never poke through it.
+    const rest = 1 - 0.9 * front * g(1.02, 0.05)
+    return (0.0065 * bunch + 0.0052 * drape + 0.005 * neck + 0.0052 * pull + 0.006 * pit) * rest
+  }
   const radiusAt = (y: number) => {
     for (let i = 1; i < profile.length; i++) {
       const [r1, y1] = profile[i]
@@ -531,7 +669,9 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
     const u = THREE.MathUtils.clamp(x / a, -1, 1)
     const z = b * Math.sqrt(1 - u * u)
     const n = V(x / (a * a), 0, z / (b * b)).normalize()
-    return V(x, y, z).addScaledVector(n, lift)
+    // Follow the folds, so seams, stitches and prints sit on the cloth rather than float.
+    const k = 1 + foldAt(Math.atan2(x / BODY_X, z / BODY_Z), y) / r
+    return V(x * k, y, z * k).addScaledVector(n, lift)
   }
   const bodyNormal = (p: THREE.Vector3) => {
     const r = radiusAt(p.y)
@@ -539,7 +679,7 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   }
   const bodyGeo = new THREE.LatheGeometry(
     profile.map(([r, y]) => new THREE.Vector2(r, y)),
-    Math.round(64 * seg),
+    Math.round(112 * seg),
     Math.PI, // seam at the back
   )
   {
@@ -550,11 +690,7 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
       v.fromBufferAttribute(pos, i)
       const r = Math.hypot(v.x, v.z)
       if (r < 1e-4) continue
-      const phi = Math.atan2(v.x, v.z)
-      const front = Math.max(0, Math.cos(phi))
-      const bunch = Math.exp(-(((v.y - 0.9) / 0.07) ** 2)) * Math.sin(phi * 11 + Math.sin(phi * 3) * 1.4)
-      const drape = Math.exp(-(((v.y - 1.14) / 0.16) ** 2)) * Math.sin(phi * 6 + 0.6) * front
-      const d = 0.0042 * bunch + 0.0032 * drape
+      const d = foldAt(Math.atan2(v.x, v.z), v.y)
       pos.setXYZ(i, v.x * (1 + d / r), v.y, v.z * (1 + d / r))
     }
     bodyGeo.computeVertexNormals()
@@ -622,14 +758,14 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
 
   // BLUORNG wordmark on the left chest, wrapped onto the curve of the body.
   {
-    const w = 0.088
+    const w = 0.112
     const h = w * (96 / 512)
     const cx = 0.112
-    const cy = 1.305
-    const geo = new THREE.PlaneGeometry(w, h, 16, 1)
+    const cy = 1.3
+    const geo = new THREE.PlaneGeometry(w, h, 32, 4)
     const pos = geo.attributes.position
     for (let i = 0; i < pos.count; i++) {
-      const at = onBody(cx + pos.getX(i), cy + pos.getY(i), 0.0016)
+      const at = onBody(cx + pos.getX(i), cy + pos.getY(i), 0.0011)
       pos.setXYZ(i, at.x, at.y, at.z)
     }
     geo.computeVertexNormals()
@@ -640,7 +776,8 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   for (const s of [-1, 1]) {
     const shoulder = V(s * 0.262, 1.3, 0)
     const elbow = V(s * 0.315, 1.06, 0.06)
-    const wrist = V(s * 0.205, 1.0, 0.27)
+    // The wrist sits just outside the laptop's side, so the sleeve never swallows its corners.
+    const wrist = V(s * 0.222, 0.988, 0.325)
     torso.add(limb(shoulder, elbow, 0.07, fabric))
     torso.add(limb(elbow, wrist, 0.062, fabric))
     // Creases: the inside of the elbow, and the sleeve bunched above the cuff.
@@ -679,19 +816,21 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
       geo.computeVertexNormals()
       torso.add(new THREE.Mesh(geo, sleevePrint))
     }
-    // Gloved hand: palm under the laptop's edge, fingers curled under, thumb on the deck.
-    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.044, 20, 14), glove)
+    // Gloved hand gripping the laptop's side: palm and curled fingers just under the base,
+    // the thumb lying on the deck, and the web of the hand wrapping the edge between them.
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.044, 24, 16), glove)
     palm.scale.set(0.8, 0.6, 1.3)
-    palm.position.set(s * 0.17, 1.0, 0.31)
+    palm.position.set(s * 0.172, 0.984, 0.33)
     torso.add(palm)
     for (let f = 0; f < 4; f++) {
-      const z = 0.29 + f * 0.017
-      torso.add(limb(V(s * 0.158, 0.996, z), V(s * 0.128, 1.008, z + 0.006), 0.0085, glove, 10))
+      const z = 0.308 + f * 0.016
+      torso.add(limb(V(s * 0.16, 0.988, z), V(s * 0.132, 0.996, z + 0.005), 0.0075, glove, 12))
     }
-    torso.add(limb(V(s * 0.168, 1.03, 0.285), V(s * 0.146, 1.029, 0.325), 0.011, glove, 12))
+    torso.add(limb(V(s * 0.19, 0.998, 0.32), V(s * 0.178, 1.032, 0.307), 0.012, glove, 12))
+    torso.add(limb(V(s * 0.176, 1.037, 0.305), V(s * 0.143, 1.0335, 0.348), 0.0105, glove, 14))
     // Knuckle strap, gym-glove style.
     const strap = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.05), glove)
-    strap.position.set(s * 0.19, 1.012, 0.305)
+    strap.position.set(s * 0.2, 0.99, 0.33)
     torso.add(strap)
   }
 
@@ -722,8 +861,9 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   hoodFrame.add(darkness)
 
   // Drawstrings: each comes out of a metal eyelet at the bottom corner of the hood opening and
-  // hangs down the chest. Each hangs from a pivot so it can swing; the scene keeps the pivots
-  // hanging straight down as the head turns.
+  // falls under its own weight. Where the chest is in the way it lies on the cloth, then hangs
+  // straight from where it leaves it, so it never passes through the body. Each hangs from a
+  // pivot so it can swing; the scene keeps the pivots hanging straight down as the head turns.
   const strings: THREE.Group[] = []
   hoodFrame.updateMatrix()
   for (const s of [-1, 1]) {
@@ -731,21 +871,37 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
     const pivot = new THREE.Group()
     pivot.position.copy(eye)
     head.add(pivot)
-    const grommet = new THREE.Mesh(new THREE.TorusGeometry(0.0062, 0.0019, 8, 20), chrome)
+    const grommet = new THREE.Mesh(new THREE.TorusGeometry(0.0062, 0.0019, 10, 24), chrome)
     grommet.rotation.x = -0.35
     pivot.add(grommet)
-    const cord = new THREE.CatmullRomCurve3([
-      V(0, 0.002, -0.004),
-      V(s * 0.002, -0.03, 0.004),
-      V(s * 0.006, -0.08, 0.01),
-      V(s * 0.008, -0.13, 0.016),
-      V(s * 0.006, -0.155, 0.018),
-    ])
-    pivot.add(new THREE.Mesh(new THREE.TubeGeometry(cord, 32, 0.0034, 8, false), string))
-    // Metal aglet on the end, following the cord.
+    // Walk down from the eyelet in torso space (the head is at rest while this is built).
+    const LENGTH = 0.165
+    const CLEAR = 0.0058
+    const pts: THREE.Vector3[] = []
+    const cur = eye.clone().add(head.position)
+    cur.z += 0.003
+    pts.push(cur.clone())
+    let walked = 0
+    while (walked < LENGTH) {
+      const next = cur.clone()
+      next.x += s * 0.00045
+      next.y -= 0.004
+      next.z = Math.max(cur.z, onBody(next.x, next.y, CLEAR).z)
+      walked += next.distanceTo(cur)
+      cur.copy(next)
+      pts.push(cur.clone())
+    }
+    const local = pts.filter((_, i) => i % 3 === 0 || i === pts.length - 1).map((q) => q.sub(head.position).sub(eye))
+    const cord = new THREE.CatmullRomCurve3(local, false, 'centripetal')
+    pivot.add(new THREE.Mesh(new THREE.TubeGeometry(cord, Math.round(72 * seg), 0.0032, 10, false), string))
+    // Metal aglet on the end, following the cord, with a small crimp ring at its top.
     const end = cord.getPoint(1)
     const along = cord.getTangent(1)
-    pivot.add(rod(end.clone().addScaledVector(along, -0.004), end.clone().addScaledVector(along, 0.018), 0.0041, 0.0037, chrome, 12))
+    pivot.add(rod(end.clone().addScaledVector(along, -0.003), end.clone().addScaledVector(along, 0.017), 0.0039, 0.0036, chrome, 16))
+    const crimp = new THREE.Mesh(new THREE.TorusGeometry(0.0039, 0.0008, 6, 16), chrome)
+    crimp.position.copy(end).addScaledVector(along, -0.002)
+    crimp.quaternion.setFromUnitVectors(V(0, 0, 1), along)
+    pivot.add(crimp)
     strings.push(pivot)
   }
 
@@ -835,7 +991,7 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   // Origin on the hinge line. The base reaches toward the camera; the lid stands at the hinge
   // with its screen facing out, so the figure is showing you the work.
   const laptop = new THREE.Group()
-  laptop.position.set(0, 1.03, 0.2)
+  laptop.position.set(0, 1.03, 0.26)
   laptop.rotation.x = 0.1
   torso.add(laptop)
 
