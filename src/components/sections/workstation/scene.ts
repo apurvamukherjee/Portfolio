@@ -353,8 +353,9 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
         s.v += -vy * 6 + (i ? 1 : -1) * headY.v * 0.05
         stepSpring(s, Math.sin(time * 0.7 + i) * 0.04, 30, 2.4, dt)
       }
-      pivot.rotation.x = s.x
-      pivot.rotation.z = s.x * 0.4 * (i ? 1 : -1)
+      // The cords hang from the hood, so undo the head's nod and tilt to keep them hanging down.
+      pivot.rotation.x = s.x - rig.head.rotation.x
+      pivot.rotation.z = s.x * 0.4 * (i ? 1 : -1) - rig.head.rotation.z
     })
 
     // The code in the hood: brighter when the screen is on.
