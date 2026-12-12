@@ -679,3 +679,197 @@
   height: 50vh;
   background: rgba(214, 160, 90, 0.14);
 }
+
+/* ── Workstation: the pinned 3D scroll scene ────────────────────────────────────────────────
+   The track is tall; the stage inside it sticks for the length of the track. 100vh first, then
+   100svh for browsers that know it (Safari 15.4+, Chrome 108+), so iOS's collapsing toolbar
+   never resizes the stage or the canvas mid-scroll. */
+.ws-track {
+  isolation: isolate;
+}
+.ws-pinned {
+  height: 340vh;
+}
+@media (max-width: 767px) {
+  .ws-pinned {
+    height: 290vh;
+  }
+}
+.ws-stage {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+}
+.ws-pinned .ws-stage {
+  position: sticky;
+  top: 0;
+  min-height: 0;
+}
+
+/* The beam behind the name: a soft accent spotlight, like a signal in the sky. */
+.ws-signal {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 42% 46% at 50% 40%, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 70%);
+}
+@media (min-width: 998px) {
+  .ws-signal {
+    background:
+      radial-gradient(ellipse 34% 52% at 58% 42%, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 58% 100%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 70%);
+  }
+}
+
+/* The name, set huge behind the figure: heavy, tight, dark metal with a red edge. Two copies of
+   the word stacked: a blurred red one for the glow, a gradient-filled one on top. The blur is
+   on a static layer, so it costs one paint, not one per frame. */
+.ws-name {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  translate: -50% -50%;
+  margin: 0;
+  display: grid;
+  font-weight: 900;
+  font-size: clamp(5rem, 21vw, 19rem);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+@media (min-width: 998px) {
+  .ws-name {
+    left: 56%;
+    top: 42%;
+  }
+}
+.ws-name > span {
+  grid-area: 1 / 1;
+  padding-right: 0.06em; /* the negative tracking clips the last glyph's edge otherwise */
+}
+.ws-name-fill {
+  background-image: linear-gradient(180deg, #34343b 0%, #16161a 46%, #0b0b0e 54%, #1c1c21 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-accent) 38%, transparent);
+}
+.ws-name-glow {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-accent);
+  filter: blur(14px);
+  opacity: 0.55;
+}
+[data-theme="light"] .ws-name-fill {
+  background-image: linear-gradient(180deg, #3a362e 0%, #17140f 50%, #2b2720 100%);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+[data-theme="light"] .ws-name-glow {
+  opacity: 0.3;
+}
+
+/* Figure layer. On phones it stops above the captions and fades out at its lower edge, since
+   the figure is a half-body crop. */
+.ws-figure {
+  position: absolute;
+  inset: 0 0 34% 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 99%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 99%);
+}
+@media (min-width: 998px) {
+  .ws-figure {
+    inset: 0;
+    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+  }
+}
+.ws-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ws-canvas.is-ready {
+  opacity: 1;
+}
+.ws-poster {
+  height: 100%;
+  width: min(100%, 26rem);
+  margin: 0 auto;
+  padding-top: 12%;
+}
+
+/* Copy: bottom sheet on phones and tablets, a left column on desktop. */
+.ws-copy {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 0 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--color-surface) 55%, transparent);
+}
+.ws-heading {
+  margin-bottom: 1rem;
+}
+.ws-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@media (min-width: 768px) {
+  .ws-copy {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+  .ws-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 998px) {
+  .ws-copy {
+    inset: 0 auto 0 max(2rem, calc((100vw - 72rem) / 2 + 1rem));
+    width: 20rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: none;
+  }
+  .ws-heading {
+    margin-bottom: 2rem;
+  }
+  .ws-steps {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+/* Short screens: keep it to titles so the sheet never covers the figure. */
+@media (max-height: 700px) and (max-width: 997px) {
+  .ws-heading h2 {
+    font-size: 1.25rem;
+  }
+}
+
+.ws-counter {
+  position: absolute;
+  right: max(2rem, calc((100vw - 72rem) / 2 + 1rem));
+  bottom: 2rem;
+  display: none;
+  font-size: 0.75rem;
+}
+@media (min-width: 998px) {
+  .ws-counter {
+    display: block;
+  }
+}
