@@ -724,6 +724,9 @@
     radial-gradient(ellipse 40% 46% at 50% 40%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 70%),
     radial-gradient(ellipse 60% 30% at 50% 102%, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 70%),
     radial-gradient(ellipse 30% 30% at 20% 20%, rgba(111, 127, 255, 0.07), transparent 70%);
+  /* Fade the glows out before the stage's lower edge, so the scene never ends on a hard line. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
 }
 .ws-grid {
   position: absolute;
@@ -1153,5 +1156,43 @@
 @media print {
   .film-grain {
     display: none;
+  }
+}
+
+/* ── Hand-off from the 3D hero to the intro ────────────────────────────────────────────────
+   The intro rides up over the last part of the pinned scene: its top is a soft fade into the
+   page colour, so the scene dims under it instead of stopping at an edge, and the gap between
+   the two closes up. */
+.ws-pinned + .intro-band {
+  margin-top: -18vh;
+  padding-top: calc(18vh + 2rem);
+  background: linear-gradient(to bottom, transparent, var(--color-surface) 18vh);
+}
+@media (max-width: 767px) {
+  .ws-pinned + .intro-band {
+    margin-top: -12vh;
+    padding-top: calc(12vh + 1.5rem);
+    background: linear-gradient(to bottom, transparent, var(--color-surface) 12vh);
+  }
+}
+
+/* Chapters: the big kanji numerals drift a little slower than the page as each section passes,
+   so one section hands over to the next with a sense of depth. Browsers without scroll-driven
+   animations simply keep them still. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-kanji {
+      animation: kanji-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+@keyframes kanji-drift {
+  from {
+    transform: translateY(2.75rem);
+  }
+  to {
+    transform: translateY(-2.75rem);
   }
 }

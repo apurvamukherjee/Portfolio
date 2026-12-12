@@ -54,7 +54,7 @@ export function Hero() {
       ref={ref}
       id="intro"
       aria-labelledby="intro-title"
-      className="relative flex w-full scroll-mt-20 items-center justify-center px-6 py-24 sm:px-8 md:px-12 md:py-32 lg:px-16"
+      className="intro-band relative flex w-full scroll-mt-20 items-center justify-center px-6 pt-12 pb-24 sm:px-8 md:px-12 md:pt-16 md:pb-32 lg:px-16"
     >
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-14 lg:grid-cols-[1.08fr_1fr] lg:gap-12">
         <motion.div

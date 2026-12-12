@@ -264,17 +264,33 @@ function bezelTextTexture() {
   })
 }
 
-function emblemTexture() {
+function emblemTexture(color = '#ff4a4a', glow: string | null = '#ff2020') {
   return canvasTexture(256, 256, (ctx) => {
     ctx.clearRect(0, 0, 256, 256)
     ctx.font = '800 92px "JetBrains Mono", ui-monospace, Menlo, monospace'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.shadowColor = '#ff2020'
-    ctx.shadowBlur = 20
-    ctx.fillStyle = '#ff4a4a'
+    if (glow) {
+      ctx.shadowColor = glow
+      ctx.shadowBlur = 20
+    }
+    ctx.fillStyle = color
     ctx.fillText('</>', 128, 132)
   })
+}
+
+/** Rib knit: fine vertical ridges, for the hem, cuffs and neckband. */
+function ribNoise() {
+  const tex = canvasTexture(64, 16, (ctx) => {
+    for (let x = 0; x < 64; x++) {
+      const v = 110 + Math.round(70 * Math.sin((x / 64) * Math.PI * 2 * 8) ** 2) + Math.round((Math.random() - 0.5) * 20)
+      ctx.fillStyle = `rgb(${v},${v},${v})`
+      ctx.fillRect(x, 0, 1, 16)
+    }
+  })
+  tex.colorSpace = THREE.NoColorSpace
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  return tex
 }
 
 /** A capsule from a to b. */
@@ -296,57 +312,101 @@ function rod(a: THREE.Vector3, b: THREE.Vector3, rTop: number, rBottom: number, 
 }
 
 /**
- * The hood: a sphere with an oval opening cut in the front, and a rolled edge around the
- * opening that hides the cut. Returns the shell and the edge.
+ * A row of stitches along a curve: tiny dashes lying on the surface, each one along the curve.
+ * `normalAt` gives the surface's outward direction at a point, so every dash lies flat.
  */
-function buildHood(material: THREE.Material, seg: number) {
+function stitches(
+  curve: THREE.Curve<THREE.Vector3>,
+  count: number,
+  material: THREE.Material,
+  normalAt: (p: THREE.Vector3) => THREE.Vector3,
+) {
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.0014, 0.0007, 0.0046), material, count)
+  const m = new THREE.Matrix4()
+  const x = new THREE.Vector3()
+  const y = new THREE.Vector3()
+  for (let i = 0; i < count; i++) {
+    const t = (i + 0.5) / count
+    const p = curve.getPointAt(t)
+    const z = curve.getTangentAt(t)
+    y.copy(normalAt(p))
+    x.crossVectors(y, z).normalize()
+    y.crossVectors(z, x).normalize()
+    m.makeBasis(x, y, z).setPosition(p)
+    mesh.setMatrixAt(i, m)
+  }
+  return mesh
+}
+
+/**
+ * The hood: a sphere with an oval opening in the front. Vertices just inside the opening are
+ * pulled out to its outline, so the cut is a clean curve and the rolled hem can stay slim.
+ * Returns the shell, the hem, two rows of stitching and the seam over the crown.
+ */
+function buildHood(material: THREE.Material, hemMaterial: THREE.Material, seamMaterial: THREE.Material, threadMaterial: THREE.Material, seg: number) {
   const R = 0.178
-  const geo = new THREE.SphereGeometry(R, Math.round(56 * seg), Math.round(40 * seg), 0, Math.PI * 2, 0, Math.PI * 0.83)
+  const geo = new THREE.SphereGeometry(R, Math.round(64 * seg), Math.round(48 * seg), 0, Math.PI * 2, 0, Math.PI * 0.83)
   // Opening: an ellipse around the forward direction, in (azimuth, elevation) angles.
   const AZ = 0.56
   const EL_TOP = 0.52
   const EL_BOTTOM = 0.82
-  const inOpening = (v: THREE.Vector3) => {
+  const angles = (v: THREE.Vector3) => {
     const az = Math.atan2(v.x, v.z)
-    const el = Math.asin(THREE.MathUtils.clamp(v.y / R, -1, 1))
-    if (Math.abs(az) > Math.PI / 2) return false
-    const elR = el >= 0 ? EL_TOP : EL_BOTTOM
-    return (az / AZ) ** 2 + (el / elR) ** 2 < 1
+    const el = Math.asin(THREE.MathUtils.clamp(v.y / v.length(), -1, 1))
+    return { az, el, k: Math.abs(az) > Math.PI / 2 ? 9 : Math.hypot(az / AZ, el / (el >= 0 ? EL_TOP : EL_BOTTOM)) }
   }
+  const point = (az: number, el: number, r = R) => V(Math.sin(az) * Math.cos(el) * r, Math.sin(el) * r, Math.cos(az) * Math.cos(el) * r)
   const pos = geo.attributes.position
+  const nor = geo.attributes.normal
   const index = geo.index!
+  const inside = new Uint8Array(pos.count)
+  const v = new THREE.Vector3()
+  for (let i = 0; i < pos.count; i++) inside[i] = angles(v.fromBufferAttribute(pos, i)).k < 1 ? 1 : 0
+  // Drop the triangles wholly inside the opening; snap the inner corners of the rest to the outline.
   const keep: number[] = []
-  const a = new THREE.Vector3()
-  const b = new THREE.Vector3()
-  const c = new THREE.Vector3()
   for (let i = 0; i < index.count; i += 3) {
-    const ia = index.getX(i)
-    const ib = index.getX(i + 1)
-    const ic = index.getX(i + 2)
-    a.fromBufferAttribute(pos, ia)
-    b.fromBufferAttribute(pos, ib)
-    c.fromBufferAttribute(pos, ic)
-    const centroid = a.add(b).add(c).multiplyScalar(1 / 3)
-    if (!inOpening(centroid)) keep.push(ia, ib, ic)
+    const tri = [index.getX(i), index.getX(i + 1), index.getX(i + 2)]
+    if (!tri.every((j) => inside[j])) keep.push(...tri)
+  }
+  for (let i = 0; i < pos.count; i++) {
+    if (!inside[i]) continue
+    const { az, el, k } = angles(v.fromBufferAttribute(pos, i))
+    const p = point(az / k, el / k)
+    pos.setXYZ(i, p.x, p.y, p.z)
+    p.normalize()
+    nor.setXYZ(i, p.x, p.y, p.z)
   }
   geo.setIndex(keep)
   const shell = new THREE.Mesh(geo, material)
 
-  // Rolled edge: a tube along the opening's boundary, pushed slightly outward.
-  const ring: THREE.Vector3[] = []
-  const N = 64
-  for (let i = 0; i < N; i++) {
-    const t = (i / N) * Math.PI * 2
-    const az = Math.sin(t) * AZ * 0.98
-    const el = Math.cos(t) * (Math.cos(t) >= 0 ? EL_TOP : EL_BOTTOM) * 0.98
-    const r = R * 1.012
-    ring.push(V(Math.sin(az) * Math.cos(el) * r, Math.sin(el) * r, Math.cos(az) * Math.cos(el) * r))
+  // Rolled hem: a slim tube right on the outline.
+  const outline = (scale: number, r: number) => {
+    const ring: THREE.Vector3[] = []
+    for (let i = 0; i < 72; i++) {
+      const t = (i / 72) * Math.PI * 2
+      ring.push(point(Math.sin(t) * AZ * scale, Math.cos(t) * (Math.cos(t) >= 0 ? EL_TOP : EL_BOTTOM) * scale, r))
+    }
+    return new THREE.CatmullRomCurve3(ring, true)
   }
-  const edge = new THREE.Mesh(
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ring, true), Math.round(96 * seg), 0.0125, 10, true),
-    material,
-  )
-  return { shell, edge, R, AZ, EL_TOP, EL_BOTTOM }
+  const out = (p: THREE.Vector3) => p.clone().normalize()
+  const edge = new THREE.Group()
+  edge.add(new THREE.Mesh(new THREE.TubeGeometry(outline(1, R * 1.002), Math.round(110 * seg), 0.0068, 10, true), hemMaterial))
+  // Two rows of contrast stitching: one holding the hem, one a finger's width back.
+  edge.add(stitches(outline(1.075, R * 1.0045), Math.round(70 * seg), threadMaterial, out))
+  edge.add(stitches(outline(1.16, R * 1.0045), Math.round(74 * seg), threadMaterial, out))
+
+  // Seam over the crown, front to the back of the neck, with a row of stitches either side.
+  const crown = (dx: number, r: number) => {
+    const pts: THREE.Vector3[] = []
+    for (let i = 0; i <= 40; i++) {
+      const el = EL_TOP + 0.06 + (i / 40) * (Math.PI + 0.7 - EL_TOP - 0.06)
+      pts.push(V(dx, Math.sin(el), Math.cos(el)).normalize().multiplyScalar(r))
+    }
+    return new THREE.CatmullRomCurve3(pts)
+  }
+  edge.add(new THREE.Mesh(new THREE.TubeGeometry(crown(0, R * 1.001), Math.round(80 * seg), 0.0024, 6, false), seamMaterial))
+  for (const dx of [-0.026, 0.026]) edge.add(stitches(crown(dx, R * 1.004), Math.round(88 * seg), threadMaterial, out))
+  return { shell, edge, R, AZ, EL_TOP, EL_BOTTOM, point }
 }
 
 export interface Rig {
@@ -371,12 +431,18 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   const seg = lite ? 0.7 : 1
   const fabricBump = fabricNoise()
   const brushed = brushedNoise()
-  const fabric = new THREE.MeshStandardMaterial({ color: 0x1b1b20, roughness: 0.94, bumpMap: fabricBump, bumpScale: 0.7 })
-  const hoodFabric = fabric.clone()
-  hoodFabric.side = THREE.DoubleSide
-  const rib = new THREE.MeshStandardMaterial({ color: 0x131316, roughness: 1, bumpMap: fabricBump, bumpScale: 1.2 })
-  const seam = new THREE.MeshStandardMaterial({ color: 0x0e0e11, roughness: 1 })
-  const string = new THREE.MeshStandardMaterial({ color: 0xd11f1f, roughness: 0.55 })
+  const ribBump = ribNoise()
+  // Cloth: a soft sheen on capable devices gives the brushed-fleece look; plain on lite ones.
+  const cloth = (params: THREE.MeshPhysicalMaterialParameters): THREE.MeshStandardMaterial =>
+    lite ? new THREE.MeshStandardMaterial(params) : new THREE.MeshPhysicalMaterial({ sheen: 0.55, sheenRoughness: 0.75, sheenColor: 0x9db6ff, ...params })
+  // Blue fleece with orange details.
+  const fabric = cloth({ color: 0x2752bd, roughness: 0.92, bumpMap: fabricBump, bumpScale: 0.6 })
+  const hoodFabric = cloth({ color: 0x2752bd, roughness: 0.92, bumpMap: fabricBump, bumpScale: 0.6 })
+  const lining = new THREE.MeshStandardMaterial({ color: 0xc9561a, roughness: 0.95, bumpMap: fabricBump, bumpScale: 0.5, side: THREE.BackSide })
+  const rib = cloth({ color: 0x1f449f, roughness: 1, bumpMap: ribBump, bumpScale: 1.4 })
+  const seam = new THREE.MeshStandardMaterial({ color: 0x173579, roughness: 1 })
+  const thread = new THREE.MeshStandardMaterial({ color: 0xff8a2a, roughness: 0.7 })
+  const string = new THREE.MeshStandardMaterial({ color: 0xff7417, roughness: 0.72, bumpMap: fabricBump, bumpScale: 0.4 })
   const chrome = new THREE.MeshStandardMaterial({ color: 0xd9d9e0, metalness: 1, roughness: 0.16 })
   const glove = new THREE.MeshStandardMaterial({ color: 0x0d0d10, roughness: 0.55, bumpMap: fabricBump, bumpScale: 0.3 })
   const voidMat = new THREE.MeshBasicMaterial({ color: 0x000000 })
@@ -389,6 +455,7 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   const accent = new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xff1a1a, emissiveIntensity: 1, roughness: 0.4 })
   const led = new THREE.MeshBasicMaterial({ color: 0xff2a2a, toneMapped: false })
   const emblem = new THREE.MeshBasicMaterial({ map: emblemTexture(), transparent: true, toneMapped: false, depthWrite: false })
+  const chestPrint = new THREE.MeshStandardMaterial({ map: emblemTexture('#ff7a1f', null), transparent: true, roughness: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
   // MacBook
   const aluminium = new THREE.MeshStandardMaterial({ color: 0x3d3e44, metalness: 0.92, roughness: 0.36 })
   const deck = new THREE.MeshStandardMaterial({ map: deckTexture(), metalness: 0.6, roughness: 0.45 })
@@ -417,66 +484,161 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   root.add(torso)
 
   // ── Hoodie body ────────────────────────────────────────────────────────────────────────
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.34, 10, Math.round(36 * seg)), fabric)
-  body.scale.set(1.34, 1, 0.8)
-  body.position.set(0, 1.08, 0)
-  torso.add(body)
-  for (const s of [-1, 1]) {
-    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.11, Math.round(28 * seg), 18), fabric)
-    shoulder.scale.set(1.05, 0.86, 0.95)
-    shoulder.position.set(s * 0.255, 1.32, -0.005)
-    torso.add(shoulder)
-    // Raglan seam from the collar to the underarm.
-    const curve = new THREE.CatmullRomCurve3([V(s * 0.1, 1.43, 0.09), V(s * 0.2, 1.38, 0.1), V(s * 0.27, 1.27, 0.085), V(s * 0.3, 1.17, 0.05)])
-    torso.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.0028, 6, false), seam))
+  // The body is one lathed shell: hem, waist, chest, then the slope of the shoulders into the
+  // neck. Its cross-section is an ellipse (wider than deep).
+  const BODY_X = 1.12
+  const BODY_Z = 0.66
+  const profile: [number, number][] = [
+    [0.234, 0.78], [0.238, 0.84], [0.231, 0.95], [0.236, 1.08], [0.243, 1.19], [0.244, 1.26],
+    [0.233, 1.32], [0.212, 1.37], [0.172, 1.415], [0.122, 1.445], [0.088, 1.462], [0.075, 1.47],
+  ]
+  const radiusAt = (y: number) => {
+    for (let i = 1; i < profile.length; i++) {
+      const [r1, y1] = profile[i]
+      const [r0, y0] = profile[i - 1]
+      if (y <= y1) return THREE.MathUtils.lerp(r0, r1, THREE.MathUtils.clamp((y - y0) / (y1 - y0), 0, 1))
+    }
+    return profile[profile.length - 1][0]
   }
-  // Fabric gathered at the back of the neck, and the cowl where the hood meets the chest.
-  const gather = new THREE.Mesh(new THREE.SphereGeometry(0.15, 28, 18), fabric)
-  gather.scale.set(1.25, 0.62, 0.85)
-  gather.position.set(0, 1.42, -0.07)
-  torso.add(gather)
-  const cowl = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.04, 14, Math.round(40 * seg)), fabric)
-  cowl.rotation.x = Math.PI / 2 - 0.25
-  cowl.position.set(0, 1.405, 0.035)
-  cowl.scale.set(1.18, 1, 1)
-  torso.add(cowl)
-  // Ribbed hem, just visible under the laptop.
-  const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.262, 0.258, 0.06, Math.round(40 * seg), 1, true), rib)
-  hem.scale.set(1, 1, 0.62)
-  hem.position.set(0, 0.79, 0)
-  torso.add(hem)
+  /** A point on the body's surface at height y, x across, lifted off it by `lift`. */
+  const onBody = (x: number, y: number, lift = 0.003) => {
+    const r = radiusAt(y)
+    const a = r * BODY_X
+    const b = r * BODY_Z
+    const u = THREE.MathUtils.clamp(x / a, -1, 1)
+    const z = b * Math.sqrt(1 - u * u)
+    const n = V(x / (a * a), 0, z / (b * b)).normalize()
+    return V(x, y, z).addScaledVector(n, lift)
+  }
+  const bodyNormal = (p: THREE.Vector3) => {
+    const r = radiusAt(p.y)
+    return V(p.x / (r * BODY_X) ** 2, 0, Math.max(0, p.z) / (r * BODY_Z) ** 2).normalize()
+  }
+  const bodyGeo = new THREE.LatheGeometry(
+    profile.map(([r, y]) => new THREE.Vector2(r, y)),
+    Math.round(64 * seg),
+    Math.PI, // seam at the back
+  )
+  {
+    // Soft folds: ripples where the fleece bunches above the hem, and long drapes down the front.
+    const pos = bodyGeo.attributes.position
+    const v = new THREE.Vector3()
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i)
+      const r = Math.hypot(v.x, v.z)
+      if (r < 1e-4) continue
+      const phi = Math.atan2(v.x, v.z)
+      const front = Math.max(0, Math.cos(phi))
+      const bunch = Math.exp(-(((v.y - 0.9) / 0.07) ** 2)) * Math.sin(phi * 11 + Math.sin(phi * 3) * 1.4)
+      const drape = Math.exp(-(((v.y - 1.14) / 0.16) ** 2)) * Math.sin(phi * 6 + 0.6) * front
+      const d = 0.0042 * bunch + 0.0032 * drape
+      pos.setXYZ(i, v.x * (1 + d / r), v.y, v.z * (1 + d / r))
+    }
+    bodyGeo.computeVertexNormals()
+  }
+  const body = new THREE.Mesh(bodyGeo, fabric)
+  body.scale.set(BODY_X, 1, BODY_Z)
+  torso.add(body)
 
-  // Drawstrings: each hangs from a pivot at the eyelet so it can swing.
-  const strings: THREE.Group[] = []
+  // Raglan seams from the collar to each underarm, with a row of orange stitching beside them.
   for (const s of [-1, 1]) {
-    const pivot = new THREE.Group()
-    pivot.position.set(s * 0.045, 1.4, 0.158)
-    torso.add(pivot)
-    const eyelet = new THREE.Mesh(new THREE.TorusGeometry(0.0065, 0.002, 6, 16), chrome)
-    eyelet.position.set(0, 0.003, 0.001)
-    pivot.add(eyelet)
-    pivot.add(rod(V(0, 0, 0), V(s * 0.01, -0.1, 0.012), 0.0045, 0.0045, string, 8))
-    pivot.add(rod(V(s * 0.01, -0.1, 0.012), V(s * 0.0106, -0.12, 0.013), 0.0058, 0.0058, chrome, 10))
-    strings.push(pivot)
+    const line = (lift: number, shift: number) =>
+      new THREE.CatmullRomCurve3(
+        [[0.082, 1.452], [0.15, 1.418], [0.205, 1.365], [0.242, 1.29], [0.258, 1.21]].map(([x, y]) => onBody(s * (x + shift), y, lift)),
+      )
+    torso.add(new THREE.Mesh(new THREE.TubeGeometry(line(0.0015, 0), 40, 0.0022, 6, false), seam))
+    torso.add(stitches(line(0.0028, 0.007), Math.round(38 * seg), thread, bodyNormal))
+  }
+
+  // Neckband where the hood is sewn on: a slim ribbed band, lower at the front.
+  const neck = new THREE.Mesh(new THREE.TorusGeometry(0.094, 0.0125, 10, Math.round(56 * seg)), rib)
+  neck.rotation.x = Math.PI / 2 + 0.32
+  neck.scale.set(1.24, 1.12, 0.8)
+  neck.position.set(0, 1.441, 0.025)
+  torso.add(neck)
+
+  // Ribbed hem with an orange tipping stripe.
+  const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.238, 0.064, Math.round(56 * seg), 1, true), rib)
+  hem.scale.set(BODY_X, 1, BODY_Z)
+  hem.position.set(0, 0.802, 0)
+  torso.add(hem)
+  ribBump.repeat.set(36, 1)
+  const tipping = new THREE.Mesh(new THREE.TorusGeometry(0.241, 0.0022, 6, Math.round(72 * seg)), string)
+  tipping.rotation.x = Math.PI / 2
+  tipping.scale.set(BODY_X, BODY_Z, 1)
+  tipping.position.y = 0.828
+  torso.add(tipping)
+
+  // Kangaroo pocket: a front panel, narrower at the top, with stitched edges.
+  {
+    const y0 = 0.86
+    const h = 0.14
+    const span = 1.05
+    const geo = new THREE.CylinderGeometry(0.236, 0.236, h, 24, 4, true, -span / 2, span)
+    const pos = geo.attributes.position
+    const v = new THREE.Vector3()
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i)
+      const t = (v.y + h / 2) / h
+      const phi = Math.atan2(v.x, v.z) * THREE.MathUtils.lerp(1, 0.62, t)
+      const r = radiusAt(y0 + v.y + h / 2) + 0.004
+      pos.setXYZ(i, Math.sin(phi) * r, v.y, Math.cos(phi) * r)
+    }
+    geo.computeVertexNormals()
+    const pocket = new THREE.Mesh(geo, fabric)
+    pocket.scale.set(BODY_X, 1, BODY_Z)
+    pocket.position.y = y0 + h / 2
+    torso.add(pocket)
+    // Outline: top, the two slanted hand openings, bottom.
+    const corner = (side: number, top: boolean) => {
+      const phi = (side * span) / 2 * (top ? 0.62 : 1)
+      const y = top ? y0 + h - 0.006 : y0 + 0.006
+      return onBody(Math.sin(phi) * (radiusAt(y) * BODY_X), y, 0.006)
+    }
+    for (const [a, b] of [[corner(-1, true), corner(1, true)], [corner(-1, false), corner(1, false)], [corner(-1, false), corner(-1, true)], [corner(1, false), corner(1, true)]]) {
+      const mid = onBody((a.x + b.x) / 2, (a.y + b.y) / 2, 0.006)
+      const curve = new THREE.QuadraticBezierCurve3(a, mid, b)
+      torso.add(stitches(curve, Math.max(8, Math.round(curve.getLength() / 0.008)), thread, bodyNormal))
+    }
+  }
+
+  // Small orange '</>' printed on the left chest.
+  {
+    const at = onBody(0.118, 1.31, 0.0015)
+    const n = bodyNormal(at)
+    const print = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.05), chestPrint)
+    print.position.copy(at)
+    print.rotation.y = Math.atan2(n.x, n.z)
+    torso.add(print)
   }
 
   // ── Arms, holding the laptop out in front ─────────────────────────────────────────────
   for (const s of [-1, 1]) {
-    const shoulder = V(s * 0.27, 1.3, 0)
+    const shoulder = V(s * 0.262, 1.3, 0)
     const elbow = V(s * 0.315, 1.06, 0.06)
     const wrist = V(s * 0.205, 1.0, 0.27)
     torso.add(limb(shoulder, elbow, 0.07, fabric))
     torso.add(limb(elbow, wrist, 0.062, fabric))
-    // Sleeve folds: two soft rings bunched above the cuff.
+    // Creases: the inside of the elbow, and the sleeve bunched above the cuff.
+    const up = elbow.clone().sub(shoulder).normalize()
     const dir = wrist.clone().sub(elbow).normalize()
-    for (const t of [0.55, 0.72]) {
-      const at = elbow.clone().lerp(wrist, t)
-      const fold = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.0055, 8, 24), fabric)
+    const crease = (at: THREE.Vector3, axis: THREE.Vector3, radius: number, tilt: number) => {
+      const fold = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.0042, 8, 28, Math.PI * 1.25), fabric)
       fold.position.copy(at)
-      fold.quaternion.setFromUnitVectors(V(0, 0, 1), dir)
+      fold.quaternion.setFromUnitVectors(V(0, 0, 1), axis)
+      fold.rotateZ(tilt)
       torso.add(fold)
     }
-    torso.add(rod(wrist.clone().addScaledVector(dir, -0.05), wrist.clone().addScaledVector(dir, 0.006), 0.056, 0.059, rib, 24))
+    crease(elbow.clone().addScaledVector(up, -0.04), up, 0.069, s * 0.5)
+    crease(elbow.clone().addScaledVector(dir, 0.035), dir, 0.064, s * 0.3 + 0.4)
+    for (const [t, tilt] of [[0.52, 1.2], [0.64, 2.6], [0.75, 0.3]]) crease(elbow.clone().lerp(wrist, t), dir, 0.06, s * tilt)
+    // Ribbed cuff with an orange tipping stripe.
+    const cuffStart = wrist.clone().addScaledVector(dir, -0.05)
+    torso.add(rod(cuffStart, wrist.clone().addScaledVector(dir, 0.006), 0.056, 0.059, rib, 28))
+    const tip = new THREE.Mesh(new THREE.TorusGeometry(0.057, 0.0019, 6, 32), string)
+    tip.position.copy(cuffStart).addScaledVector(dir, 0.008)
+    tip.quaternion.setFromUnitVectors(V(0, 0, 1), dir)
+    torso.add(tip)
     // Gloved hand: palm under the laptop's edge, fingers curled under, thumb on the deck.
     const palm = new THREE.Mesh(new THREE.SphereGeometry(0.044, 20, 14), glove)
     palm.scale.set(0.8, 0.6, 1.3)
@@ -487,14 +649,14 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
       torso.add(limb(V(s * 0.158, 0.996, z), V(s * 0.128, 1.008, z + 0.006), 0.0085, glove, 10))
     }
     torso.add(limb(V(s * 0.168, 1.03, 0.285), V(s * 0.146, 1.029, 0.325), 0.011, glove, 12))
-    // Knuckle strap with a red stitch, gym-glove style.
-    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.05), rib)
+    // Knuckle strap, gym-glove style.
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.05), glove)
     strap.position.set(s * 0.19, 1.012, 0.305)
     torso.add(strap)
   }
-  // Gym patch on the left sleeve.
+  // Orange patch on the left sleeve, stitched round its edge.
   const patch = new THREE.Mesh(new RoundedBoxGeometry(0.006, 0.05, 0.05, 2, 0.004), string)
-  patch.position.set(0.345, 1.22, 0.025)
+  patch.position.set(0.338, 1.22, 0.025)
   patch.rotation.z = 0.2
   torso.add(patch)
 
@@ -506,8 +668,10 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   hoodFrame.scale.set(1, 1.13, 1.1)
   hoodFrame.rotation.x = -0.16
   head.add(hoodFrame)
-  const hood = buildHood(hoodFabric, seg)
+  const hood = buildHood(hoodFabric, rib, seam, thread, seg)
   hoodFrame.add(hood.shell, hood.edge)
+  // Orange lining: the same shell, seen from inside.
+  hoodFrame.add(new THREE.Mesh(hood.shell.geometry, lining))
   // Code field: a recessed curved panel just inside the opening.
   const codeR = 0.14
   const code = new THREE.Mesh(
@@ -521,6 +685,34 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   darkness.scale.set(1, 1.04, 0.96)
   darkness.position.set(0, -0.01, -0.04)
   hoodFrame.add(darkness)
+
+  // Drawstrings: each comes out of a metal eyelet at the bottom corner of the hood opening and
+  // hangs down the chest. Each hangs from a pivot so it can swing; the scene keeps the pivots
+  // hanging straight down as the head turns.
+  const strings: THREE.Group[] = []
+  hoodFrame.updateMatrix()
+  for (const s of [-1, 1]) {
+    const eye = hood.point(s * 0.2, -0.79, hood.R * 1.004).applyMatrix4(hoodFrame.matrix)
+    const pivot = new THREE.Group()
+    pivot.position.copy(eye)
+    head.add(pivot)
+    const grommet = new THREE.Mesh(new THREE.TorusGeometry(0.0062, 0.0019, 8, 20), chrome)
+    grommet.rotation.x = -0.35
+    pivot.add(grommet)
+    const cord = new THREE.CatmullRomCurve3([
+      V(0, 0.002, -0.004),
+      V(s * 0.002, -0.03, 0.004),
+      V(s * 0.006, -0.08, 0.01),
+      V(s * 0.008, -0.13, 0.016),
+      V(s * 0.006, -0.155, 0.018),
+    ])
+    pivot.add(new THREE.Mesh(new THREE.TubeGeometry(cord, 32, 0.0034, 8, false), string))
+    // Metal aglet on the end, following the cord.
+    const end = cord.getPoint(1)
+    const along = cord.getTangent(1)
+    pivot.add(rod(end.clone().addScaledVector(along, -0.004), end.clone().addScaledVector(along, 0.018), 0.0041, 0.0037, chrome, 12))
+    strings.push(pivot)
+  }
 
   // Headphones
   const phones = new THREE.Group()

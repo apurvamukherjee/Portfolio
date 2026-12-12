@@ -127,6 +127,13 @@ export function Workstation() {
   const storyY = useTransform(smooth, [0.07, 0.15], ['1.5rem', '0rem'])
   const storyEvents = useTransform(smooth, (v) => (v > 0.07 ? 'auto' : 'none'))
   const cueOpacity = useTransform(smooth, [0, 0.04], [1, 0])
+  // Hand-off at the end of the track: the scene settles back and dims while the next section
+  // rises over its lower edge, so there is no hard cut between the two.
+  const exit = useTransform(smooth, [0.84, 1], [0, 1], { clamp: true })
+  const figureOpacity = useTransform(exit, [0, 1], [1, 0.38])
+  const figureScale = useTransform(exit, [0, 1], [1, 0.965])
+  const nameOpacity = useTransform(exit, [0, 1], [1, 0.25])
+  const storyLeave = useTransform([storyOpacity, exit], ([a, b]: number[]) => a * (1 - b))
 
   // The name behind the figure: settles as the scene plays and, on wide screens, slides right
   // with the figure to clear the story column.
@@ -378,7 +385,7 @@ export function Workstation() {
   const story = (
     <motion.div
       className="ws-copy"
-      style={pinned ? { opacity: storyOpacity, y: storyY, pointerEvents: storyEvents } : undefined}
+      style={pinned ? { opacity: storyLeave, y: storyY, pointerEvents: storyEvents } : undefined}
     >
       <div className="ws-heading">
         <p className="font-mono text-xs text-accent">// how I ship</p>
@@ -424,12 +431,16 @@ export function Workstation() {
         <motion.div
           aria-hidden
           className="ws-name"
-          style={pinned ? { scale: nameScaleScroll, y: nameYScroll, x: nameXScroll } : undefined}
+          style={pinned ? { scale: nameScaleScroll, y: nameYScroll, x: nameXScroll, opacity: nameOpacity } : undefined}
         >
           <HeroName word={FIRST_NAME} reduced={reduced} decrypt={decrypt} />
         </motion.div>
 
-        <div className="ws-figure" aria-hidden={mode !== 'poster'}>
+        <motion.div
+          className="ws-figure"
+          aria-hidden={mode !== 'poster'}
+          style={pinned ? { opacity: figureOpacity, scale: figureScale } : undefined}
+        >
           {mode !== 'ready' && (
             <div className={`ws-poster ${mode === 'loading' ? 'is-loading' : ''}`}>
               <HoodiePoster />
@@ -438,7 +449,7 @@ export function Workstation() {
           {(mode === 'loading' || mode === 'ready') && (
             <canvas ref={canvasRef} className={`ws-canvas ${mode === 'ready' ? 'is-ready' : ''}`} />
           )}
-        </div>
+        </motion.div>
 
         <motion.div
           className="ws-hero"
@@ -480,14 +491,14 @@ export function Workstation() {
         {pinned && story}
 
         {pinned && (
-          <motion.p aria-hidden className="ws-counter font-mono" style={{ opacity: storyOpacity }}>
+          <motion.p aria-hidden className="ws-counter font-mono" style={{ opacity: storyLeave }}>
             <span className="text-accent">0{active + 1}</span>
             <span className="text-muted"> / 0{WORK_STEPS.length}</span>
             {wide && <span className="ml-3 text-muted">~/apurva $ {current.cmd}</span>}
           </motion.p>
         )}
         <p className="sr-only">
-          A stylised 3D figure in a hooded gym hoodie and headphones, with scrolling code where the face would be, holds a
+          A stylised 3D figure in a blue hoodie with orange details and headphones, with scrolling code where the face would be, holds a
           MacBook. As you scroll, the lid opens and the screen moves from a design file, to code being typed, to a deploy
           log, to Visor running live.
         </p>
