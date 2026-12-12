@@ -23,12 +23,12 @@ export function HoodiePoster() {
       viewBox="0 0 400 460"
       className="h-full w-full"
       role="img"
-      aria-label="A faceless figure in a blue hoodie with orange details and headphones, holding a closed MacBook"
+      aria-label="A faceless figure in a black Bluorng hoodie and headphones, holding a closed MacBook"
     >
       <defs>
         <linearGradient id="hp-hoodie" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2f5ccc" />
-          <stop offset="1" stopColor="#163177" />
+          <stop offset="0" stopColor="#2c2c31" />
+          <stop offset="1" stopColor="#111114" />
         </linearGradient>
         <linearGradient id="hp-rim" x1="1" y1="0" x2="0" y2="0">
           <stop offset="0" stopColor="#ff2a1f" stopOpacity="0.85" />
@@ -65,26 +65,27 @@ export function HoodiePoster() {
       {/* Body: shoulders, arms bent toward the laptop, ribbed hem. */}
       <path d="M86 214 Q96 176 150 166 L250 166 Q304 176 314 214 L330 330 Q332 352 312 360 L88 360 Q68 352 70 330 Z" fill="url(#hp-hoodie)" />
       <path d="M86 214 Q96 176 150 166 L250 166 Q304 176 314 214 L330 330 Q332 352 312 360 L88 360 Q68 352 70 330 Z" fill="url(#hp-rim)" />
-      <path d="M150 176 Q124 196 120 226 M250 176 Q276 196 280 226" stroke="#173579" strokeWidth="2" fill="none" />
-      <path d="M155 178 Q130 198 126 226 M245 178 Q270 198 274 226" stroke="#ff8a2a" strokeWidth="1" strokeDasharray="3 3" fill="none" />
-      {/* Small orange '</>' printed on the chest. */}
-      <text x="242" y="248" textAnchor="middle" fontSize="11" fontWeight="800" fontFamily="'JetBrains Mono', monospace" fill="#ff7a1f">
-        {'</>'}
+      <path d="M150 176 Q124 196 120 226 M250 176 Q276 196 280 226" stroke="#0c0c0e" strokeWidth="2" fill="none" />
+      <path d="M155 178 Q130 198 126 226 M245 178 Q270 198 274 226" stroke="#3a3a40" strokeWidth="1" strokeDasharray="3 3" fill="none" />
+      {/* BLUORNG wordmark on the left chest. */}
+      <text x="243" y="247" textAnchor="middle" fontSize="8" fontWeight="800" letterSpacing="1.6" fontFamily="'Helvetica Neue', Arial, sans-serif" fill="#ecebe6">
+        BLUORNG
       </text>
-      <rect x="92" y="352" width="216" height="22" rx="8" fill="#1f449f" />
+      <rect x="92" y="352" width="216" height="22" rx="8" fill="#19191c" />
       {Array.from({ length: 26 }, (_, i) => (
-        <line key={i} x1={98 + i * 8} y1="355" x2={98 + i * 8} y2="371" stroke="#173579" strokeWidth="1.5" />
+        <line key={i} x1={98 + i * 8} y1="355" x2={98 + i * 8} y2="371" stroke="#0e0e10" strokeWidth="1.5" />
       ))}
-      <line x1="96" y1="354" x2="304" y2="354" stroke="#ff7417" strokeWidth="1.5" />
-      {/* Orange patch on the sleeve. */}
-      <rect x="292" y="232" width="16" height="16" rx="3" fill="#ff7417" transform="rotate(10 300 240)" />
+      {/* Small BLUORNG running down the sleeve. */}
+      <text x="0" y="0" fontSize="6" fontWeight="800" letterSpacing="1.2" fontFamily="'Helvetica Neue', Arial, sans-serif" fill="#ecebe6" opacity="0.85" transform="translate(304 214) rotate(80)">
+        BLUORNG
+      </text>
 
       {/* Hood: outer shell, rolled edge, the void with code inside. */}
       <path d="M200 52 C258 52 282 98 282 142 C282 178 262 200 232 206 L168 206 C138 200 118 178 118 142 C118 98 142 52 200 52 Z" fill="url(#hp-hoodie)" />
       <path d="M200 52 C258 52 282 98 282 142 C282 178 262 200 232 206" fill="none" stroke="#ff2a1f" strokeOpacity="0.5" strokeWidth="2.5" />
-      <ellipse cx="200" cy="128" rx="50" ry="62" fill="none" stroke="#ff8a2a" strokeWidth="1" strokeDasharray="3 3" />
-      <ellipse cx="200" cy="128" rx="44" ry="56" fill="#1f449f" />
-      <ellipse cx="200" cy="128" rx="41" ry="53" fill="#c9561a" />
+      <ellipse cx="200" cy="128" rx="50" ry="62" fill="none" stroke="#3a3a40" strokeWidth="1" strokeDasharray="3 3" />
+      <ellipse cx="200" cy="128" rx="44" ry="56" fill="#19191c" />
+      <ellipse cx="200" cy="128" rx="41" ry="53" fill="#101012" />
       <ellipse cx="200" cy="128" rx="38" ry="50" fill="url(#hp-void)" />
       <g clipPath="url(#hp-face)" fontFamily="'JetBrains Mono', ui-monospace, monospace" fontSize="9" fontWeight="700" textAnchor="middle">
         {ROWS.map((row, i) => (
@@ -94,10 +95,10 @@ export function HoodiePoster() {
         ))}
       </g>
       {/* Neckband and drawstrings. */}
-      <path d="M150 198 Q200 222 250 198 L247 208 Q200 232 153 208 Z" fill="#1f449f" />
+      <path d="M150 198 Q200 222 250 198 L247 208 Q200 232 153 208 Z" fill="#19191c" />
       <circle cx="186" cy="200" r="3.5" fill="none" stroke="#d4d4dc" strokeWidth="1.5" />
       <circle cx="214" cy="200" r="3.5" fill="none" stroke="#d4d4dc" strokeWidth="1.5" />
-      <path d="M186 202 Q184 232 183 262 M214 202 Q216 232 217 262" stroke="#ff7417" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M186 202 Q184 232 183 262 M214 202 Q216 232 217 262" stroke="#0a0a0c" strokeWidth="3" strokeLinecap="round" fill="none" />
       <rect x="179.5" y="260" width="7" height="12" rx="2" fill="#d4d4dc" />
       <rect x="213.5" y="260" width="7" height="12" rx="2" fill="#d4d4dc" />
 
@@ -122,8 +123,8 @@ export function HoodiePoster() {
       })}
 
       {/* Forearms and gloved hands, then the closed MacBook. */}
-      <path d="M96 280 Q120 312 136 330" stroke="#244cb0" strokeWidth="38" strokeLinecap="round" fill="none" />
-      <path d="M304 280 Q280 312 264 330" stroke="#244cb0" strokeWidth="38" strokeLinecap="round" fill="none" />
+      <path d="M96 280 Q120 312 136 330" stroke="#1d1d21" strokeWidth="38" strokeLinecap="round" fill="none" />
+      <path d="M304 280 Q280 312 264 330" stroke="#1d1d21" strokeWidth="38" strokeLinecap="round" fill="none" />
       <g transform="translate(200 326) skewX(-6)">
         <rect x="-112" y="-4" width="224" height="16" rx="6" fill="#26272c" />
         <rect x="-110" y="-34" width="220" height="34" rx="9" fill="url(#hp-alu)" />
