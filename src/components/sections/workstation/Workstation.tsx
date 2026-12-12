@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import {
   animate,
   motion,
@@ -23,6 +23,7 @@ import { canRunWebGL } from './webgl'
 import { HoodiePoster } from './HoodiePoster'
 import { HeroName } from './HeroName'
 import type { SceneHandle } from './scene'
+import { useChapters } from './useChapters'
 
 type Mode = 'idle' | 'loading' | 'ready' | 'poster'
 
@@ -91,7 +92,12 @@ function Caption({
  * Easter eggs: tap the MacBook, the hood or the headphones; double-tap the open MacBook;
  * long-press the figure; type the name anywhere.
  */
-export function Workstation() {
+/**
+ * `children` are the story's chapters. On screens tall enough to pin, the 3D stage stays fixed
+ * behind all of them and the figure moves with each chapter; otherwise they follow the hero as
+ * plain sections.
+ */
+export function Workstation({ children }: { children?: ReactNode }) {
   const reduced = !!useReducedMotion()
   const introDone = useIntro()
   const tallEnough = useMedia('(min-height: 540px)')
@@ -101,6 +107,8 @@ export function Workstation() {
   const matrix = useUi((s) => s.matrix)
 
   const track = useRef<HTMLElement>(null)
+  const storyRef = useRef<HTMLDivElement>(null)
+  const flowRef = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const sceneRef = useRef<SceneHandle | null>(null)
@@ -130,10 +138,12 @@ export function Workstation() {
   // Hand-off at the end of the track: the scene settles back and dims while the next section
   // rises over its lower edge, so there is no hard cut between the two.
   const exit = useTransform(smooth, [0.84, 1], [0, 1], { clamp: true })
-  const figureOpacity = useTransform(exit, [0, 1], [1, 0.38])
+  // The figure stays with the reader into the chapters, so it only settles back a touch; the
+  // name behind it fades out as the next chapter boots.
   const figureScale = useTransform(exit, [0, 1], [1, 0.965])
-  const nameOpacity = useTransform(exit, [0, 1], [1, 0.25])
+  const nameOpacity = useTransform(exit, [0, 1], [1, 0])
   const storyLeave = useTransform([storyOpacity, exit], ([a, b]: number[]) => a * (1 - b))
+  const hintOpacity = useTransform(exit, [0, 0.5], [1, 0])
 
   // The name behind the figure: settles as the scene plays and, on wide screens, slides right
   // with the figure to clear the story column.
@@ -141,13 +151,21 @@ export function Workstation() {
   const nameYScroll = useTransform(smooth, [0, 1], ['4%', '-6%'])
   const nameXScroll = useTransform(smooth, [0.06, 0.18], ['0vw', wide ? '13vw' : '0vw'])
 
+  // In the story the stage is on screen for every chapter, so watch the whole story.
   useEffect(() => {
-    const el = track.current
+    const el = pinned ? storyRef.current : track.current
     if (!el) return
     const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: '10% 0px' })
     io.observe(el)
     return () => io.disconnect()
-  }, [])
+  }, [pinned])
+
+  // Where the reader is among the chapters drives the camera and the screen.
+  const lastChapter = useRef<[number, number]>([0, 0])
+  useChapters(flowRef, pinned, (pos, local) => {
+    lastChapter.current = [pos, local]
+    sceneRef.current?.setChapter(pos, local)
+  })
 
   // The hero is the first screen, so the 3D starts loading right after the first paint.
   useEffect(() => {
@@ -174,6 +192,7 @@ export function Workstation() {
         const rect = stage.current?.getBoundingClientRect()
         if (rect) handle.resize(rect.width, rect.height, wideRef.current && pinnedRef.current)
         handle.setProgress(pinnedRef.current ? scrollYProgress.get() : manual.get())
+        handle.setChapter(...lastChapter.current)
         setMode('ready')
       })
       .catch((err: unknown) => {
@@ -401,110 +420,130 @@ export function Workstation() {
     </motion.div>
   )
 
-  return (
-    <section
-      id="home"
-      ref={track}
-      aria-labelledby="home-title"
-      className={`ws-track relative w-full ${pinned ? 'ws-pinned' : ''}`}
+  const stageEl = (
+    <div
+      ref={stage}
+      className={`ws-stage ${pinned ? 'story-stage' : ''}`}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={cancelPress}
+      onPointerLeave={cancelPress}
+      onContextMenu={(e) => press.current && e.preventDefault()}
     >
-      <a
-        href="#intro"
-        className="sr-only z-30 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:left-6 focus:top-24"
+      <div aria-hidden className="ws-signal" />
+      <div aria-hidden className="ws-grid" />
+
+      <motion.div
+        aria-hidden
+        className="ws-name"
+        style={pinned ? { scale: nameScaleScroll, y: nameYScroll, x: nameXScroll, opacity: nameOpacity } : undefined}
       >
-        Skip the 3D scene
-      </a>
+        <HeroName word={FIRST_NAME} reduced={reduced} decrypt={decrypt} />
+      </motion.div>
 
-      <div
-        ref={stage}
-        className="ws-stage"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={cancelPress}
-        onPointerLeave={cancelPress}
-        onContextMenu={(e) => press.current && e.preventDefault()}
+      <motion.div
+        className="ws-figure"
+        aria-hidden={mode !== 'poster'}
+        style={pinned ? { scale: figureScale } : undefined}
       >
-        <div aria-hidden className="ws-signal" />
-        <div aria-hidden className="ws-grid" />
-
-        <motion.div
-          aria-hidden
-          className="ws-name"
-          style={pinned ? { scale: nameScaleScroll, y: nameYScroll, x: nameXScroll, opacity: nameOpacity } : undefined}
-        >
-          <HeroName word={FIRST_NAME} reduced={reduced} decrypt={decrypt} />
-        </motion.div>
-
-        <motion.div
-          className="ws-figure"
-          aria-hidden={mode !== 'poster'}
-          style={pinned ? { opacity: figureOpacity, scale: figureScale } : undefined}
-        >
-          {mode !== 'ready' && (
-            <div className={`ws-poster ${mode === 'loading' ? 'is-loading' : ''}`}>
-              <HoodiePoster />
-            </div>
-          )}
-          {(mode === 'loading' || mode === 'ready') && (
-            <canvas ref={canvasRef} className={`ws-canvas ${mode === 'ready' ? 'is-ready' : ''}`} />
-          )}
-        </motion.div>
-
-        <motion.div
-          className="ws-hero"
-          style={pinned ? { opacity: heroOpacity, y: heroY } : undefined}
-          initial={reduced ? false : { opacity: 0, y: 16 }}
-          animate={introDone ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 0.9, ease: appleEase, delay: 0.2 }}
-        >
-          <p className="font-mono text-sm text-accent">
-            <ScrambleText text={site.greeting} play={introDone} className="cursor-default" />
-          </p>
-          <h1 id="home-title" className="ws-hero-title">
-            {site.name}
-          </h1>
-          <p className="ws-hero-line">Full-stack engineer. I build web and mobile apps with React, React Native and Node.js.</p>
-        </motion.div>
-
-        {pinned && (
-          <motion.button
-            type="button"
-            onClick={scrollOn}
-            className="ws-cue"
-            style={{ opacity: cueOpacity }}
-            initial={{ opacity: 0 }}
-            animate={introDone ? { opacity: 1 } : undefined}
-            transition={{ delay: 1.1, duration: 0.6 }}
-          >
-            <span className="font-mono text-[11px] uppercase tracking-[0.18em]">Scroll to open</span>
-            <TbArrowDown aria-hidden className="ws-cue-arrow h-4 w-4" />
-          </motion.button>
+        {mode !== 'ready' && (
+          <div className={`ws-poster ${mode === 'loading' ? 'is-loading' : ''}`}>
+            <HoodiePoster />
+          </div>
         )}
-
-        {mode === 'ready' && !poked && (
-          <p aria-hidden className="ws-hint font-mono">
-            psst… {fine ? 'click' : 'tap'} the hood, the headphones or the MacBook
-          </p>
+        {(mode === 'loading' || mode === 'ready') && (
+          <canvas ref={canvasRef} className={`ws-canvas ${mode === 'ready' ? 'is-ready' : ''}`} />
         )}
+      </motion.div>
 
-        {pinned && story}
-
-        {pinned && (
-          <motion.p aria-hidden className="ws-counter font-mono" style={{ opacity: storyLeave }}>
-            <span className="text-accent">0{active + 1}</span>
-            <span className="text-muted"> / 0{WORK_STEPS.length}</span>
-            {wide && <span className="ml-3 text-muted">~/apurva $ {current.cmd}</span>}
-          </motion.p>
-        )}
-        <p className="sr-only">
-          A stylised 3D figure in a black Bluorng hoodie and headphones, with scrolling code where the face would be, holds a
-          MacBook. As you scroll, the lid opens and the screen moves from a design file, to code being typed, to a deploy
-          log, to Visor running live.
+      <motion.div
+        className="ws-hero"
+        style={pinned ? { opacity: heroOpacity, y: heroY } : undefined}
+        initial={reduced ? false : { opacity: 0, y: 16 }}
+        animate={introDone ? { opacity: 1, y: 0 } : undefined}
+        transition={{ duration: 0.9, ease: appleEase, delay: 0.2 }}
+      >
+        <p className="font-mono text-sm text-accent">
+          <ScrambleText text={site.greeting} play={introDone} className="cursor-default" />
         </p>
-      </div>
+        <h1 id="home-title" className="ws-hero-title">
+          {site.name}
+        </h1>
+        <p className="ws-hero-line">Full-stack engineer. I build web and mobile apps with React, React Native and Node.js.</p>
+      </motion.div>
 
-      {!pinned && <div className="ws-story-flow">{story}</div>}
-    </section>
+      {pinned && (
+        <motion.button
+          type="button"
+          onClick={scrollOn}
+          className="ws-cue"
+          style={{ opacity: cueOpacity }}
+          initial={{ opacity: 0 }}
+          animate={introDone ? { opacity: 1 } : undefined}
+          transition={{ delay: 1.1, duration: 0.6 }}
+        >
+          <span className="font-mono text-[11px] uppercase tracking-[0.18em]">Scroll to open</span>
+          <TbArrowDown aria-hidden className="ws-cue-arrow h-4 w-4" />
+        </motion.button>
+      )}
+
+      {mode === 'ready' && !poked && (
+        <motion.p aria-hidden className="ws-hint font-mono" style={pinned ? { opacity: hintOpacity } : undefined}>
+          psst… {fine ? 'click' : 'tap'} the hood, the headphones or the MacBook
+        </motion.p>
+      )}
+
+      {pinned && story}
+
+      {pinned && (
+        <motion.p aria-hidden className="ws-counter font-mono" style={{ opacity: storyLeave }}>
+          <span className="text-accent">0{active + 1}</span>
+          <span className="text-muted"> / 0{WORK_STEPS.length}</span>
+          {wide && <span className="ml-3 text-muted">~/apurva $ {current.cmd}</span>}
+        </motion.p>
+      )}
+      <p className="sr-only">
+        A stylised 3D figure in a black Bluorng hoodie and headphones, with scrolling code where the face would be, holds a
+        MacBook. As you scroll, the lid opens and the screen moves from a design file, to code being typed, to a deploy
+        log, to Visor running live.
+      </p>
+    </div>
+  )
+
+  if (pinned) {
+    return (
+      <div ref={storyRef} className="story">
+        {stageEl}
+        <div ref={flowRef} className="story-flow">
+          <section id="home" ref={track} aria-labelledby="home-title" className="ws-track ws-pinned story-hero">
+            <a
+              href="#intro"
+              className="sr-only z-30 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:left-6 focus:top-24"
+            >
+              Skip the 3D scene
+            </a>
+          </section>
+          {children}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <section id="home" ref={track} aria-labelledby="home-title" className="ws-track relative w-full">
+        <a
+          href="#intro"
+          className="sr-only z-30 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:left-6 focus:top-24"
+        >
+          Skip the 3D scene
+        </a>
+
+        {stageEl}
+        <div className="ws-story-flow">{story}</div>
+      </section>
+      {children}
+    </>
   )
 }

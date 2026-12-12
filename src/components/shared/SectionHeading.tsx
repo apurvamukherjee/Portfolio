@@ -7,7 +7,7 @@ interface SectionHeadingProps {
   index: number
 }
 
-const KANJI = ['一', '二', '三', '四', '五', '六']
+const KANJI = ['一', '二', '三', '四', '五', '六', '七']
 
 /**
  * A chapter title in the hero's language: a small eyebrow, the `</Tag>` title, a rule that draws

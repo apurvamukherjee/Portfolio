@@ -23,6 +23,11 @@ import { Skills } from './components/sections/Skills'
 import { Experience } from './components/sections/Experience'
 import { Projects } from './components/sections/Projects'
 import { Leadership } from './components/sections/Leadership'
+import { Chapter } from './components/story/Chapter'
+import { LibraryTeaser } from './components/story/LibraryTeaser'
+import { SayHi } from './components/story/SayHi'
+import { projects } from './data/projects'
+
 
 // Lazy: Preloader pulls in the dotlottie player (only needed once per session, first visit),
 // and CommandPalette/Terminal are overlays that stay invisible until explicitly opened —
@@ -88,27 +93,50 @@ function App() {
 
       <main className="relative">
         <ErrorBoundary>
-          <Workstation />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <CommandsContext.Provider value={commands}>
-            <Hero />
-          </CommandsContext.Provider>
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <About />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <Skills />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <Experience />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <Projects />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <Leadership />
+          <Workstation>
+            <Chapter index={1} number="02" title="Boot up" line="The lid is open and the screen is on. Here's who's typing." side="left">
+              <ErrorBoundary>
+                <CommandsContext.Provider value={commands}>
+                  <Hero />
+                </CommandsContext.Provider>
+              </ErrorBoundary>
+            </Chapter>
+            <Chapter index={2} number="03" title="About me" line="A full-stack engineer from Kolkata, and how I like to work." side="left">
+              <ErrorBoundary>
+                <About />
+              </ErrorBoundary>
+            </Chapter>
+            <Chapter index={3} number="04" title="The toolkit" line="What I reach for: the front end, the back end and native apps." side="left">
+              <ErrorBoundary>
+                <Skills />
+              </ErrorBoundary>
+            </Chapter>
+            <Chapter
+              index={4}
+              number="05"
+              title="The Mind Webs journey"
+              line="From the founder's office to intern to software engineer, at one company."
+              side="right"
+            >
+              <ErrorBoundary>
+                <Experience />
+              </ErrorBoundary>
+            </Chapter>
+            <Chapter index={5} number="06" title="Things I built" line={`${projects.length} projects, from multiplayer games to an app for the MacBook notch.`} side="left">
+              <ErrorBoundary>
+                <Projects />
+              </ErrorBoundary>
+              <ErrorBoundary>
+                <LibraryTeaser />
+              </ErrorBoundary>
+            </Chapter>
+            <Chapter index={6} number="07" title="Out in the world" line="Hackathons, conferences and meet-ups. Then, say hi." side="center">
+              <ErrorBoundary>
+                <Leadership />
+              </ErrorBoundary>
+              <SayHi />
+            </Chapter>
+          </Workstation>
         </ErrorBoundary>
       </main>
 

@@ -5,6 +5,7 @@ import { buildFigure, disposeTree, LID_CLOSED, LID_OPEN } from './figure'
 import { createHoodCode } from './hoodCode'
 import { drawScreen, screenKey, SCREEN_H, SCREEN_W, type ScreenState } from './screen'
 import { LID_OPEN_END, SCREEN_ON, stepAt, stepRange } from './steps'
+import { projectAt, projectImage } from './chapterScreens'
 
 /**
  * The scroll scene, in plain three.js (no React renderer: one canvas, one loop, nothing to
@@ -25,6 +26,12 @@ export type Poke = ScenePart | 'laptop-double'
 
 export interface SceneHandle {
   setProgress(p: number): void
+  /**
+   * Where the reader is in the story after the hero: 0 while still in the hero, 1..6 for the
+   * chapters (fractions are the camera moving between them). `local` is how far through the
+   * current chapter they are, 0..1, for what the screen shows.
+   */
+  setChapter(pos: number, local: number): void
   /** -1..1 on both axes, 0 at the centre. */
   setPointer(x: number, y: number): void
   setRunning(running: boolean): void
@@ -66,6 +73,50 @@ function stepSpring(s: Spring, target: number, stiffness: number, damping: numbe
 }
 
 const LIVE_IMAGE = '/assets/projects/visor/home.webp'
+
+/**
+ * How the camera, the head and the lid sit in each chapter of the story. Index 0 is unused (the
+ * hero has its own scroll-driven moves); the scene eases from the hero into chapter 1 and then
+ * from one chapter's pose to the next.
+ * side: +1 puts the figure right of centre (text on the left), -1 left, 0 centred. Only on wide
+ * screens; phones keep the figure centred near the top instead.
+ */
+interface Pose {
+  yaw: number
+  pitch: number
+  dist: number
+  lookY: number
+  side: number
+  headX: number
+  headY: number
+  lid: number
+  typing: number
+}
+const POSES: Pose[] = [
+  { yaw: 0.22, pitch: 0.07, dist: 0.95, lookY: 0, side: 1, headX: 0, headY: 0, lid: 1, typing: 0 },
+  // 1 Boot up: settles in front, a touch to the side.
+  { yaw: 0.08, pitch: 0.1, dist: 1, lookY: 0, side: 1, headX: 0.04, headY: -0.12, lid: 1, typing: 0 },
+  // 2 About: the camera swings to the figure's left and the head turns toward the words.
+  { yaw: -0.5, pitch: 0.12, dist: 0.98, lookY: 0.02, side: 1, headX: 0, headY: -0.36, lid: 1, typing: 0 },
+  // 3 Toolkit: over the shoulder, close, looking down at the keys.
+  { yaw: 0.14, pitch: 0.28, dist: 0.86, lookY: -0.04, side: 1, headX: 0.2, headY: 0.04, lid: 1, typing: 1 },
+  // 4 The journey: from the other side, the figure on the left now.
+  { yaw: 0.55, pitch: 0.14, dist: 1.02, lookY: 0, side: -1, headX: 0.04, headY: 0.32, lid: 1, typing: 0 },
+  // 5 Projects: in on the screen as it flips through the work.
+  { yaw: -0.18, pitch: 0.06, dist: 0.9, lookY: -0.04, side: 1, headX: 0.12, headY: -0.06, lid: 1, typing: 0.4 },
+  // 6 Out in the world, then say hi: pulled back and centred, the lid half shut, looking up.
+  { yaw: 0, pitch: 0.2, dist: 1.32, lookY: -0.14, side: 0, headX: -0.08, headY: 0, lid: 0.5, typing: 0 },
+]
+const CHAPTER_TINT = [0xffffff, 0x7fa8ff, 0xff6a6a, 0x8affb0, 0x7fa8ff, 0xffffff, 0xffb27a].map((c) => new THREE.Color(c))
+const KEYS = Object.keys(POSES[0]) as (keyof Pose)[]
+/** The chapter pose at a point in the story, blended between neighbouring chapters. */
+function chapterPose(pos: number, out: Pose): Pose {
+  const c = Math.min(POSES.length - 1, Math.max(1, pos))
+  const i = Math.min(POSES.length - 2, Math.floor(c))
+  const f = smooth(c - i)
+  for (const k of KEYS) out[k] = lerp(POSES[i][k], POSES[i + 1][k], f)
+  return out
+}
 const STEP_TINT = [0xff6a6a, 0x7fa8ff, 0x8affb0, 0xffffff].map((c) => new THREE.Color(c))
 const GLOW_BASE = new THREE.Color(0xc4d6ff)
 const FORTUNES = [
@@ -222,11 +273,34 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   // ── State ────────────────────────────────────────────────────────────────────────────
   let target = 0
   let progress = 0
+  let chapterTarget = 0
+  let chapter = 0
+  let chapterLocal = 0
+  const cp: Pose = { ...POSES[1] }
+  // 0 in the hero, 1 once the story has moved into the chapters.
+  let story = 0
+  const images = new Map<string, HTMLImageElement>()
+  function image(src: string | undefined): HTMLImageElement | null {
+    if (!src) return null
+    let img = images.get(src)
+    if (!img) {
+      img = new Image()
+      img.decoding = 'async'
+      img.src = src
+      img.onload = () => {
+        lastKey = ''
+        requestRender()
+      }
+      images.set(src, img)
+    }
+    return img
+  }
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 }
   let width = 1
   let height = 1
   let shift = false
-  let shiftK = -1
+  let shiftK = -2
+  let shiftY = 0
   let running = false
   let disposed = false
   let lastKey = ''
@@ -268,29 +342,41 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
     const open = smooth(p / (LID_OPEN_END + 0.08))
     const outro = smooth((p - 0.7) / 0.3)
     const introK = smooth(intro)
-    const yaw = lerp(-0.42, 0, open) + 0.22 * outro + pointer.x * 0.06 + (1 - introK) * -0.25
-    const pitch = lerp(0.34, 0.07, open) + pointer.y * 0.03 + (1 - introK) * 0.12
-    const dist =
-      base * lerp(1.12, 1, open) * lerp(1, 0.95, smooth((p - SCREEN_ON) / (1 - SCREEN_ON))) * lerp(1.4, 1, introK)
-    lookAt.set(0, portrait ? 1.1 : 1.27, 0.08)
+    const s = story
+    const heroYaw = lerp(-0.42, 0, open) + 0.22 * outro
+    const heroPitch = lerp(0.34, 0.07, open)
+    const heroDist = lerp(1.12, 1, open) * lerp(1, 0.95, smooth((p - SCREEN_ON) / (1 - SCREEN_ON)))
+    const yaw = lerp(heroYaw, cp.yaw, s) + pointer.x * 0.06 + (1 - introK) * -0.25
+    const pitch = lerp(heroPitch, cp.pitch, s) + pointer.y * 0.03 + (1 - introK) * 0.12
+    // Phones keep the figure whole at the top of the screen, so their close-ups are gentler.
+    const chapterDist = portrait ? lerp(1, cp.dist, 0.5) : cp.dist
+    const dist = base * lerp(heroDist, chapterDist, s) * lerp(1.4, 1, introK)
+    lookAt.set(0, (portrait ? 1.1 : 1.27) + cp.lookY * s * (portrait ? 0.5 : 1), 0.08)
     camera.position.set(
       lookAt.x + Math.sin(yaw) * Math.cos(pitch) * dist,
       lookAt.y + Math.sin(pitch) * dist,
       lookAt.z + Math.cos(yaw) * Math.cos(pitch) * dist,
     )
     camera.lookAt(lookAt)
-    // Slide the figure right of centre as the story column comes in on wide screens.
-    const want = shift ? smooth((p - 0.06) / 0.12) : 0
-    if (shiftK < 0 || Math.abs(want - shiftK) > 0.0005) {
-      shiftK = shiftK < 0 || reduced ? want : lerp(shiftK, want, 0.2)
-      if (shiftK > 0.001) camera.setViewOffset(width, height, -width * 0.13 * shiftK, 0, width, height)
+    // Slide the figure right of centre as the story column comes in on wide screens; in the
+    // chapters it moves to whichever side leaves room for the words. On phones it rises
+    // toward the top instead, so the chapter cards can scroll below it.
+    const heroWant = shift ? smooth((p - 0.06) / 0.12) : 0
+    const want = shift ? lerp(heroWant, cp.side, s) : 0
+    const wantY = portrait ? s : 0
+    if (shiftK < -1.5 || Math.abs(want - shiftK) > 0.0005 || Math.abs(wantY - shiftY) > 0.0005) {
+      shiftK = shiftK < -1.5 || reduced ? want : lerp(shiftK, want, 0.2)
+      shiftY = reduced ? wantY : lerp(shiftY, wantY, 0.2)
+      if (Math.abs(shiftK) > 0.001 || shiftY > 0.001)
+        camera.setViewOffset(width, height, -width * 0.13 * shiftK, height * 0.09 * shiftY, width, height)
       else camera.clearViewOffset()
       camera.updateProjectionMatrix()
     }
   }
 
   function pose(p: number, time: number, dt: number) {
-    const scrollLid = lerp(LID_CLOSED, LID_OPEN, smooth((p - 0.03) / (LID_OPEN_END - 0.03)))
+    const heroLid = smooth((p - 0.03) / (LID_OPEN_END - 0.03))
+    const scrollLid = lerp(LID_CLOSED, LID_OPEN, lerp(heroLid, cp.lid, story))
     const lidTarget = time < lidEggUntil ? lidEggAngle : scrollLid
     if (reduced) lid.x = lidTarget
     else stepSpring(lid, lidTarget, 70, 11, dt)
@@ -302,10 +388,14 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
     glow.intensity = power
     rig.screenMaterial.color.setScalar(0.15 + power * 0.85)
     const step = stepAt(p)
-    const tint = STEP_TINT[step]
+    const sc = story > 0.02 ? Math.max(1, Math.round(chapter)) : 0
+    const tint = sc ? CHAPTER_TINT[sc] : STEP_TINT[step]
     rig.halo.color.copy(tint).multiplyScalar(power * 0.55)
     glow.color.copy(tint).lerp(GLOW_BASE, 0.6)
-    rig.keyGlow.color.setScalar(power * 0.32)
+    // Typing: the keys flicker under the hands.
+    const typing = reduced ? 0 : cp.typing * story
+    const tap = typing * Math.abs(Math.sin(time * 13.7) * Math.sin(time * 5.3))
+    rig.keyGlow.color.setScalar(power * (0.32 + tap * 0.4))
 
     // The Apple logo catches a sweep of light while the lid is shut (the opening shot).
     const closed = 1 - smooth(openness * 3)
@@ -319,15 +409,15 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
     const beatAmp = reduced ? 0 : 0.35 + power * 0.65 + bass * 3
     const beat = Math.sin(time * Math.PI * 2 * tempo) * beatAmp
     const breathe = reduced ? 0 : Math.sin(time * 1.6)
-    rig.torso.position.y = breathe * 0.004 + (bass > 0 ? Math.abs(beat) * -0.004 : 0)
+    rig.torso.position.y = breathe * 0.004 + (bass > 0 ? Math.abs(beat) * -0.004 : 0) - tap * 0.0012
     rig.torso.rotation.z = reduced ? 0 : Math.sin(time * 0.55) * 0.012
     // The head follows the pointer, but only a little: a glance, not a swivel.
     // Reduced motion keeps the head still; otherwise a tiny idle drift keeps it alive between moves.
     const look = reduced ? 0 : 1
     const idleX = reduced ? 0 : Math.sin(time * 0.37) * 0.012
     const idleY = reduced ? 0 : Math.sin(time * 0.23 + 1.3) * 0.02
-    const hx = lerp(0.24, 0.02, openness) + beat * 0.035 + pointer.y * 0.09 * look + idleX
-    const hy = pointer.x * 0.22 * look + idleY
+    const hx = lerp(0.24, 0.02, openness) + cp.headX * story + beat * 0.035 + pointer.y * 0.09 * look + idleX
+    const hy = cp.headY * story + pointer.x * 0.22 * look + idleY
     if (reduced) {
       headX.x = hx
       headY.x = hy
@@ -380,6 +470,9 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
       boot,
       egg,
       hacker,
+      chapter: sc,
+      ct: sc === Math.floor(chapter + 1e-4) ? chapterLocal : sc < chapter ? 1 : 0,
+      image: sc === 5 ? image(projectImage(projectAt(chapterLocal))) : null,
     }
     if (step >= 2) loadLiveImage()
     const k = screenKey(state)
@@ -409,14 +502,19 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
     clock += dt
     if (reduced) {
       progress = target
+      chapter = chapterTarget
       pointer.x = pointer.tx
       pointer.y = pointer.ty
     } else {
       progress = damp(progress, target, 6, dt)
+      chapter = damp(chapter, chapterTarget, 4.5, dt)
+      if (Math.abs(chapter - chapterTarget) < 1e-4) chapter = chapterTarget
       pointer.x = damp(pointer.x, pointer.tx, 4, dt)
       pointer.y = damp(pointer.y, pointer.ty, 4, dt)
       intro = Math.min(1, intro + dt / 2.2)
     }
+    story = smooth(Math.min(1, chapter))
+    chapterPose(chapter, cp)
     pose(progress, clock, dt)
     placeCamera(progress)
     renderer.render(scene, camera)
@@ -466,6 +564,11 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
       target = clamp01(p)
       if (reduced || !running) requestRender()
     },
+    setChapter(pos, local) {
+      chapterTarget = Math.min(POSES.length - 1, Math.max(0, pos))
+      chapterLocal = clamp01(local)
+      if (reduced || !running) requestRender()
+    },
     setPointer(x, y) {
       pointer.tx = THREE.MathUtils.clamp(x, -1, 1)
       pointer.ty = THREE.MathUtils.clamp(y, -1, 1)
@@ -489,7 +592,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
       width = w
       height = h
       shift = shiftRight
-      shiftK = -1 // recompute the view offset on the next frame
+      shiftK = -2 // recompute the view offset on the next frame
       renderer.setSize(w, h, false)
       camera.aspect = w / h
       camera.updateProjectionMatrix()
