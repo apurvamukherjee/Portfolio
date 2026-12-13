@@ -186,7 +186,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   scene.add(glow)
   // Kept inside the hood, so the code lights the hood's inside and not the chest below it.
   const hoodLight = new THREE.PointLight(0xff2020, 0.3, 0.26, 2)
-  hoodLight.position.set(0, 1.57, 0.09)
+  hoodLight.position.set(0, 1.6, 0.075)
   scene.add(hoodLight)
 
   // Screen texture: drawn at 1024×640 logical size, sharper on capable devices.
