@@ -1159,23 +1159,6 @@
   }
 }
 
-/* ── Hand-off from the 3D hero to the intro ────────────────────────────────────────────────
-   The intro rides up over the last part of the pinned scene: its top is a soft fade into the
-   page colour, so the scene dims under it instead of stopping at an edge, and the gap between
-   the two closes up. */
-.ws-pinned + .intro-band {
-  margin-top: -18vh;
-  padding-top: calc(18vh + 2rem);
-  background: linear-gradient(to bottom, transparent, var(--color-surface) 18vh);
-}
-@media (max-width: 767px) {
-  .ws-pinned + .intro-band {
-    margin-top: -12vh;
-    padding-top: calc(12vh + 1.5rem);
-    background: linear-gradient(to bottom, transparent, var(--color-surface) 12vh);
-  }
-}
-
 /* Chapters: the big kanji numerals drift a little slower than the page as each section passes,
    so one section hands over to the next with a sense of depth. Browsers without scroll-driven
    animations simply keep them still. */
@@ -1195,4 +1178,322 @@
   to {
     transform: translateY(-2.75rem);
   }
+}
+
+/* ── The story ───────────────────────────────────────────────────────────────────────────
+   On screens tall enough to pin, the 3D stage stays stuck behind the whole story and the
+   chapters scroll over it: each one opens with a title card that holds the screen while the
+   figure turns to its new pose, then its section rises over a tinted panel so the words stay
+   easy to read with the figure dim behind them. Short screens and reduced motion get the same
+   chapters as plain sections. */
+.story {
+  position: relative;
+}
+.story-stage {
+  position: sticky;
+  top: 0;
+  min-height: 0;
+}
+.story-flow {
+  position: relative;
+  z-index: 1;
+  margin-top: -100vh;
+  margin-top: -100svh;
+}
+/* The hero's scroll track is only distance: taps go through it to the figure underneath. */
+.story-hero {
+  pointer-events: none;
+}
+.story-hero a {
+  pointer-events: auto;
+}
+
+.chapter-card {
+  display: flex;
+  padding: 6rem 1.5rem 1rem;
+}
+.chapter-card-inner {
+  max-width: 34rem;
+}
+.chapter-card-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+}
+.chapter-card-rule {
+  display: block;
+  height: 1px;
+  width: 4rem;
+  background: linear-gradient(90deg, var(--color-accent), transparent);
+}
+.chapter-card-title {
+  margin-top: 1rem;
+  font-size: clamp(2.5rem, 6.2vw, 5.4rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+.chapter-card-line {
+  margin-top: 1.1rem;
+  max-width: 28rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+
+.story .chapter-card {
+  min-height: 100vh;
+  min-height: 100svh;
+  align-items: center;
+  padding: 0 7vw;
+}
+.story .chapter-left .chapter-card {
+  justify-content: flex-start;
+}
+.story .chapter-left .chapter-card-inner {
+  max-width: min(32rem, 36vw);
+}
+.story .chapter-right .chapter-card {
+  justify-content: flex-end;
+  text-align: right;
+}
+.story .chapter-right .chapter-card-inner {
+  max-width: min(32rem, 36vw);
+}
+.story .chapter-right .chapter-card-eyebrow {
+  flex-direction: row-reverse;
+}
+.story .chapter-right .chapter-card-rule {
+  background: linear-gradient(270deg, var(--color-accent), transparent);
+}
+.story .chapter-right .chapter-card-line {
+  margin-left: auto;
+}
+/* The last chapter: the figure pulls back to the middle, so the card sits under it. */
+.story .chapter-center .chapter-card {
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 9vh;
+  text-align: center;
+}
+.story .chapter-center .chapter-card-eyebrow {
+  justify-content: center;
+}
+.story .chapter-center .chapter-card-line {
+  margin-inline: auto;
+}
+.story .chapter-center .chapter-card-title {
+  font-size: clamp(2.2rem, 4.8vw, 4.2rem);
+}
+
+/* The chapter's own section: a tinted panel that fades in at its top edge, so the figure
+   shows faintly behind the words instead of competing with them. */
+.story .chapter-body {
+  position: relative;
+  background: linear-gradient(
+    to bottom,
+    transparent 0,
+    color-mix(in srgb, var(--color-surface) 88%, transparent) 14rem,
+    color-mix(in srgb, var(--color-surface) 88%, transparent) calc(100% - 10rem),
+    transparent 100%
+  );
+}
+
+/* Phones and narrow tablets: the figure rides near the top of the screen and each title card
+   sits below it, at the bottom, all aligned left. */
+@media (max-width: 997px) {
+  .story .chapter-card,
+  .story .chapter-right .chapter-card,
+  .story .chapter-center .chapter-card {
+    align-items: flex-end;
+    justify-content: flex-start;
+    text-align: left;
+    padding: 0 1.5rem 9vh;
+  }
+  .story .chapter-card-inner,
+  .story .chapter-left .chapter-card-inner,
+  .story .chapter-right .chapter-card-inner {
+    max-width: 100%;
+  }
+  .story .chapter-right .chapter-card-eyebrow,
+  .story .chapter-center .chapter-card-eyebrow {
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+  .story .chapter-right .chapter-card-rule {
+    background: linear-gradient(90deg, var(--color-accent), transparent);
+  }
+  .story .chapter-right .chapter-card-line,
+  .story .chapter-center .chapter-card-line {
+    margin-inline: 0;
+  }
+  .chapter-card-title,
+  .story .chapter-center .chapter-card-title {
+    font-size: clamp(2.3rem, 10vw, 3.4rem);
+  }
+  /* A soft floor under the words, so they read over the figure's lower half. */
+  .story .chapter-card::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 46svh;
+    background: linear-gradient(to top, color-mix(in srgb, var(--color-surface) 92%, transparent) 30%, transparent);
+    pointer-events: none;
+  }
+  .story .chapter-card {
+    position: relative;
+  }
+  .story .chapter-card-inner {
+    position: relative;
+  }
+}
+
+/* The library beat in the projects chapter: a still of the first shelf, with the way in. */
+.library-teaser {
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface-raised) 80%, transparent);
+  transition:
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+.library-teaser:hover,
+.library-teaser:focus-within {
+  border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+  box-shadow: 0 24px 80px -32px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+.library-teaser-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.75rem 1.75rem 0.5rem;
+}
+.library-teaser-cta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-deep));
+}
+/* The whole card is the link. */
+.library-teaser-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.library-teaser-cta:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+.library-teaser-peek {
+  position: relative;
+  max-height: 22rem;
+  overflow: hidden;
+  padding-top: 1rem;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.library-teaser:hover .library-teaser-peek {
+  transform: translateY(-0.5rem);
+}
+
+/* The last beat: say hi. */
+.say-hi-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.7rem 1.3rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-deep));
+  transition: box-shadow 0.3s ease;
+}
+.say-hi-primary:hover {
+  box-shadow: 0 0 32px -6px var(--color-accent);
+}
+.say-hi-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  padding: 0.65rem 1.1rem;
+  font-size: 0.9rem;
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-surface-raised) 70%, transparent);
+  transition:
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+.say-hi-link:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.say-hi-primary:focus-visible,
+.say-hi-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* The library page. */
+.library-glow {
+  position: fixed;
+  inset: -20vh -10vw auto;
+  height: 70vh;
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+}
+.library-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-surface) 90%, transparent), transparent);
+}
+.library-back,
+.library-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface-raised) 80%, transparent);
+  padding: 0.55rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  transition: border-color 0.3s ease;
+}
+.library-theme {
+  padding: 0.6rem;
+}
+.library-back:hover,
+.library-theme:hover {
+  border-color: var(--color-accent);
+}
+.library-back:focus-visible,
+.library-theme:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
