@@ -722,15 +722,15 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
 
   // ── Hoodie body ────────────────────────────────────────────────────────────────────────
   // The body is one lathed shell: hem, waist, chest, then the slope of the shoulders into the
-  // neck. Its cross-section is an ellipse (wider than deep). Proportions are a slim adult's in a
+  // neck. Its cross-section is an ellipse (wider than deep). Proportions are a healthy adult's in a
   // relaxed-fit hoodie: hips a little narrower than the chest, a soft waist, and shoulders that
   // slope down from the neck rather than standing square.
   const BODY_X = 1
-  const BODY_Z = 0.74
+  const BODY_Z = 0.7
   const keyProfile: [number, number][] = [
-    [0.172, 0.78], [0.17, 0.84], [0.162, 0.95], [0.164, 1.05], [0.177, 1.15], [0.187, 1.23],
-    [0.191, 1.29], [0.19, 1.335], [0.18, 1.37], [0.158, 1.398], [0.128, 1.421], [0.097, 1.44],
-    [0.074, 1.452], [0.064, 1.458],
+    [0.206, 0.78], [0.204, 0.84], [0.194, 0.95], [0.197, 1.05], [0.212, 1.15], [0.224, 1.23],
+    [0.229, 1.29], [0.228, 1.335], [0.216, 1.37], [0.19, 1.398], [0.154, 1.421], [0.116, 1.44],
+    [0.089, 1.452], [0.077, 1.458],
   ]
   // Resample the outline smoothly into many rows, so the folds below have vertices to move.
   const profile: [number, number][] = new THREE.SplineCurve(keyProfile.map(([r, y]) => new THREE.Vector2(r, y)))
@@ -806,21 +806,21 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   for (const s of [-1, 1]) {
     const line = (lift: number, shift: number) =>
       new THREE.CatmullRomCurve3(
-        [[0.07, 1.452], [0.112, 1.428], [0.15, 1.398], [0.176, 1.34], [0.186, 1.25]].map(([x, y]) => onBody(s * (x + shift), y, lift)),
+        [[0.084, 1.452], [0.134, 1.428], [0.18, 1.398], [0.211, 1.34], [0.223, 1.25]].map(([x, y]) => onBody(s * (x + shift), y, lift)),
       )
     torso.add(new THREE.Mesh(new THREE.TubeGeometry(line(0.0015, 0), 40, 0.0022, 6, false), seam))
     torso.add(stitches(line(0.0028, 0.007), Math.round(38 * seg), thread, bodyNormal))
   }
 
   // Neckband where the hood is sewn on: a slim ribbed band, lower at the front.
-  const neck = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.0105, 10, Math.round(56 * seg)), rib)
+  const neck = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.011, 10, Math.round(56 * seg)), rib)
   neck.rotation.x = Math.PI / 2 + 0.32
   neck.scale.set(1.08, 1, 0.82)
   neck.position.set(0, 1.447, 0.018)
   torso.add(neck)
 
   // Ribbed hem.
-  const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.174, 0.064, Math.round(56 * seg), 1, true), rib)
+  const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.209, 0.064, Math.round(56 * seg), 1, true), rib)
   hem.scale.set(BODY_X, 1, BODY_Z)
   hem.position.set(0, 0.802, 0)
   torso.add(hem)
@@ -861,9 +861,9 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
 
   // BLUORNG wordmark on the left chest, wrapped onto the curve of the body.
   {
-    const w = 0.088
+    const w = 0.096
     const h = w * (96 / 512)
-    const cx = 0.084
+    const cx = 0.1
     const cy = 1.3
     const geo = new THREE.PlaneGeometry(w, h, 32, 4)
     const pos = geo.attributes.position
@@ -877,15 +877,15 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
 
   // ── Arms, holding the laptop out in front ─────────────────────────────────────────────
   // Sleeves taper from a soft shoulder to a narrower forearm and cuff, the way a relaxed sleeve
-  // falls on a slim arm. The upper arm hangs against the side; the forearm reaches forward.
-  const UPPER = 0.047
-  const FORE = 0.041
-  const CUFF = 0.035
+  // falls on an ordinary arm. The upper arm hangs against the side; the forearm reaches forward.
+  const UPPER = 0.054
+  const FORE = 0.047
+  const CUFF = 0.04
   for (const s of [-1, 1]) {
-    const shoulder = V(s * 0.181, 1.326, -0.006)
-    const elbow = V(s * 0.206, 1.085, 0.04)
+    const shoulder = V(s * 0.218, 1.315, -0.006)
+    const elbow = V(s * 0.255, 1.07, 0.045)
     // The wrist sits just outside the laptop's side, so the sleeve never swallows its corners.
-    const wrist = V(s * 0.198, 0.996, 0.292)
+    const wrist = V(s * 0.205, 0.994, 0.29)
     // Shoulder cap and upper arm, tapering a little toward the elbow.
     torso.add(limb(shoulder, shoulder.clone().lerp(elbow, 0.08), UPPER, fabric))
     torso.add(rod(shoulder, elbow, UPPER * 0.93, UPPER, fabric, 24))
@@ -965,9 +965,9 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   // ── Head: hood up, a field of encrypted code where a face would be, headphones ────────
   // A head in proportion to the body: the hood and headphones are modelled at one size and the
   // whole head is scaled down to sit on a neck above the sloped shoulders.
-  const HEAD_K = 0.74
+  const HEAD_K = 0.86
   const head = new THREE.Group()
-  head.position.set(0, 1.6, 0.004)
+  head.position.set(0, 1.583, 0.006)
   head.scale.setScalar(HEAD_K)
   torso.add(head)
   const hoodFrame = new THREE.Group()
