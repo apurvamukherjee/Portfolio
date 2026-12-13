@@ -186,7 +186,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   scene.add(glow)
   // Kept inside the hood, so the code lights the hood's inside and not the chest below it.
   const hoodLight = new THREE.PointLight(0xff2020, 0.3, 0.26, 2)
-  hoodLight.position.set(0, 1.6, 0.075)
+  hoodLight.position.set(0, 1.583, 0.075)
   scene.add(hoodLight)
 
   // Screen texture: drawn at 1024×640 logical size, sharper on capable devices.
@@ -339,7 +339,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
     const portrait = aspect < 1
     // Phones and portrait tablets give the canvas only the top two thirds of the screen (the name
     // and the chapter cards sit below it), so the figure is framed close: hood to hem, edge to edge.
-    const fitH = portrait ? 1.05 : 1.02
+    const fitH = portrait ? 1.05 : 1.08
     const fitW = portrait ? 0.78 : 0.95
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
     const base = Math.max(fitH / 2 / tanHalf, fitW / 2 / (tanHalf * aspect))
