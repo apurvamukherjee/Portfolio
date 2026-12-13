@@ -94,19 +94,19 @@ function App() {
       <main className="relative">
         <ErrorBoundary>
           <Workstation>
-            <Chapter index={1} number="02" title="Boot up" line="The lid is open and the screen is on. Here's who's typing." side="left">
+            <Chapter index={1} number="02" next="Under the hood" title="Lid open" line="I'm Apurva, a software engineer in Kolkata. Most days that means React, React Native and a Node API behind them." side="left">
               <ErrorBoundary>
                 <CommandsContext.Provider value={commands}>
                   <Hero />
                 </CommandsContext.Provider>
               </ErrorBoundary>
             </Chapter>
-            <Chapter index={2} number="03" title="About me" line="A full-stack engineer from Kolkata, and how I like to work." side="left">
+            <Chapter index={2} number="03" next="What's on the machine" title="Under the hood" line="KIIT CSE, class of '26. Weekends go to a 2014 CBR250R and the odd trek in Uttarakhand." side="left">
               <ErrorBoundary>
                 <About />
               </ErrorBoundary>
             </Chapter>
-            <Chapter index={3} number="04" title="The toolkit" line="What I reach for: the front end, the back end and native apps." side="left">
+            <Chapter index={3} number="04" next="One company, three jobs" title="What's on the machine" line="TypeScript and React up front, Node and Express behind it, React Native when it has to live on a phone." side="left">
               <ErrorBoundary>
                 <Skills />
               </ErrorBoundary>
@@ -114,15 +114,16 @@ function App() {
             <Chapter
               index={4}
               number="05"
-              title="The Mind Webs journey"
-              line="From the founder's office to intern to software engineer, at one company."
+              next={`${projects.length} things I built`}
+              title="One company, three jobs"
+              line="Mind Webs Venture: four months in the founder's office, ten as an intern, full-time since August 2026."
               side="right"
             >
               <ErrorBoundary>
                 <Experience />
               </ErrorBoundary>
             </Chapter>
-            <Chapter index={5} number="06" title="Things I built" line={`${projects.length} projects, from multiplayer games to an app for the MacBook notch.`} side="left">
+            <Chapter index={5} number="06" next="Out of the room" title={`${projects.length} things I built`} line="A Kolkata take on Monopoly for up to eight players, a notch app I use every day, and the rest of the shelf." side="left">
               <ErrorBoundary>
                 <Projects />
               </ErrorBoundary>
@@ -130,7 +131,7 @@ function App() {
                 <LibraryTeaser />
               </ErrorBoundary>
             </Chapter>
-            <Chapter index={6} number="07" title="Out in the world" line="Hackathons, conferences and meet-ups. Then, say hi." side="center">
+            <Chapter index={6} number="07" title="Out of the room" line="Four days pitching at IMC 2025 in Delhi, judging DriveBlaze at UEM Kolkata. Then, say hi." side="center">
               <ErrorBoundary>
                 <Leadership />
               </ErrorBoundary>

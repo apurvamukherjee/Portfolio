@@ -17,7 +17,7 @@ export function Projects() {
     <section id="projects" className="w-full px-6 py-24 md:px-16">
       <div className="mx-auto flex max-w-5xl flex-col items-center gap-4">
         <div className="flex w-full flex-wrap items-center justify-between gap-4">
-          <SectionHeading tag="Projects" index={6} />
+          <SectionHeading tag="Projects" index={6} kicker="// side projects, from games to tools I use" />
 
           {/* Same voice as the Skills readout: the section reports its own state like a shell would. */}
           <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted md:text-sm" aria-live="polite">

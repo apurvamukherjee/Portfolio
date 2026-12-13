@@ -24,6 +24,8 @@ import { HoodiePoster } from './HoodiePoster'
 import { HeroName } from './HeroName'
 import type { SceneHandle } from './scene'
 import { useChapters } from './useChapters'
+import { ChapterGuide } from '../../story/ChapterGuide'
+import { docTop, installStoryScroll } from '../../../lib/smoothScroll'
 
 type Mode = 'idle' | 'loading' | 'ready' | 'poster'
 
@@ -166,6 +168,16 @@ export function Workstation({ children }: { children?: ReactNode }) {
     lastChapter.current = [pos, local]
     sceneRef.current?.setChapter(pos, local)
   })
+
+  // Clear stopping points: when the reader comes to rest just short of a chapter's title card,
+  // the page eases the rest of the way so the card sits square on the screen.
+  useEffect(() => {
+    const flow = flowRef.current
+    if (!pinned || !flow) return
+    return installStoryScroll({
+      stops: () => Array.from(flow.querySelectorAll<HTMLElement>('[data-chapter]'), docTop),
+    })
+  }, [pinned])
 
   // The hero is the first screen, so the 3D starts loading right after the first paint.
   useEffect(() => {
@@ -470,7 +482,7 @@ export function Workstation({ children }: { children?: ReactNode }) {
         <h1 id="home-title" className="ws-hero-title">
           {site.name}
         </h1>
-        <p className="ws-hero-line">Full-stack engineer. I build web and mobile apps with React, React Native and Node.js.</p>
+        <p className="ws-hero-line">Software engineer at Mind Webs, Kolkata. I build web and phone apps end to end.</p>
       </motion.div>
 
       {pinned && (
@@ -526,6 +538,7 @@ export function Workstation({ children }: { children?: ReactNode }) {
           </section>
           {children}
         </div>
+        <ChapterGuide flowRef={flowRef} />
       </div>
     )
   }
