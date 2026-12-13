@@ -24,7 +24,7 @@ export const experience: ExperienceCompany = {
   site: 'mindwebs.org',
   siteUrl: 'https://mindwebs.org',
   duration: '1 yr 3 mo',
-  subtitle: 'My professional journey — growing from design into full-stack & app development.',
+  subtitle: "Founder's office, then intern, then full-time. Same team the whole way.",
   roles: [
     {
       role: "Founder's Office",
@@ -34,7 +34,7 @@ export const experience: ExperienceCompany = {
       points: [
         'Led client meetings, translating user needs into technical specs.',
         'Managed engineers & designers across Agile sprints, owning features from ideation to deployment.',
-        'Represented the company at India Mobile Congress 2025 in Delhi — 4 days of product pitching.',
+        'Represented the company at India Mobile Congress 2025 in Delhi: 4 days of product pitching.',
       ],
       tech: ['Product Strategy', 'Agile', 'Team Leadership', 'Client Relations'],
     },

@@ -169,7 +169,9 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   key.position.set(-2, 3, 3)
   scene.add(key)
   const rim = new THREE.DirectionalLight(0xff2a1f, 2.6)
-  rim.position.set(1.8, 2.4, -2.6)
+  // From behind and to the right, low enough that its reflection off the closed lid misses the
+  // camera, so the silver MacBook never reads as pink in the opening shot.
+  rim.position.set(2.4, 1.7, -2.2)
   scene.add(rim)
   const backFill = new THREE.DirectionalLight(0x6f7fff, 1.5)
   backFill.position.set(-2.2, 1.6, -2.2)
@@ -334,9 +336,11 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   const lookAt = V(0, 0, 0)
   function placeCamera(p: number) {
     const aspect = width / height
-    const portrait = aspect < 0.85
-    const fitH = portrait ? 1.34 : 1.02
-    const fitW = 0.95
+    const portrait = aspect < 1
+    // Phones and portrait tablets give the canvas only the top two thirds of the screen (the name
+    // and the chapter cards sit below it), so the figure is framed close: hood to hem, edge to edge.
+    const fitH = portrait ? 1.05 : 1.02
+    const fitW = portrait ? 0.78 : 0.95
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
     const base = Math.max(fitH / 2 / tanHalf, fitW / 2 / (tanHalf * aspect))
     const open = smooth(p / (LID_OPEN_END + 0.08))
@@ -351,7 +355,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
     // Phones keep the figure whole at the top of the screen, so their close-ups are gentler.
     const chapterDist = portrait ? lerp(1, cp.dist, 0.5) : cp.dist
     const dist = base * lerp(heroDist, chapterDist, s) * lerp(1.4, 1, introK)
-    lookAt.set(0, (portrait ? 1.1 : 1.27) + cp.lookY * s * (portrait ? 0.5 : 1), 0.08)
+    lookAt.set(0, (portrait ? 1.33 : 1.27) + cp.lookY * s * (portrait ? 0.5 : 1), 0.08)
     camera.position.set(
       lookAt.x + Math.sin(yaw) * Math.cos(pitch) * dist,
       lookAt.y + Math.sin(pitch) * dist,
@@ -359,11 +363,11 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
     )
     camera.lookAt(lookAt)
     // Slide the figure right of centre as the story column comes in on wide screens; in the
-    // chapters it moves to whichever side leaves room for the words. On phones it rises
-    // toward the top instead, so the chapter cards can scroll below it.
+    // chapters it moves to whichever side leaves room for the words. On phones it stays centred
+    // in its own top band of the screen instead, so it needs no shift.
     const heroWant = shift ? smooth((p - 0.06) / 0.12) : 0
     const want = shift ? lerp(heroWant, cp.side, s) : 0
-    const wantY = portrait ? s : 0
+    const wantY = 0
     if (shiftK < -1.5 || Math.abs(want - shiftK) > 0.0005 || Math.abs(wantY - shiftY) > 0.0005) {
       shiftK = shiftK < -1.5 || reduced ? want : lerp(shiftK, want, 0.2)
       shiftY = reduced ? wantY : lerp(shiftY, wantY, 0.2)
@@ -442,13 +446,13 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
       const s = strings[i]
       if (!reduced) {
         s.v += -vy * 6 + (i ? 1 : -1) * headY.v * 0.05
-        stepSpring(s, Math.sin(time * 0.7 + i) * 0.04, 30, 2.4, dt)
+        stepSpring(s, Math.sin(time * 0.7 + i) * 0.015, 30, 2.4, dt)
       }
       // The cords hang from the hood, so undo the head's nod and tilt to keep them hanging down.
       // They lie on the chest, so they only swing outward, away from it, never into it.
       pivot.rotation.x = Math.min(0, s.x) - rig.head.rotation.x
       pivot.rotation.y = -rig.head.rotation.y
-      pivot.rotation.z = s.x * 0.4 * (i ? 1 : -1) - rig.head.rotation.z
+      pivot.rotation.z = s.x * 0.16 * (i ? 1 : -1) - rig.head.rotation.z
     })
 
     // The code in the hood: brighter when the screen is on.

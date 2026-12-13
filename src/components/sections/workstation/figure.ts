@@ -124,6 +124,82 @@ function fabricNoise() {
 }
 
 /**
+ * Braided drawcord as a bump map: a herringbone of short slanted yarns, the two halves leaning
+ * opposite ways, so the cord reads as woven tape rather than a smooth plastic strip.
+ * u runs along the cord, v across it.
+ */
+function weaveBump() {
+  const tex = canvasTexture(64, 64, (ctx) => {
+    const img = ctx.createImageData(64, 64)
+    for (let y = 0; y < 64; y++) {
+      for (let x = 0; x < 64; x++) {
+        const lean = y < 32 ? 1 : -1
+        const yarn = ((x + lean * y * 0.9) % 8 + 8) % 8
+        const ridge = Math.max(0, 1 - Math.abs(yarn - 4) / 3.2)
+        const edge = Math.abs(y - 32) < 2 || y < 2 || y > 61 ? -40 : 0
+        const v = 96 + ridge * 120 + edge + (Math.random() - 0.5) * 24
+        const i = (y * 64 + x) * 4
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = v
+        img.data[i + 3] = 255
+      }
+    }
+    ctx.putImageData(img, 0, 0)
+  })
+  tex.colorSpace = THREE.NoColorSpace
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  return tex
+}
+
+/**
+ * A flat woven cord swept along a curve: a rounded, flattened section whose wide face lies on
+ * the cloth (`normal` is the cloth's outward direction), with a slight natural twist.
+ * UVs: u along the cord (one repeat per centimetre), v across it.
+ */
+function flatCord(curve: THREE.Curve<THREE.Vector3>, segments: number, halfWidth: number, halfThick: number, normal: THREE.Vector3, twist = 0) {
+  const RADIAL = 14
+  const positions: number[] = []
+  const uvs: number[] = []
+  const indices: number[] = []
+  const across = new THREE.Vector3()
+  const up = new THREE.Vector3()
+  const length = curve.getLength()
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments
+    const p = curve.getPointAt(t)
+    const tangent = curve.getTangentAt(t)
+    across.crossVectors(normal, tangent).normalize()
+    up.crossVectors(tangent, across).normalize()
+    // A little twist along its length, as a real cord never lies perfectly flat; none at the ends.
+    const a0 = Math.sin(t * Math.PI * 2) * Math.sin(t * Math.PI) * twist
+    const ca = Math.cos(a0)
+    const sa = Math.sin(a0)
+    for (let j = 0; j <= RADIAL; j++) {
+      const a = (j / RADIAL) * Math.PI * 2
+      // A stadium: flat faces with rounded edges.
+      const w = halfWidth * Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), 0.55)
+      const h = halfThick * Math.sin(a)
+      const x = w * ca - h * sa
+      const y = w * sa + h * ca
+      positions.push(p.x + across.x * x + up.x * y, p.y + across.y * x + up.y * y, p.z + across.z * x + up.z * y)
+      uvs.push((t * length) / 0.01, j / RADIAL)
+    }
+  }
+  for (let i = 0; i < segments; i++) {
+    for (let j = 0; j < RADIAL; j++) {
+      const a = i * (RADIAL + 1) + j
+      const b = a + RADIAL + 1
+      indices.push(a, b, a + 1, b, b + 1, a + 1)
+    }
+  }
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
+  geo.setIndex(indices)
+  geo.computeVertexNormals()
+  return geo
+}
+
+/**
  * Jersey knit as a normal map: rows of small V-shaped loops with fibre noise, so the cotton
  * catches light as cloth rather than a smooth shell. Tiled finely over the garment.
  */
@@ -388,17 +464,21 @@ function stitches(
   material: THREE.Material,
   normalAt: (p: THREE.Vector3) => THREE.Vector3,
 ) {
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.0014, 0.0007, 0.0046), material, count)
+  // Machine stitching: short stitches with small gaps, pulled a hair into the cloth, at about
+  // twice the density callers ask for, so a row reads as sewn thread rather than a dashed line.
+  const n = Math.round(count * 2.2)
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.0011, 0.0005, 0.0033), material, n)
   const m = new THREE.Matrix4()
   const x = new THREE.Vector3()
   const y = new THREE.Vector3()
-  for (let i = 0; i < count; i++) {
-    const t = (i + 0.5) / count
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n
     const p = curve.getPointAt(t)
     const z = curve.getTangentAt(t)
     y.copy(normalAt(p))
     x.crossVectors(y, z).normalize()
     y.crossVectors(z, x).normalize()
+    p.addScaledVector(y, -0.00025)
     m.makeBasis(x, y, z).setPosition(p)
     mesh.setMatrixAt(i, m)
   }
@@ -564,8 +644,12 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   // Rib knit (hood edge, collar, cuffs, hem): matte, no sheen, deep ridges.
   const rib = new THREE.MeshStandardMaterial({ color: 0x101012, roughness: 1, bumpMap: ribBump, bumpScale: 2.2, envMapIntensity: 0.45 })
   const seam = new THREE.MeshStandardMaterial({ color: 0x0a0a0b, roughness: 1, envMapIntensity: 0.4 })
-  const thread = new THREE.MeshStandardMaterial({ color: 0x1d1d21, roughness: 0.95, envMapIntensity: 0.4 })
-  const string = new THREE.MeshStandardMaterial({ color: 0x111113, roughness: 0.9, bumpMap: fabricBump, bumpScale: 0.8, envMapIntensity: 0.45 })
+  // Tonal thread: a shade off the cloth, so stitching reads up close without drawing a line.
+  const thread = new THREE.MeshStandardMaterial({ color: 0x1a1a1e, roughness: 1, envMapIntensity: 0.3 })
+  // Flat braided cotton drawcord, the same black as the body.
+  const string = new THREE.MeshStandardMaterial({ color: 0x141417, roughness: 0.94, bumpMap: weaveBump(), bumpScale: 1.4, envMapIntensity: 0.4 })
+  // Eyelets and aglets: dark gunmetal, satin, so they sit in the cloth instead of shining on it.
+  const gunmetal = new THREE.MeshStandardMaterial({ color: 0x3a3b41, metalness: 0.85, roughness: 0.42, envMapIntensity: 0.8 })
   const chrome = new THREE.MeshStandardMaterial({ color: 0xd9d9e0, metalness: 1, roughness: 0.16 })
   const glove = new THREE.MeshStandardMaterial({ color: 0x0d0d10, roughness: 0.55, bumpMap: fabricBump, bumpScale: 0.3 })
   const voidMat = new THREE.MeshBasicMaterial({ color: 0x000000 })
@@ -594,7 +678,9 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   const chestPrint = brandPrint(wordmarkTexture('BLUORNG'))
   const sleevePrint = brandPrint(wordmarkTexture('BLUORNG', 512, 80))
   // MacBook
-  const aluminium = new THREE.MeshStandardMaterial({ color: 0x3d3e44, metalness: 0.92, roughness: 0.36 })
+  // Silver aluminium: a fine, fairly tight satin finish, so the room's neutral reflection gives
+  // it its colour and the red rim light only catches a narrow band instead of tinting the lid.
+  const aluminium = new THREE.MeshStandardMaterial({ color: 0xb9bcc3, metalness: 1, roughness: 0.24, envMapIntensity: 1.25 })
   const deck = new THREE.MeshStandardMaterial({ map: deckTexture(), metalness: 0.6, roughness: 0.45 })
   const keyMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 0.6 })
   const touchId = new THREE.MeshStandardMaterial({ color: 0x0d0d10, metalness: 0.6, roughness: 0.2 })
@@ -778,8 +864,8 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
     const elbow = V(s * 0.315, 1.06, 0.06)
     // The wrist sits just outside the laptop's side, so the sleeve never swallows its corners.
     const wrist = V(s * 0.222, 0.988, 0.325)
-    torso.add(limb(shoulder, elbow, 0.07, fabric))
-    torso.add(limb(elbow, wrist, 0.062, fabric))
+    torso.add(limb(shoulder, elbow, 0.061, fabric))
+    torso.add(limb(elbow, wrist, 0.054, fabric))
     // Creases: the inside of the elbow, and the sleeve bunched above the cuff.
     const up = elbow.clone().sub(shoulder).normalize()
     const dir = wrist.clone().sub(elbow).normalize()
@@ -790,12 +876,12 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
       fold.rotateZ(tilt)
       torso.add(fold)
     }
-    crease(elbow.clone().addScaledVector(up, -0.04), up, 0.069, s * 0.5)
-    crease(elbow.clone().addScaledVector(dir, 0.035), dir, 0.064, s * 0.3 + 0.4)
-    for (const [t, tilt] of [[0.52, 1.2], [0.64, 2.6], [0.75, 0.3]]) crease(elbow.clone().lerp(wrist, t), dir, 0.06, s * tilt)
+    crease(elbow.clone().addScaledVector(up, -0.04), up, 0.06, s * 0.5)
+    crease(elbow.clone().addScaledVector(dir, 0.035), dir, 0.056, s * 0.3 + 0.4)
+    for (const [t, tilt] of [[0.52, 1.2], [0.64, 2.6], [0.75, 0.3]]) crease(elbow.clone().lerp(wrist, t), dir, 0.052, s * tilt)
     // Ribbed cuff.
     const cuffStart = wrist.clone().addScaledVector(dir, -0.05)
-    torso.add(rod(cuffStart, wrist.clone().addScaledVector(dir, 0.006), 0.056, 0.059, rib, 28))
+    torso.add(rod(cuffStart, wrist.clone().addScaledVector(dir, 0.006), 0.048, 0.051, rib, 28))
     // A small BLUORNG running down the outside of the left sleeve, turned toward the viewer.
     if (s === 1) {
       const axis = elbow.clone().sub(shoulder).normalize()
@@ -808,9 +894,9 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
       for (let i = 0; i < pos.count; i++) {
         // Letters run top to bottom along the arm; each column wraps round the sleeve's radius.
         const along = pos.getX(i)
-        const angle = pos.getY(i) / 0.0712
+        const angle = pos.getY(i) / 0.0622
         const p = centre.clone().addScaledVector(axis, along)
-        p.addScaledVector(out, Math.cos(angle) * 0.0712).addScaledVector(across, Math.sin(angle) * 0.0712)
+        p.addScaledVector(out, Math.cos(angle) * 0.0622).addScaledVector(across, Math.sin(angle) * 0.0622)
         pos.setXYZ(i, p.x, p.y, p.z)
       }
       geo.computeVertexNormals()
@@ -860,48 +946,66 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   darkness.position.set(0, -0.01, -0.04)
   hoodFrame.add(darkness)
 
-  // Drawstrings: each comes out of a metal eyelet at the bottom corner of the hood opening and
-  // falls under its own weight. Where the chest is in the way it lies on the cloth, then hangs
-  // straight from where it leaves it, so it never passes through the body. Each hangs from a
-  // pivot so it can swing; the scene keeps the pivots hanging straight down as the head turns.
+  // Drawstrings: flat braided cords, each threaded through a dark metal eyelet at the bottom
+  // corner of the hood opening. Each leaves its eyelet with a soft outward curl, then falls and
+  // lies on the chest, drifting a little back in toward the middle as it goes, and ends in a
+  // matte metal aglet. They hang from pivots so they can sway; the scene keeps the pivots
+  // hanging straight down as the head turns.
   const strings: THREE.Group[] = []
   hoodFrame.updateMatrix()
+  const CORD_HALF_W = 0.0052
+  const CORD_HALF_T = 0.0016
+  const AGLET = 0.019
   for (const s of [-1, 1]) {
     const eye = hood.point(s * 0.2, -0.79, hood.R * 1.004).applyMatrix4(hoodFrame.matrix)
     const pivot = new THREE.Group()
     pivot.position.copy(eye)
     head.add(pivot)
-    const grommet = new THREE.Mesh(new THREE.TorusGeometry(0.0062, 0.0019, 10, 24), chrome)
-    grommet.rotation.x = -0.35
-    pivot.add(grommet)
-    // Walk down from the eyelet in torso space (the head is at rest while this is built).
-    const LENGTH = 0.165
-    const CLEAR = 0.0058
+    // Eyelet: a flat ring pressed into the cloth with a dark hole, facing out of the hood.
+    const facing = V(0, -0.35, 1).normalize()
+    const eyelet = new THREE.Group()
+    eyelet.quaternion.setFromUnitVectors(V(0, 0, 1), facing)
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0064, 0.0017, 10, 28), gunmetal)
+    ring.scale.z = 0.55
+    eyelet.add(ring)
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.0049, 20), voidMat)
+    hole.position.z = -0.0004
+    eyelet.add(hole)
+    pivot.add(eyelet)
+    // Walk down from the eyelet in torso space (the head is at rest while this is built). The two
+    // cords are a few millimetres apart in length, as real ones always are.
+    const LENGTH = s < 0 ? 0.158 : 0.153
+    const CLEAR = CORD_HALF_T + 0.0022
     const pts: THREE.Vector3[] = []
-    const cur = eye.clone().add(head.position)
-    cur.z += 0.003
+    const top = eye.clone().add(head.position)
+    const cur = top.clone()
+    cur.z += 0.002
     pts.push(cur.clone())
     let walked = 0
     while (walked < LENGTH) {
+      const k = walked / LENGTH
+      // Out of the eyelet it curls outward, then drifts gently back in and settles vertical.
+      const drift = 0.0062 * Math.sin(Math.min(1, k / 0.22) * Math.PI * 0.5) - 0.0052 * k * k
       const next = cur.clone()
-      next.x += s * 0.00045
-      next.y -= 0.004
-      next.z = Math.max(cur.z, onBody(next.x, next.y, CLEAR).z)
+      next.x = top.x + s * drift
+      next.y -= 0.0035
+      next.z = Math.max(cur.z - 0.0008, onBody(next.x, next.y, CLEAR).z)
       walked += next.distanceTo(cur)
       cur.copy(next)
       pts.push(cur.clone())
     }
     const local = pts.filter((_, i) => i % 3 === 0 || i === pts.length - 1).map((q) => q.sub(head.position).sub(eye))
     const cord = new THREE.CatmullRomCurve3(local, false, 'centripetal')
-    pivot.add(new THREE.Mesh(new THREE.TubeGeometry(cord, Math.round(72 * seg), 0.0032, 10, false), string))
-    // Metal aglet on the end, following the cord, with a small crimp ring at its top.
+    pivot.add(new THREE.Mesh(flatCord(cord, Math.round(80 * seg), CORD_HALF_W, CORD_HALF_T, V(0, 0.15, 1).normalize(), s * 0.35), string))
+    // Aglet: a flat, round-ended metal tip crimped over the cord's end, a touch wider than it.
     const end = cord.getPoint(1)
     const along = cord.getTangent(1)
-    pivot.add(rod(end.clone().addScaledVector(along, -0.003), end.clone().addScaledVector(along, 0.017), 0.0039, 0.0036, chrome, 16))
-    const crimp = new THREE.Mesh(new THREE.TorusGeometry(0.0039, 0.0008, 6, 16), chrome)
-    crimp.position.copy(end).addScaledVector(along, -0.002)
-    crimp.quaternion.setFromUnitVectors(V(0, 0, 1), along)
-    pivot.add(crimp)
+    const aglet = new THREE.Mesh(new RoundedBoxGeometry(CORD_HALF_W * 2.15, AGLET, CORD_HALF_T * 2.6, 3, CORD_HALF_T * 1.2), gunmetal)
+    const faceOut = V(0, 0.15, 1).normalize()
+    faceOut.addScaledVector(along, -faceOut.dot(along)).normalize()
+    aglet.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along.clone().cross(faceOut).normalize(), along, faceOut))
+    aglet.position.copy(end).addScaledVector(along, AGLET * 0.5 - 0.003)
+    pivot.add(aglet)
     strings.push(pivot)
   }
 

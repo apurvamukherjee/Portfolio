@@ -5,15 +5,17 @@ interface SectionHeadingProps {
   tag: string
   /** Chapter number, 1-based. Drawn as a kanji numeral: the one Japanese mark every section carries. */
   index: number
+  /** One plain line in my own words above the title. The chapter card already gives the number. */
+  kicker?: string
 }
 
 const KANJI = ['一', '二', '三', '四', '五', '六', '七']
 
 /**
- * A chapter title in the hero's language: a small eyebrow, the `</Tag>` title, a rule that draws
+ * A chapter title in the hero's language: an optional one-line kicker, the `</Tag>` title, a rule that draws
  * in, and a big outlined kanji numeral sitting behind it like a film title card.
  */
-export function SectionHeading({ tag, index }: SectionHeadingProps) {
+export function SectionHeading({ tag, index, kicker }: SectionHeadingProps) {
   const reduced = useReducedMotion()
   const kanji = KANJI[index - 1]
 
@@ -30,9 +32,7 @@ export function SectionHeading({ tag, index }: SectionHeadingProps) {
           {kanji}
         </span>
       )}
-      <span aria-hidden className="relative font-mono text-[11px] uppercase tracking-[0.28em] text-muted">
-        <span className="text-accent">chapter 0{index}</span> / {tag.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()}
-      </span>
+      {kicker && <p className="relative font-mono text-xs text-muted">{kicker}</p>}
       <div className="relative flex w-full min-w-0 items-center gap-4">
         <h2 className="flex-shrink-0 text-3xl font-semibold tracking-[-0.02em] text-gradient-accent md:text-5xl">{`</${tag}>`}</h2>
         <motion.span
