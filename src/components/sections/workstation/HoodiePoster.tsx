@@ -62,18 +62,18 @@ export function HoodiePoster() {
         </clipPath>
       </defs>
 
-      {/* Body: sloped shoulders, a natural build and a ribbed hem. */}
-      <path d="M170 186 C154 188 131 194 117 206 C109 214 108 226 108 240 L108 336 Q108 354 129 358 L271 358 Q292 354 292 336 L292 240 C292 226 291 214 283 206 C269 194 246 188 230 186 Z" fill="url(#hp-hoodie)" />
-      <path d="M170 186 C154 188 131 194 117 206 C109 214 108 226 108 240 L108 336 Q108 354 129 358 L271 358 Q292 354 292 336 L292 240 C292 226 291 214 283 206 C269 194 246 188 230 186 Z" fill="url(#hp-rim)" />
-      <path d="M168 190 Q140 200 131 228 M232 190 Q260 200 269 228" stroke="#0c0c0e" strokeWidth="2" fill="none" />
-      <path d="M174 192 Q147 202 138 228 M226 192 Q253 202 262 228" stroke="#3a3a40" strokeWidth="1" strokeDasharray="3 3" fill="none" />
+      {/* Body: an athletic build, broad shoulders tapering to a trim waist, and a ribbed hem. */}
+      <path d="M170 186 C152 188 126 192 111 204 C102 212 100 224 101 238 C102 270 110 300 114 336 Q115 354 133 358 L267 358 Q285 354 286 336 C290 300 298 270 299 238 C300 224 298 212 289 204 C274 192 248 188 230 186 Z" fill="url(#hp-hoodie)" />
+      <path d="M170 186 C152 188 126 192 111 204 C102 212 100 224 101 238 C102 270 110 300 114 336 Q115 354 133 358 L267 358 Q285 354 286 336 C290 300 298 270 299 238 C300 224 298 212 289 204 C274 192 248 188 230 186 Z" fill="url(#hp-rim)" />
+      <path d="M168 190 Q137 199 126 226 M232 190 Q263 199 274 226" stroke="#0c0c0e" strokeWidth="2" fill="none" />
+      <path d="M174 192 Q144 201 133 226 M226 192 Q256 201 267 226" stroke="#3a3a40" strokeWidth="1" strokeDasharray="3 3" fill="none" />
       {/* BLUORNG wordmark on the left chest. */}
       <text x="236" y="240" textAnchor="middle" fontSize="7.5" fontWeight="800" letterSpacing="1.6" fontFamily="'Helvetica Neue', Arial, sans-serif" fill="#ecebe6">
         BLUORNG
       </text>
-      <rect x="110" y="352" width="180" height="20" rx="7" fill="#19191c" />
-      {Array.from({ length: 22 }, (_, i) => (
-        <line key={i} x1={116 + i * 8} y1="355" x2={116 + i * 8} y2="369" stroke="#0e0e10" strokeWidth="1.5" />
+      <rect x="116" y="352" width="168" height="20" rx="7" fill="#19191c" />
+      {Array.from({ length: 21 }, (_, i) => (
+        <line key={i} x1={120 + i * 8} y1="355" x2={120 + i * 8} y2="369" stroke="#0e0e10" strokeWidth="1.5" />
       ))}
       {/* The head, drawn at one size and scaled to sit in proportion on the shoulders. */}
       <g transform="translate(200 204) scale(0.8) translate(-200 -204)">
@@ -92,7 +92,7 @@ export function HoodiePoster() {
         ))}
       </g>
       {/* Neckband and drawstrings. */}
-      <path d="M150 198 Q200 222 250 198 L247 208 Q200 232 153 208 Z" fill="#19191c" />
+      <path d="M146 198 Q200 224 254 198 L251 209 Q200 234 149 209 Z" fill="#19191c" />
       <circle cx="186" cy="200" r="3.5" fill="none" stroke="#d4d4dc" strokeWidth="1.5" />
       <circle cx="214" cy="200" r="3.5" fill="none" stroke="#d4d4dc" strokeWidth="1.5" />
       <path d="M186 202 Q184 232 183 262 M214 202 Q216 232 217 262" stroke="#0a0a0c" strokeWidth="3" strokeLinecap="round" fill="none" />
@@ -124,12 +124,12 @@ export function HoodiePoster() {
       {/* Arms by the sides, bending at the elbow toward the laptop; gloved hands; the closed MacBook. */}
       {[-1, 1].map((s) => (
         <g key={s} fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <path d={`M${200 + s * 98} 214 L${200 + s * 106} 272 L${200 + s * 84} 328`} stroke="#0b0b0d" strokeWidth="35" />
-          <path d={`M${200 + s * 98} 214 L${200 + s * 106} 272 L${200 + s * 84} 328`} stroke="#1d1d21" strokeWidth="31" />
+          <path d={`M${200 + s * 104} 214 L${200 + s * 113} 268 L${200 + s * 84} 328`} stroke="#0b0b0d" strokeWidth="40" />
+          <path d={`M${200 + s * 104} 214 L${200 + s * 113} 268 L${200 + s * 84} 328`} stroke="#1d1d21" strokeWidth="36" />
         </g>
       ))}
       {/* Small BLUORNG running down the sleeve. */}
-      <text x="0" y="0" fontSize="5" fontWeight="800" letterSpacing="1.2" fontFamily="'Helvetica Neue', Arial, sans-serif" fill="#ecebe6" opacity="0.85" transform="translate(303 224) rotate(82)">
+      <text x="0" y="0" fontSize="5" fontWeight="800" letterSpacing="1.2" fontFamily="'Helvetica Neue', Arial, sans-serif" fill="#ecebe6" opacity="0.85" transform="translate(310 224) rotate(83)">
         BLUORNG
       </text>
 
