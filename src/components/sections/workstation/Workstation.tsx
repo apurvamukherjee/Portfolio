@@ -201,8 +201,9 @@ export function Workstation({ children }: { children?: ReactNode }) {
         const lite = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
         handle = createScene(canvas, { reduced, lite, onContextLost: () => setMode('poster') })
         sceneRef.current = handle
-        const rect = stage.current?.getBoundingClientRect()
-        if (rect) handle.resize(rect.width, rect.height, wideRef.current && pinnedRef.current)
+        // Draw at the canvas's own size: on phones the canvas sits in a shorter box than the
+        // stage, and drawing for the stage there would stretch the figure sideways.
+        handle.resize(canvas.clientWidth, canvas.clientHeight, wideRef.current && pinnedRef.current)
         handle.setProgress(pinnedRef.current ? scrollYProgress.get() : manual.get())
         handle.setChapter(...lastChapter.current)
         setMode('ready')
@@ -218,10 +219,11 @@ export function Workstation({ children }: { children?: ReactNode }) {
     }
   }, [wantScene, reduced, scrollYProgress, manual])
 
-  // Size the canvas to the stage. The stage is 100svh, so iOS Safari's toolbar showing and
+  // Size the drawing to the canvas's own box (its layout size, so the figure's scroll zoom doesn't
+  // count). That box hangs off the stage, which is 100svh, so iOS Safari's toolbar showing and
   // hiding doesn't resize it (and doesn't make the canvas reallocate mid-scroll).
   useEffect(() => {
-    const el = stage.current
+    const el = canvasRef.current
     if (!el || mode !== 'ready') return
     const ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
@@ -351,11 +353,13 @@ export function Workstation({ children }: { children?: ReactNode }) {
   const hoverAt = useRef(0)
 
   const pickAt = useCallback((clientX: number, clientY: number) => {
-    const el = stage.current
+    const el = canvasRef.current
     const scene = sceneRef.current
     if (!el || !scene) return null
+    // The box on screen can be zoomed by the scroll; map back to the canvas's own pixels.
     const rect = el.getBoundingClientRect()
-    return scene.pick(clientX - rect.left, clientY - rect.top)
+    if (rect.width < 1 || rect.height < 1) return null
+    return scene.pick(((clientX - rect.left) / rect.width) * el.clientWidth, ((clientY - rect.top) / rect.height) * el.clientHeight)
   }, [])
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {

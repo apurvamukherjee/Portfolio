@@ -20,7 +20,7 @@ const ROWS = [
 export function HoodiePoster() {
   return (
     <svg
-      viewBox="0 0 400 460"
+      viewBox="40 50 320 340"
       className="h-full w-full"
       role="img"
       aria-label="A faceless figure in a black Bluorng hoodie and headphones, holding a closed MacBook"
@@ -62,24 +62,21 @@ export function HoodiePoster() {
         </clipPath>
       </defs>
 
-      {/* Body: shoulders, arms bent toward the laptop, ribbed hem. */}
-      <path d="M86 214 Q96 176 150 166 L250 166 Q304 176 314 214 L330 330 Q332 352 312 360 L88 360 Q68 352 70 330 Z" fill="url(#hp-hoodie)" />
-      <path d="M86 214 Q96 176 150 166 L250 166 Q304 176 314 214 L330 330 Q332 352 312 360 L88 360 Q68 352 70 330 Z" fill="url(#hp-rim)" />
-      <path d="M150 176 Q124 196 120 226 M250 176 Q276 196 280 226" stroke="#0c0c0e" strokeWidth="2" fill="none" />
-      <path d="M155 178 Q130 198 126 226 M245 178 Q270 198 274 226" stroke="#3a3a40" strokeWidth="1" strokeDasharray="3 3" fill="none" />
+      {/* Body: sloped shoulders, a slim torso and a ribbed hem. */}
+      <path d="M174 186 C160 188 140 194 128 206 C121 214 120 226 120 240 L120 336 Q120 354 138 358 L262 358 Q280 354 280 336 L280 240 C280 226 279 214 272 206 C260 194 240 188 226 186 Z" fill="url(#hp-hoodie)" />
+      <path d="M174 186 C160 188 140 194 128 206 C121 214 120 226 120 240 L120 336 Q120 354 138 358 L262 358 Q280 354 280 336 L280 240 C280 226 279 214 272 206 C260 194 240 188 226 186 Z" fill="url(#hp-rim)" />
+      <path d="M172 190 Q148 200 140 228 M228 190 Q252 200 260 228" stroke="#0c0c0e" strokeWidth="2" fill="none" />
+      <path d="M177 192 Q154 202 146 228 M223 192 Q246 202 254 228" stroke="#3a3a40" strokeWidth="1" strokeDasharray="3 3" fill="none" />
       {/* BLUORNG wordmark on the left chest. */}
-      <text x="243" y="247" textAnchor="middle" fontSize="8" fontWeight="800" letterSpacing="1.6" fontFamily="'Helvetica Neue', Arial, sans-serif" fill="#ecebe6">
+      <text x="232" y="240" textAnchor="middle" fontSize="7" fontWeight="800" letterSpacing="1.6" fontFamily="'Helvetica Neue', Arial, sans-serif" fill="#ecebe6">
         BLUORNG
       </text>
-      <rect x="92" y="352" width="216" height="22" rx="8" fill="#19191c" />
-      {Array.from({ length: 26 }, (_, i) => (
-        <line key={i} x1={98 + i * 8} y1="355" x2={98 + i * 8} y2="371" stroke="#0e0e10" strokeWidth="1.5" />
+      <rect x="122" y="352" width="156" height="20" rx="7" fill="#19191c" />
+      {Array.from({ length: 19 }, (_, i) => (
+        <line key={i} x1={128 + i * 8} y1="355" x2={128 + i * 8} y2="369" stroke="#0e0e10" strokeWidth="1.5" />
       ))}
-      {/* Small BLUORNG running down the sleeve. */}
-      <text x="0" y="0" fontSize="6" fontWeight="800" letterSpacing="1.2" fontFamily="'Helvetica Neue', Arial, sans-serif" fill="#ecebe6" opacity="0.85" transform="translate(304 214) rotate(80)">
-        BLUORNG
-      </text>
-
+      {/* The head, drawn at one size and scaled to sit in proportion on the shoulders. */}
+      <g transform="translate(200 204) scale(0.68) translate(-200 -204)">
       {/* Hood: outer shell, rolled edge, the void with code inside. */}
       <path d="M200 52 C258 52 282 98 282 142 C282 178 262 200 232 206 L168 206 C138 200 118 178 118 142 C118 98 142 52 200 52 Z" fill="url(#hp-hoodie)" />
       <path d="M200 52 C258 52 282 98 282 142 C282 178 262 200 232 206" fill="none" stroke="#ff2a1f" strokeOpacity="0.5" strokeWidth="2.5" />
@@ -122,17 +119,28 @@ export function HoodiePoster() {
         )
       })}
 
-      {/* Forearms and gloved hands, then the closed MacBook. */}
-      <path d="M96 280 Q120 312 136 330" stroke="#1d1d21" strokeWidth="38" strokeLinecap="round" fill="none" />
-      <path d="M304 280 Q280 312 264 330" stroke="#1d1d21" strokeWidth="38" strokeLinecap="round" fill="none" />
-      <g transform="translate(200 326) skewX(-6)">
+      </g>
+
+      {/* Arms by the sides, bending at the elbow toward the laptop; gloved hands; the closed MacBook. */}
+      {[-1, 1].map((s) => (
+        <g key={s} fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d={`M${200 + s * 84} 212 L${200 + s * 92} 272 L${200 + s * 78} 328`} stroke="#0b0b0d" strokeWidth="31" />
+          <path d={`M${200 + s * 84} 212 L${200 + s * 92} 272 L${200 + s * 78} 328`} stroke="#1d1d21" strokeWidth="27" />
+        </g>
+      ))}
+      {/* Small BLUORNG running down the sleeve. */}
+      <text x="0" y="0" fontSize="5" fontWeight="800" letterSpacing="1.2" fontFamily="'Helvetica Neue', Arial, sans-serif" fill="#ecebe6" opacity="0.85" transform="translate(289 222) rotate(82)">
+        BLUORNG
+      </text>
+
+      <g transform="translate(200 330) scale(0.66) skewX(-6)">
         <rect x="-112" y="-4" width="224" height="16" rx="6" fill="#26272c" />
         <rect x="-110" y="-34" width="220" height="34" rx="9" fill="url(#hp-alu)" />
         <rect x="-110" y="-34" width="220" height="34" rx="9" fill="url(#hp-shine)" opacity="0.18" className="hp-sheen" />
         <path d={APPLE} transform="translate(-9 -29) scale(0.18)" fill="#e9e9ee" />
       </g>
-      <ellipse cx="128" cy="338" rx="18" ry="11" fill="#0d0d10" />
-      <ellipse cx="272" cy="338" rx="18" ry="11" fill="#0d0d10" />
+      <ellipse cx="120" cy="335" rx="12" ry="9" fill="#0d0d10" />
+      <ellipse cx="280" cy="335" rx="12" ry="9" fill="#0d0d10" />
     </svg>
   )
 }

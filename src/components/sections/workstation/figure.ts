@@ -544,9 +544,20 @@ function buildHood(material: THREE.Material, hemMaterial: THREE.Material, seamMa
     const el = Math.asin(THREE.MathUtils.clamp(v.y / v.length(), -1, 1))
     return { az, el, k: Math.abs(az) > Math.PI / 2 ? 9 : Math.hypot(az / AZ, el / (el >= 0 ? EL_TOP : EL_BOTTOM)) }
   }
-  const point = (az: number, el: number, r = R) => V(Math.sin(az) * Math.cos(el) * r, Math.sin(el) * r, Math.cos(az) * Math.cos(el) * r)
+  const rawPoint = (az: number, el: number, r = R) => V(Math.sin(az) * Math.cos(el) * r, Math.sin(el) * r, Math.cos(az) * Math.cos(el) * r)
+  // Below the ears the cloth stops following the skull and falls away onto the neck and the
+  // shoulders: the lower part of the shell flares out and drops, so the hood drapes instead of
+  // sitting on the body like a ball.
+  const drape = (p: THREE.Vector3) => {
+    const el = Math.asin(THREE.MathUtils.clamp(p.y / p.length(), -1, 1))
+    const t = THREE.MathUtils.smoothstep(-el, 0.25, 1.04) ** 2
+    p.x *= 1 + 0.5 * t
+    p.z *= 1 + 0.42 * t
+    p.y -= R * 0.3 * t
+    return p
+  }
+  const point = (az: number, el: number, r = R) => drape(rawPoint(az, el, r))
   const pos = geo.attributes.position
-  const nor = geo.attributes.normal
   const index = geo.index!
   const inside = new Uint8Array(pos.count)
   const v = new THREE.Vector3()
@@ -560,12 +571,15 @@ function buildHood(material: THREE.Material, hemMaterial: THREE.Material, seamMa
   for (let i = 0; i < pos.count; i++) {
     if (!inside[i]) continue
     const { az, el, k } = angles(v.fromBufferAttribute(pos, i))
-    const p = point(az / k, el / k)
+    const p = rawPoint(az / k, el / k)
     pos.setXYZ(i, p.x, p.y, p.z)
-    p.normalize()
-    nor.setXYZ(i, p.x, p.y, p.z)
+  }
+  for (let i = 0; i < pos.count; i++) {
+    drape(v.fromBufferAttribute(pos, i))
+    pos.setXYZ(i, v.x, v.y, v.z)
   }
   geo.setIndex(keep)
+  geo.computeVertexNormals()
   const shell = new THREE.Mesh(geo, material)
 
   // Rolled hem: a slim tube right on the outline.
@@ -589,7 +603,7 @@ function buildHood(material: THREE.Material, hemMaterial: THREE.Material, seamMa
     const pts: THREE.Vector3[] = []
     for (let i = 0; i <= 40; i++) {
       const el = EL_TOP + 0.06 + (i / 40) * (Math.PI + 0.7 - EL_TOP - 0.06)
-      pts.push(V(dx, Math.sin(el), Math.cos(el)).normalize().multiplyScalar(r))
+      pts.push(drape(V(dx, Math.sin(el), Math.cos(el)).normalize().multiplyScalar(r)))
     }
     return new THREE.CatmullRomCurve3(pts)
   }
@@ -708,12 +722,15 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
 
   // ── Hoodie body ────────────────────────────────────────────────────────────────────────
   // The body is one lathed shell: hem, waist, chest, then the slope of the shoulders into the
-  // neck. Its cross-section is an ellipse (wider than deep).
-  const BODY_X = 1.12
-  const BODY_Z = 0.66
+  // neck. Its cross-section is an ellipse (wider than deep). Proportions are a slim adult's in a
+  // relaxed-fit hoodie: hips a little narrower than the chest, a soft waist, and shoulders that
+  // slope down from the neck rather than standing square.
+  const BODY_X = 1
+  const BODY_Z = 0.74
   const keyProfile: [number, number][] = [
-    [0.234, 0.78], [0.238, 0.84], [0.231, 0.95], [0.236, 1.08], [0.243, 1.19], [0.244, 1.26],
-    [0.233, 1.32], [0.212, 1.37], [0.172, 1.415], [0.122, 1.445], [0.088, 1.462], [0.075, 1.47],
+    [0.172, 0.78], [0.17, 0.84], [0.162, 0.95], [0.164, 1.05], [0.177, 1.15], [0.187, 1.23],
+    [0.191, 1.29], [0.19, 1.335], [0.18, 1.37], [0.158, 1.398], [0.128, 1.421], [0.097, 1.44],
+    [0.074, 1.452], [0.064, 1.458],
   ]
   // Resample the outline smoothly into many rows, so the folds below have vertices to move.
   const profile: [number, number][] = new THREE.SplineCurve(keyProfile.map(([r, y]) => new THREE.Vector2(r, y)))
@@ -789,21 +806,21 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   for (const s of [-1, 1]) {
     const line = (lift: number, shift: number) =>
       new THREE.CatmullRomCurve3(
-        [[0.082, 1.452], [0.15, 1.418], [0.205, 1.365], [0.242, 1.29], [0.258, 1.21]].map(([x, y]) => onBody(s * (x + shift), y, lift)),
+        [[0.07, 1.452], [0.112, 1.428], [0.15, 1.398], [0.176, 1.34], [0.186, 1.25]].map(([x, y]) => onBody(s * (x + shift), y, lift)),
       )
     torso.add(new THREE.Mesh(new THREE.TubeGeometry(line(0.0015, 0), 40, 0.0022, 6, false), seam))
     torso.add(stitches(line(0.0028, 0.007), Math.round(38 * seg), thread, bodyNormal))
   }
 
   // Neckband where the hood is sewn on: a slim ribbed band, lower at the front.
-  const neck = new THREE.Mesh(new THREE.TorusGeometry(0.094, 0.0125, 10, Math.round(56 * seg)), rib)
+  const neck = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.0105, 10, Math.round(56 * seg)), rib)
   neck.rotation.x = Math.PI / 2 + 0.32
-  neck.scale.set(1.24, 1.12, 0.8)
-  neck.position.set(0, 1.441, 0.025)
+  neck.scale.set(1.08, 1, 0.82)
+  neck.position.set(0, 1.447, 0.018)
   torso.add(neck)
 
   // Ribbed hem.
-  const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.238, 0.064, Math.round(56 * seg), 1, true), rib)
+  const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.174, 0.064, Math.round(56 * seg), 1, true), rib)
   hem.scale.set(BODY_X, 1, BODY_Z)
   hem.position.set(0, 0.802, 0)
   torso.add(hem)
@@ -844,9 +861,9 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
 
   // BLUORNG wordmark on the left chest, wrapped onto the curve of the body.
   {
-    const w = 0.112
+    const w = 0.088
     const h = w * (96 / 512)
-    const cx = 0.112
+    const cx = 0.084
     const cy = 1.3
     const geo = new THREE.PlaneGeometry(w, h, 32, 4)
     const pos = geo.attributes.position
@@ -859,70 +876,99 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   }
 
   // ── Arms, holding the laptop out in front ─────────────────────────────────────────────
+  // Sleeves taper from a soft shoulder to a narrower forearm and cuff, the way a relaxed sleeve
+  // falls on a slim arm. The upper arm hangs against the side; the forearm reaches forward.
+  const UPPER = 0.047
+  const FORE = 0.041
+  const CUFF = 0.035
   for (const s of [-1, 1]) {
-    const shoulder = V(s * 0.262, 1.3, 0)
-    const elbow = V(s * 0.315, 1.06, 0.06)
+    const shoulder = V(s * 0.181, 1.326, -0.006)
+    const elbow = V(s * 0.206, 1.085, 0.04)
     // The wrist sits just outside the laptop's side, so the sleeve never swallows its corners.
-    const wrist = V(s * 0.222, 0.988, 0.325)
-    torso.add(limb(shoulder, elbow, 0.061, fabric))
-    torso.add(limb(elbow, wrist, 0.054, fabric))
+    const wrist = V(s * 0.198, 0.996, 0.292)
+    // Shoulder cap and upper arm, tapering a little toward the elbow.
+    torso.add(limb(shoulder, shoulder.clone().lerp(elbow, 0.08), UPPER, fabric))
+    torso.add(rod(shoulder, elbow, UPPER * 0.93, UPPER, fabric, 24))
+    torso.add(limb(elbow, elbow.clone().lerp(wrist, 0.02), UPPER * 0.93, fabric))
+    // Forearm: fuller below the elbow, slimmer toward the wrist.
+    torso.add(rod(elbow, wrist, FORE * 0.86, UPPER * 0.93, fabric, 24))
     // Creases: the inside of the elbow, and the sleeve bunched above the cuff.
     const up = elbow.clone().sub(shoulder).normalize()
     const dir = wrist.clone().sub(elbow).normalize()
     const crease = (at: THREE.Vector3, axis: THREE.Vector3, radius: number, tilt: number) => {
-      const fold = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.0042, 8, 28, Math.PI * 1.25), fabric)
+      const fold = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.0036, 8, 28, Math.PI * 1.25), fabric)
       fold.position.copy(at)
       fold.quaternion.setFromUnitVectors(V(0, 0, 1), axis)
       fold.rotateZ(tilt)
       torso.add(fold)
     }
-    crease(elbow.clone().addScaledVector(up, -0.04), up, 0.06, s * 0.5)
-    crease(elbow.clone().addScaledVector(dir, 0.035), dir, 0.056, s * 0.3 + 0.4)
-    for (const [t, tilt] of [[0.52, 1.2], [0.64, 2.6], [0.75, 0.3]]) crease(elbow.clone().lerp(wrist, t), dir, 0.052, s * tilt)
-    // Ribbed cuff.
-    const cuffStart = wrist.clone().addScaledVector(dir, -0.05)
-    torso.add(rod(cuffStart, wrist.clone().addScaledVector(dir, 0.006), 0.048, 0.051, rib, 28))
+    crease(elbow.clone().addScaledVector(up, -0.035), up, UPPER * 0.96, s * 0.5)
+    crease(elbow.clone().addScaledVector(dir, 0.03), dir, UPPER * 0.92, s * 0.3 + 0.4)
+    for (const [t, tilt] of [[0.55, 1.2], [0.67, 2.6], [0.78, 0.3]]) {
+      const at = elbow.clone().lerp(wrist, t)
+      crease(at, dir, THREE.MathUtils.lerp(UPPER * 0.93, FORE * 0.86, t) + 0.0005, s * tilt)
+    }
+    // Ribbed cuff, snug at the wrist.
+    const cuffStart = wrist.clone().addScaledVector(dir, -0.045)
+    torso.add(rod(cuffStart, wrist.clone().addScaledVector(dir, 0.004), CUFF * 1.02, CUFF * 1.08, rib, 28))
     // A small BLUORNG running down the outside of the left sleeve, turned toward the viewer.
     if (s === 1) {
       const axis = elbow.clone().sub(shoulder).normalize()
       const centre = shoulder.clone().lerp(elbow, 0.5)
       const out = V(1, 0, 1.1).normalize()
       out.addScaledVector(axis, -out.dot(axis)).normalize()
-      const geo = new THREE.PlaneGeometry(0.075, 0.075 * (80 / 512), 12, 1)
+      const sleeveR = UPPER * 0.965 + 0.0012
+      const geo = new THREE.PlaneGeometry(0.068, 0.068 * (80 / 512), 12, 1)
       const pos = geo.attributes.position
       const across = out.clone().cross(axis).normalize()
       for (let i = 0; i < pos.count; i++) {
         // Letters run top to bottom along the arm; each column wraps round the sleeve's radius.
         const along = pos.getX(i)
-        const angle = pos.getY(i) / 0.0622
+        const angle = pos.getY(i) / sleeveR
         const p = centre.clone().addScaledVector(axis, along)
-        p.addScaledVector(out, Math.cos(angle) * 0.0622).addScaledVector(across, Math.sin(angle) * 0.0622)
+        p.addScaledVector(out, Math.cos(angle) * sleeveR).addScaledVector(across, Math.sin(angle) * sleeveR)
         pos.setXYZ(i, p.x, p.y, p.z)
       }
       geo.computeVertexNormals()
       torso.add(new THREE.Mesh(geo, sleevePrint))
     }
-    // Gloved hand gripping the laptop's side: palm and curled fingers just under the base,
-    // the thumb lying on the deck, and the web of the hand wrapping the edge between them.
-    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.044, 24, 16), glove)
-    palm.scale.set(0.8, 0.6, 1.3)
-    palm.position.set(s * 0.172, 0.984, 0.33)
+    // Gloved hand gripping the laptop's side. The palm stands against the edge, the four fingers
+    // curl under the base in two joints each, and the thumb lies along the deck on top.
+    const heel = V(s * 0.178, 0.99, 0.302)
+    torso.add(limb(wrist.clone().addScaledVector(dir, -0.01), heel, 0.024, glove, 16))
+    const palm = new THREE.Mesh(new RoundedBoxGeometry(0.026, 0.05, 0.074, 3, 0.011), glove)
+    palm.position.set(s * 0.17, 0.995, 0.334)
+    palm.rotation.set(-0.1, 0, s * 0.42)
     torso.add(palm)
     for (let f = 0; f < 4; f++) {
-      const z = 0.308 + f * 0.016
-      torso.add(limb(V(s * 0.16, 0.988, z), V(s * 0.132, 0.996, z + 0.005), 0.0075, glove, 12))
+      const z = 0.31 + f * 0.0165
+      // Middle fingers a touch longer, little finger shortest.
+      const len = [0.92, 1, 0.97, 0.82][f]
+      const knuckle = V(s * 0.163, 0.979, z)
+      const mid = V(s * (0.163 - 0.021 * len), 0.993, z + 0.002)
+      const tip = V(s * (0.163 - 0.035 * len), 0.9995, z + 0.003)
+      const r = f === 3 ? 0.0066 : 0.0075
+      torso.add(limb(knuckle, mid, r, glove, 12))
+      torso.add(limb(mid, tip, r * 0.9, glove, 12))
     }
-    torso.add(limb(V(s * 0.19, 0.998, 0.32), V(s * 0.178, 1.032, 0.307), 0.012, glove, 12))
-    torso.add(limb(V(s * 0.176, 1.037, 0.305), V(s * 0.143, 1.0335, 0.348), 0.0105, glove, 14))
-    // Knuckle strap, gym-glove style.
-    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.05), glove)
-    strap.position.set(s * 0.2, 0.99, 0.33)
+    const thumbBase = V(s * 0.176, 1.012, 0.304)
+    const thumbMid = V(s * 0.164, 1.031, 0.316)
+    torso.add(limb(thumbBase, thumbMid, 0.0105, glove, 12))
+    torso.add(limb(thumbMid, V(s * 0.142, 1.03, 0.343), 0.0092, glove, 14))
+    // Knuckle strap on the back of the hand, gym-glove style.
+    const strap = new THREE.Mesh(new RoundedBoxGeometry(0.008, 0.016, 0.058, 2, 0.003), glove)
+    strap.position.set(s * 0.184, 0.99, 0.334)
+    strap.rotation.set(-0.1, 0, s * 0.42)
     torso.add(strap)
   }
 
   // ── Head: hood up, a field of encrypted code where a face would be, headphones ────────
+  // A head in proportion to the body: the hood and headphones are modelled at one size and the
+  // whole head is scaled down to sit on a neck above the sloped shoulders.
+  const HEAD_K = 0.74
   const head = new THREE.Group()
-  head.position.set(0, 1.565, 0.01)
+  head.position.set(0, 1.6, 0.004)
+  head.scale.setScalar(HEAD_K)
   torso.add(head)
   const hoodFrame = new THREE.Group()
   hoodFrame.scale.set(1, 1.13, 1.1)
@@ -953,6 +999,9 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   // hanging straight down as the head turns.
   const strings: THREE.Group[] = []
   hoodFrame.updateMatrix()
+  // The cords hang in the head's (scaled) space, so their sizes are given in body units and
+  // divided back out here.
+  const inv = 1 / HEAD_K
   const CORD_HALF_W = 0.0052
   const CORD_HALF_T = 0.0016
   const AGLET = 0.019
@@ -964,6 +1013,7 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
     // Eyelet: a flat ring pressed into the cloth with a dark hole, facing out of the hood.
     const facing = V(0, -0.35, 1).normalize()
     const eyelet = new THREE.Group()
+    eyelet.scale.setScalar(inv)
     eyelet.quaternion.setFromUnitVectors(V(0, 0, 1), facing)
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0064, 0.0017, 10, 28), gunmetal)
     ring.scale.z = 0.55
@@ -974,10 +1024,10 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
     pivot.add(eyelet)
     // Walk down from the eyelet in torso space (the head is at rest while this is built). The two
     // cords are a few millimetres apart in length, as real ones always are.
-    const LENGTH = s < 0 ? 0.158 : 0.153
+    const LENGTH = s < 0 ? 0.192 : 0.187
     const CLEAR = CORD_HALF_T + 0.0022
     const pts: THREE.Vector3[] = []
-    const top = eye.clone().add(head.position)
+    const top = eye.clone().multiplyScalar(HEAD_K).add(head.position)
     const cur = top.clone()
     cur.z += 0.002
     pts.push(cur.clone())
@@ -994,17 +1044,17 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
       cur.copy(next)
       pts.push(cur.clone())
     }
-    const local = pts.filter((_, i) => i % 3 === 0 || i === pts.length - 1).map((q) => q.sub(head.position).sub(eye))
+    const local = pts.filter((_, i) => i % 3 === 0 || i === pts.length - 1).map((q) => q.sub(head.position).multiplyScalar(inv).sub(eye))
     const cord = new THREE.CatmullRomCurve3(local, false, 'centripetal')
-    pivot.add(new THREE.Mesh(flatCord(cord, Math.round(80 * seg), CORD_HALF_W, CORD_HALF_T, V(0, 0.15, 1).normalize(), s * 0.35), string))
+    pivot.add(new THREE.Mesh(flatCord(cord, Math.round(80 * seg), CORD_HALF_W * inv, CORD_HALF_T * inv, V(0, 0.15, 1).normalize(), s * 0.35), string))
     // Aglet: a flat, round-ended metal tip crimped over the cord's end, a touch wider than it.
     const end = cord.getPoint(1)
     const along = cord.getTangent(1)
-    const aglet = new THREE.Mesh(new RoundedBoxGeometry(CORD_HALF_W * 2.15, AGLET, CORD_HALF_T * 2.6, 3, CORD_HALF_T * 1.2), gunmetal)
+    const aglet = new THREE.Mesh(new RoundedBoxGeometry(CORD_HALF_W * 2.15 * inv, AGLET * inv, CORD_HALF_T * 2.6 * inv, 3, CORD_HALF_T * 1.2 * inv), gunmetal)
     const faceOut = V(0, 0.15, 1).normalize()
     faceOut.addScaledVector(along, -faceOut.dot(along)).normalize()
     aglet.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along.clone().cross(faceOut).normalize(), along, faceOut))
-    aglet.position.copy(end).addScaledVector(along, AGLET * 0.5 - 0.003)
+    aglet.position.copy(end).addScaledVector(along, (AGLET * 0.5 - 0.003) * inv)
     pivot.add(aglet)
     strings.push(pivot)
   }
