@@ -23,11 +23,6 @@ import { Skills } from './components/sections/Skills'
 import { Experience } from './components/sections/Experience'
 import { Projects } from './components/sections/Projects'
 import { Leadership } from './components/sections/Leadership'
-import { Chapter } from './components/story/Chapter'
-import { LibraryTeaser } from './components/story/LibraryTeaser'
-import { SayHi } from './components/story/SayHi'
-import { projects } from './data/projects'
-
 
 // Lazy: Preloader pulls in the dotlottie player (only needed once per session, first visit),
 // and CommandPalette/Terminal are overlays that stay invisible until explicitly opened —
@@ -93,51 +88,27 @@ function App() {
 
       <main className="relative">
         <ErrorBoundary>
-          <Workstation>
-            <Chapter index={1} number="02" next="Under the hood" title="Lid open" line="I'm Apurva, a software engineer in Kolkata. Most days that means React, React Native and a Node API behind them." side="left">
-              <ErrorBoundary>
-                <CommandsContext.Provider value={commands}>
-                  <Hero />
-                </CommandsContext.Provider>
-              </ErrorBoundary>
-            </Chapter>
-            <Chapter index={2} number="03" next="What's on the machine" title="Under the hood" line="KIIT CSE, class of '26. Weekends go to a 2014 CBR250R and the odd trek in Uttarakhand." side="left">
-              <ErrorBoundary>
-                <About />
-              </ErrorBoundary>
-            </Chapter>
-            <Chapter index={3} number="04" next="One company, three jobs" title="What's on the machine" line="TypeScript and React up front, Node and Express behind it, React Native when it has to live on a phone." side="left">
-              <ErrorBoundary>
-                <Skills />
-              </ErrorBoundary>
-            </Chapter>
-            <Chapter
-              index={4}
-              number="05"
-              next={`${projects.length} things I built`}
-              title="One company, three jobs"
-              line="Mind Webs Venture: four months in the founder's office, ten as an intern, full-time since August 2026."
-              side="right"
-            >
-              <ErrorBoundary>
-                <Experience />
-              </ErrorBoundary>
-            </Chapter>
-            <Chapter index={5} number="06" next="Out of the room" title={`${projects.length} things I built`} line="A Kolkata take on Monopoly for up to eight players, a notch app I use every day, and the rest of the shelf." side="left">
-              <ErrorBoundary>
-                <Projects />
-              </ErrorBoundary>
-              <ErrorBoundary>
-                <LibraryTeaser />
-              </ErrorBoundary>
-            </Chapter>
-            <Chapter index={6} number="07" title="Out of the room" line="Four days pitching at IMC 2025 in Delhi, judging DriveBlaze at UEM Kolkata. Then, say hi." side="center">
-              <ErrorBoundary>
-                <Leadership />
-              </ErrorBoundary>
-              <SayHi />
-            </Chapter>
-          </Workstation>
+          <Workstation />
+        </ErrorBoundary>
+        <ErrorBoundary>
+          <CommandsContext.Provider value={commands}>
+            <Hero />
+          </CommandsContext.Provider>
+        </ErrorBoundary>
+        <ErrorBoundary>
+          <About />
+        </ErrorBoundary>
+        <ErrorBoundary>
+          <Skills />
+        </ErrorBoundary>
+        <ErrorBoundary>
+          <Experience />
+        </ErrorBoundary>
+        <ErrorBoundary>
+          <Projects />
+        </ErrorBoundary>
+        <ErrorBoundary>
+          <Leadership />
         </ErrorBoundary>
       </main>
 

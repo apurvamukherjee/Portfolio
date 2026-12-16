@@ -25,7 +25,7 @@ const CODE = [
   'SELECT * FROM ideas WHERE status = "shipping" ORDER BY impact DESC;',
   'npm run build && npm run deploy  // 0 errors, 0 warnings',
   '0x41 0x50 0x55 0x52 0x56 0x41  // APURVA',
-  'useEffect(() => scene.setProgress(scrollY), [scrollY])',
+  'useEffect(() => scene.setPointer(x, y), [x, y])',
 ]
 
 function scramble(word: string, settled: number) {

@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { SCREEN_H, SCREEN_W } from './screen'
 
 /**
  * The figure and its MacBook, built from primitives so there is nothing to download. Sizes are
@@ -10,18 +9,12 @@ import { SCREEN_H, SCREEN_W } from './screen'
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
 const UP = V(0, 1, 0)
 
-export const LID_CLOSED = Math.PI / 2
-export const LID_OPEN = -0.2
-
 // MacBook Pro 14": width, depth, base thickness, lid height, lid thickness.
 const MB_W = 0.312
 const MB_D = 0.221
 const MB_T = 0.0125
 const LID_H = 0.2085
 const LID_T = 0.0045
-const SCREEN_WIDTH = MB_W - 0.012
-const SCREEN_HEIGHT = SCREEN_WIDTH / (SCREEN_W / SCREEN_H)
-const SCREEN_Y = 0.0118 + SCREEN_HEIGHT / 2
 
 export function canvasTexture(width: number, height: number, paint: (ctx: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement('canvas')
@@ -34,17 +27,6 @@ export function canvasTexture(width: number, height: number, paint: (ctx: Canvas
   return texture
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath()
-  ctx.moveTo(x + r, y)
-  ctx.arcTo(x + w, y, x + w, y + h, r)
-  ctx.arcTo(x + w, y + h, x, y + h, r)
-  ctx.arcTo(x, y + h, x, y, r)
-  ctx.arcTo(x, y, x + w, y, r)
-  ctx.closePath()
-}
-
-/** Rounded rectangle outline, centred on the origin. */
 function roundedRectShape(w: number, h: number, r: number) {
   const s = new THREE.Shape()
   const x = -w / 2
@@ -256,127 +238,21 @@ function brushedNoise() {
   return tex
 }
 
-/** The deck around the keys: speaker grilles and the keyboard well, on aluminium. */
-function deckTexture() {
-  const W = 1024
-  const H = Math.round((1024 * MB_D) / MB_W)
-  const sx = W / MB_W
-  return canvasTexture(W, H, (ctx) => {
-    const g = ctx.createLinearGradient(0, 0, 0, H)
-    g.addColorStop(0, '#46474d')
-    g.addColorStop(1, '#3b3c41')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, W, H)
-    // Keyboard well
-    ctx.fillStyle = '#121215'
-    roundRect(ctx, W / 2 - KB_W_HALF * sx - 6, KB_Z0 * sx - 6, KB_W_HALF * 2 * sx + 12, KB_DEPTH * sx + 12, 10)
-    ctx.fill()
-    // Speaker grilles: fields of fine holes either side of the keys
-    ctx.fillStyle = '#1b1b1f'
-    const gx = [W / 2 - (KB_W_HALF + 0.0145) * sx, W / 2 + (KB_W_HALF + 0.0055) * sx]
-    for (const x0 of gx) {
-      for (let y = KB_Z0 * sx; y < (KB_Z0 + KB_DEPTH) * sx; y += 5) {
-        for (let x = x0; x < x0 + 0.009 * sx; x += 5) ctx.fillRect(x + ((y / 5) % 2) * 2.5, y, 2, 2)
-      }
-    }
-    // Thumb scoop on the front edge
-    ctx.fillStyle = 'rgba(0,0,0,0.35)'
-    roundRect(ctx, W / 2 - 50, H - 6, 100, 8, 4)
-    ctx.fill()
-  })
-}
-
-// Keyboard layout, in key units (u). Every row is 15u wide.
-const U = 0.0185
-const KEY_GAP = 0.0023
-const KB_W_HALF = (15 * U) / 2
-const KB_Z0 = 0.016
-const ROWS: { h: number; keys: number[] }[] = [
-  { h: 0.62, keys: [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5] },
-  { h: 1, keys: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2] },
-  { h: 1, keys: [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5] },
-  { h: 1, keys: [1.8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.2] },
-  { h: 1, keys: [2.35, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.65] },
-  { h: 1, keys: [1, 1, 1, 1.25, 5.5, 1.25, 1, 1, -1, 1] },
-]
-const KB_DEPTH = ROWS.reduce((n, r) => n + r.h, 0) * U
-
-function buildKeyboard(keyMaterial: THREE.Material, touchId: THREE.Material) {
-  const group = new THREE.Group()
-  const placements: { x: number; z: number; w: number; d: number; touch?: boolean }[] = []
-  let z = KB_Z0
-  ROWS.forEach((row, r) => {
-    let x = -KB_W_HALF
-    row.keys.forEach((w, k) => {
-      const d = row.h * U
-      if (w < 0) {
-        // Up/down arrows share one slot, stacked half height.
-        placements.push({ x: x + U / 2, z: z + d / 4, w: U, d: d / 2 })
-        placements.push({ x: x + U / 2, z: z + (d * 3) / 4, w: U, d: d / 2 })
-        x += U
-        return
-      }
-      const width = w * U
-      const isArrowLR = r === 5 && (k === 7 || k === 9)
-      if (isArrowLR) placements.push({ x: x + width / 2, z: z + (d * 3) / 4, w: width, d: d / 2 })
-      else placements.push({ x: x + width / 2, z: z + d / 2, w: width, d, touch: r === 0 && k === row.keys.length - 1 })
-      x += width
-    })
-    z += row.h * U
-  })
-  const keyGeo = new RoundedBoxGeometry(1, 1, 1, 2, 0.18)
-  const keys = new THREE.InstancedMesh(keyGeo, keyMaterial, placements.length)
-  const m = new THREE.Matrix4()
-  const q = new THREE.Quaternion()
-  placements.forEach((p, i) => {
-    m.compose(V(p.x, 0.0006, p.z), q, V(p.w - KEY_GAP, 0.0014, p.d - KEY_GAP))
-    keys.setMatrixAt(i, m)
-  })
-  group.add(keys)
-  const t = placements.find((p) => p.touch)
-  if (t) {
-    const ring = new THREE.Mesh(new THREE.BoxGeometry(t.w - KEY_GAP * 1.6, 0.0016, t.d - KEY_GAP * 1.6), touchId)
-    ring.position.set(t.x, 0.0007, t.z)
-    group.add(ring)
-  }
-  return { group, count: placements.length }
-}
-
-/** Light that leaks around the keys when the backlight is on. */
-function keyGlowTexture() {
-  return canvasTexture(512, 192, (ctx) => {
-    ctx.fillStyle = '#000'
-    ctx.fillRect(0, 0, 512, 192)
-    const g = ctx.createRadialGradient(256, 96, 10, 256, 96, 300)
-    g.addColorStop(0, '#ffffff')
-    g.addColorStop(1, '#9aa4b8')
-    ctx.fillStyle = g
-    ctx.globalAlpha = 0.85
-    ctx.fillRect(6, 6, 500, 180)
-  })
-}
-
-/** Halo around the display: transparent in the middle, a soft glow spilling past the edges. */
-function haloTexture() {
-  return canvasTexture(256, 160, (ctx) => {
-    ctx.clearRect(0, 0, 256, 160)
-    ctx.filter = 'blur(14px)'
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)'
-    ctx.lineWidth = 22
-    roundRect(ctx, 40, 32, 176, 96, 8)
+/** A dark watch face: a thin red ring and the time, dim so it never pulls the eye. */
+function watchFaceTexture() {
+  return canvasTexture(128, 160, (ctx) => {
+    ctx.fillStyle = '#030304'
+    ctx.fillRect(0, 0, 128, 160)
+    ctx.strokeStyle = 'rgba(255,50,40,0.75)'
+    ctx.lineWidth = 5
+    ctx.beginPath()
+    ctx.arc(64, 80, 46, -Math.PI / 2, Math.PI * 1.1)
     ctx.stroke()
-    ctx.filter = 'none'
-  })
-}
-
-function bezelTextTexture() {
-  return canvasTexture(256, 32, (ctx) => {
-    ctx.clearRect(0, 0, 256, 32)
-    ctx.fillStyle = 'rgba(200,200,210,0.75)'
-    ctx.font = '500 20px -apple-system, "Helvetica Neue", Poppins, sans-serif'
+    ctx.fillStyle = 'rgba(230,230,240,0.85)'
+    ctx.font = '600 30px ui-monospace, Menlo, monospace'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText('MacBook Pro', 128, 17)
+    ctx.fillText('10:09', 64, 82)
   })
 }
 
@@ -617,20 +493,16 @@ export interface Rig {
   torso: THREE.Group
   head: THREE.Group
   laptop: THREE.Group
-  lid: THREE.Group
   strings: THREE.Group[]
   /** Pickable parts, for taps. */
   parts: { laptop: THREE.Object3D; hood: THREE.Object3D; phones: THREE.Object3D }
   accent: THREE.MeshStandardMaterial
   led: THREE.MeshBasicMaterial
   logo: THREE.MeshStandardMaterial
-  screenMaterial: THREE.MeshBasicMaterial
-  halo: THREE.MeshBasicMaterial
-  keyGlow: THREE.MeshBasicMaterial
   codeMaterial: THREE.MeshBasicMaterial
 }
 
-export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Texture, lite: boolean): Rig {
+export function buildFigure(codeTexture: THREE.Texture, lite: boolean): Rig {
   const seg = lite ? 0.7 : 1
   const fabricBump = fabricNoise()
   const brushed = brushedNoise()
@@ -666,6 +538,7 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   const gunmetal = new THREE.MeshStandardMaterial({ color: 0x3a3b41, metalness: 0.85, roughness: 0.42, envMapIntensity: 0.8 })
   const chrome = new THREE.MeshStandardMaterial({ color: 0xd9d9e0, metalness: 1, roughness: 0.16 })
   const glove = new THREE.MeshStandardMaterial({ color: 0x0d0d10, roughness: 0.55, bumpMap: fabricBump, bumpScale: 0.3 })
+  const strapMat = new THREE.MeshStandardMaterial({ color: 0x18181c, roughness: 0.42, metalness: 0.1 })
   const voidMat = new THREE.MeshBasicMaterial({ color: 0x000000 })
   // Headphones
   const shellPlastic = new THREE.MeshStandardMaterial({ color: 0x18181c, roughness: 0.38, metalness: 0.2 })
@@ -695,26 +568,16 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   // Silver aluminium: a fine, fairly tight satin finish, so the room's neutral reflection gives
   // it its colour and the red rim light only catches a narrow band instead of tinting the lid.
   const aluminium = new THREE.MeshStandardMaterial({ color: 0xb9bcc3, metalness: 1, roughness: 0.24, envMapIntensity: 1.25 })
-  const deck = new THREE.MeshStandardMaterial({ map: deckTexture(), metalness: 0.6, roughness: 0.45 })
-  const keyMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 0.6 })
-  const touchId = new THREE.MeshStandardMaterial({ color: 0x0d0d10, metalness: 0.6, roughness: 0.2 })
-  const trackpadMat = new THREE.MeshStandardMaterial({ color: 0x404147, metalness: 0.4, roughness: 0.22 })
   const portMat = new THREE.MeshBasicMaterial({ color: 0x050506 })
   const hingeMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1d, metalness: 0.7, roughness: 0.4 })
-  const glassBlack = new THREE.MeshStandardMaterial({ color: 0x020203, roughness: 0.08, metalness: 0.4 })
-  const glare = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 0.05, metalness: 1, transparent: true, opacity: 0.22, depthWrite: false })
   const logo = new THREE.MeshStandardMaterial({ color: 0xe8e8ee, metalness: 1, roughness: 0.08, emissive: 0xffffff, emissiveIntensity: 0.05 })
-  const screenMaterial = new THREE.MeshBasicMaterial({ map: screenTexture, toneMapped: false })
-  const halo = new THREE.MeshBasicMaterial({
-    map: haloTexture(),
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    toneMapped: false,
-    color: 0x000000,
-  })
-  const keyGlow = new THREE.MeshBasicMaterial({ map: keyGlowTexture(), color: 0x000000, toneMapped: false })
   const codeMaterial = new THREE.MeshBasicMaterial({ map: codeTexture, toneMapped: false })
+  // Watch: a matte black case and strap, the face dark with a thin red ring.
+  const watchBand = new THREE.MeshStandardMaterial({ color: 0x0b0b0d, roughness: 0.7 })
+  const watchCase = new THREE.MeshStandardMaterial({ color: 0x1c1d21, metalness: 0.8, roughness: 0.35 })
+  const watchFace = new THREE.MeshBasicMaterial({ map: watchFaceTexture(), toneMapped: false })
+  // The shadow inside the pocket mouth, where the hand goes in.
+  const shadow = new THREE.MeshBasicMaterial({ color: 0x010102 })
 
   const root = new THREE.Group()
   const torso = new THREE.Group()
@@ -749,11 +612,11 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
     const drape = g(1.14, 0.16) * Math.sin(phi * 6 + 0.6) * front
     // Under the hood the weight of the hood pulls soft vertical folds down the upper chest.
     const neck = g(1.36, 0.06) * Math.sin(phi * 9 + 0.4) * front ** 2
-    // The arms reach forward, so the cloth pulls in shallow diagonals from each armpit.
+    // The arms bend forward, so the cloth pulls in shallow diagonals from each armpit.
     const pull = g(1.2, 0.09) * Math.sin(Math.abs(phi) * 7 - (y - 1.2) * 38) * front * Math.min(1, Math.abs(phi) * 2.5)
     const pit = g(1.2, 0.05) * Math.sin(y * 150 + Math.abs(phi) * 4) * side
-    // Flat where the laptop's back edge rests against the stomach, so the folds never poke through it.
-    const rest = 1 - 0.9 * front * g(1.02, 0.05)
+    // Pressed flat where the MacBook is held against the chest, so the folds never poke through it.
+    const rest = 1 - 0.85 * front * g(1.12, 0.1) * Math.exp(-(((phi - 0.42) / 0.75) ** 2))
     // A fuller chest pushes the front of the cloth out, and the fleece pulls flatter across it.
     const chest = g(1.27, 0.08) * front ** 1.6
     const taut = 1 - 0.45 * g(1.27, 0.07) * front
@@ -829,19 +692,29 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   torso.add(hem)
   ribBump.repeat.set(36, 1)
 
-  // Kangaroo pocket: a front panel, narrower at the top, with stitched edges.
+  // Kangaroo pocket: a front panel, narrower at the top, with stitched edges. The right hand is
+  // in it: the cloth bulges over the knuckles and the right opening gapes around the wrist.
+  const POCKET_HAND = V(-0.04, 0.918, 0)
+  const POCKET_MOUTH_Z = onBody(-0.074, 0.93, 0).z - 0.006
   {
     const y0 = 0.86
     const h = 0.14
     const span = 1.05
-    const geo = new THREE.CylinderGeometry(0.236, 0.236, h, 24, 4, true, -span / 2, span)
+    const geo = new THREE.CylinderGeometry(0.236, 0.236, h, 32, 8, true, -span / 2, span)
     const pos = geo.attributes.position
     const v = new THREE.Vector3()
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i)
       const t = (v.y + h / 2) / h
-      const phi = Math.atan2(v.x, v.z) * THREE.MathUtils.lerp(1, 0.62, t)
-      const r = radiusAt(y0 + v.y + h / 2) + 0.004
+      const raw = Math.atan2(v.x, v.z)
+      const phi = raw * THREE.MathUtils.lerp(1, 0.62, t)
+      const y = y0 + v.y + h / 2
+      const base = radiusAt(y)
+      const x = Math.sin(phi) * base * BODY_X
+      const bulge = 0.026 * Math.exp(-(((x - POCKET_HAND.x) / 0.045) ** 2) - (((y - POCKET_HAND.y) / 0.04) ** 2))
+      // The right edge (raw at -span/2) lifts off the body round the wrist.
+      const gape = 0.02 * Math.exp(-(((raw + span / 2) / 0.12) ** 2)) * Math.exp(-(((y - 0.93) / 0.045) ** 2))
+      const r = base + 0.004 + bulge + gape
       pos.setXYZ(i, Math.sin(phi) * r, v.y, Math.cos(phi) * r)
     }
     geo.computeVertexNormals()
@@ -860,6 +733,13 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
       const curve = new THREE.QuadraticBezierCurve3(a, mid, b)
       torso.add(stitches(curve, Math.max(8, Math.round(curve.getLength() / 0.008)), thread, bodyNormal))
     }
+    // The dark of the pocket's inside, seen past the wrist in the right opening.
+    const mouth = new THREE.CatmullRomCurve3([0.89, 0.91, 0.93, 0.95, 0.97].map((y) => {
+      const t = (y - y0) / h
+      const phi = (-span / 2) * THREE.MathUtils.lerp(1, 0.62, t)
+      return onBody(Math.sin(phi) * radiusAt(y) * BODY_X + 0.004, y, 0.002)
+    }))
+    torso.add(new THREE.Mesh(new THREE.TubeGeometry(mouth, 16, 0.0045, 6, false), shadow))
   }
 
   // BLUORNG wordmark on the left chest, wrapped onto the curve of the body.
@@ -878,69 +758,109 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
     torso.add(new THREE.Mesh(geo, chestPrint))
   }
 
-  // ── Arms, holding the laptop out in front ─────────────────────────────────────────────
+  // ── The MacBook's place: shut, held flat against the chest by the left arm ─────────────
+  // Laptop space: x across, y up out of the lid (the Apple logo side), z from the hinge (0) to
+  // the front edge (MB_D). Stood on end with the hinge up and the logo toward the viewer, tipped
+  // so the end over the left elbow sits a little higher, and leaned with the chest.
+  const MB_TILT = 0.1
+  const MB_LEAN = 0.08
+  const laptopQ = new THREE.Quaternion()
+    .setFromAxisAngle(V(1, 0, 0), MB_LEAN)
+    .multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), MB_TILT))
+    .multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI / 2))
+  const MB_CENTRE = V(0.118, 1.118, 0)
+  const laptopO = new THREE.Vector3()
+  /** A point given in laptop space, in torso space. */
+  const lp = (x: number, y: number, z: number) => V(x, y, z).applyQuaternion(laptopQ).add(laptopO)
+  {
+    // Centre it, then push it out along z until the whole back of the base clears the cloth.
+    laptopO.copy(MB_CENTRE).sub(V(0, -MB_T / 2, MB_D / 2).applyQuaternion(laptopQ))
+    laptopO.z = 0
+    let push = 0
+    for (let i = 0; i <= 8; i++) {
+      for (let j = 0; j <= 6; j++) {
+        const p = lp(-MB_W / 2 + (MB_W * i) / 8, -MB_T - 0.0012, (MB_D * j) / 6)
+        const r = radiusAt(p.y)
+        if (Math.abs(p.x) >= r * BODY_X) continue
+        push = Math.max(push, onBody(p.x, p.y, 0.006).z - p.z)
+      }
+    }
+    laptopO.z = push
+  }
+  const laptopNormal = V(0, 1, 0).applyQuaternion(laptopQ)
+  /** Height of the lid's outer face above the base's top, in laptop space. */
+  const LID_FACE = 0.0015 + LID_T
+
+  // ── Arms: the left holds the MacBook to the chest, the right is in the pocket ───────────
   // Sleeves over trained arms: a rounded shoulder cap (deltoid), a fuller upper arm where the
   // biceps fills the sleeve, a forearm thicker below the elbow that tapers to the wrist, and a
-  // snug cuff. The upper arm hangs against the side; the forearm reaches forward.
+  // snug cuff. Both upper arms hang close to the sides.
   const UPPER = 0.06
   const FORE = 0.052
   const CUFF = 0.041
-  for (const s of [-1, 1]) {
-    const shoulder = V(s * 0.236, 1.318, -0.006)
-    const elbow = V(s * 0.27, 1.07, 0.045)
-    // The wrist sits just outside the laptop's side, so the sleeve never swallows its corners.
-    const wrist = V(s * 0.205, 0.994, 0.29)
-    // Shoulder cap and upper arm, tapering a little toward the elbow.
+  const crease = (at: THREE.Vector3, axis: THREE.Vector3, radius: number, tilt: number, arc = 1.25) => {
+    const fold = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.0036, 8, 28, Math.PI * arc), fabric)
+    fold.position.copy(at)
+    fold.quaternion.setFromUnitVectors(V(0, 0, 1), axis)
+    fold.rotateZ(tilt)
+    torso.add(fold)
+  }
+  const sleeve = (s: number, shoulder: THREE.Vector3, elbow: THREE.Vector3, wrist: THREE.Vector3, bunch: [number, number][]) => {
     torso.add(limb(shoulder, shoulder.clone().lerp(elbow, 0.08), UPPER * 1.06, fabric))
     torso.add(rod(shoulder, elbow, UPPER * 0.88, UPPER, fabric, 24))
-    torso.add(limb(elbow, elbow.clone().lerp(wrist, 0.02), UPPER * 0.88, fabric))
+    torso.add(limb(elbow, elbow.clone().lerp(wrist, 0.02), UPPER * 0.9, fabric))
     // Deltoid: the shoulder cap rounds out over the top and outside of the arm.
-    {
-      const delt = new THREE.Mesh(new THREE.SphereGeometry(UPPER * 1.0, 24, 16), fabric)
-      delt.position.copy(shoulder.clone().lerp(elbow, 0.12)).add(V(s * 0.004, 0, 0))
-      delt.scale.set(1, 1.3, 1)
-      torso.add(delt)
-    }
-    // Biceps and triceps: the sleeve swells a little through the middle of the upper arm.
-    {
-      const axis = elbow.clone().sub(shoulder).normalize()
-      const belly = new THREE.Mesh(new THREE.SphereGeometry(UPPER * 0.98, 24, 16), fabric)
-      belly.position.copy(shoulder.clone().lerp(elbow, 0.52)).add(V(0, 0, 0.003))
-      belly.quaternion.setFromUnitVectors(UP, axis)
-      belly.scale.set(1, 2.3, 1)
-      torso.add(belly)
-    }
-    // Forearm: fuller below the elbow, slimmer toward the wrist.
-    torso.add(rod(elbow, wrist, FORE * 0.84, UPPER * 0.88, fabric, 24))
-    {
-      const axis = wrist.clone().sub(elbow).normalize()
-      const belly = new THREE.Mesh(new THREE.SphereGeometry(FORE * 0.98, 22, 14), fabric)
-      belly.position.copy(elbow.clone().lerp(wrist, 0.24))
-      belly.quaternion.setFromUnitVectors(UP, axis)
-      belly.scale.set(1, 2.1, 1)
-      torso.add(belly)
-    }
-    // Creases: the inside of the elbow, and the sleeve bunched above the cuff.
+    const delt = new THREE.Mesh(new THREE.SphereGeometry(UPPER, 24, 16), fabric)
+    delt.position.copy(shoulder.clone().lerp(elbow, 0.12)).add(V(s * 0.004, 0, 0))
+    delt.scale.set(1, 1.3, 1)
+    torso.add(delt)
     const up = elbow.clone().sub(shoulder).normalize()
     const dir = wrist.clone().sub(elbow).normalize()
-    const crease = (at: THREE.Vector3, axis: THREE.Vector3, radius: number, tilt: number) => {
-      const fold = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.0036, 8, 28, Math.PI * 1.25), fabric)
-      fold.position.copy(at)
-      fold.quaternion.setFromUnitVectors(V(0, 0, 1), axis)
-      fold.rotateZ(tilt)
-      torso.add(fold)
-    }
+    // Biceps and triceps: the sleeve swells a little through the middle of the upper arm.
+    const belly = new THREE.Mesh(new THREE.SphereGeometry(UPPER * 0.98, 24, 16), fabric)
+    belly.position.copy(shoulder.clone().lerp(elbow, 0.52)).add(V(0, 0, 0.003))
+    belly.quaternion.setFromUnitVectors(UP, up)
+    belly.scale.set(1, 2.3, 1)
+    torso.add(belly)
+    // Forearm: fuller below the elbow, slimmer toward the wrist.
+    torso.add(rod(elbow, wrist, FORE * 0.84, UPPER * 0.88, fabric, 24))
+    const fore = new THREE.Mesh(new THREE.SphereGeometry(FORE * 0.98, 22, 14), fabric)
+    fore.position.copy(elbow.clone().lerp(wrist, 0.24))
+    fore.quaternion.setFromUnitVectors(UP, dir)
+    fore.scale.set(1, 2.1, 1)
+    torso.add(fore)
+    // Creases: the inside of the bent elbow, and the sleeve bunched above the cuff.
     crease(elbow.clone().addScaledVector(up, -0.035), up, UPPER * 0.91, s * 0.5)
     crease(elbow.clone().addScaledVector(dir, 0.03), dir, UPPER * 0.87, s * 0.3 + 0.4)
-    for (const [t, tilt] of [[0.55, 1.2], [0.67, 2.6], [0.78, 0.3]]) {
+    crease(elbow.clone().addScaledVector(dir, 0.055), dir, UPPER * 0.86, s * 1.9 + 0.4, 0.9)
+    for (const [t, tilt] of bunch) {
       const at = elbow.clone().lerp(wrist, t)
       crease(at, dir, THREE.MathUtils.lerp(UPPER * 0.88, FORE * 0.84, t) + 0.0005, s * tilt)
     }
     // Ribbed cuff, snug at the wrist.
-    const cuffStart = wrist.clone().addScaledVector(dir, -0.045)
-    torso.add(rod(cuffStart, wrist.clone().addScaledVector(dir, 0.004), CUFF * 1.02, CUFF * 1.08, rib, 28))
-    // A small BLUORNG running down the outside of the left sleeve, turned toward the viewer.
-    if (s === 1) {
+    torso.add(rod(wrist.clone().addScaledVector(dir, -0.045), wrist.clone().addScaledVector(dir, 0.004), CUFF * 1.02, CUFF * 1.08, rib, 28))
+    return { up, dir }
+  }
+
+  // Left arm (the figure's left is +x). The forearm crosses in front of the lower part of the
+  // MacBook and the hand lies flat on the lid, fingers toward the other shoulder, pressing it in.
+  {
+    const s = 1
+    const shoulder = V(0.236, 1.318, -0.006)
+    const elbow = V(0.272, 1.07, 0.085)
+    const across = V(-1, 0, 0).applyQuaternion(laptopQ) // along the bottom edge, toward the right
+    // The wrist rests on the lid's lower edge, the forearm's width standing off the lid face.
+    const edgeLine = lp(0, LID_FACE + FORE * 0.78, MB_D - 0.024)
+    // Slide along the edge until the forearm has its length.
+    const FORE_LEN = 0.262
+    let wrist = edgeLine.clone()
+    for (let k = 0; k < 40; k++) {
+      const d = wrist.distanceTo(elbow)
+      wrist = wrist.addScaledVector(across, (FORE_LEN - d) * 0.9)
+    }
+    sleeve(s, shoulder, elbow, wrist, [[0.52, 1.2], [0.64, 2.6], [0.76, 0.3]])
+    // BLUORNG running down the outside of the left sleeve, turned toward the viewer.
+    {
       const axis = elbow.clone().sub(shoulder).normalize()
       const centre = shoulder.clone().lerp(elbow, 0.5)
       const out = V(1, 0, 1.1).normalize()
@@ -948,46 +868,104 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
       const sleeveR = UPPER * 0.98 + 0.0028
       const geo = new THREE.PlaneGeometry(0.068, 0.068 * (80 / 512), 12, 1)
       const pos = geo.attributes.position
-      const across = out.clone().cross(axis).normalize()
+      const side = out.clone().cross(axis).normalize()
       for (let i = 0; i < pos.count; i++) {
         // Letters run top to bottom along the arm; each column wraps round the sleeve's radius.
         const along = pos.getX(i)
         const angle = pos.getY(i) / sleeveR
         const p = centre.clone().addScaledVector(axis, along)
-        p.addScaledVector(out, Math.cos(angle) * sleeveR).addScaledVector(across, Math.sin(angle) * sleeveR)
+        p.addScaledVector(out, Math.cos(angle) * sleeveR).addScaledVector(side, Math.sin(angle) * sleeveR)
         pos.setXYZ(i, p.x, p.y, p.z)
       }
       geo.computeVertexNormals()
       torso.add(new THREE.Mesh(geo, sleevePrint))
     }
-    // Gloved hand gripping the laptop's side. The palm stands against the edge, the four fingers
-    // curl under the base in two joints each, and the thumb lies along the deck on top.
-    const heel = V(s * 0.178, 0.99, 0.302)
-    torso.add(limb(wrist.clone().addScaledVector(dir, -0.01), heel, 0.024, glove, 16))
-    const palm = new THREE.Mesh(new RoundedBoxGeometry(0.026, 0.05, 0.074, 3, 0.011), glove)
-    palm.position.set(s * 0.17, 0.995, 0.334)
-    palm.rotation.set(-0.1, 0, s * 0.42)
-    torso.add(palm)
-    for (let f = 0; f < 4; f++) {
-      const z = 0.31 + f * 0.0165
-      // Middle fingers a touch longer, little finger shortest.
-      const len = [0.92, 1, 0.97, 0.82][f]
-      const knuckle = V(s * 0.163, 0.979, z)
-      const mid = V(s * (0.163 - 0.021 * len), 0.993, z + 0.002)
-      const tip = V(s * (0.163 - 0.035 * len), 0.9995, z + 0.003)
-      const r = f === 3 ? 0.0066 : 0.0075
-      torso.add(limb(knuckle, mid, r, glove, 12))
-      torso.add(limb(mid, tip, r * 0.9, glove, 12))
+    // Gloved hand: the palm lies on the lid past the wrist and the fingers wrap round the
+    // MacBook's far end, holding it in to the chest.
+    const onLid = (p: THREE.Vector3, lift: number) => {
+      // Project onto the lid face and lift off it.
+      const face = lp(0, LID_FACE, 0)
+      const d = p.clone().sub(face).dot(laptopNormal)
+      return p.clone().addScaledVector(laptopNormal, lift - d)
     }
-    const thumbBase = V(s * 0.176, 1.012, 0.304)
-    const thumbMid = V(s * 0.164, 1.031, 0.316)
-    torso.add(limb(thumbBase, thumbMid, 0.0105, glove, 12))
-    torso.add(limb(thumbMid, V(s * 0.142, 1.03, 0.343), 0.0092, glove, 14))
+    const local = (p: THREE.Vector3) => p.clone().sub(laptopO).applyQuaternion(laptopQ.clone().invert())
+    const wl = local(wrist)
+    const endU = -MB_W / 2
+    // Hand space: x across the back of the hand (up the lid), y along it (toward the far end),
+    // z out of the lid.
+    const along = (u: number, v: number, lift: number) => lp(u, LID_FACE + lift, v)
+    // The heel of the hand is just past the wrist; the knuckles meet the far end higher up.
+    const heelU = wl.x - 0.03
+    const heelV = wl.z - 0.022
+    const knuckleU = endU + 0.014
+    const handV = MB_D - 0.072
+    const heel = along(heelU, heelV, 0.017)
+    torso.add(limb(wrist.clone().addScaledVector(wrist.clone().sub(elbow).normalize(), -0.012), heel, 0.027, glove, 16))
+    const knuckles = along(knuckleU, handV, 0.0125)
+    const handDir = knuckles.clone().sub(heel).normalize()
+    const handSide = laptopNormal.clone().cross(handDir).normalize()
+    const handQ = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(handSide, handDir, laptopNormal))
+    const palmLen = Math.max(0.05, heel.distanceTo(knuckles) + 0.016)
+    const palmC = onLid(heel.clone().lerp(knuckles, 0.5), 0.0135)
+    const palm = new THREE.Mesh(new RoundedBoxGeometry(0.08, palmLen, 0.026, 3, 0.011), glove)
+    palm.position.copy(palmC)
+    palm.quaternion.copy(handQ)
+    torso.add(palm)
+    // The back of the hand rounds over the knuckles.
+    const backOfHand = new THREE.Mesh(new THREE.SphereGeometry(0.04, 20, 12), glove)
+    backOfHand.position.copy(onLid(palmC, 0.017))
+    backOfHand.quaternion.copy(handQ)
+    backOfHand.scale.set(1.02, palmLen / 0.08, 0.3)
+    torso.add(backOfHand)
     // Knuckle strap on the back of the hand, gym-glove style.
-    const strap = new THREE.Mesh(new RoundedBoxGeometry(0.008, 0.016, 0.058, 2, 0.003), glove)
-    strap.position.set(s * 0.184, 0.99, 0.334)
-    strap.rotation.set(-0.1, 0, s * 0.42)
+    const strap = new THREE.Mesh(new RoundedBoxGeometry(0.078, 0.018, 0.007, 2, 0.003), strapMat)
+    strap.position.copy(onLid(knuckles.clone().addScaledVector(handDir, -0.024), 0.0285))
+    strap.quaternion.copy(handQ)
     torso.add(strap)
+    // Four fingers stacked up the edge: over the front, round the end, flat against the back.
+    for (let f = 0; f < 4; f++) {
+      const v = handV + (f - 1.5) * 0.0198
+      const r = f === 0 ? 0.0094 : 0.0102
+      const reach = [0.86, 1, 0.98, 0.9][f]
+      const k0 = along(knuckleU, v, 0.0125)
+      const k1 = along(endU - 0.006, v, 0.004)
+      const k2 = lp(endU - 0.0105, (LID_FACE - MB_T) / 2, v)
+      const k3 = lp(endU + 0.02 * reach, -MB_T - 0.0095, v)
+      torso.add(limb(k0, k1, r, glove, 12))
+      torso.add(limb(k1, k2, r * 0.94, glove, 12))
+      torso.add(limb(k2, k3, r * 0.86, glove, 12))
+    }
+    // Thumb: from the heel of the hand, up along the lid face.
+    const thumbBase = along(heelU - 0.006, heelV - 0.03, 0.0135)
+    const thumbMid = along(heelU - 0.02, heelV - 0.056, 0.0118)
+    const thumbTip = along(heelU - 0.038, heelV - 0.072, 0.0094)
+    torso.add(limb(thumbBase, thumbMid, 0.0128, glove, 12))
+    torso.add(limb(thumbMid, thumbTip, 0.0108, glove, 14))
+    // A plain black watch on the wrist, just above the cuff.
+    const wristDir = wrist.clone().sub(elbow).normalize()
+    const band = new THREE.Mesh(new THREE.TorusGeometry(CUFF * 0.86, 0.0042, 8, 32), watchBand)
+    band.position.copy(wrist.clone().addScaledVector(wristDir, 0.012))
+    band.quaternion.setFromUnitVectors(V(0, 0, 1), wristDir)
+    torso.add(band)
+    const faceOut = laptopNormal.clone().addScaledVector(wristDir, -laptopNormal.dot(wristDir)).normalize()
+    const watch = new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.036, 0.009, 3, 0.004), watchCase)
+    watch.position.copy(band.position).addScaledVector(faceOut, CUFF * 0.86 + 0.003)
+    watch.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(faceOut.clone().cross(wristDir).normalize(), wristDir, faceOut))
+    torso.add(watch)
+    const dial = new THREE.Mesh(new THREE.PlaneGeometry(0.024, 0.03), watchFace)
+    dial.position.copy(watch.position).addScaledVector(faceOut, 0.0047)
+    dial.quaternion.copy(watch.quaternion)
+    torso.add(dial)
+  }
+
+  // Right arm: elbow out a little, forearm down and in, the hand pushed into the kangaroo
+  // pocket through its slanted opening. The cuff disappears into the pocket.
+  {
+    const s = -1
+    const shoulder = V(-0.236, 1.318, -0.006)
+    const elbow = V(-0.302, 1.07, 0.05)
+    const wrist = V(-0.074, 0.93, POCKET_MOUTH_Z)
+    sleeve(s, shoulder, elbow, wrist, [[0.5, 1.4], [0.63, 2.4], [0.74, 0.6], [0.84, 2.0]])
   }
 
   // ── Head: hood up, a field of encrypted code where a face would be, headphones ────────
@@ -1169,35 +1147,25 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
     }
   }
 
-  // ── The MacBook ───────────────────────────────────────────────────────────────────────
-  // Origin on the hinge line. The base reaches toward the camera; the lid stands at the hinge
-  // with its screen facing out, so the figure is showing you the work.
+  // ── The MacBook, shut ────────────────────────────────────────────────────────────────
+  // Origin on the hinge line, placed and turned above. Only what shows on a closed machine is
+  // built: the base, its ports and feet, the hinge, the lid's shell and the Apple logo.
   const laptop = new THREE.Group()
-  laptop.position.set(0, 1.03, 0.26)
-  laptop.rotation.x = 0.1
+  laptop.position.copy(laptopO)
+  laptop.quaternion.copy(laptopQ)
   torso.add(laptop)
 
   const baseGeo = slab(MB_W, MB_D, 0.011, MB_T, 0.0018)
   baseGeo.rotateX(-Math.PI / 2) // outline now lies in XZ; thickness runs from y = 0 (deck) down
   baseGeo.translate(0, 0, MB_D / 2)
-  const base = new THREE.Mesh(baseGeo, aluminium)
-  laptop.add(base)
-  const deckPlane = new THREE.Mesh(new THREE.PlaneGeometry(MB_W - 0.006, MB_D - 0.006), deck)
-  deckPlane.rotation.x = -Math.PI / 2
-  deckPlane.position.set(0, 0.0004, MB_D / 2)
-  laptop.add(deckPlane)
-  // Backlight under the keys (lit with the screen), then the keys themselves.
-  const glowPlane = new THREE.Mesh(new THREE.PlaneGeometry(KB_W_HALF * 2 + 0.004, KB_DEPTH + 0.004), keyGlow)
-  glowPlane.rotation.x = -Math.PI / 2
-  glowPlane.position.set(0, 0.0006, KB_Z0 + KB_DEPTH / 2)
-  laptop.add(glowPlane)
-  const keyboard = buildKeyboard(keyMat, touchId)
-  keyboard.group.position.y = 0.0002
-  laptop.add(keyboard.group)
-  const pad = new THREE.Mesh(slab(0.15, 0.088, 0.006, 0.0006, 0.0002, 6), trackpadMat)
-  pad.geometry.rotateX(-Math.PI / 2)
-  pad.position.set(0, 0.0011, KB_Z0 + KB_DEPTH + 0.006 + 0.044)
-  laptop.add(pad)
+  laptop.add(new THREE.Mesh(baseGeo, aluminium))
+  // The dark line between base and lid, and the thumb scoop in the front edge.
+  const gap = new THREE.Mesh(new THREE.BoxGeometry(MB_W - 0.008, 0.0012, MB_D - 0.006), portMat)
+  gap.position.set(0, 0.0008, MB_D / 2)
+  laptop.add(gap)
+  const scoop = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.0026, 0.0022), portMat)
+  scoop.position.set(0, 0.0004, MB_D + 0.0001)
+  laptop.add(scoop)
   // Ports: MagSafe and two USB-C on the left; HDMI, USB-C and SD on the right.
   const portY = -MB_T / 2
   const ports: [number, number, number][] = [
@@ -1223,43 +1191,17 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
   hinge.position.set(0, -0.003, -0.0015)
   laptop.add(hinge)
 
+  // The lid, shut over the deck: its shell, and the mirror-polished logo on its back.
   const lid = new THREE.Group()
   lid.position.set(0, 0.0015, -0.0025)
-  lid.rotation.x = LID_CLOSED
+  lid.rotation.x = Math.PI / 2
   laptop.add(lid)
   const shellGeo = slab(MB_W, LID_H, 0.011, LID_T, 0.0014)
   shellGeo.translate(0, LID_H / 2, 0)
   lid.add(new THREE.Mesh(shellGeo, aluminium))
-  const glassGeo = new THREE.ShapeGeometry(roundedRectShape(MB_W - 0.003, LID_H - 0.003, 0.0095), 10)
-  const glass = new THREE.Mesh(glassGeo, glassBlack)
-  glass.position.set(0, LID_H / 2, 0.0003)
-  lid.add(glass)
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN_WIDTH, SCREEN_HEIGHT), screenMaterial)
-  screen.position.set(0, SCREEN_Y, 0.0005)
-  lid.add(screen)
-  // The notch, with a camera lens.
-  const notchShape = roundedRectShape(0.03, 0.009, 0.003)
-  const notch = new THREE.Mesh(new THREE.ShapeGeometry(notchShape, 6), glassBlack)
-  notch.position.set(0, SCREEN_Y + SCREEN_HEIGHT / 2 + 0.0015, 0.0007)
-  lid.add(notch)
-  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.0013, 16), new THREE.MeshStandardMaterial({ color: 0x10142a, metalness: 1, roughness: 0.05 }))
-  lens.position.set(0, SCREEN_Y + SCREEN_HEIGHT / 2 + 0.0012, 0.0009)
-  lid.add(lens)
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.00375), new THREE.MeshBasicMaterial({ map: bezelTextTexture(), transparent: true, depthWrite: false }))
-  label.position.set(0, 0.0055, 0.0006)
-  lid.add(label)
-  // Glass glare over the display, and the light spilling past its edges.
-  const glarePlane = new THREE.Mesh(new THREE.PlaneGeometry(MB_W - 0.004, LID_H - 0.004), glare)
-  glarePlane.position.set(0, LID_H / 2, 0.0011)
-  lid.add(glarePlane)
-  const haloPlane = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN_WIDTH * (256 / 176), SCREEN_HEIGHT * (160 / 96)), halo)
-  haloPlane.position.set(0, SCREEN_Y, 0.0016)
-  lid.add(haloPlane)
-  // Apple logo on the back of the lid, mirror-polished.
   const logoGeo = new THREE.ShapeGeometry(appleShapes(0.052), 16)
   const logoMesh = new THREE.Mesh(logoGeo, logo)
-  // Facing out of the back of the lid, and turned so it reads upright from in front of the
-  // figure while the lid is shut.
+  // Facing out of the back of the lid, and turned so it reads upright with the hinge on top.
   logoMesh.rotation.set(0, Math.PI, Math.PI)
   logoMesh.position.set(0, LID_H / 2 + 0.004, -LID_T - 0.0002)
   lid.add(logoMesh)
@@ -1269,15 +1211,11 @@ export function buildFigure(screenTexture: THREE.Texture, codeTexture: THREE.Tex
     torso,
     head,
     laptop,
-    lid,
     strings,
     parts: { laptop, hood: hoodFrame, phones },
     accent,
     led,
     logo,
-    screenMaterial,
-    halo,
-    keyGlow,
     codeMaterial,
   }
 }

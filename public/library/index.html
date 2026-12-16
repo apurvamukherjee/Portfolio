@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <!-- The shelf lives on the home page again, under Projects. Old links to /library/ land there. -->
+    <meta http-equiv="refresh" content="0; url=/#projects" />
+    <link rel="canonical" href="https://apurva.space/#projects" />
+    <title>Projects | Apurva Mukherjee</title>
+    <script>
+      try {
+        var raw = localStorage.getItem('portfolio:ui')
+        var saved = raw ? JSON.parse(raw) : { state: {}, version: 0 }
+        saved.state = Object.assign({}, saved.state, { view: 'shelf' })
+        localStorage.setItem('portfolio:ui', JSON.stringify(saved))
+      } catch (e) {}
+      location.replace('/#projects')
+    </script>
+  </head>
+  <body>
+    <p><a href="/#projects">The shelf has moved to the Projects section.</a></p>
+  </body>
+</html>
