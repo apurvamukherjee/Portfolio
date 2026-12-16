@@ -680,20 +680,12 @@
   background: rgba(214, 160, 90, 0.14);
 }
 
-/* ── Hero: the pinned 3D scroll scene ──────────────────────────────────────────────────────
-   The track is tall; the stage inside it sticks for the length of the track. 100vh first, then
-   100svh for browsers that know it (Safari 15.4+, Chrome 108+), so iOS's collapsing toolbar
-   never resizes the stage or the canvas mid-scroll. */
-.ws-track {
+/* ── Hero: one screen, the 3D figure in the middle of a city at night ──────────────────────
+   100vh first, then 100svh for browsers that know it (Safari 15.4+, Chrome 108+), so iOS's
+   collapsing toolbar never resizes the stage or the canvas mid-scroll. */
+.ws-hero-section {
+  position: relative;
   isolation: isolate;
-}
-.ws-pinned {
-  height: 360vh;
-}
-@media (max-width: 767px) {
-  .ws-pinned {
-    height: 300vh;
-  }
 }
 .ws-stage {
   position: relative;
@@ -701,6 +693,8 @@
   height: 100svh;
   min-height: 560px;
   overflow: hidden;
+  /* A night sky: deep at the top, a little lighter toward the horizon. */
+  background: linear-gradient(to bottom, #05060b 0%, #0a0b14 55%, var(--color-surface) 100%);
   /* Long-press is an easter egg on the figure: no callout, no text selection while holding. */
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -708,42 +702,78 @@
   --px: 0;
   --py: 0;
 }
-.ws-pinned .ws-stage {
-  position: sticky;
-  top: 0;
-  min-height: 0;
+[data-theme="light"] .ws-stage {
+  background: linear-gradient(to bottom, #e4ddd0 0%, #ece6db 55%, var(--color-surface) 100%);
 }
 
-/* Backdrop: a red signal behind the figure, a cold floor glow, and a faint perspective grid
-   that fades out toward the edges, so the figure stands in a space rather than on a flat page. */
+/* The city behind everything. A static SVG; its two rows of towers drift a few pixels with the
+   pointer on mouse devices. */
+.nc {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.nc-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.nc-far,
+.nc-near,
+.nc-sky {
+  transition: transform 0.8s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.nc-sky {
+  transform: translate(calc(var(--px) * -3px), calc(var(--py) * -2px));
+}
+.nc-far {
+  transform: translate(calc(var(--px) * -6px), calc(var(--py) * -3px));
+}
+.nc-near {
+  transform: translate(calc(var(--px) * -12px), calc(var(--py) * -5px));
+}
+.nc-moon-disc {
+  fill: #dfe6ff;
+  opacity: 0.55;
+}
+.nc-tower-far {
+  fill: #131522;
+}
+.nc-tower-near {
+  fill: #08080d;
+}
+.nc-win-warm {
+  fill: #ffb565;
+}
+.nc-win-cold {
+  fill: #a9b9ff;
+}
+.nc-fog0 { stop-color: var(--color-surface); stop-opacity: 0; }
+.nc-fog1 { stop-color: var(--color-surface); stop-opacity: 0.35; }
+.nc-fog2 { stop-color: var(--color-surface); stop-opacity: 1; }
+[data-theme="light"] .nc {
+  opacity: 0.55;
+}
+[data-theme="light"] .nc-tower-far { fill: #c8beac; }
+[data-theme="light"] .nc-tower-near { fill: #a99e8b; }
+[data-theme="light"] .nc-win-warm,
+[data-theme="light"] .nc-win-cold { fill: #f2ede4; }
+[data-theme="light"] .nc-moon-disc { fill: #fffaf0; opacity: 0.9; }
+/* Phones: the skyline sits lower and shorter, so the figure's hood stands against the sky. */
+@media (max-width: 767px) {
+  .nc {
+    top: 18%;
+  }
+}
+
+/* A red signal behind the figure, like the city's glow on low cloud. */
 .ws-signal {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 40% 46% at 50% 40%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 70%),
-    radial-gradient(ellipse 60% 30% at 50% 102%, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 70%),
-    radial-gradient(ellipse 30% 30% at 20% 20%, rgba(111, 127, 255, 0.07), transparent 70%);
-  /* Fade the glows out before the stage's lower edge, so the scene never ends on a hard line. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
-}
-.ws-grid {
-  position: absolute;
-  inset: 45% -20% -10%;
-  pointer-events: none;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--color-accent) 16%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 16%, transparent) 1px, transparent 1px);
-  background-size: 64px 64px;
-  transform: perspective(600px) rotateX(62deg);
-  transform-origin: 50% 0;
-  -webkit-mask-image: radial-gradient(ellipse 50% 60% at 50% 20%, #000 10%, transparent 75%);
-  mask-image: radial-gradient(ellipse 50% 60% at 50% 20%, #000 10%, transparent 75%);
-  opacity: 0.55;
-}
-[data-theme="light"] .ws-grid {
-  opacity: 0.3;
+    radial-gradient(ellipse 34% 42% at 50% 42%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 26% at 50% 104%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 70%);
 }
 
 /* The name behind the figure. One SVG, its layers moved by the pointer for depth. */
@@ -751,15 +781,15 @@
   position: absolute;
   left: 50%;
   top: 40%;
-  width: min(112vw, 92rem);
+  width: min(108vw, 90rem);
   translate: -50% -50%;
   pointer-events: none;
   will-change: transform;
 }
-/* Phones: the whole name fits the width and sits behind the hood and shoulders, not the waist. */
+/* Phones: the whole name fits the width and sits behind the hood and shoulders. */
 @media (max-width: 767px) {
   .ws-name {
-    top: 33%;
+    top: 30%;
     width: 94vw;
   }
   .hn-codeline {
@@ -820,21 +850,19 @@
 [data-theme="light"] .hn-glow { opacity: 0.25; }
 [data-theme="light"] .hn-codeline { opacity: 0.45; }
 
-/* Figure layer: full stage, fading out at its lower edge since the figure is a half-body crop. */
+/* The figure: the whole stage on wide screens, with the figure framed in the middle. No mask on
+   the canvas (a mask over a canvas that redraws every frame costs the GPU); the floor fog below
+   blends its feet into the page instead. */
 .ws-figure {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 98%);
-  mask-image: linear-gradient(to bottom, #000 74%, transparent 98%);
 }
-/* Portrait screens: the canvas starts under the nav bar and stops above the name, so the figure
-   fills the band between them instead of leaving an empty floor under its waist. */
+/* Portrait screens: the canvas starts under the nav bar and stops above the words, so the
+   figure fills the band between them. */
 @media (max-width: 997px) and (orientation: portrait), (max-width: 767px) {
   .ws-figure {
-    inset: 5rem 0 24% 0;
-    -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+    inset: 4.5rem 0 23% 0;
   }
 }
 .ws-canvas {
@@ -851,9 +879,12 @@
 }
 .ws-poster {
   position: absolute;
-  inset: 6% 0 0;
-  width: min(100%, 30rem);
-  margin: 0 auto;
+  inset: 12% 0 12%;
+}
+@media (max-width: 997px) and (orientation: portrait), (max-width: 767px) {
+  .ws-poster {
+    inset: 0;
+  }
 }
 .ws-poster.is-loading {
   animation: ws-breathe 2.4s ease-in-out infinite;
@@ -879,14 +910,32 @@
   50% { opacity: 0.35; }
 }
 
-/* First look: the name and one line, low on the screen, out of the figure's way. */
+/* Fog over the street: the bottom of the hero fades into the page, so the next section rises
+   out of it with no hard line. */
+.ws-stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 22%;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--color-surface) 92%);
+  z-index: 1;
+}
+
+/* The words: the name and one line, low on the left, out of the figure's way. */
+.ws-copy-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
 .ws-hero {
   position: absolute;
   left: max(1.5rem, calc((100vw - 72rem) / 2 + 1rem));
   right: 1.5rem;
   bottom: max(2.25rem, env(safe-area-inset-bottom));
   max-width: 30rem;
-  z-index: 2;
+  pointer-events: auto;
 }
 .ws-hero-title {
   margin: 0.35rem 0 0;
@@ -924,6 +973,7 @@
   }
 }
 
+/* Solid, not frosted: a blur behind it would be redone every time the 3D draws a frame. */
 .ws-cue {
   position: absolute;
   left: 50%;
@@ -936,11 +986,8 @@
   padding: 0.5rem 0.9rem;
   border-radius: 9999px;
   border: 1px solid var(--color-border);
-  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
   color: var(--color-muted);
-  cursor: pointer;
   transition: color 0.3s, border-color 0.3s;
 }
 .ws-cue:hover,
@@ -986,12 +1033,10 @@
     opacity: 0.85;
   }
 }
-/* Phones: the hint sits just under the nav bar, so nothing at the bottom (the scroll cue, the
-   résumé button) ever runs into it. */
+/* Phones: the hint sits just under the nav bar, so nothing at the bottom ever runs into it. */
 @media (max-width: 767px) {
   .ws-hint {
-    top: calc(5.5rem + env(safe-area-inset-top));
-    bottom: auto;
+    top: calc(5rem + env(safe-area-inset-top));
     right: 1rem;
     left: 1rem;
     max-width: none;
@@ -1004,10 +1049,10 @@
     display: none;
   }
 }
-/* Short phones: give the name a little more floor so it never runs into the MacBook. */
+/* Short phones: give the words a little more floor so they never run into the MacBook. */
 @media (max-width: 767px) and (max-height: 700px) {
   .ws-figure {
-    inset: 4.75rem 0 30% 0;
+    inset: 4.25rem 0 28% 0;
   }
   .ws-hero {
     bottom: max(4.25rem, calc(env(safe-area-inset-bottom) + 3.5rem));
@@ -1020,97 +1065,12 @@
   }
 }
 
-/* Story: bottom sheet on phones and tablets; on desktop a frosted column on the left, so the
-   huge name behind never runs under the text. */
-.ws-copy {
-  position: absolute;
-  inset: auto 0 0 0;
-  z-index: 2;
-  padding: 2.5rem 1.5rem max(1.5rem, env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--color-surface) 62%, transparent);
-}
-.ws-heading {
-  margin-bottom: 1rem;
-}
-.ws-steps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem 1rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-@media (min-width: 768px) {
-  .ws-copy {
-    padding-left: 3rem;
-    padding-right: 3rem;
-  }
-  .ws-steps {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (min-width: 998px) {
-  .ws-copy {
-    inset: 50% auto auto max(2rem, calc((100vw - 72rem) / 2 + 1rem));
-    translate: 0 -50%;
-    width: 21rem;
-    padding: 1.75rem;
-    border-radius: 1.5rem;
-    border: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-surface) 62%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    backdrop-filter: blur(18px) saturate(140%);
-    box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  }
-  .ws-heading {
-    margin-bottom: 1.75rem;
-  }
-  .ws-steps {
-    grid-template-columns: 1fr;
-    gap: 1.4rem;
-  }
-}
-/* Short screens: keep it to titles so the sheet never covers the figure. */
-@media (max-height: 700px) and (max-width: 997px) {
-  .ws-heading h2 {
-    font-size: 1.25rem;
-  }
-}
-/* Unpinned (reduced motion, short screens): the story sits in normal flow below the stage. */
-.ws-story-flow .ws-copy {
-  position: static;
-  translate: none;
-  width: auto;
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 2rem 1.5rem 4rem;
-  background: none;
-  border: 0;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-@media (min-width: 998px) {
-  .ws-story-flow .ws-steps {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.ws-counter {
-  position: absolute;
-  right: max(2rem, calc((100vw - 72rem) / 2 + 1rem));
-  bottom: 2rem;
-  display: none;
-  font-size: 0.75rem;
-}
-@media (min-width: 998px) {
-  .ws-counter {
-    display: block;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hn-layer,
+  .hn-code,
+  .nc-sky,
+  .nc-far,
+  .nc-near,
   .ws-poster.is-loading,
   .hp-code,
   .hp-sheen,
@@ -1150,14 +1110,14 @@
   }
 }
 
-/* Glass cards: frosted, a bright top edge, depth below. The hover shadow picks up the accent. */
+/* Glass cards: a bright top edge and depth below. The hover shadow picks up the accent. No
+   backdrop blur: the page behind them is plain, so it showed little, and re-blurring every card
+   on each scrolled frame is what made weaker laptops and phones stutter. */
 .glass-card {
   border: 1px solid var(--color-border);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012) 40%),
-    color-mix(in srgb, var(--color-surface) 72%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
+    color-mix(in srgb, var(--color-surface) 88%, transparent);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.07),
     0 24px 48px -28px rgba(0, 0, 0, 0.7);
@@ -1191,7 +1151,9 @@
 [data-theme="light"] .film-grain {
   background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 65%, rgba(60, 40, 20, 0.12));
 }
-@media print {
+/* Phones and tablets: no grain. A full-screen see-through layer over the page is blended again
+   on every scrolled frame, and small screens hide the grain anyway. */
+@media print, (hover: none), (max-width: 767px) {
   .film-grain {
     display: none;
   }
@@ -1218,505 +1180,3 @@
   }
 }
 
-/* ── The story ───────────────────────────────────────────────────────────────────────────
-   On screens tall enough to pin, the 3D stage stays stuck behind the whole story and the
-   chapters scroll over it: each one opens with a title card that holds the screen while the
-   figure turns to its new pose, then its section rises over a tinted panel so the words stay
-   easy to read with the figure dim behind them. Short screens and reduced motion get the same
-   chapters as plain sections. */
-.story {
-  position: relative;
-}
-.story-stage {
-  position: sticky;
-  top: 0;
-  min-height: 0;
-}
-.story-flow {
-  position: relative;
-  z-index: 1;
-  margin-top: -100vh;
-  margin-top: -100svh;
-}
-/* The hero's scroll track is only distance: taps go through it to the figure underneath. */
-.story-hero {
-  pointer-events: none;
-}
-.story-hero a {
-  pointer-events: auto;
-}
-
-.chapter-card {
-  display: flex;
-  padding: 6rem 1.5rem 1rem;
-}
-.chapter-card-inner {
-  max-width: 34rem;
-}
-.chapter-card-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.28em;
-}
-.chapter-card-rule {
-  display: block;
-  height: 1px;
-  width: 4rem;
-  transform-origin: 0 50%;
-  background: linear-gradient(90deg, var(--color-accent), transparent);
-}
-.chapter-card-title {
-  margin-top: 1rem;
-  font-size: clamp(2.5rem, 6.2vw, 5.4rem);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-  color: var(--color-ink);
-  text-wrap: balance;
-}
-.chapter-card-line {
-  margin-top: 1.1rem;
-  max-width: 28rem;
-  font-size: 1.05rem;
-  line-height: 1.6;
-  color: var(--color-muted);
-  text-wrap: pretty;
-}
-
-.story .chapter-card {
-  min-height: 100vh;
-  min-height: 100svh;
-  align-items: center;
-  padding: 0 7vw;
-}
-.story .chapter-left .chapter-card {
-  justify-content: flex-start;
-}
-.story .chapter-left .chapter-card-inner {
-  max-width: min(32rem, 36vw);
-}
-.story .chapter-right .chapter-card {
-  justify-content: flex-end;
-  text-align: right;
-}
-.story .chapter-right .chapter-card-inner {
-  max-width: min(32rem, 36vw);
-}
-.story .chapter-right .chapter-card-eyebrow {
-  flex-direction: row-reverse;
-}
-.story .chapter-right .chapter-card-rule {
-  background: linear-gradient(270deg, var(--color-accent), transparent);
-  transform-origin: 100% 50%;
-}
-.story .chapter-right .chapter-card-line {
-  margin-left: auto;
-}
-/* The last chapter: the figure pulls back to the middle, so the card sits under it. */
-.story .chapter-center .chapter-card {
-  justify-content: center;
-  align-items: flex-end;
-  padding-bottom: 9vh;
-  text-align: center;
-}
-.story .chapter-center .chapter-card-eyebrow {
-  justify-content: center;
-}
-.story .chapter-center .chapter-card-line {
-  margin-inline: auto;
-}
-.story .chapter-center .chapter-card-title {
-  font-size: clamp(2.2rem, 4.8vw, 4.2rem);
-}
-
-/* The chapter's own section: a tinted panel that fades in at its top edge, so the figure
-   shows faintly behind the words instead of competing with them. */
-.story .chapter-body {
-  position: relative;
-  background: linear-gradient(
-    to bottom,
-    transparent 0,
-    color-mix(in srgb, var(--color-surface) 88%, transparent) 14rem,
-    color-mix(in srgb, var(--color-surface) 88%, transparent) calc(100% - 10rem),
-    transparent 100%
-  );
-}
-
-/* Phones and narrow tablets: the figure rides near the top of the screen and each title card
-   sits below it, at the bottom, all aligned left. */
-@media (max-width: 997px) {
-  .story .chapter-card,
-  .story .chapter-right .chapter-card,
-  .story .chapter-center .chapter-card {
-    align-items: flex-end;
-    justify-content: flex-start;
-    text-align: left;
-    padding: 0 1.5rem 9vh;
-  }
-  .story .chapter-card-inner,
-  .story .chapter-left .chapter-card-inner,
-  .story .chapter-right .chapter-card-inner {
-    max-width: 100%;
-  }
-  .story .chapter-right .chapter-card-eyebrow,
-  .story .chapter-center .chapter-card-eyebrow {
-    flex-direction: row;
-    justify-content: flex-start;
-  }
-  .story .chapter-right .chapter-card-rule {
-    background: linear-gradient(90deg, var(--color-accent), transparent);
-    transform-origin: 0 50%;
-  }
-  .story .chapter-right .chapter-card-line,
-  .story .chapter-center .chapter-card-line {
-    margin-inline: 0;
-  }
-  .chapter-card-title,
-  .story .chapter-center .chapter-card-title {
-    font-size: clamp(2.3rem, 10vw, 3.4rem);
-  }
-  /* A soft floor under the words, so they read over the figure's lower half. */
-  .story .chapter-card::before {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 46svh;
-    background: linear-gradient(to top, color-mix(in srgb, var(--color-surface) 92%, transparent) 30%, transparent);
-    pointer-events: none;
-  }
-  .story .chapter-card {
-    position: relative;
-  }
-  .story .chapter-card-inner {
-    position: relative;
-  }
-}
-
-/* The library beat in the projects chapter: a still of the first shelf, with the way in. */
-.library-teaser {
-  overflow: hidden;
-  border-radius: 1.25rem;
-  border: 1px solid var(--color-border);
-  background: color-mix(in srgb, var(--color-surface-raised) 80%, transparent);
-  transition:
-    border-color 0.4s ease,
-    box-shadow 0.4s ease;
-}
-.library-teaser:hover,
-.library-teaser:focus-within {
-  border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
-  box-shadow: 0 24px 80px -32px color-mix(in srgb, var(--color-accent) 55%, transparent);
-}
-.library-teaser-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.25rem;
-  padding: 1.75rem 1.75rem 0.5rem;
-}
-.library-teaser-cta {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 0.45rem;
-  border-radius: 999px;
-  padding: 0.6rem 1.1rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #fff;
-  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-deep));
-}
-/* The whole card is the link. */
-.library-teaser-cta::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-.library-teaser-cta:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
-}
-.library-teaser-peek {
-  position: relative;
-  max-height: 22rem;
-  overflow: hidden;
-  padding-top: 1rem;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
-  mask-image: linear-gradient(to bottom, #000 62%, transparent);
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.library-teaser:hover .library-teaser-peek {
-  transform: translateY(-0.5rem);
-}
-
-/* The last beat: say hi. */
-.say-hi-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border-radius: 999px;
-  padding: 0.7rem 1.3rem;
-  font-weight: 600;
-  color: #fff;
-  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-deep));
-  transition: box-shadow 0.3s ease;
-}
-.say-hi-primary:hover {
-  box-shadow: 0 0 32px -6px var(--color-accent);
-}
-.say-hi-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border-radius: 999px;
-  border: 1px solid var(--color-border);
-  padding: 0.65rem 1.1rem;
-  font-size: 0.9rem;
-  color: var(--color-ink);
-  background: color-mix(in srgb, var(--color-surface-raised) 70%, transparent);
-  transition:
-    border-color 0.3s ease,
-    color 0.3s ease;
-}
-.say-hi-link:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-.say-hi-primary:focus-visible,
-.say-hi-link:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-/* The library page. */
-.library-glow {
-  position: fixed;
-  inset: -20vh -10vw auto;
-  height: 70vh;
-  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 65%);
-  pointer-events: none;
-  z-index: 0;
-}
-.library-bar {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 1.5rem;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-surface) 90%, transparent), transparent);
-}
-.library-back,
-.library-theme {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  border-radius: 999px;
-  border: 1px solid var(--color-border);
-  background: color-mix(in srgb, var(--color-surface-raised) 80%, transparent);
-  padding: 0.55rem 1rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--color-ink);
-  transition: border-color 0.3s ease;
-}
-.library-theme {
-  padding: 0.6rem;
-}
-.library-back:hover,
-.library-theme:hover {
-  border-color: var(--color-accent);
-}
-.library-back:focus-visible,
-.library-theme:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-/* ── Finding your place in the story ──────────────────────────────────────────────────────
-   Wide screens: a column of ticks on the right edge, the current chapter named beside its tick
-   and the rest named on hover. Phones: a pill under the nav bar. Both appear from chapter 02. */
-.chapter-rail {
-  position: fixed;
-  right: max(1.1rem, env(safe-area-inset-right));
-  top: 50%;
-  translate: 0 -50%;
-  z-index: 30;
-  display: none;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.6s cubic-bezier(0.32, 0.72, 0, 1);
-}
-.chapter-rail.is-on {
-  opacity: 1;
-  pointer-events: auto;
-}
-@media (min-width: 998px) {
-  .chapter-rail {
-    display: block;
-  }
-}
-.chapter-rail ol {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.chapter-rail button {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.7rem;
-  width: 100%;
-  padding: 0.35rem 0;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  color: var(--color-muted);
-}
-.chapter-rail-label {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  opacity: 0;
-  translate: 0.4rem 0;
-  transition:
-    opacity 0.35s cubic-bezier(0.32, 0.72, 0, 1),
-    translate 0.35s cubic-bezier(0.32, 0.72, 0, 1);
-}
-.chapter-rail-tick {
-  display: block;
-  width: 0.9rem;
-  height: 2px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--color-muted) 45%, transparent);
-  transition:
-    width 0.45s cubic-bezier(0.32, 0.72, 0, 1),
-    background 0.45s ease;
-}
-.chapter-rail button.is-past .chapter-rail-tick {
-  background: color-mix(in srgb, var(--color-accent) 45%, transparent);
-}
-.chapter-rail button.is-active .chapter-rail-tick {
-  width: 1.9rem;
-  background: var(--color-accent);
-}
-.chapter-rail button.is-active .chapter-rail-label {
-  opacity: 1;
-  translate: 0 0;
-  color: var(--color-ink);
-}
-.chapter-rail:hover .chapter-rail-label,
-.chapter-rail button:focus-visible .chapter-rail-label {
-  opacity: 0.85;
-  translate: 0 0;
-}
-.chapter-rail button:hover .chapter-rail-label {
-  color: var(--color-ink);
-}
-.chapter-rail button:focus-visible {
-  outline: none;
-}
-.chapter-rail button:focus-visible .chapter-rail-tick {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-.chapter-pill {
-  position: fixed;
-  left: 50%;
-  top: calc(max(1rem, env(safe-area-inset-top)) + 4.1rem);
-  translate: -50% 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  max-width: calc(100vw - 2.5rem);
-  padding: 0.4rem 0.8rem 0.5rem;
-  border-radius: 9999px;
-  border: 1px solid var(--color-border);
-  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  font-size: 0.68rem;
-  cursor: pointer;
-  overflow: hidden;
-}
-.chapter-pill-title {
-  margin-left: 0.3rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--color-ink);
-}
-.chapter-pill-bar {
-  position: absolute;
-  inset: auto 0.9rem 0.2rem;
-  height: 1px;
-  background: color-mix(in srgb, var(--color-muted) 25%, transparent);
-}
-.chapter-pill-bar > span {
-  display: block;
-  height: 100%;
-  background: var(--color-accent);
-  transform-origin: 0 50%;
-  transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1);
-}
-@media (min-width: 998px) {
-  .chapter-pill {
-    display: none;
-  }
-}
-
-/* The end of each chapter points at the next one, so there's always somewhere obvious to go. */
-.chapter-next {
-  display: flex;
-  justify-content: center;
-  padding: 1rem 1.5rem 5rem;
-}
-.chapter-next-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 1.1rem;
-  border-radius: 9999px;
-  border: 1px solid var(--color-border);
-  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  transition:
-    border-color 0.3s ease,
-    translate 0.4s cubic-bezier(0.32, 0.72, 0, 1);
-}
-.chapter-next-btn:hover,
-.chapter-next-btn:focus-visible {
-  border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
-  translate: 0 2px;
-}
-.chapter-next-rule {
-  width: 1.5rem;
-  height: 1px;
-  background: linear-gradient(90deg, var(--color-accent), transparent);
-}
-.chapter-next-arrow {
-  color: var(--color-accent);
-}
-@media (prefers-reduced-motion: reduce) {
-  .chapter-rail,
-  .chapter-rail-label,
-  .chapter-rail-tick,
-  .chapter-pill-bar > span,
-  .chapter-next-btn {
-    transition: none;
-  }
-}

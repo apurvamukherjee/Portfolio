@@ -1,8 +1,8 @@
 /**
  * Stand-in for the 3D figure: shown at once while the 3D loads (then cross-faded away), and
  * kept for browsers without WebGL 2 or when the GPU drops the context. The same opening shot in
- * flat shapes: hood up with encrypted code where the face would be, over-ear headphones, and
- * the MacBook held out with its lid shut and the logo catching the light.
+ * flat shapes: hood up with encrypted code where the face would be, over-ear headphones, the
+ * shut MacBook held against the body in the left hand, and the right hand in the pocket.
  */
 const APPLE =
   'M50,31 C43,31 37,26 29,26 C15,26 5,38 5,55 C5,75 17,97 29,97 C37,97 40,93 50,93 C60,93 63,97 71,97 C83,97 91,82 95,72 C84,67 79,59 79,50 C79,41 84,36 90,33 C85,27 78,26 72,26 C63,26 57,31 50,31 Z M50,23 C50,12 58,4 69,2 C69,13 61,22 50,23 Z'
@@ -23,7 +23,7 @@ export function HoodiePoster() {
       viewBox="30 46 340 346"
       className="h-full w-full"
       role="img"
-      aria-label="A faceless figure in a black Bluorng hoodie and headphones, holding a closed MacBook"
+      aria-label="A faceless figure in a black Bluorng hoodie and headphones, holding a shut MacBook in his left hand, his right hand in his pocket"
     >
       <defs>
         <linearGradient id="hp-hoodie" x1="0" y1="0" x2="0" y2="1">
@@ -121,26 +121,39 @@ export function HoodiePoster() {
 
       </g>
 
-      {/* Arms by the sides, bending at the elbow toward the laptop; gloved hands; the closed MacBook. */}
-      {[-1, 1].map((s) => (
-        <g key={s} fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <path d={`M${200 + s * 104} 214 L${200 + s * 113} 268 L${200 + s * 84} 328`} stroke="#0b0b0d" strokeWidth="40" />
-          <path d={`M${200 + s * 104} 214 L${200 + s * 113} 268 L${200 + s * 84} 328`} stroke="#1d1d21" strokeWidth="36" />
-        </g>
-      ))}
+      {/* Kangaroo pocket: the seam and its mouth, with the right hand tucked inside. */}
+      <path d="M150 352 L156 318 Q200 310 244 318 L250 352" fill="none" stroke="#0a0a0c" strokeWidth="2" />
+      <path d="M156 318 L150 334" stroke="#050506" strokeWidth="4" strokeLinecap="round" />
+
+      {/* Right arm (on the left of the picture): down by the side, the forearm bending in to the
+          pocket and the hand out of sight inside it. */}
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M96 214 L88 290 L156 326" stroke="#0b0b0d" strokeWidth="38" />
+        <path d="M96 214 L88 290 L156 326" stroke="#1d1d21" strokeWidth="34" />
+        <path d="M150 312 Q160 326 154 340" stroke="#0a0a0c" strokeWidth="3" />
+      </g>
+
+      {/* The shut MacBook, held against the body, the lid and its logo toward us. */}
+      <g transform="translate(244 287) rotate(-4)">
+        <rect x="-62" y="-42" width="124" height="84" rx="5" fill="url(#hp-alu)" />
+        <rect x="-62" y="-42" width="124" height="84" rx="5" fill="url(#hp-shine)" opacity="0.18" className="hp-sheen" />
+        <rect x="-62" y="38" width="124" height="5" rx="2" fill="#26272c" />
+        <path d={APPLE} transform="translate(-8.5 -9) scale(0.17)" fill="#e9e9ee" />
+      </g>
+
+      {/* Left arm (on the right of the picture): the upper arm hangs, the forearm comes across
+          under the MacBook and the gloved hand grips its far end, a watch on the wrist. */}
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M304 214 L313 300 L212 318" stroke="#0b0b0d" strokeWidth="38" />
+        <path d="M304 214 L313 300 L212 318" stroke="#1d1d21" strokeWidth="34" />
+      </g>
+      <ellipse cx="217" cy="318" rx="5" ry="11" fill="#1a0a0a" stroke="#ff2a2a" strokeWidth="1.2" />
+      <path d="M210 324 Q192 330 186 314 Q184 300 194 296 L204 300 Z" fill="#111114" />
+      <path d="M190 297 L180 293 M188 304 L178 302 M188 311 L179 311 M190 318 L182 320" stroke="#111114" strokeWidth="6" strokeLinecap="round" />
       {/* Small BLUORNG running down the sleeve. */}
-      <text x="0" y="0" fontSize="5" fontWeight="800" letterSpacing="1.2" fontFamily="'Helvetica Neue', Arial, sans-serif" fill="#ecebe6" opacity="0.85" transform="translate(310 224) rotate(83)">
+      <text x="0" y="0" fontSize="5" fontWeight="800" letterSpacing="1.2" fontFamily="'Helvetica Neue', Arial, sans-serif" fill="#ecebe6" opacity="0.85" transform="translate(318 226) rotate(84)">
         BLUORNG
       </text>
-
-      <g transform="translate(200 330) scale(0.72) skewX(-6)">
-        <rect x="-112" y="-4" width="224" height="16" rx="6" fill="#26272c" />
-        <rect x="-110" y="-34" width="220" height="34" rx="9" fill="url(#hp-alu)" />
-        <rect x="-110" y="-34" width="220" height="34" rx="9" fill="url(#hp-shine)" opacity="0.18" className="hp-sheen" />
-        <path d={APPLE} transform="translate(-9 -29) scale(0.18)" fill="#e9e9ee" />
-      </g>
-      <ellipse cx="117" cy="335" rx="13" ry="10" fill="#0d0d10" />
-      <ellipse cx="283" cy="335" rx="13" ry="10" fill="#0d0d10" />
     </svg>
   )
 }

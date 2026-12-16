@@ -2,14 +2,12 @@
  * Swap the built-in figure for a real 3D model of you.
  *
  * 1. Export a .glb (Blender: File > Export > glTF 2.0, format "glTF Binary"). Keep it under
- *    ~4 MB: decimate the mesh and use 1K-2K textures, since visitors download it on scroll.
+ *    ~4 MB: decimate the mesh and use 1K-2K textures, since visitors download it with the hero.
  * 2. Drop it in public/assets/models/, e.g. public/assets/models/apurva.glb.
  * 3. Set url below to '/assets/models/apurva.glb'.
  *
- * Optional, picked up by name if your file has them:
- * - A mesh named "Screen": the scene paints the design / code / deploy / Visor screens onto it.
- * - An animation clip (the first one): scrubbed by scroll, so the clip plays as visitors scroll
- *   through the section and rewinds when they scroll back. A Mixamo clip works well here.
+ * The model is shown as it comes, standing in the hero's lights; the built-in figure's head
+ * turning and easter eggs only apply to the built-in figure.
  *
  * Leave url as null to keep the built-in hooded figure.
  */

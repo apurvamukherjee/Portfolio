@@ -1,23 +1,30 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { TbArrowUpRight, TbBooks, TbX } from 'react-icons/tb'
+import { TbBooks, TbList, TbX } from 'react-icons/tb'
 import { projects, projectsInListOrder } from '../../data/projects'
 import { SectionHeading } from '../shared/SectionHeading'
 import { ProjectCard } from './ProjectCard'
+import { Bookshelf } from './bookshelf/Bookshelf'
 import { fadeUp, staggerContainer, viewportOnce, withMotionPreference } from '../../lib/motion'
 import { usesTech } from '../../lib/tech'
 import { useUi } from '../../lib/ui'
 
+const VIEW_OPTIONS = [
+  { id: 'list', label: 'List', Icon: TbList },
+  { id: 'shelf', label: 'Shelf', Icon: TbBooks },
+] as const
+
 export function Projects() {
   const reduced = useReducedMotion()
+  const view = useUi((s) => s.view)
   const tech = useUi((s) => s.tech)
-  const { setTech } = useUi.getState()
+  const { setView, setTech } = useUi.getState()
   const shown = projectsInListOrder.filter((p) => usesTech(p, tech))
 
   return (
     <section id="projects" className="w-full px-6 py-24 md:px-16">
       <div className="mx-auto flex max-w-5xl flex-col items-center gap-4">
         <div className="flex w-full flex-wrap items-center justify-between gap-4">
-          <SectionHeading tag="Projects" index={6} kicker="// side projects, from games to tools I use" />
+          <SectionHeading tag="Projects" index={4} kicker="// side projects, from games to tools I use" />
 
           {/* Same voice as the Skills readout: the section reports its own state like a shell would. */}
           <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted md:text-sm" aria-live="polite">
@@ -44,32 +51,46 @@ export function Projects() {
             )}
           </p>
 
-          {/* The shelf has its own page now: the library. */}
-          <a
-            href="/library/"
-            className="group inline-flex flex-none items-center gap-1.5 rounded-full border border-border bg-surface-raised px-3.5 py-2 text-xs font-semibold text-muted transition-colors hover:border-accent/60 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
-          >
-            <TbBooks size={15} aria-hidden />
-            Shelf view
-            <TbArrowUpRight size={14} aria-hidden className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </a>
+          <div role="radiogroup" aria-label="Projects view" className="inline-flex flex-none items-center gap-1 rounded-full border border-border bg-surface-raised p-1">
+            {VIEW_OPTIONS.map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={view === id}
+                onClick={() => setView(id)}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2 ${
+                  view === id ? 'bg-gradient-to-r from-accent to-accent-deep text-white' : 'text-muted hover:text-ink'
+                }`}
+              >
+                <Icon size={15} aria-hidden />
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <motion.div
-          // Remount per filter so the cards that remain replay their entrance instead of sitting where they were.
-          key={tech ?? 'all'}
-          className="mt-8 flex w-full flex-col gap-8"
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          variants={staggerContainer(0.1)}
-        >
-          {shown.map((project) => (
-            <motion.div key={project.name} variants={withMotionPreference(fadeUp, reduced)}>
-              <ProjectCard {...project} />
-            </motion.div>
-          ))}
-        </motion.div>
+        {view === 'shelf' ? (
+          <div className="mt-8 w-full">
+            <Bookshelf projects={projects} tech={tech} />
+          </div>
+        ) : (
+          <motion.div
+            // Remount per filter so the cards that remain replay their entrance instead of sitting where they were.
+            key={tech ?? 'all'}
+            className="mt-8 flex w-full flex-col gap-8"
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewportOnce}
+            variants={staggerContainer(0.1)}
+          >
+            {shown.map((project) => (
+              <motion.div key={project.name} variants={withMotionPreference(fadeUp, reduced)}>
+                <ProjectCard {...project} />
+              </motion.div>
+            ))}
+          </motion.div>
+        )}
       </div>
     </section>
   )

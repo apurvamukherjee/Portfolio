@@ -452,7 +452,7 @@ export const projects: Project[] = [
   },
 ];
 
-/** Pinned first, as on GitHub; then the rest in their shelf order. The list view and the story's laptop screen both use it. */
+/** Pinned first, as on GitHub; then the rest in their shelf order. The list view uses it. */
 export const PINNED_PROJECTS = ["Visor", "Zenith", "KeyStrike", "Pixelpanic", "Monopolis", "Kiwami"];
 export const projectsInListOrder: Project[] = [
   ...PINNED_PROJECTS.flatMap((n) => projects.filter((p) => p.name === n)),
