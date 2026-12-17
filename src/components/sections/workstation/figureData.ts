@@ -4,17 +4,17 @@
 export type Vec3 = [number, number, number]
 
 export const LAPTOP = {
-  origin: [0.05573, 1.24607, 0.19689] as Vec3,
+  origin: [0.06302, 1.26000, 0.20934] as Vec3,
   /** Columns: the laptop's x (across), y (out of the lid) and z (hinge to front edge). */
-  basis: [[0.87702, 0.09951, -0.47003], [0.47789, -0.07991, 0.87478], [0.04949, -0.99182, -0.11764]] as Vec3[],
+  basis: [[0.82572, 0.09951, -0.55524], [0.56284, -0.07991, 0.82270], [0.03750, -0.99182, -0.12200]] as Vec3[],
 }
 
 export const WATCH = {
-  centre: [0.02721, 1.08452, 0.25546] as Vec3,
+  centre: [0.02981, 1.09716, 0.27764] as Vec3,
   /** Toward three o'clock (the fingers), twelve o'clock, and out of the face. */
-  x: [-0.87758, 0.00000, 0.47943] as Vec3,
-  y: [0.03831, 0.99680, 0.07013] as Vec3,
-  z: [0.47789, -0.07991, 0.87478] as Vec3,
+  x: [-0.82534, 0.00000, 0.56464] as Vec3,
+  y: [0.04512, 0.99680, 0.06596] as Vec3,
+  z: [0.56284, -0.07991, 0.82270] as Vec3,
 }
 
 export const CORDS: { eyelet: Vec3; normal: Vec3; path: Vec3[] }[] = [
