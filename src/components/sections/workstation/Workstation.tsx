@@ -102,7 +102,9 @@ export function Workstation() {
         sceneRef.current = handle
         handle.resize(canvas.clientWidth, canvas.clientHeight)
         handle.setScroll(scrollYProgress.get())
-        setMode('ready')
+        return handle.ready.then(() => {
+          if (!cancelled) setMode('ready')
+        })
       })
       .catch((err: unknown) => {
         console.warn('[workstation] 3D scene unavailable, showing the poster', err)

@@ -40,6 +40,8 @@ export interface SceneHandle {
   setHacker(on: boolean): void
   /** The code in the hood settles into a word for a moment. */
   reveal(word: string): void
+  /** Settles once everything in the figure is in place and it's worth showing. */
+  ready: Promise<void>
   dispose(): void
 }
 
@@ -401,8 +403,12 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
 
   const raycaster = new THREE.Raycaster()
   const ndc = new THREE.Vector2()
+  const ready = rig.handReady.then(() => {
+    if (!disposed) requestRender()
+  })
 
   return {
+    ready,
     setScroll(p) {
       scrollTarget = clamp01(p)
       if (reduced || !running) requestRender()
@@ -478,6 +484,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
     },
     dispose() {
       disposed = true
+      rig.cancelHand()
       cancelAnimationFrame(pending)
       renderer.setAnimationLoop(null)
       canvas.removeEventListener('webglcontextlost', onContextLost)

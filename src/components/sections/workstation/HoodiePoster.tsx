@@ -17,14 +17,18 @@ const ROWS = [
   'BF 7C 2E #$ 66',
 ]
 
-/** The left hand's fingers and thumb as [path, width] strokes, pinky last. */
+/**
+ * The left hand's fingers as [path, width] strokes, index first: from the knuckles across the lid
+ * to the MacBook's far end, each tip bending round the edge.
+ */
 const FINGERS: [string, number][] = [
-  ['M191.5 324.6 L184 324.6 Q180.5 324.8 180.5 327', 5.4],
-  ['M190 318 L183 318 Q179.5 318.3 179.5 320.8', 6.2],
-  ['M190 311 L182.5 311.2 Q179 311.5 179 314.2', 6.6],
-  ['M190 304 L183 304.5 Q179.5 305 179.5 307.5', 6.2],
-  ['M199 305 Q194 300 187 296.5', 7.4],
+  ['M203 309.6 C196 309.3 190 309.6 186.6 310.2 Q184.2 310.8 184.4 313', 5.3],
+  ['M203 316 C196 315.8 190 316 186.4 316.6 Q184 317.2 184.2 319.4', 5.6],
+  ['M203 322.4 C196 322.2 190.5 322.5 187 323 Q184.6 323.6 184.8 325.8', 5.3],
+  ['M203 328.1 C197 328.1 192 328.4 189 328.9 Q186.8 329.4 187 331.2', 4.6],
 ]
+/** The thumb, from the ball of the thumb along the lid toward the far end. */
+const THUMB = 'M215 308 C210 305 204.6 302.4 199.4 301'
 
 export function HoodiePoster() {
   return (
@@ -155,30 +159,47 @@ export function HoodiePoster() {
           MacBook's far end: the back of the hand on the lid, four fingers running to the edge
           and curling round it, the thumb lying on the lid above them, a watch on the wrist. */}
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M304 214 L313 300 L226 316" stroke="#0b0b0d" strokeWidth="38" />
-        <path d="M304 214 L313 300 L226 316" stroke="#1d1d21" strokeWidth="34" />
+        <path d="M304 214 L313 300 L244 313" stroke="#0b0b0d" strokeWidth="38" />
+        <path d="M304 214 L313 300 L244 313" stroke="#1d1d21" strokeWidth="34" />
       </g>
-      <ellipse cx="208" cy="317" rx="4.5" ry="15.5" fill="#141417" stroke="#0b0b0d" strokeWidth="1.5" />
-      <g fill="#111114" stroke="#0b0b0d" strokeWidth="1" strokeLinejoin="round">
-        {/* Wrist and back of the hand. */}
-        <path d="M206 306 C202 305 199 303 195 300 C191 298 187 299 186.5 303 L186 327 C186.5 331 190 332 193 330 C197 328 201 329 206 329 Z" />
+      {/* The cuff's opening, rounding in over the wrist. */}
+      <path d="M232 299 C224 302 221 309 221 316.5 C221 324 224 331 232 334" fill="#18181c" stroke="#0b0b0d" strokeWidth="1.5" />
+      {/* The fingers' outlines, then the back of the hand over their roots, then the fingers
+          themselves, so they run out of the hand and stay apart from each other. */}
+      <g fill="none" strokeLinecap="round" stroke="#08080a">
+        {FINGERS.map(([d, w]) => (
+          <path key={d} d={d} strokeWidth={w + 1.5} />
+        ))}
       </g>
-      {/* Fingers over the lid to the edge, the tips curling round it, then the thumb from the
-          ball of the thumb up the lid toward the end. Each is drawn twice: a dark outline, then
-          the glove, so the fingers stay apart. */}
-      {[0, 1].map((pass) => (
-        <g key={pass} fill="none" strokeLinecap="round" stroke={pass ? '#141417' : '#08080a'}>
-          {FINGERS.map(([d, w]) => (
-            <path key={d} d={d} strokeWidth={w + (pass ? 0 : 1.6)} />
-          ))}
-        </g>
-      ))}
-      <path d="M197 301.8 Q193.5 298.6 188 295.6" fill="none" stroke="#2a2a30" strokeWidth="0.9" strokeLinecap="round" />
-      <path d="M204 305.3 C200 304.5 197 302.8 194 300.6" fill="none" stroke="#2a2a30" strokeWidth="0.9" strokeLinecap="round" />
-      {/* Watch, flush on the wrist: strap across, a dark face with a thin red ring. */}
-      <path d="M201 303 L201 331" stroke="#0a0a0c" strokeWidth="4" />
-      <rect x="196.5" y="311.5" width="9" height="11" rx="2.2" fill="#1c1d21" stroke="#0a0a0c" strokeWidth="0.8" />
-      <circle cx="201" cy="317" r="3.2" fill="#08080a" stroke="#ff2a2a" strokeWidth="0.7" />
+      <path
+        d="M223 305 C217 304.5 211 304.6 205 305.6 C201.5 306.2 199.6 307.6 199.4 310 L199.6 329.6 C200 331.6 202 332 205 331.6 C210 331 216 330.6 223 330.4 Z"
+        fill="#131316"
+      />
+      <path
+        d="M223 305 C217 304.5 211 304.6 205 305.6 C201.5 306.2 199.6 307.6 199.4 310 M199.6 329.6 C200 331.6 202 332 205 331.6 C210 331 216 330.6 223 330.4"
+        fill="none"
+        stroke="#0b0b0d"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+      <g fill="none" strokeLinecap="round" stroke="#141417">
+        {FINGERS.map(([d, w]) => (
+          <path key={d} d={d} strokeWidth={w} />
+        ))}
+      </g>
+      {/* Knuckles and the long bones of the hand, catching the light. */}
+      <g fill="none" stroke="#2a2a30" strokeWidth="0.8" strokeLinecap="round">
+        <path d="M201 309.4 Q199.8 312.5 200.6 314.6 M201 315.8 Q199.8 318.8 200.6 321 M201.2 322.2 Q200 325.2 200.8 327.4" />
+        <path d="M212 309.5 L203 310 M212 316.2 L203.4 316.4 M212 322.6 L203.4 322.6" opacity="0.6" />
+      </g>
+      {/* The thumb lying on the lid above the fingers. */}
+      <path d={THUMB} fill="none" stroke="#08080a" strokeWidth="7.2" strokeLinecap="round" />
+      <path d={THUMB} fill="none" stroke="#141417" strokeWidth="5.8" strokeLinecap="round" />
+      <path d="M212 305.4 C208 303.2 204 301.6 200.4 300.6" fill="none" stroke="#2a2a30" strokeWidth="0.8" strokeLinecap="round" />
+      {/* Watch, flush on the wrist: strap round it, a dark face with a thin red ring. */}
+      <path d="M217 304.6 L217 331" stroke="#0a0a0c" strokeWidth="4.4" />
+      <rect x="212.6" y="311.6" width="8.8" height="10.6" rx="2.4" fill="#1c1d21" stroke="#0a0a0c" strokeWidth="0.8" />
+      <circle cx="217" cy="316.9" r="3.1" fill="#08080a" stroke="#ff2a2a" strokeWidth="0.6" />
       {/* Small BLUORNG running down the sleeve. */}
       <text x="0" y="0" fontSize="5" fontWeight="800" letterSpacing="1.2" fontFamily="'Helvetica Neue', Arial, sans-serif" fill="#ecebe6" opacity="0.85" transform="translate(318 226) rotate(84)">
         BLUORNG

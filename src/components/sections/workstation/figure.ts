@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { handGeometry, loadHandData, strapGeometry } from './handMesh'
 
 /**
  * The figure and its MacBook, built from primitives so there is nothing to download. Sizes are
@@ -321,69 +322,6 @@ function limb(a: THREE.Vector3, b: THREE.Vector3, radius: number, material: THRE
   return mesh
 }
 
-/**
- * A soft tube swept through points, with an elliptical cross-section that changes along it
- * (fingers, the hand, the thumb). `size(t)` gives the half-width along the side direction and the
- * half-thickness across it, for t from 0 to 1. `side` sets which way "width" points at the start;
- * it is carried along the curve without twisting. The far end closes in a rounded tip.
- */
-function sweep(
-  points: THREE.Vector3[],
-  size: (t: number) => [number, number],
-  side: THREE.Vector3,
-  material: THREE.Material,
-  rings = 24,
-  radial = 14,
-  roundTip = true,
-) {
-  const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal')
-  const centres = curve.getSpacedPoints(rings - 1)
-  const tangents = centres.map((_, i) => curve.getTangentAt(i / (rings - 1)))
-  const frame: { c: THREE.Vector3; s: THREE.Vector3; u: THREE.Vector3; w: number; h: number }[] = []
-  let s = side.clone()
-  centres.forEach((c, i) => {
-    const t = tangents[i]
-    s = s.addScaledVector(t, -s.dot(t)).normalize()
-    const [w, h] = size(i / (rings - 1))
-    frame.push({ c, s: s.clone(), u: t.clone().cross(s).normalize(), w, h })
-  })
-  if (roundTip) {
-    // A rounded cap past the last ring.
-    const last = frame[frame.length - 1]
-    const t = tangents[tangents.length - 1]
-    const depth = Math.min(last.w, last.h) * 1.05
-    for (let k = 1; k <= 5; k++) {
-      const a = (k / 5) * (Math.PI / 2)
-      const f = Math.max(Math.cos(a), 0.02)
-      frame.push({ c: last.c.clone().addScaledVector(t, depth * Math.sin(a)), s: last.s, u: last.u, w: last.w * f, h: last.h * f })
-    }
-  }
-  const pos: number[] = []
-  const uv: number[] = []
-  frame.forEach((f, i) => {
-    for (let j = 0; j <= radial; j++) {
-      const a = (j / radial) * Math.PI * 2
-      const p = f.c.clone().addScaledVector(f.s, Math.cos(a) * f.w).addScaledVector(f.u, Math.sin(a) * f.h)
-      pos.push(p.x, p.y, p.z)
-      uv.push(j / radial, i / (frame.length - 1))
-    }
-  })
-  const index: number[] = []
-  for (let i = 0; i < frame.length - 1; i++) {
-    for (let j = 0; j < radial; j++) {
-      const a = i * (radial + 1) + j
-      const b = a + radial + 1
-      index.push(a, a + 1, b, b, a + 1, b + 1)
-    }
-  }
-  const geo = new THREE.BufferGeometry()
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
-  geo.setIndex(index)
-  geo.computeVertexNormals()
-  return new THREE.Mesh(geo, material)
-}
-
 /** A cylinder from a to b (strings, cuffs, rods). */
 function rod(a: THREE.Vector3, b: THREE.Vector3, rTop: number, rBottom: number, material: THREE.Material, radial = 16) {
   const dir = b.clone().sub(a)
@@ -563,10 +501,16 @@ export interface Rig {
   led: THREE.MeshBasicMaterial
   logo: THREE.MeshStandardMaterial
   codeMaterial: THREE.MeshBasicMaterial
+  /** Settles once the hand's surface, built in a worker, is in place. */
+  handReady: Promise<void>
+  /** Stops building the hand, if it isn't done yet. */
+  cancelHand: () => void
 }
 
 export function buildFigure(codeTexture: THREE.Texture, lite: boolean): Rig {
   const seg = lite ? 0.7 : 1
+  let handReady = Promise.resolve()
+  let cancelHand = () => {}
   const fabricBump = fabricNoise()
   const brushed = brushedNoise()
   const ribBump = ribNoise()
@@ -913,7 +857,7 @@ export function buildFigure(codeTexture: THREE.Texture, lite: boolean): Rig {
     // The wrist rests on the lid's lower edge, the forearm's width standing off the lid face.
     const edgeLine = lp(0, LID_FACE + FORE * 0.78, MB_D - 0.024)
     // Slide along the edge until the forearm has its length.
-    const FORE_LEN = 0.262
+    const FORE_LEN = 0.232
     let wrist = edgeLine.clone()
     for (let k = 0; k < 40; k++) {
       const d = wrist.distanceTo(elbow)
@@ -941,153 +885,58 @@ export function buildFigure(codeTexture: THREE.Texture, lite: boolean): Rig {
       geo.computeVertexNormals()
       torso.add(new THREE.Mesh(geo, sleevePrint))
     }
-    // Gloved hand, built in laptop space (u across, y out of the lid, v down from the hinge). The
-    // back of the hand lies on the lid past the wrist; four tapered fingers run to the MacBook's
-    // far end, curl round it and tuck in behind; the thumb grows out of the palm and lies on the
-    // lid, pressing it in. Each part is one smooth swept shape, so the hand stays a handful of
-    // meshes.
+    // Gloved hand, built in laptop space as one smooth surface (see hand.ts): the back of the
+    // hand on the lid, the fingers bending round the MacBook's far end and tucking in behind, the
+    // thumb on the lid above them. The ribbed cuff gathers in to the wrist.
     const invQ = laptopQ.clone().invert()
     const toLocal = (p: THREE.Vector3) => p.clone().sub(laptopO).applyQuaternion(invQ)
+    const wristDir = wrist.clone().sub(elbow).normalize()
+    {
+      // The cuff's opening rounds in over the wrist.
+      const profile = [[1.02, -0.004], [1.0, 0.003], [0.94, 0.008], [0.84, 0.0115], [0.73, 0.0135]].map(
+        ([r, t]) => new THREE.Vector2(CUFF * r, t),
+      )
+      const gather = new THREE.Mesh(new THREE.LatheGeometry(profile, 28), rib)
+      gather.position.copy(wrist)
+      gather.quaternion.setFromUnitVectors(UP, wristDir)
+      torso.add(gather)
+    }
+    const v3 = (p: THREE.Vector3): [number, number, number] => [p.x, p.y, p.z]
+    const handLoad = loadHandData(
+      {
+        wrist: v3(toLocal(wrist)),
+        armDir: v3(wristDir.clone().applyQuaternion(invQ)),
+        endX: -MB_W / 2,
+        lidFace: LID_FACE,
+        backFace: -MB_T,
+        frontEdge: MB_D,
+        hinge: 0,
+        halfWidth: MB_W / 2,
+      },
+      lite,
+    )
     const hand = new THREE.Group()
     hand.position.copy(laptopO)
     hand.quaternion.copy(laptopQ)
     torso.add(hand)
-    const L = (u: number, lift: number, v: number) => V(u, LID_FACE + lift, v)
-    const wl = toLocal(wrist)
-    const armDir = wl.clone().sub(toLocal(elbow)).normalize()
-    const wristDir = wrist.clone().sub(elbow).normalize()
-    const endU = -MB_W / 2
-    const handV = Math.min(wl.z - 0.02, MB_D - 0.046)
-    const knuckleU = endU + 0.03
-    const vAxis = V(0, 0, 1)
-    const smooth = (table: [number, number, number][], s: number): [number, number] => {
-      if (s <= table[0][0]) return [table[0][1], table[0][2]]
-      for (let i = 1; i < table.length; i++) {
-        const [s1, w1, h1] = table[i]
-        if (s <= s1) {
-          const [s0, w0, h0] = table[i - 1]
-          const k = THREE.MathUtils.smoothstep(s, s0, s1)
-          return [THREE.MathUtils.lerp(w0, w1, k), THREE.MathUtils.lerp(h0, h1, k)]
-        }
-      }
-      const last = table[table.length - 1]
-      return [last[1], last[2]]
-    }
-
-    // Wrist and back of the hand: round at the wrist, then broad and flatter across the back.
-    const handPts = [
-      wl.clone().addScaledVector(armDir, -0.03),
-      wl.clone(),
-      wl.clone().addScaledVector(armDir, 0.022).setY(LID_FACE + THREE.MathUtils.lerp(wl.y - LID_FACE, 0.016, 0.45)),
-      L(THREE.MathUtils.lerp(wl.x, knuckleU, 0.6), 0.016, THREE.MathUtils.lerp(wl.z, handV, 0.75)),
-      L(knuckleU + 0.003, 0.0152, handV),
-    ]
-    const handCurve = new THREE.CatmullRomCurve3(handPts, false, 'centripetal')
-    const handLen = handCurve.getLength()
-    // The ribbed cuff gathers in to the wrist; the glove is slim from there on.
-    torso.add(rod(wrist.clone().addScaledVector(wristDir, 0.002), wrist.clone().addScaledVector(wristDir, 0.011), CUFF * 0.7, CUFF * 1.0, rib, 28))
-    const handSize: [number, number, number][] = [
-      [0, 0.03, 0.026],
-      [0.03, 0.026, 0.019],
-      [0.042, 0.0245, 0.0172],
-      [0.064, 0.0243, 0.0165],
-      [0.09, 0.038, 0.0138],
-      [Math.max(handLen, 0.1), 0.042, 0.012],
-    ]
-    hand.add(sweep(handPts, (t) => smooth(handSize, t * handLen), vAxis, glove, 28, 18))
-
-    // Fingers: index nearest the thumb (toward the hinge). Each runs over the lid to the end,
-    // round the corner, down the end and round behind, as far as its length takes it. Joints
-    // swell a little; the four fan slightly closer together toward the tips.
-    const lidMid = (LID_FACE - MB_T) / 2
-    for (let f = 0; f < 4; f++) {
-      const r = [0.0092, 0.0097, 0.0092, 0.0081][f]
-      const len = [0.086, 0.095, 0.09, 0.073][f]
-      const back = [0.002, 0, 0.002, 0.008][f]
-      const R = r + 0.0007
-      const path = [
-        L(knuckleU + 0.02 + back, 0.0155, 0),
-        L(knuckleU + back, 0.0165, 0),
-        L(endU + 0.011, R + 0.0018, 0),
-      ]
-      for (const deg of [90, 120, 150, 180]) {
-        const a = THREE.MathUtils.degToRad(deg)
-        path.push(V(endU + R * Math.cos(a), LID_FACE + R * Math.sin(a), 0))
-      }
-      path.push(V(endU - R, lidMid, 0))
-      for (const deg of [180, 210, 240, 270]) {
-        const a = THREE.MathUtils.degToRad(deg)
-        path.push(V(endU + R * Math.cos(a), -MB_T + R * Math.sin(a), 0))
-      }
-      path.push(V(endU + 0.03, -MB_T - R, 0), V(endU + 0.06, -MB_T - R, 0))
-      // Walk the path densely and stop where the finger ends.
-      const dense = new THREE.CatmullRomCurve3(path, false, 'centripetal').getSpacedPoints(160)
-      const pts: THREE.Vector3[] = []
-      let walked = 0
-      for (let i = 0; i < dense.length; i++) {
-        if (i > 0) walked += dense[i].distanceTo(dense[i - 1])
-        // Arc length from the knuckle (the path starts 2 cm back, inside the hand).
-        const fromKnuckle = walked - 0.02
-        if (fromKnuckle > len) break
-        const spread = (f - 1.5) * 0.0205 * (1 - 0.12 * Math.max(0, fromKnuckle) / len)
-        pts.push(dense[i].clone().setZ(handV + spread))
-      }
-      const total = len + 0.02
-      const size = (t: number): [number, number] => {
-        const k = Math.max(0, (t * total - 0.02) / len)
-        const bump = (at: number) => Math.exp(-(((k - at) / 0.07) ** 2))
-        const rr = r * THREE.MathUtils.lerp(1, 0.74, k) * (1 + 0.09 * bump(0.42) + 0.06 * bump(0.7))
-        return [rr, rr * 0.9]
-      }
-      hand.add(sweep(pts, size, vAxis, glove, 26, 12))
-    }
-
-    // Thumb: from the ball of the thumb on the palm's hinge side, angled up the lid toward the
-    // end, its pad resting on the lid.
-    {
-      const rootU = THREE.MathUtils.lerp(wl.x, knuckleU, 0.34)
-      const rootV = THREE.MathUtils.lerp(wl.z, handV, 0.6) - 0.03
-      const d0 = V(-0.66, 0, -0.75)
-      const d1 = V(-0.9, 0, -0.44)
-      const at = (k: number, lift: number) => {
-        const d = d0.clone().lerp(d1, k).normalize()
-        return L(rootU + d.x * 0.055 * k, lift, rootV + d.z * 0.055 * k)
-      }
-      const thumbPts = [at(-0.15, 0.014), at(0, 0.0155), at(0.35, 0.0145), at(0.68, 0.0118), at(1, 0.0098)]
-      const thumbSide = V(0.75, 0, -0.66)
-      const thumbSize = (t: number): [number, number] => {
-        const w = THREE.MathUtils.lerp(0.0132, 0.0094, t) * (1 + 0.05 * Math.exp(-(((t - 0.62) / 0.1) ** 2)))
-        return [w, w * 0.86]
-      }
-      hand.add(sweep(thumbPts, thumbSize, thumbSide, glove, 20, 12))
-    }
-
-    // A plain black watch, snug on the wrist just past the cuff, its face toward the viewer.
-    {
-      const s = 0.052
-      const [w, h] = smooth(handSize, s)
-      const c = handCurve.getPointAt(s / handLen)
-      const along = handCurve.getTangentAt(s / handLen)
-      const out = V(0, 1, 0).addScaledVector(along, -along.y).normalize()
-      const side = along.clone().cross(out).normalize()
-      const ring: THREE.Vector3[] = []
-      for (let i = 0; i <= 32; i++) {
-        const a = (i / 32) * Math.PI * 2
-        ring.push(c.clone().addScaledVector(side, Math.cos(a) * (w + 0.0019)).addScaledVector(out, Math.sin(a) * (h + 0.0019)))
-      }
-      hand.add(sweep(ring, () => [0.0045, 0.0017], along, watchBand, 33, 6, false))
-      // Twelve o'clock points up the lid, so the time reads upright from the front.
-      const twelve = side.z < 0 ? side : side.clone().negate()
+    cancelHand = handLoad.cancel
+    handReady = handLoad.data.then((data) => {
+      hand.add(new THREE.Mesh(handGeometry(data), glove))
+      hand.add(new THREE.Mesh(strapGeometry(data, 0.0095, 0.0018), watchBand))
+      // A plain black watch on the back of the wrist; twelve o'clock points up the lid.
+      const position = new THREE.Vector3(...data.watch.position)
+      const out = new THREE.Vector3(...data.watch.out)
+      const twelve = new THREE.Vector3(...data.watch.twelve)
       const three = twelve.clone().cross(out)
-      const watch = new THREE.Mesh(new RoundedBoxGeometry(0.029, 0.034, 0.008, 3, 0.0035), watchCase)
-      watch.position.copy(c).addScaledVector(out, h + 0.0045)
+      const watch = new THREE.Mesh(new RoundedBoxGeometry(0.026, 0.031, 0.0064, 3, 0.003), watchCase)
+      watch.position.copy(position)
       watch.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(three, twelve, out))
       hand.add(watch)
-      const dial = new THREE.Mesh(new THREE.PlaneGeometry(0.023, 0.028), watchFace)
-      dial.position.copy(watch.position).addScaledVector(out, 0.0041)
+      const dial = new THREE.Mesh(new THREE.PlaneGeometry(0.021, 0.026), watchFace)
+      dial.position.copy(position).addScaledVector(out, 0.0033)
       dial.quaternion.copy(watch.quaternion)
       hand.add(dial)
-    }
+    })
   }
 
   // Right arm: elbow out a little, forearm down and in, the hand pushed into the kangaroo
@@ -1349,6 +1198,8 @@ export function buildFigure(codeTexture: THREE.Texture, lite: boolean): Rig {
     led,
     logo,
     codeMaterial,
+    handReady,
+    cancelHand,
   }
 }
 
