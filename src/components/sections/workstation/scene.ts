@@ -28,6 +28,8 @@ export interface SceneOptions {
 export type ScenePart = 'laptop' | 'hood' | 'phones'
 
 export interface SceneHandle {
+  /** Settles when the figure is ready to show; rejects if its model can't load. */
+  ready: Promise<void>
   /** How far the hero has scrolled off the top, 0..1. */
   setScroll(p: number): void
   /** -1..1 on both axes, 0 at the centre. */
@@ -142,7 +144,6 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
 
   const rig = buildFigure(codeTexture, lite)
   scene.add(rig.root)
-  const laptopRest = rig.laptop.position.clone()
 
   // Dust in the light: slow points drifting up through the rim light. Left out on lite devices.
   const dustCount = reduced || lite ? 0 : 160
@@ -213,7 +214,6 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   // Easter eggs
   let shakeAt = -10
   let bassUntil = -1
-  let liftUntil = -1
   let flashAt = -10
   let hacker = false
   // Adaptive resolution: if frames run long, step the pixel ratio down (never back up, so it
@@ -287,10 +287,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
     rig.accent.emissiveIntensity = 0.9 + (reduced ? 0 : 0.5 * Math.max(0, Math.sin(time * Math.PI * 2 * tempo * 2))) + bass * 2
     rig.led.color.setRGB(1, 0.16, 0.16).multiplyScalar(reduced ? 1 : 0.5 + 0.5 * Math.sin(time * 3))
 
-    // The MacBook: a tap lifts it a little and the logo flashes; otherwise a slow sweep of light.
-    const up = time < liftUntil ? Math.sin(((liftUntil - time) / 0.7) * Math.PI) : 0
-    rig.laptop.position.copy(laptopRest)
-    rig.laptop.position.y += up * 0.012
+    // The MacBook: a tap flashes the logo (it stays in the hand); otherwise a slow sweep of light.
     const sinceFlash = time - flashAt
     const sweep = reduced ? 0.4 : Math.pow(Math.max(0, Math.sin(time * 0.9)), 12)
     rig.logo.emissiveIntensity = 0.08 + sweep * 0.5 + (sinceFlash < 1.2 ? (1 - sinceFlash / 1.2) * 2.2 : 0)
@@ -304,11 +301,9 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
         sp.v += -vy * 6 + (i ? 1 : -1) * headY.v * 0.05
         stepSpring(sp, Math.sin(time * 0.7 + i) * 0.015, 30, 2.4, dt)
       }
-      // The cords hang from the hood, so undo the head's nod and tilt to keep them hanging down.
       // They lie on the chest, so they only swing outward, away from it, never into it.
-      pivot.rotation.x = Math.min(0, sp.x) - rig.head.rotation.x
-      pivot.rotation.y = -rig.head.rotation.y
-      pivot.rotation.z = sp.x * 0.16 * (i ? 1 : -1) - rig.head.rotation.z
+      pivot.rotation.x = Math.min(0, sp.x)
+      pivot.rotation.z = sp.x * 0.16 * (i ? 1 : -1)
     })
 
     if (hood.update(time, 0.9)) codeTexture.needsUpdate = true
@@ -350,7 +345,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
     last = now
     // About 30 fps on lite devices, and on any device once nothing has moved for a few seconds
     // (only the idle sway and the code are moving then, and they read the same at half rate).
-    const idle = intro >= 1 && now - lastInput > 4000 && clock - shakeAt > 1.2 && clock > bassUntil && clock > liftUntil
+    const idle = intro >= 1 && now - lastInput > 4000 && clock - shakeAt > 1.2 && clock > bassUntil
     const halfRate = lite || idle
     carry += elapsed
     if (halfRate && carry < 1 / 32) return
@@ -403,6 +398,9 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   const ndc = new THREE.Vector2()
 
   return {
+    ready: rig.ready.then(() => {
+      if (!disposed) requestRender()
+    }),
     setScroll(p) {
       scrollTarget = clamp01(p)
       if (reduced || !running) requestRender()
@@ -456,7 +454,6 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
       const t = clock
       lastInput = performance.now()
       if (what === 'laptop') {
-        liftUntil = t + 0.7
         flashAt = t
       } else if (what === 'hood') {
         shakeAt = t
