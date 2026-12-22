@@ -12,6 +12,7 @@ fs.mkdirSync(OUT, { recursive: true })
 
 const VIEWPORTS = [
   { id: '320', width: 320, height: 640, touch: true },
+  { id: '360', width: 360, height: 760, touch: true },
   { id: '375', width: 375, height: 812, touch: true },
   { id: '414', width: 414, height: 896, touch: true },
   { id: 'land-844', width: 844, height: 390, touch: true },

@@ -86,7 +86,7 @@ export function Hero() {
           <motion.h2
             id="intro-title"
             variants={item}
-            className="mt-2 text-[clamp(2.2rem,7vw,3.6rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-ink [text-wrap:balance]"
+            className="mt-2 text-[clamp(1.7rem,8.6vw,3.6rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-ink [text-wrap:balance]"
           >
             <ScrambleText text="Full-stack engineer" play={play} className="cursor-default" /> in Kolkata.
           </motion.h2>
