@@ -71,8 +71,8 @@ export const projects: Project[] = [
     descriptionIsHtml: true,
     tech: ["Swift", "SwiftUI", "AppKit", "EventKit", "MediaRemote", "AVFoundation", "XcodeGen"],
     openSource: true,
-    githubUrl: "https://github.com/apurvamukherjee/visor-mac-island",
-    liveUrl: "https://apurvamukherjee.github.io/visor-mac-island/",
+    githubUrl: "https://github.com/apurvamukherjee/visor",
+    liveUrl: "https://apurvamukherjee.github.io/visor/",
     caseStudy: {
       problem:
         "The notch is a dead black bar on every modern MacBook, while music controls, the calendar and the system HUDs all fight for space somewhere else on screen.",
@@ -173,6 +173,7 @@ export const projects: Project[] = [
     variant: "web",
     name: "Redora",
     category: "mac",
+    githubUrl: "https://github.com/apurvamukherjee/Readora",
     description:
       "A book reader made for the MacBook. In the making, with more to show soon.",
     tech: [],
@@ -388,7 +389,7 @@ export const projects: Project[] = [
     descriptionIsHtml: true,
     tech: ["React", "TypeScript", "Fastify", "Socket.IO", "Zustand", "Tailwind CSS", "SQLite"],
     status: "Ongoing",
-    githubUrl: "https://github.com/apurvamukherjee/PixelPanic",
+    githubUrl: "https://github.com/apurvamukherjee/pixel-panic",
     liveUrl: "https://pixelpanic.onrender.com/",
     caseStudy: {
       problem:
@@ -415,7 +416,7 @@ export const projects: Project[] = [
     descriptionIsHtml: true,
     tech: ["React 18", "TypeScript", "Vite", "Socket.IO", "Web Audio API", "PWA"],
     status: "Ongoing",
-    githubUrl: "https://github.com/apurvamukherjee/KeyStrike-The-Battle-Begins",
+    githubUrl: "https://github.com/apurvamukherjee/keystrike",
     liveUrl: "https://key-strike-sigma.vercel.app/",
     caseStudy: {
       problem:
@@ -492,6 +493,7 @@ export const projects: Project[] = [
       "Local-first personal tracker PWA — training, nutrition, sleep, hydration, study & bike fuel. Zero backend, data never leaves your device. XP leveling system, 84 achievement badges, 125-exercise library, social leaderboard via share codes.",
     tech: ["React 19", "TypeScript", "Ant Design", "Dexie", "Framer Motion"],
     status: "Ongoing",
+    githubUrl: "https://github.com/apurvamukherjee/zenith",
     liveUrl: "https://zenith-own-the-peak.vercel.app/",
     caseStudy: {
       problem:
@@ -543,6 +545,7 @@ export const projects: Project[] = [
     tech: ["React 19", "TypeScript", "Vite", "Tailwind CSS", "Dexie", "Supabase", "Capacitor"],
     status: "Ongoing",
     githubUrl: "https://github.com/apurvamukherjee/LifeOS-Plan-and-Build",
+    liveUrl: "https://life-os-plan-and-build.vercel.app/",
     caseStudy: {
       problem:
         "Tracking water, workouts, meds, food, money, and habits usually means juggling nine different single-purpose apps, none of which share a design language or talk to each other — and most demand an account before they'll even show a home screen.",
@@ -569,6 +572,7 @@ export const projects: Project[] = [
     tech: ["Svelte 5", "Vite", "@xyflow/svelte", "PWA"],
     status: "Ongoing",
     githubUrl: "https://github.com/apurvamukherjee/LearnMo",
+    liveUrl: "https://learn-mo-swart.vercel.app/",
     caseStudy: {
       problem:
         "Learning notes usually end up scattered across apps that force an account, a sync backend, or a desktop-first layout that's awkward to use one-handed on a phone.",
@@ -594,7 +598,7 @@ export const projects: Project[] = [
       "Synthesis engine that converts code into real-time audio via Web Audio API with sub-10ms latency. Gemini-powered natural-language-to-music generation — describe a sound, get music.",
     tech: ["React", "Web Audio API", "Gemini API"],
     status: "Ongoing",
-    githubUrl: "https://github.com/apurvamukherjee",
+    githubUrl: "https://github.com/apurvamukherjee/Code-Synth",
     images: ["/assets/projects/code-synth.png"],
     caseStudy: {
       problem: "Turning code or plain text into audio isn't natively supported by any common tool.",
@@ -632,6 +636,6 @@ export const projects: Project[] = [
     spineLogo: "/assets/projects/gemini.png",
     images: ["/assets/projects/ss-gemini.png"],
     githubUrl: "https://github.com/apurvamukherjee/gemini-clone",
-    liveUrl: "https://gemini-clone-eg27sqwhf-sameapurvas-projects.vercel.app/",
+    liveUrl: "https://gemini-clone-sigma-steel.vercel.app/",
   },
 ];

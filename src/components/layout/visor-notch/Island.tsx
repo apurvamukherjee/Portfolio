@@ -7,7 +7,7 @@ import { useNotch, type Tab } from './store';
 import './audio';
 import './Island.css';
 
-const VISOR_SITE = 'https://apurvamukherjee.github.io/visor-mac-island/';
+const VISOR_SITE = 'https://apurvamukherjee.github.io/visor/';
 const ACCENT = '#ff2d55';
 const OPEN = { w: 640, h: 196 };
 const CLOSED_H = 32;

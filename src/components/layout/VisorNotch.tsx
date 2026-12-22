@@ -25,7 +25,7 @@ useNotch.subscribe((s, prev) => {
   if (s.open && !prev.open) markTried()
 })
 
-/** The Visor website's notch island (website/src/notch in visor-mac-island), pinned to the top of the page. */
+/** The Visor website's notch island (website/src/notch in the visor repo), pinned to the top of the page. */
 export function VisorNotch() {
   const reduced = useReducedMotion() ?? false
   const introDone = useIntro()
