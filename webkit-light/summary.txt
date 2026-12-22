@@ -1,9 +1,9 @@
-FAIL webkit light-320: ink 10% at rest, 82% stirred | page scrolls sideways by 9 px: div.mt-8 w-full right=329 | div.glass-card group relative overflow-hidden flex fle right=329
-FAIL webkit light-390: ink 12% at rest, 81% stirred | page scrolls sideways by 2 px: div.mt-8 w-full right=392 | div.glass-card group relative overflow-hidden flex fle right=392
-FAIL webkit light-430: ink 12% at rest, 78% stirred | page scrolls sideways by 2 px: div.mt-8 w-full right=432 | div.glass-card group relative overflow-hidden flex fle right=432
-ok   webkit light-land-844: ink 11% at rest, 67% stirred
-ok   webkit light-768: ink 11% at rest, 69% stirred
-ok   webkit light-1024: ink 11% at rest, 83% stirred
-ok   webkit light-1440: ink 38% at rest, 86% stirred
-ok   webkit light-1920: ink 45% at rest, 89% stirred
+ok   webkit light-320: ink 8% at rest, 81% stirred
+ok   webkit light-390: ink 11% at rest, 76% stirred
+ok   webkit light-430: ink 12% at rest, 74% stirred
+ok   webkit light-land-844: ink 11% at rest, 65% stirred
+ok   webkit light-768: ink 29% at rest, 73% stirred
+ok   webkit light-1024: ink 27% at rest, 89% stirred
+ok   webkit light-1440: ink 40% at rest, 89% stirred
+ok   webkit light-1920: ink 57% at rest, 93% stirred
 ok   webkit light reduced motion
