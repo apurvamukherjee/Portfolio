@@ -416,8 +416,9 @@ const ItemBody = memo(function ItemBody({ item, squashed }: { item: BoardItem; s
           style={{
             background: '#fbfaf5',
             padding: `${u(8)} ${u(7)} ${u(12)}`,
-            fontSize: u(9.5),
-            lineHeight: 1.45,
+            fontSize: u(9),
+            lineHeight: 1.4,
+            whiteSpace: 'nowrap',
             filter: 'drop-shadow(0 6px 6px rgba(0,0,0,0.4))',
             clipPath: 'polygon(0 0, 100% 0, 100% 96%, 92% 100%, 84% 96%, 76% 100%, 68% 96%, 60% 100%, 52% 96%, 44% 100%, 36% 96%, 28% 100%, 20% 96%, 12% 100%, 4% 96%, 0 100%)',
           }}
