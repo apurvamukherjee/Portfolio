@@ -1,7 +1,7 @@
-perf 1440x900 cpu/1 none: 40 fps, slowest 5% over 33 ms, script 18.1 ms a frame
-perf 1440x900 cpu/1 stir: 27 fps, slowest 5% over 50 ms, script 23.8 ms a frame
-perf 1440x900 cpu/4 none: 9 fps, slowest 5% over 133 ms, script 81.4 ms a frame
-perf 1440x900 cpu/4 stir: 6 fps, slowest 5% over 200 ms, script 100.4 ms a frame
-perf 390x844 cpu/1 none: 49 fps, slowest 5% over 33 ms, script 16.5 ms a frame
-perf 390x844 cpu/1 stir: 36 fps, slowest 5% over 33 ms, script 21.9 ms a frame
-perf 390x844 cpu/4 stir: 9 fps, slowest 5% over 150 ms, script 95.3 ms a frame
+perf 1440x900 cpu/1 none: 52 fps, slowest 5% over 33 ms, script 13.5 ms a frame
+perf 1440x900 cpu/1 stir: 36 fps, slowest 5% over 33 ms, script 17.7 ms a frame
+perf 1440x900 cpu/4 none: 11 fps, slowest 5% over 117 ms, script 65.2 ms a frame
+perf 1440x900 cpu/4 stir: 8 fps, slowest 5% over 150 ms, script 80.3 ms a frame
+perf 390x844 cpu/1 none: 57 fps, slowest 5% over 17 ms, script 13.4 ms a frame
+perf 390x844 cpu/1 stir: 46 fps, slowest 5% over 33 ms, script 17.3 ms a frame
+perf 390x844 cpu/4 stir: 10 fps, slowest 5% over 117 ms, script 77.3 ms a frame

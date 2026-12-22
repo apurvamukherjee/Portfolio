@@ -1,0 +1,30 @@
+prof none: script 2%, layout 1%, style 7%, all main-thread tasks 40%, frames 0
+prof   62.8% (idle) :-1:-1
+prof   29.2% (program) :-1:-1
+prof   8.0% f index-D7vpCP4p.js:16:166158
+prof   0.3% (garbage collector) :-1:-1
+prof   0.3% No index-D7vpCP4p.js:8:97751
+prof   0.1% jo index-D7vpCP4p.js:8:96937
+prof   0.1% Jo index-D7vpCP4p.js:8:100091
+prof   0.1% (anonymous) index-D7vpCP4p.js:8:90930
+prof   0.1% tick index-D7vpCP4p.js:8:53756
+prof idle: script 11%, layout 1%, style 7%, all main-thread tasks 64%, frames 0
+prof   44.8% (program) :-1:-1
+prof   39.8% (idle) :-1:-1
+prof   8.1% f index-D7vpCP4p.js:16:166158
+prof   3.6% Sg index-D7vpCP4p.js:16:190614
+prof   2.6% settle index-D7vpCP4p.js:16:195155
+prof   1.6% trace index-D7vpCP4p.js:16:195862
+prof   0.4% swirl index-D7vpCP4p.js:16:194674
+prof   0.3% (garbage collector) :-1:-1
+prof   0.3% No index-D7vpCP4p.js:8:97751
+prof stir: script 17%, layout 0%, style 49%, all main-thread tasks 105%, frames 0
+prof   82.6% (program) :-1:-1
+prof   7.5% Sg index-D7vpCP4p.js:16:190614
+prof   5.0% f index-D7vpCP4p.js:16:166158
+prof   2.7% settle index-D7vpCP4p.js:16:195155
+prof   2.0% trace index-D7vpCP4p.js:16:195862
+prof   0.9% (garbage collector) :-1:-1
+prof   0.5% swirl index-D7vpCP4p.js:16:194674
+prof   0.3% No index-D7vpCP4p.js:8:97751
+prof   0.2% bg index-D7vpCP4p.js:16:190170
