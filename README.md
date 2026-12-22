@@ -19,13 +19,11 @@ gallery with real case studies behind it — no template, no theme picker, all c
 
 ---
 
-![Hero](screenshots/hero.png)
+![The hero: an evidence board in a dark room](screenshots/hero.jpg)
 
 Every section is built to feel like part of one machine instead of a stack of
 landing-page blocks: the nav bar reads like import tags (`</Home>`, `</Projects>`),
-the hero renders as a fake code editor, and a decaying stream of random characters
-runs behind everything at low opacity — on a canvas, GPU-composited, never touching
-layout or scroll performance.
+and the hero is an evidence board of my whole story, lit by one bulb.
 
 ## Features
 
@@ -46,13 +44,20 @@ layout or scroll performance.
   shelf at a time.
 - Everything comes from one typed file, `src/data/projects.ts`, with no JSX per project.
 
-### A pinboard of the tools I use and make
-- Below the library, an evidence board pins the MacBook and every utility I've built
-  over a made-up city map: polaroids, wanted posters, printouts, sticky notes, a
-  receipt and a case-file clipboard, tied together with red string.
-- Hover anything to pull its strings tight. Anything with a book in the library opens it.
-- Drawn in plain SVG and CSS, scaled with container query units, from
-  `src/data/pinboard.ts`.
+### An evidence board for a hero
+- A dark room, one swinging bulb, and a cork board with `APURVA` set huge on the wall
+  behind it. A 2D drawing of me in a hoodie and headphones stands in front of it.
+- A WANTED poster in the middle is the origin. Red string runs from it through the
+  case file, KIIT, Mind Webs, India Mobile Congress and DriveBlaze to the MacBook,
+  and from the MacBook out to all 24 projects, shelf by shelf. Every photo opens its book.
+- Messy on purpose: photos of me taped on, stickers, stamps, a news clipping, coffee
+  rings and red marker that draws itself in. Dust turns in the light, a moth circles
+  the bulb, and the taped-on photos can be dragged about.
+- Things to find: the bulb is a light switch, five bugs hide on the board, the sticky
+  notes open the palette, the terminal and the music notch, there's noughts and
+  crosses on a napkin, and I turn round if you poke me.
+- Light to run: ambient motion pauses off screen, and devices with 4 cores or 4 GB or
+  less get a calmer board. Laid out from `src/data/heroBoard.ts`.
 
 ### Built like a product, not a brochure
 - **Live GitHub stats** pulled straight from the API — stars, top language, streaks —
@@ -75,7 +80,16 @@ layout or scroll performance.
 | ![About](screenshots/about.png) | ![Skills](screenshots/skills.png) |
 | ![Experience](screenshots/experience.png) | ![Leadership](screenshots/leadership.png) |
 
-![Projects](screenshots/projects.png)
+### The board and the library
+
+![A walkthrough of the hero board and the library](screenshots/walkthrough.gif)
+
+A longer cut is in [`screenshots/walkthrough.mp4`](screenshots/walkthrough.mp4).
+
+| | |
+|---|---|
+| ![The library, with every project as a book](screenshots/library.jpg) | ![A book opened from the shelf](screenshots/library-book.jpg) |
+| ![The hero evidence board](screenshots/hero.jpg) | ![Following the MacBook's strings out to every shelf](screenshots/hero-strings.jpg) |
 
 ## Stack
 
@@ -94,8 +108,8 @@ src/
     layout/     Navbar, mobile menu, footer, preloader, floating buttons
     shared/     Command palette, Matrix rain, cursor spotlight, tilt cards, ...
     sections/   One component per landing-page section (Hero, Skills, Projects, ...),
-                with the bookshelf in bookshelf/ and the tools board in pinboard/
-  data/         Site content as typed data — skills, projects, pinboard, experience, commands
+                with the hero board in heroboard/ and the bookshelf in bookshelf/
+  data/         Site content as typed data — skills, projects, the hero board, experience, commands
   hooks/        useTheme, useReducedMotion, useScrollSpy, useMagnetic, ...
   lib/motion.ts Shared Framer Motion variants
 public/
