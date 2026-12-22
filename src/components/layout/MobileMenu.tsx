@@ -1,9 +1,14 @@
 import { useEffect, useRef, type MouseEvent } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from 'framer-motion'
+import { TbFileDescription, TbX } from 'react-icons/tb'
 import type { NavLink } from '../../data/nav'
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll'
 import { site } from '../../data/site'
-import { iosSpringSoft } from '../../lib/motion'
+import { Logo } from './Logo'
+import { ContactCta } from './ContactCta'
+
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+const SHEET_MS = 220
 
 interface MobileMenuProps {
   open: boolean
@@ -13,73 +18,101 @@ interface MobileMenuProps {
   onOpenPalette: () => void
 }
 
+/**
+ * The menu below 1024px: a native <dialog> opened with showModal(), so focus stays inside, Escape
+ * closes it and the page behind is inert. It slides in from the right over a dimmed backdrop.
+ */
 export function MobileMenu({ open, onClose, links, activeId, onOpenPalette }: MobileMenuProps) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const reduced = useReducedMotion()
   useLockBodyScroll(open)
-  const firstLinkRef = useRef<HTMLAnchorElement>(null)
 
   useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+    const dialog = ref.current
+    if (!dialog) return
+    if (open && !dialog.open) {
+      dialog.classList.remove('is-closing')
+      dialog.showModal()
+    } else if (!open && dialog.open) {
+      if (reduced) {
+        dialog.close()
+        return
+      }
+      dialog.classList.add('is-closing')
+      const id = window.setTimeout(() => {
+        dialog.classList.remove('is-closing')
+        dialog.close()
+      }, SHEET_MS)
+      return () => window.clearTimeout(id)
     }
-    document.addEventListener('keydown', onKey)
-    const id = requestAnimationFrame(() => firstLinkRef.current?.focus())
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      cancelAnimationFrame(id)
-    }
-  }, [open, onClose])
+  }, [open, reduced])
 
-  // The browser's own hash jump fires while body overflow is still locked, which can leave the
-  // page where it was. Close first, then scroll once the lock has been released.
+  // Escape and the browser's own close both go through here, so React's state stays in step.
+  useEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return
+    const onCancel = (e: Event) => {
+      e.preventDefault()
+      onClose()
+    }
+    const onClosed = () => onClose()
+    dialog.addEventListener('cancel', onCancel)
+    dialog.addEventListener('close', onClosed)
+    return () => {
+      dialog.removeEventListener('cancel', onCancel)
+      dialog.removeEventListener('close', onClosed)
+    }
+  }, [onClose])
+
+  // A click that lands on the dialog itself, not the sheet inside it, is a click on the backdrop.
+  function onBackdrop(e: MouseEvent<HTMLDialogElement>) {
+    if (e.target === e.currentTarget) onClose()
+  }
+
+  // Close first, then scroll once the body scroll lock has been released.
   function go(e: MouseEvent<HTMLAnchorElement>, id: string) {
     e.preventDefault()
     onClose()
-    requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
       if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`)
-    })
+    }, reduced ? 0 : SHEET_MS)
   }
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          id="mobile-menu"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Site navigation"
-          initial={{ x: '100%' }}
-          animate={{ x: 0 }}
-          exit={{ x: '100%' }}
-          transition={iosSpringSoft}
-          className="fixed inset-0 z-[45] flex flex-col items-center justify-center gap-10 bg-surface/90 vibrancy lg:hidden"
-        >
-          <ul className="flex flex-col items-center gap-8">
-            {links.map((link, i) => (
-              <li key={link.id}>
-                <a
-                  ref={i === 0 ? firstLinkRef : undefined}
-                  href={`#${link.id}`}
-                  onClick={(e) => go(e, link.id)}
-                  aria-current={activeId === link.id ? 'location' : undefined}
-                  className={`rounded-md px-2 py-1 font-mono text-xl font-semibold outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                    activeId === link.id ? 'text-gradient-accent' : 'text-ink'
-                  }`}
-                >{`</${link.label}>`}</a>
-              </li>
-            ))}
-            <li>
-              <a
-                href={site.resumeHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={onClose}
-                className="rounded-md px-2 py-1 font-mono text-xl font-semibold text-accent outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                {'</Resume>'}
-              </a>
-            </li>
+    <dialog id="mobile-menu" ref={ref} aria-label="Site navigation" onClick={onBackdrop} className="site-sheet">
+      <div className="flex h-full flex-col">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <Logo />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close menu"
+            className={`flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-ink/10 ${FOCUS}`}
+          >
+            <TbX size={24} aria-hidden />
+          </button>
+        </div>
+
+        <nav aria-label="Sections" className="flex-1 overflow-y-auto px-2 py-2">
+          <ul className="divide-y divide-border">
+            {links.map((link) => {
+              const active = activeId === link.id
+              return (
+                <li key={link.id}>
+                  <a
+                    href={`#${link.id}`}
+                    onClick={(e) => go(e, link.id)}
+                    aria-current={active ? 'location' : undefined}
+                    className={`flex h-14 items-center rounded-xl px-4 font-mono text-base transition-colors ${FOCUS} ${
+                      active ? 'bg-ink/10 font-semibold' : 'text-ink/80 hover:bg-ink/5 hover:text-ink'
+                    }`}
+                  >
+                    <span className={active ? 'text-gradient-accent' : undefined}>{`</${link.label}>`}</span>
+                  </a>
+                </li>
+              )
+            })}
             <li>
               <button
                 type="button"
@@ -87,14 +120,28 @@ export function MobileMenu({ open, onClose, links, activeId, onOpenPalette }: Mo
                   onClose()
                   onOpenPalette()
                 }}
-                className="rounded-full border border-border px-4 py-2 font-mono text-sm text-muted outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className={`flex h-14 w-full items-center rounded-xl px-4 font-mono text-base text-muted transition-colors hover:bg-ink/5 hover:text-ink ${FOCUS}`}
               >
                 {'> commands'}
               </button>
             </li>
           </ul>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        </nav>
+
+        <div className="flex flex-col gap-3 border-t border-border p-4">
+          <ContactCta onClick={onClose} className="w-full" />
+          <a
+            href={site.resumeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onClose}
+            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-5 font-mono text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent ${FOCUS}`}
+          >
+            <TbFileDescription size={18} aria-hidden />
+            {'</Resume>'}
+          </a>
+        </div>
+      </div>
+    </dialog>
   )
 }
