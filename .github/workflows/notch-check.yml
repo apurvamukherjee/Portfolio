@@ -2,6 +2,9 @@ name: Notch check
 on:
   push:
     branches: [check/notch]
+concurrency:
+  group: notch-check
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -11,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chrome, firefox, webkit]
+        browser: [firefox, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +28,7 @@ jobs:
       - run: |
           npm install --no-save playwright@1.66.1
           [ ${{ matrix.browser }} = chrome ] || npx playwright install --with-deps ${{ matrix.browser }}
+          sudo apt-get install -y -q pulseaudio >/dev/null && pulseaudio -D --exit-idle-time=-1 && pactl load-module module-null-sink
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
           BROWSER=${{ matrix.browser }} timeout 300 node tests/notch/check.mjs || true

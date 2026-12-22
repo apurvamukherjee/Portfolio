@@ -31,12 +31,20 @@ async function open({ w, h, touch, theme = 'dark', reduced = false, audio = 'ok'
     return r.fulfill({ status: 206, contentType: 'audio/wav', headers: { 'accept-ranges': 'bytes', 'content-range': `bytes ${a}-${b}/${wav.length}` }, body: wav.subarray(a, b + 1) })
   })
   await page.goto(BASE, { waitUntil: 'load' }); await wait(5000)
-  page.shot = (f, height = 270) => page.screenshot({ path: `${OUT}/${f}.png`, clip: { x: 0, y: 0, width: w, height: Math.min(height, h) } })
-  page.st = () => page.evaluate(() => {
+  // The runner draws slowly, so judge the notch once it has stopped moving, not after a fixed time.
+  page.settle = () => page.evaluate(() => new Promise((done) => {
+    let last = '', since = performance.now(); const start = since
+    const look = () => { const i = document.querySelector('.island'), now = JSON.stringify([i.getBoundingClientRect(), getComputedStyle(i).visibility, getComputedStyle(i.querySelector('.island-open') ?? i).opacity]), t = performance.now()
+      if (now !== last) { last = now; since = t }
+      if (t - since > 700 || t - start > 9000) done(); else requestAnimationFrame(look) }
+    look()
+  }))
+  page.shot = async (f, height = 270) => { await page.settle(); return page.screenshot({ path: `${OUT}/${f}.png`, clip: { x: 0, y: 0, width: w, height: Math.min(height, h) } }) }
+  page.st = async () => { await page.settle(); return page.evaluate(() => {
     const i = document.querySelector('.island'), r = i.getBoundingClientRect(), cs = getComputedStyle(i)
     return { open: i.classList.contains('is-open'), playing: i.classList.contains('is-playing'), visible: cs.visibility === 'visible', w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top),
       pos: +(document.querySelector('.player-scrub')?.value ?? -1), moving: !!document.querySelector('.island .visualizer:not(.is-paused)'), note: document.querySelector('.player-times [role=status]')?.textContent, focus: document.activeElement?.getAttribute('aria-label') }
-  })
+  }) }
   return page
 }
 const j = JSON.stringify
@@ -111,6 +119,6 @@ for (const [id, w, h] of [['phone-390', 390, 844], ['phone-320', 320, 640], ['ph
   s = await p.st(); ok(`${id}: paused and closed, it goes away`, !s.visible, j(s))
   ok(`${id}: no page errors`, p.errors.length === 0, p.errors.join(';')); await p.context().close()
 })
-await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await jobs.shift()() }))
+await Promise.all((NAME === 'webkit' ? [0] : [0, 1]).map(async () => { while (jobs.length) await jobs.shift()() }))
 fs.writeFileSync(`${OUT}/result.txt`, lines.join('\n'))
 await browser.close()
