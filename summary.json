@@ -1,0 +1,154 @@
+[
+  {
+    "tag": "dark-phone",
+    "browser": "firefox",
+    "fails": [],
+    "bubbleBefore": 1,
+    "timeline": {
+      "1300": [
+        1,
+        1
+      ],
+      "2000": [
+        1,
+        1
+      ],
+      "2700": [
+        1,
+        1
+      ],
+      "3150": [
+        1,
+        1
+      ]
+    },
+    "eyesFrom": 1364,
+    "eyesTo": 3336,
+    "ringMid": false,
+    "bubbleMid": 0,
+    "eyesOpenSamples": 19,
+    "eyesOpenMs": 1972,
+    "lookOver": true,
+    "bubbleAfter": 0,
+    "ringAfter": false,
+    "bubbleLater": 0,
+    "pictured": true,
+    "switchIcons": 1,
+    "switchMs": 213,
+    "switchRing": false
+  },
+  {
+    "tag": "dark-desktop",
+    "browser": "firefox",
+    "fails": [],
+    "bubbleBefore": 1,
+    "timeline": {
+      "1300": [
+        1,
+        1
+      ],
+      "2000": [
+        1,
+        1
+      ],
+      "2700": [
+        1,
+        1
+      ],
+      "3150": [
+        1,
+        1
+      ]
+    },
+    "eyesFrom": 1418,
+    "eyesTo": 3212,
+    "ringMid": false,
+    "bubbleMid": 0,
+    "eyesOpenSamples": 17,
+    "eyesOpenMs": 1794,
+    "lookOver": true,
+    "bubbleAfter": 0,
+    "ringAfter": false,
+    "bubbleLater": 0,
+    "pictured": true,
+    "switchIcons": 1,
+    "switchMs": 44,
+    "switchRing": false
+  },
+  {
+    "tag": "light-phone",
+    "browser": "firefox",
+    "fails": [],
+    "bubbleBefore": 1,
+    "timeline": {
+      "1300": [
+        1,
+        1
+      ],
+      "2000": [
+        1,
+        1
+      ],
+      "2700": [
+        1,
+        1
+      ],
+      "3150": [
+        1,
+        1
+      ]
+    },
+    "eyesFrom": 1290,
+    "eyesTo": 3276,
+    "ringMid": false,
+    "bubbleMid": 0,
+    "eyesOpenSamples": 19,
+    "eyesOpenMs": 1986,
+    "lookOver": true,
+    "bubbleAfter": 0,
+    "ringAfter": false,
+    "bubbleLater": 0,
+    "pictured": true,
+    "switchIcons": 1,
+    "switchMs": 203,
+    "switchRing": false
+  },
+  {
+    "tag": "light-desktop",
+    "browser": "firefox",
+    "fails": [],
+    "bubbleBefore": 1,
+    "timeline": {
+      "1300": [
+        1,
+        1
+      ],
+      "2000": [
+        1,
+        1
+      ],
+      "2700": [
+        1,
+        1
+      ],
+      "3150": [
+        1,
+        1
+      ]
+    },
+    "eyesFrom": 1309,
+    "eyesTo": 3335,
+    "ringMid": false,
+    "bubbleMid": 0,
+    "eyesOpenSamples": 20,
+    "eyesOpenMs": 2026,
+    "lookOver": true,
+    "bubbleAfter": 0,
+    "ringAfter": false,
+    "bubbleLater": 0,
+    "pictured": true,
+    "switchIcons": 1,
+    "switchMs": 41,
+    "switchRing": false
+  }
+]
