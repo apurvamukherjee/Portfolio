@@ -1,0 +1,9 @@
+
+> portfolio@0.0.0 lint
+> oxlint
+
+::warning file=src/components/layout/visor-notch/Closed.tsx,line=10,endLine=10,col=17,endColumn=28,title=react(only-export-components)::Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+::warning file=src/main.tsx,line=8,endLine=8,col=10,endColumn=27,title=react(only-export-components)::Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+
+Found 2 warnings and 0 errors.
+Finished in 54ms on 132 files with 103 rules using 4 threads.
