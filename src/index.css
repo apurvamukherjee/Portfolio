@@ -2703,3 +2703,148 @@ button.foot-secret:hover kbd {
 [data-theme="light"] .site-footer {
   background: #2a241e;
 }
+
+/* ── The look back: every third poke, the bulb dies, I look back over my shoulder with two white
+   eyes, then turn back as the bulb comes on again. One timeline, --look-dur long (4.4 s). The head
+   cuts between drawn positions like anime cels; nothing is tweened between them. ── */
+.hb-head-1,
+.hb-head-2,
+.hb-look-eyes {
+  opacity: 0;
+}
+.hb-eye {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.hb-look-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  /* Dark, not black: the board stays faintly readable, and a little light is left on me. */
+  background: radial-gradient(ellipse 30% 36% at 50% 76%, rgba(0, 0, 0, 0.42), rgba(2, 2, 3, 0.8) 72%);
+}
+.hb-section.is-look .hb-head-0 { animation: look-head-0 var(--look-dur) linear both; }
+.hb-section.is-look .hb-head-1 { animation: look-head-1 var(--look-dur) linear both; }
+.hb-section.is-look .hb-head-2 { animation: look-head-2 var(--look-dur) linear both; }
+.hb-section.is-look .hb-look-eyes { animation: look-eyes var(--look-dur) linear both; }
+.hb-section.is-look .hb-eye { animation: look-narrow var(--look-dur) ease-in-out both; }
+.hb-section.is-look .hb-rim { animation: look-rim var(--look-dur) linear both; }
+.hb-section.is-look .hb-look-dim { animation: look-dim var(--look-dur) ease-in-out both; }
+.hb-section.is-look .hb-bulb { animation: look-bulb var(--look-dur) linear both; }
+.hb-section.is-look .hb-fig-body {
+  animation: look-shoulders var(--look-dur) linear both;
+}
+.hb-section.is-look .hb-fig-head {
+  transform: none;
+  animation: none;
+}
+.hb-section.is-look .hb-figure-btn {
+  cursor: default;
+}
+/* With the lights already off, the scene starts in the dark and the bulb stays dead. */
+.hb-section.is-off.is-look .hb-dark {
+  opacity: 0;
+  transition: none;
+}
+.hb-section.is-off.is-look .hb-look-dim { animation-name: look-dim-off; }
+.hb-section.is-off.is-look .hb-bulb { animation: none; }
+:root[data-look] .site-header-wrap {
+  animation: look-header var(--look-dur) ease-in-out both;
+}
+@keyframes look-header {
+  0%, 10% { opacity: 1; }
+  28%, 77% { opacity: 0.3; }
+  94%, 100% { opacity: 1; }
+}
+
+/* Cuts: each drawing holds, then the next replaces it at once. */
+@keyframes look-head-0 {
+  0%, 13.5% { opacity: 1; }
+  13.6%, 81.7% { opacity: 0; }
+  81.8%, 100% { opacity: 1; }
+}
+@keyframes look-head-1 {
+  0%, 13.5% { opacity: 0; }
+  13.6%, 21.5% { opacity: 1; }
+  21.6%, 74.9% { opacity: 0; }
+  75%, 81.7% { opacity: 1; }
+  81.8%, 100% { opacity: 0; }
+}
+@keyframes look-head-2 {
+  0%, 21.5% { opacity: 0; }
+  21.6%, 74.9% { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}
+/* The eyes open late, after the turn has landed. */
+@keyframes look-eyes {
+  0%, 33% { opacity: 0; }
+  37%, 73.5% { opacity: 1; }
+  74.5%, 100% { opacity: 0; }
+}
+@keyframes look-narrow {
+  0%, 52% { transform: scaleY(1); }
+  58%, 100% { transform: scaleY(0.55); }
+}
+/* The shoulders follow the head a little, in the same cuts. */
+@keyframes look-shoulders {
+  0%, 13.5% { rotate: 0deg; translate: 0 0; }
+  13.6%, 21.5% { rotate: -0.8deg; translate: 1px 0; }
+  21.6%, 74.9% { rotate: -1.6deg; translate: 3px 0; }
+  75%, 81.7% { rotate: -0.8deg; translate: 1px 0; }
+  81.8%, 100% { rotate: 0deg; translate: 0 0; }
+}
+/* The bulb's warm rim on me goes with the bulb. */
+@keyframes look-rim {
+  0%, 18% { opacity: 1; }
+  30%, 78% { opacity: 0.1; }
+  92%, 100% { opacity: 1; }
+}
+/* The bulb stutters and dies (three dips over a second, well under three flashes a second),
+   then catches again as I turn back. */
+@keyframes look-bulb {
+  0%, 6% { filter: none; }
+  9% { filter: brightness(0.35) grayscale(0.7); }
+  12% { filter: brightness(0.9); }
+  17% { filter: brightness(0.3) grayscale(0.8); }
+  20% { filter: brightness(0.75); }
+  26%, 78% { filter: brightness(0.22) grayscale(1); }
+  83% { filter: brightness(0.8); }
+  87% { filter: brightness(0.3) grayscale(0.8); }
+  93%, 100% { filter: none; }
+}
+@keyframes look-dim {
+  0%, 10% { opacity: 0; }
+  28%, 77% { opacity: 1; }
+  94%, 100% { opacity: 0; }
+}
+@keyframes look-dim-off {
+  0%, 100% { opacity: 1; }
+}
+/* Reduced motion: one gentle dim, a soft fade to the stare and back, no flicker. */
+@media (prefers-reduced-motion: reduce) {
+  .hb-section.is-look .hb-head-0 { animation-name: look-soft-out; }
+  .hb-section.is-look .hb-head-2 { animation-name: look-soft-in; }
+  .hb-section.is-look .hb-look-eyes { animation-name: look-soft-in; }
+  .hb-section.is-look .hb-head-1,
+  .hb-section.is-look .hb-eye,
+  .hb-section.is-look .hb-fig-body { animation: none; }
+  .hb-section.is-look .hb-rim { animation-name: look-soft-out; }
+  .hb-section.is-look .hb-bulb { animation-name: look-bulb-soft; }
+}
+@keyframes look-soft-in {
+  0%, 12% { opacity: 0; }
+  26%, 76% { opacity: 1; }
+  90%, 100% { opacity: 0; }
+}
+@keyframes look-soft-out {
+  0%, 12% { opacity: 1; }
+  26%, 76% { opacity: 0.1; }
+  90%, 100% { opacity: 1; }
+}
+@keyframes look-bulb-soft {
+  0%, 10% { filter: none; }
+  28%, 77% { filter: brightness(0.3) grayscale(1); }
+  94%, 100% { filter: none; }
+}

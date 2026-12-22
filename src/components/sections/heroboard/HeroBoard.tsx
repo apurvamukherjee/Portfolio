@@ -14,7 +14,7 @@ import { BoardMap } from '../pinboard/BoardMap'
 import { BoardName } from './BoardName'
 import { TicTacToe } from './BoardGames'
 import { Figure, FigureSilhouette } from './Figure'
-import { MOTHS_AUTO } from './mothParams'
+import { LOOK_AUTO, LOOK_K, LOOK_MS, MOTHS_AUTO } from './mothParams'
 import { MothMask, MothScene } from './MothScene'
 import { Portrait } from './Portrait'
 
@@ -793,6 +793,9 @@ export function HeroBoard() {
   const mothBusy = useRef(false)
   const [turned, setTurned] = useState(false)
   const [line, setLine] = useState(-1)
+  // Every third poke he looks back over his shoulder instead of talking. Pokes during it are ignored.
+  const pokes = useRef(0)
+  const [looking, setLooking] = useState(0)
   const [squashed, setSquashed] = useState<boolean[]>(() => BOARD_BUGS.map(() => false))
   const [decrypt, setDecrypt] = useState(0)
   const [onScreen, setOnScreen] = useState(true)
@@ -917,7 +920,45 @@ export function HeroBoard() {
     return () => window.clearTimeout(id)
   }, [introDone, wakeMoths])
 
+  const startLook = useCallback(() => {
+    setTurned(false)
+    setLine(-1)
+    setLooking((n) => n + 1)
+  }, [])
+  const stopLook = useCallback(() => setLooking(0), [])
+  // The look ends on its own, or at once on Escape or when the board scrolls away.
+  useEffect(() => {
+    if (!looking) return
+    const root = document.documentElement
+    root.dataset.look = ''
+    root.style.setProperty('--look-dur', `${(LOOK_MS * LOOK_K) / 1000}s`)
+    const id = window.setTimeout(stopLook, LOOK_MS * LOOK_K)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') stopLook()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.clearTimeout(id)
+      window.removeEventListener('keydown', onKey)
+      delete root.dataset.look
+    }
+  }, [looking, stopLook])
+  useEffect(() => {
+    if (!onScreen) stopLook()
+  }, [onScreen, stopLook])
+  useEffect(() => {
+    if (!LOOK_AUTO || !introDone) return
+    const id = window.setTimeout(startLook, 1200)
+    return () => window.clearTimeout(id)
+  }, [introDone, startLook])
+
   const poke = () => {
+    if (looking) return
+    pokes.current += 1
+    if (pokes.current % 3 === 0 && introDone && !mothBusy.current) {
+      startLook()
+      return
+    }
     setTurned(true)
     setLine((n) => (n + 1) % LINES.length)
   }
@@ -939,7 +980,8 @@ export function HeroBoard() {
       id="home"
       ref={section}
       aria-labelledby="home-title"
-      className={`hb-section ${lightsOff ? 'is-off' : ''} ${onScreen ? '' : 'is-paused'} ${lite ? 'is-lite' : ''}`}
+      className={`hb-section ${lightsOff ? 'is-off' : ''} ${onScreen ? '' : 'is-paused'} ${lite ? 'is-lite' : ''} ${looking ? 'is-look' : ''}`}
+      style={{ '--look-dur': `${(LOOK_MS * LOOK_K) / 1000}s` } as CSSProperties}
     >
       <a
         href="#intro"
@@ -1182,10 +1224,13 @@ export function HeroBoard() {
               </motion.p>
             )}
           </AnimatePresence>
-          <button type="button" className="hb-figure-btn" aria-label="Say hi to me" onClick={poke} onMouseEnter={() => setTurned(true)}>
+          <button type="button" className="hb-figure-btn" aria-label="Say hi to me" onClick={poke} onMouseEnter={() => !looking && setTurned(true)}>
             <Figure turned={turned} />
           </button>
         </div>
+
+        {/* The room dims while he looks back, with a little light left on him. */}
+        <div aria-hidden className="hb-look-dim" key={`dim-${looking}`} />
 
         <MothScene run={mothRun} stage={stage} lite={lite} reduced={reduced} onDone={mothsDone} />
 
