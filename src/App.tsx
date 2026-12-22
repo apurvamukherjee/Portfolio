@@ -86,7 +86,7 @@ function App() {
       <Navbar theme={theme} onToggleTheme={toggle} />
       <VisorNotch />
 
-      <main className="relative">
+      <main id="main" tabIndex={-1} className="relative outline-none">
         <ErrorBoundary>
           <HeroBoard />
         </ErrorBoundary>

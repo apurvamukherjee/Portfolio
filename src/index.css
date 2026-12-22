@@ -1687,3 +1687,170 @@
 .hb-section.is-lite .hb-fig-head {
   animation: none !important;
 }
+
+/* ── Site header: an open bar at the top that narrows into a floating glass pill on scroll. ── */
+.site-header-wrap {
+  height: 4.5rem;
+  margin-bottom: -4.5rem;
+}
+@media (min-width: 744px) and (min-height: 600px) {
+  .site-header-wrap {
+    height: 6.75rem;
+    margin-bottom: -6.75rem;
+  }
+}
+.site-header {
+  max-width: 80rem;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  --nav-text: rgba(255, 255, 255, 0.78);
+  --nav-strong: #fff;
+  --nav-hover: rgba(255, 255, 255, 0.08);
+  --nav-active: rgba(255, 255, 255, 0.14);
+  transition:
+    max-width 500ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 500ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 500ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-header[data-scrolled="true"] {
+  max-width: 64rem;
+  background-color: color-mix(in srgb, var(--color-surface) 75%, transparent);
+  border-color: var(--color-border);
+  box-shadow:
+    0 18px 50px -18px rgb(0 0 0 / 0.8),
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 14%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  --nav-text: color-mix(in srgb, var(--color-ink) 78%, transparent);
+  --nav-strong: var(--color-ink);
+  --nav-hover: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --nav-active: color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+/* At the top the header sits over the dark room in both themes, so it keeps light text there. */
+.site-nav-link {
+  color: var(--nav-text);
+}
+.site-nav-link:hover {
+  color: var(--nav-strong);
+  background-color: var(--nav-hover);
+}
+.site-nav-link.is-active {
+  color: var(--nav-strong);
+}
+.site-nav-active {
+  background-color: var(--nav-active);
+}
+.site-chip {
+  color: var(--nav-text);
+  border-color: color-mix(in srgb, var(--nav-strong) 18%, transparent);
+  background-color: color-mix(in srgb, var(--nav-strong) 5%, transparent);
+}
+.site-chip:hover {
+  color: var(--nav-strong);
+}
+.site-menu-btn {
+  color: var(--nav-strong);
+}
+.site-menu-btn:hover {
+  background-color: var(--nav-hover);
+}
+.site-header[data-scrolled="false"] .site-toggle > button {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.site-toggle > button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
+}
+
+/* The menu sheet below 1024px: a native dialog sliding in from the right. */
+.site-sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(22rem, 88vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: -24px 0 60px -20px rgb(0 0 0 / 0.7);
+}
+.site-sheet[open] {
+  animation: site-sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.site-sheet.is-closing {
+  animation: site-sheet-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.site-sheet::backdrop {
+  background: rgb(0 0 0 / 0.55);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+@keyframes site-sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes site-sheet-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-sheet[open],
+  .site-sheet.is-closing {
+    animation: none;
+  }
+}
+
+/* Footer: a red glow that follows the pointer, and hover states on its links and secrets. */
+.site-footer-glow {
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, -20%), rgb(255 0 0 / 0.09), transparent 70%);
+  transition: background 0.2s;
+}
+.foot-secret {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.25rem;
+  text-align: left;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8rem;
+  color: rgb(255 255 255 / 0.55);
+  transition: color 0.2s;
+}
+button.foot-secret:hover {
+  color: #fff;
+}
+.foot-secret kbd {
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-bottom-width: 2px;
+  border-radius: 0.35rem;
+  padding: 0.05rem 0.4rem;
+  font-family: inherit;
+  font-size: 0.72rem;
+  color: var(--color-accent-text);
+  transition: transform 0.15s, border-color 0.2s;
+}
+button.foot-secret:hover kbd {
+  border-color: var(--color-accent);
+  transform: translateY(-1px);
+}
