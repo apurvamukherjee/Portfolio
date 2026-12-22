@@ -1,0 +1,44 @@
+pass hover opens it {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Preview · 0:30","focus":null}
+FAIL a press on the notch plays {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Didn’t play, try again","focus":"Play music in the notch"}
+FAIL leaves, closes, keeps playing {"open":false,"playing":false,"visible":true,"w":300,"h":32,"top":0,"pos":-1,"moving":false,"focus":"Play music in the notch"}
+pass a second press pauses {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Didn’t play, try again","focus":"Play music in the notch"}
+FAIL no page errors Could not play Jealous;Could not play Jealous
+FAIL move and press in one go plays {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Didn’t play, try again","focus":"Play music in the notch"}
+pass says it is loading {"open":true,"playing":true,"visible":true,"w":564,"h":159,"top":0,"pos":0,"moving":false,"note":"Loading…","focus":"Pause the music"}
+FAIL skipping while it loads keeps the music on {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Preview · 0:30","focus":"Next track"}
+pass a song that will not load says so {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Didn’t play, try again","focus":"Play music in the notch"}
+FAIL and the next press plays it {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Didn’t play, try again","focus":"Play music in the notch"}
+FAIL Enter opens, plays and keeps focus {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Didn’t play, try again","focus":"Play music in the notch"}
+pass Tab goes into the island Home
+pass Escape closes and gives focus back {"open":false,"playing":false,"visible":true,"w":300,"h":32,"top":0,"pos":-1,"moving":false,"focus":"Play music in the notch"}
+pass the sticky note opens it, light {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Preview · 0:30","focus":"Open the music notch"}
+FAIL tablet: one tap opens and plays {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Didn’t play, try again","focus":"Play music in the notch"}
+FAIL tablet: tapping it again opens without stopping {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Didn’t play, try again","focus":"Play music in the notch"}
+pass phone-390: out of the way until asked for {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":null}
+pass phone-390: the sticky note opens it {"open":true,"playing":false,"visible":true,"w":374,"h":196,"top":0,"pos":0,"moving":false,"note":"Preview · 0:30","focus":"Open the music notch"}
+FAIL phone-390: plays {"open":true,"playing":false,"visible":true,"w":374,"h":196,"top":0,"pos":0,"moving":false,"note":"Didn’t play, try again","focus":"Play"}
+FAIL phone-390: leaves a slim tab while playing {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":"Say hi to me"}
+pass phone-390: the tab covers no header button 
+FAIL phone-390: the tab opens it, music on {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":null}
+FAIL phone-390 threw locator.tap: Timeout 30000ms exceeded.
+pass phone-320: out of the way until asked for {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":null}
+pass phone-320: the sticky note opens it {"open":true,"playing":false,"visible":true,"w":304,"h":196,"top":0,"pos":0,"moving":false,"note":"Preview · 0:30","focus":"Open the music notch"}
+FAIL phone-320: plays {"open":true,"playing":false,"visible":true,"w":304,"h":196,"top":0,"pos":0,"moving":false,"note":"Didn’t play, try again","focus":"Play"}
+FAIL phone-320: leaves a slim tab while playing {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":"Say hi to me"}
+pass phone-320: the tab covers no header button 
+FAIL phone-320: the tab opens it, music on {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":null}
+FAIL phone-320 threw locator.tap: Timeout 30000ms exceeded.
+pass phone-375: out of the way until asked for {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":null}
+pass phone-375: the sticky note opens it {"open":true,"playing":false,"visible":true,"w":359,"h":196,"top":0,"pos":0,"moving":false,"note":"Preview · 0:30","focus":"Open the music notch"}
+FAIL phone-375: plays {"open":true,"playing":false,"visible":true,"w":359,"h":196,"top":0,"pos":0,"moving":false,"note":"Didn’t play, try again","focus":"Play"}
+FAIL phone-375: leaves a slim tab while playing {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":"Say hi to me"}
+pass phone-375: the tab covers no header button 
+FAIL phone-375: the tab opens it, music on {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":null}
+FAIL phone-375 threw locator.tap: Timeout 30000ms exceeded.
+pass land-844: out of the way until asked for {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":null}
+pass land-844: the sticky note opens it {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Preview · 0:30","focus":"Open the music notch"}
+FAIL land-844: plays {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Didn’t play, try again","focus":"Play"}
+FAIL land-844: leaves a slim tab while playing {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":"Say hi to me"}
+pass land-844: the tab covers no header button 
+FAIL land-844: the tab opens it, music on {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":null}
+FAIL land-844 threw locator.tap: Timeout 30000ms exceeded.
