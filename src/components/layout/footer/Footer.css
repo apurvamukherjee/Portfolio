@@ -8,7 +8,7 @@
   --ft-line: rgb(255 255 255 / 0.12);
   color: var(--ft-strong);
   /* A jump to #contact lands with the heading clear of the floating header. */
-  scroll-margin-top: 3.5rem;
+  scroll-margin-top: 4.25rem;
   background:
     radial-gradient(70% 30rem at 50% 9rem, rgb(176 16 12 / 0.2), transparent 72%),
     linear-gradient(180deg, transparent, #070405 15rem);
@@ -223,9 +223,9 @@
 .ft-drop {
   position: absolute;
   z-index: 5;
-  width: 12px;
-  height: 15px;
-  border-radius: 50% 50% 50% 50% / 64% 64% 38% 38%;
+  width: 14px;
+  height: 19px;
+  border-radius: 50% 50% 50% 50% / 66% 66% 36% 36%;
   pointer-events: none;
 }
 

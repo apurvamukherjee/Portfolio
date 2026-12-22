@@ -1,6 +1,6 @@
 import type { Theme } from '../../../hooks/useTheme'
 import { Dye } from './dye'
-import { INK_COUNT, inkPlace, inkTable, paintDye, paintGlow } from './inks'
+import { INK_COUNT, inkPlace, mixInks, paintDye, paintGlow } from './inks'
 import { layOut, outline, type Lettering } from './lettering'
 
 export const NAME = 'APURVA'
@@ -61,7 +61,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
   if (!ctx || !glowCtx || !paperCtx) return { setTheme() {}, drop() {}, surge() {}, destroy() {} }
 
   let theme = options.theme
-  let table = inkTable(theme)
+  let inks = mixInks(theme)
   let width = 0
   let height = 0
   let dpr = 1
@@ -120,8 +120,8 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
 
   function setDetail(next: number) {
     detail = next
-    paper.width = dye.cols * detail
-    paper.height = dye.rows * detail
+    paper.width = (dye.cols - 1) * detail
+    paper.height = (dye.rows - 1) * detail
     paint = new ImageData(paper.width, paper.height)
   }
 
@@ -257,7 +257,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
   }
 
   function draw() {
-    paintDye(dye, table, new Uint32Array(paint.data.buffer), paper.width, paper.height)
+    paintDye(dye, inks, new Uint32Array(paint.data.buffer), detail)
     paperCtx!.putImageData(paint, 0, 0)
     const c = ctx!
     c.setTransform(1, 0, 0, 1, 0, 0)
@@ -278,7 +278,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     c.imageSmoothingQuality = 'medium'
     c.drawImage(paper, 0, 0, width, height)
     if (theme === 'dark') {
-      paintGlow(dye, table, new Uint32Array(light.data.buffer), glow.width, glow.height, GLOW_STEP)
+      paintGlow(dye, inks, new Uint32Array(light.data.buffer), glow.width, glow.height, GLOW_STEP)
       glowCtx!.putImageData(light, 0, 0)
     }
   }
@@ -386,7 +386,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     setTheme(next) {
       if (next === theme) return
       theme = next
-      table = inkTable(theme)
+      inks = mixInks(theme)
       setFace()
       if (theme === 'light') glowCtx.clearRect(0, 0, glow.width, glow.height)
       draw()

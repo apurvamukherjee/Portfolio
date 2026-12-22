@@ -20,14 +20,21 @@ const INK: { share: number; night: Rgb; day: Rgb }[] = [
 ]
 export const INK_COUNT = INK.length
 
-const INKS = 512
-const WETS = 48
-const VEINS = 4
-/** How much of the loop two inks take to run into each other. */
-const JOIN = 0.018
-/** Below this wetness a cell is dry and shows the letter itself; above WET it is solid ink. */
+const INKS = 1024
+/** How fast the ink changes from one painted pixel to the next, in steps of STEEP of the loop. */
+const LEVELS = 16
+const STEEP = 0.005
+/** Below DRY a cell shows the letter itself; from DAMP it is all ink; under WET it still has a rim. */
 const DRY = 0.05
+const DAMP = 0.11
 const WET = 0.2
+
+export interface Inks {
+  /** The colour (ABGR) at every place on the loop, for each steepness. */
+  colours: Uint32Array
+  /** What gathers at the edge of a wet patch: a hot rim at night, a dark tide line by day. */
+  rim: Rgb
+}
 
 const smooth = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
@@ -45,47 +52,39 @@ export function inkColour(n: number, theme: Theme): string {
   return `rgb(${INK[n % INK_COUNT][theme === 'light' ? 'day' : 'night'].join(' ')})`
 }
 
-/** Every colour a pixel can take, by vein strength, wetness and ink, so painting is one look-up a pixel. */
-export function inkTable(theme: Theme): Uint32Array {
+/**
+ * Two inks meet in a join with a dark vein along it. The table holds the join at sixteen widths, one
+ * for each steepness, so it always comes out about as wide on screen, with smooth edges: steep means
+ * the seam is crossed in a pixel or two, shallow means the inks are drifting apart slowly.
+ */
+export function mixInks(theme: Theme): Inks {
   const light = theme === 'light'
-  const table = new Uint32Array(INKS * WETS * VEINS)
-  // Dye gathers at the edge of a wet patch: a hot rim at night, a dark tide line by day.
-  const rim: Rgb = light ? [70, 8, 14] : [255, 206, 150]
-  for (let i = 0; i < INKS; i++) {
-    const { colour, seam } = inkAt(i / INKS, light)
-    for (let v = 0; v < VEINS; v++) {
-      const dark = 1 - 0.72 * seam * (v / (VEINS - 1))
-      for (let w = 0; w < WETS; w++) {
-        const wet = (w / (WETS - 1)) * WET
-        const alpha = smooth(DRY, 0.11, wet)
-        const edge = 0.6 * (1 - smooth(0.09, WET, wet))
-        const c = colour.map((x, k) => Math.round(x * dark * (1 - edge) + rim[k] * edge))
-        table[(v * WETS + w) * INKS + i] = ((Math.round(alpha * 255) << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0
-      }
+  const tone = (k: number) => INK[(k + INK_COUNT) % INK_COUNT][light ? 'day' : 'night']
+  const colours = new Uint32Array(INKS * LEVELS)
+  for (let level = 0; level < LEVELS; level++) {
+    const pixel = (level + 0.5) * STEEP
+    const vein = level === 0 ? 0.35 : 0.72
+    let k = 0
+    let from = 0
+    for (let i = 0; i < INKS; i++) {
+      const at = i / INKS
+      while (k < INK_COUNT - 1 && at >= from + INK[k].share) from += INK[k++].share
+      const before = at - from
+      const after = from + INK[k].share - at
+      const gap = Math.min(before, after)
+      const other = tone(before < after ? k - 1 : k + 1)
+      const mix = 0.5 * (1 - smooth(0, pixel, gap))
+      const dark = 1 - vein * (1 - smooth(pixel * 0.35, pixel * 1.5, gap))
+      const [r, g, b] = tone(k).map((c, n) => Math.round((c + (other[n] - c) * mix) * dark))
+      colours[level * INKS + i] = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0
     }
   }
-  return table
-}
-
-/** The colour at a place on the loop, and how close it is to the seam between two inks. */
-function inkAt(at: number, light: boolean) {
-  let from = 0
-  let k = 0
-  while (k < INK_COUNT - 1 && at >= from + INK[k].share) from += INK[k++].share
-  const tone = (n: number) => INK[n % INK_COUNT][light ? 'day' : 'night']
-  const before = at - from
-  const after = from + INK[k].share - at
-  const [other, gap] = before < after ? [tone(k + INK_COUNT - 1), before] : [tone(k + 1), after]
-  const mix = 0.5 * (1 - smooth(0, JOIN / 2, gap))
-  return {
-    colour: tone(k).map((c, i) => c + (other[i] - c) * mix),
-    seam: 1 - smooth(0, JOIN * 0.8, gap),
-  }
+  return { colours, rim: light ? [70, 8, 14] : [255, 206, 150] }
 }
 
 /** Paints a coarse, unveined copy of the dye, one pixel for every `step` cells: the light the ink
     throws on the wall behind the letters. */
-export function paintGlow(dye: Dye, table: Uint32Array, out: Uint32Array, width: number, height: number, step: number) {
+export function paintGlow(dye: Dye, inks: Inks, out: Uint32Array, width: number, height: number, step: number) {
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       let wet = 0
@@ -100,7 +99,7 @@ export function paintGlow(dye: Dye, table: Uint32Array, out: Uint32Array, width:
           iy += dye.inkY[k] * w
         }
       }
-      const colour = table[(WETS - 1) * INKS + ((turns(ix, iy) * INKS) & (INKS - 1))]
+      const colour = inks.colours[(turns(ix, iy) * INKS) & (INKS - 1)]
       const alpha = Math.min(255, (wet / (step * step)) * 255)
       out[y * width + x] = ((alpha << 24) | (colour & 0xffffff)) >>> 0
     }
@@ -118,48 +117,61 @@ function turns(x: number, y: number) {
   return y < 0 ? 1 - t : t
 }
 
-/** Paints the dye into `out` (RGBA), blending between cells and inking a dark vein where two colours
-    meet sharply. Where they drift into each other slowly there is no vein, only the blend. */
-export function paintDye(dye: Dye, table: Uint32Array, out: Uint32Array, width: number, height: number) {
+/** Paints the dye into `out` (RGBA), `detail` pixels to a cell each way, blending between cells. The
+    picture is (cols - 1) * detail wide and (rows - 1) * detail high. */
+export function paintDye(dye: Dye, { colours, rim }: Inks, out: Uint32Array, detail: number) {
   const { cols, rows, wet, inkX, inkY } = dye
-  const sx = (cols - 1) / width
-  const sy = (rows - 1) / height
-  // One paint pixel's change in ink that counts as a full-strength vein.
-  const sharp = (VEINS - 1) / 0.012
-  const wets = (WETS - 1) / WET
-  const above = new Float32Array(width)
-  for (let y = 0; y < height; y++) {
-    const gy = (y + 0.5) * sy
-    const j = gy | 0
-    const fy = gy - j
-    const row = j * cols
-    let left = 0
-    for (let x = 0; x < width; x++) {
-      const gx = (x + 0.5) * sx
-      const i = gx | 0
-      const fx = gx - i
-      const k = row + i
-      const a = (1 - fx) * (1 - fy)
-      const b = fx * (1 - fy)
-      const c = (1 - fx) * fy
-      const d = fx * fy
-      const w = wet[k] * a + wet[k + 1] * b + wet[k + cols] * c + wet[k + cols + 1] * d
-      const at = y * width + x
-      if (w < DRY) {
-        out[at] = 0
-        continue
+  const above = new Float32Array((cols - 1) * detail)
+  let at = 0
+  for (let j = 0; j < rows - 1; j++) {
+    for (let v = 0; v < detail; v++) {
+      const fy = (v + 0.5) / detail
+      let left = 0
+      let x = 0
+      for (let i = 0; i < cols - 1; i++) {
+        const k = j * cols + i
+        const m = k + cols
+        const w0 = wet[k] + (wet[m] - wet[k]) * fy
+        const w1 = wet[k + 1] + (wet[m + 1] - wet[k + 1]) * fy
+        if (w0 < DRY && w1 < DRY) {
+          for (let u = 0; u < detail; u++) out[at++] = 0
+          x += detail
+          continue
+        }
+        const x0 = inkX[k] + (inkX[m] - inkX[k]) * fy
+        const x1 = inkX[k + 1] + (inkX[m + 1] - inkX[k + 1]) * fy
+        const y0 = inkY[k] + (inkY[m] - inkY[k]) * fy
+        const y1 = inkY[k + 1] + (inkY[m + 1] - inkY[k + 1]) * fy
+        for (let u = 0; u < detail; u++, at++, x++) {
+          const fx = (u + 0.5) / detail
+          const w = w0 + (w1 - w0) * fx
+          if (w < DRY) {
+            out[at] = 0
+            continue
+          }
+          const n = turns(x0 + (x1 - x0) * fx, y0 + (y1 - y0) * fx)
+          const steep = (apart(n, left) + apart(n, above[x])) / STEEP
+          left = above[x] = n
+          const level = steep >= LEVELS - 1 ? LEVELS - 1 : steep | 0
+          const colour = colours[level * INKS + ((n * INKS) & (INKS - 1))]
+          if (w >= WET) {
+            out[at] = colour
+            continue
+          }
+          const alpha = w >= DAMP ? 255 : ((w - DRY) / (DAMP - DRY)) * 255
+          const edge = w <= 0.09 ? 0.6 : (0.6 * (WET - w)) / (WET - 0.09)
+          const r = colour & 255
+          const g = (colour >> 8) & 255
+          const b = (colour >> 16) & 255
+          out[at] = ((alpha << 24) | ((b + (rim[2] - b) * edge) << 16) | ((g + (rim[1] - g) * edge) << 8) | (r + (rim[0] - r) * edge)) >>> 0
+        }
       }
-      const n = turns(
-        inkX[k] * a + inkX[k + 1] * b + inkX[k + cols] * c + inkX[k + cols + 1] * d,
-        inkY[k] * a + inkY[k + 1] * b + inkY[k + cols] * c + inkY[k + cols + 1] * d,
-      )
-      const across = n - left
-      const down = n - above[x]
-      left = above[x] = n
-      const steep = ((across < 0 ? -across : across) + (down < 0 ? -down : down)) * sharp
-      const vein = steep >= VEINS - 1 ? VEINS - 1 : steep | 0
-      const level = w >= WET ? WETS - 1 : (w * wets) | 0
-      out[at] = table[(vein * WETS + level) * INKS + ((n * INKS) & (INKS - 1))]
     }
   }
+}
+
+/** Distance between two places on the loop, the short way round. */
+function apart(a: number, b: number) {
+  const d = a < b ? b - a : a - b
+  return d > 0.5 ? 1 - d : d
 }

@@ -44,6 +44,11 @@ async function open({ vp, theme, reduced = false }) {
       window.__draws++
       return put.apply(this, a)
     }
+    // A drop lives for about a second, which a slow browser can miss, so count them as they are added.
+    window.__drops = 0
+    new MutationObserver((list) => {
+      for (const m of list) for (const n of m.addedNodes) if (n.className === 'ft-drop') window.__drops++
+    }).observe(document, { childList: true, subtree: true })
   }, theme)
   const page = await ctx.newPage()
   const errors = []
@@ -212,11 +217,12 @@ if (THEMES.includes('dark')) {
   if (keys.ink < 25 || keys.thirds.some((t) => !t)) bad.push(`arrow keys inked ${keys.ink}% (${keys.thirds})`)
   await page.evaluate(() => document.querySelector('.ft-lines').scrollIntoView({ block: 'center', behavior: 'instant' }))
   await wait(1200)
+  const dropsBefore = await page.evaluate(() => window.__drops)
   const print = await page.locator('.ft-print').nth(2).boundingBox()
   await page.mouse.move(print.x + 20, print.y + 40)
   await page.mouse.move(print.x + 60, print.y + 60, { steps: 6 })
-  await wait(520)
-  const falling = await page.locator('.ft-drop').count()
+  await wait(400)
+  const falling = (await page.evaluate(() => window.__drops)) - dropsBefore
   await shot(page, 'drip')
   if (!falling) bad.push('no drop falls from a hovered print')
   lines.push(`${bad.length ? 'FAIL' : 'ok  '} ${NAME} keyboard and drips: arrow keys inked ${keys.ink}%${bad.length ? ' | ' + bad.join('; ') : ''}`)
