@@ -70,10 +70,10 @@ part('fast press', async () => {
   const s = await p.st(); ok('move and press in one go plays', s.open && s.playing && s.pos >= 1, j(s)); await p.context().close()
 })
 part('slow network', async () => {
-  const p = await open({ w: 1440, h: 900, delay: 700 })
+  const p = await open({ w: 1440, h: 900, delay: 2500 })
   await p.mouse.move(720, 60); await p.mouse.click(720, 16); await wait(200)
   let s = await p.st(); ok('says it is loading', s.note === 'Loading…', j(s)); await p.shot('desktop-5-loading')
-  const next = p.getByRole('button', { name: 'Next track' }); await next.click(); await wait(150); await next.click(); await wait(4500)
+  const next = p.getByRole('button', { name: 'Next track' }); await next.click(); await wait(150); await next.click(); await wait(8000)
   s = await p.st(); ok('skipping while it loads keeps the music on', s.playing && s.moving && s.pos >= 1, j(s)); await p.context().close()
 })
 part('dead song', async () => {
