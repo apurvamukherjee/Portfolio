@@ -2,9 +2,9 @@
   --accent: #ff2d55;
   --ease: cubic-bezier(0.32, 0.72, 0.24, 1.02);
   position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 61;
-  max-width: calc(100vw - 16px);
+  width: var(--w); height: var(--h); max-width: calc(100vw - 16px);
   background: #000; color: #fff; border-radius: 0 0 12px 12px;
-  transition: width 0.45s var(--ease), height 0.45s var(--ease), border-radius 0.45s var(--ease), box-shadow 0.3s;
+  transition: width 0.45s var(--ease), height 0.45s var(--ease), border-radius 0.45s var(--ease), box-shadow 0.3s, transform 0.35s ease-out, visibility 0.35s;
 }
 .island.is-open { border-radius: 0 0 26px 26px; box-shadow: 0 12px 40px rgb(0 0 0 / 0.45); }
 
@@ -17,6 +17,11 @@
 
 .island-hit { all: unset; position: absolute; inset: 0; cursor: pointer; }
 .island-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: inherit; }
+/* Open: the strip the closed notch filled, between the tabs and the link. */
+.island.is-open .island-hit { inset: 0 auto auto 50%; width: 270px; height: 42px; transform: translateX(-50%); z-index: 1; }
+.island.is-open .island-hit:focus-visible { outline-offset: -4px; border-radius: 12px; }
+.island-hint { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: rgb(255 255 255 / 0.6); animation: island-in 0.35s 0.08s both; }
+.island-hit:hover .island-hint { color: #fff; }
 
 .island-open { position: absolute; inset: 0; padding: 6px 22px 16px; display: flex; flex-direction: column; animation: island-in 0.35s 0.08s both; }
 @keyframes island-in { from { opacity: 0; filter: blur(6px); } }
@@ -73,7 +78,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .island { transition: none; }
-  .island-open, .closed { animation: none; }
+  .island-open, .closed, .island-hint { animation: none; }
   .visualizer i { animation: none; transform: scaleY(0.6); }
 }
 
@@ -138,8 +143,18 @@
 .closed-join-pill { padding: 2px 10px; border-radius: 10px; background: #34c759; font-size: 12px; font-weight: 700; }
 .closed-timer { font-size: 13px; font-weight: 600; color: #ff9f0a; font-variant-numeric: tabular-nums; }
 
-/* Same cut-off as the portfolio's `notch` variant: below it the navbar has the top edge to itself. */
-@media not all and (min-width: 744px) and (min-height: 600px) { .island { display: none; } }
+/* Same cut-off as the portfolio's `notch` variant: below it the navbar has the top edge to itself, so the island
+   waits above the screen until something opens it (a sticky note, the palette). While music plays it leaves a slim
+   tab in the gap over the navbar's buttons, to come back to. */
+@media not all and (min-width: 744px) and (min-height: 600px) {
+  .island:not(.is-open) { width: 132px; height: 16px; }
+  .island:not(.is-open, .is-playing) { transform: translate(-50%, -100%); visibility: hidden; }
+  .island:not(.is-open) .island-hit::after { content: ''; position: absolute; inset: 0 -8px -8px; }
+  .island.is-open .island-hit { display: none; }
+  .closed { justify-content: center; }
+  .closed .cover, .closed-peek-text { display: none; }
+  .closed .visualizer { height: 9px; }
+}
 .island-header { gap: 12px; }
 .island-link { margin-left: auto; font-size: 11px; color: rgb(255 255 255 / 0.6); text-decoration: none; }
 .island-link:hover { color: #fff; }

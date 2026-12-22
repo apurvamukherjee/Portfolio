@@ -12,10 +12,15 @@ export type Transient =
   | { kind: 'join'; app: string; title: string }
   | { kind: 'unlock' };
 
+/** What the speaker is really doing. `playing` is only what the visitor asked for. */
+export type Sound = 'off' | 'loading' | 'on' | 'failed';
+
 interface Notch {
   open: boolean;
   tab: Tab;
   playing: boolean;
+  /** Set by the audio element, apart from the resets below. */
+  sound: Sound;
   track: number;
   position: number;
   transient: Transient | null;
@@ -40,21 +45,22 @@ export const useNotch = create<Notch>()((set, get) => ({
   open: false,
   tab: 'home',
   playing: false,
+  sound: 'off',
   track: 0,
   position: 0,
   transient: null,
   timerEnd: null,
   setOpen: (open) => set({ open }),
   setTab: (tab) => set({ tab, open: true }),
-  togglePlay: () => set((s) => ({ playing: !s.playing })),
+  togglePlay: () => set((s) => ({ playing: !s.playing, sound: 'off' })),
   skip: (by) => {
     // Like Music: going back mid-song restarts it instead of jumping a track.
     if (by === -1 && get().position > 3) return set({ position: 0 });
-    set((s) => ({ track: s.track + by, position: 0 }));
+    set((s) => ({ track: s.track + by, position: 0, sound: 'off' }));
     if (!get().open) get().flash({ kind: 'peek' }, 2500);
   },
   playTrack: (index) => {
-    set({ track: index, position: 0, playing: true });
+    set({ track: index, position: 0, playing: true, sound: 'off' });
     if (!get().open) get().flash({ kind: 'peek' }, 2500);
   },
   seek: (position) => set({ position }),

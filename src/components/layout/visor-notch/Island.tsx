@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useBattery } from './battery';
 import { Closed, closedWidth } from './Closed';
+import { Visualizer } from './Cover';
 import { Home } from './Home';
 import { Shelf } from './Shelf';
 import { useNotch, type Tab } from './store';
@@ -43,9 +44,17 @@ function Header() {
   );
 }
 
+// What the bar says once the island is open around it.
+function BarHint() {
+  const playing = useNotch((s) => s.playing);
+  const sound = useNotch((s) => s.sound);
+  return <span className="island-hint" aria-hidden>{playing ? <Visualizer playing={sound === 'on'} /> : 'press to play'}</span>;
+}
+
 export function Island() {
   const open = useNotch((s) => s.open);
   const tab = useNotch((s) => s.tab);
+  const playing = useNotch((s) => s.playing);
   const setOpen = useNotch((s) => s.setOpen);
   const transient = useNotch((s) => s.transient);
   const timer = useNotch((s) => s.timerEnd !== null);
@@ -59,7 +68,15 @@ export function Island() {
     closeTimer.current = setTimeout(() => setOpen(false), CLOSE_DELAY_MS);
   };
 
+  const press = () => {
+    const notch = useNotch.getState();
+    // Closed with music on, a tap only opens it; it shouldn't cut the song.
+    if (notch.open || !notch.playing) notch.togglePlay();
+    enter();
+  };
+
   const rootRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLButtonElement>(null);
 
   // Touch has no hover-leave, and a programmatically opened island (see openNotch) was never hovered.
   useEffect(() => {
@@ -67,7 +84,11 @@ export function Island() {
     const onDown = (e: PointerEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (rootRef.current?.contains(document.activeElement)) barRef.current?.focus();
+      setOpen(false);
+    };
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
     return () => {
@@ -80,21 +101,29 @@ export function Island() {
   return (
     <div
       ref={rootRef}
-      className={`island${open ? ' is-open' : ''}`}
-      style={{ width: size.w, height: size.h, '--accent': ACCENT } as React.CSSProperties}
+      className={`island${open ? ' is-open' : ''}${playing ? ' is-playing' : ''}`}
+      style={{ '--w': `${size.w}px`, '--h': `${size.h}px`, '--accent': ACCENT } as React.CSSProperties}
       onPointerEnter={(e) => e.pointerType === 'mouse' && enter()}
       onPointerLeave={(e) => e.pointerType === 'mouse' && leave()}
     >
-      {open ? (
+      {/* The same button closed and open: hovering opens the island under the pointer, and a press that
+          follows must still land on it. */}
+      <button
+        ref={barRef}
+        className="island-hit"
+        data-cursor={playing ? 'pause' : 'play'}
+        aria-label={playing ? (open ? 'Pause the music' : 'Open the notch') : 'Play music in the notch'}
+        aria-expanded={open}
+        onClick={press}
+      >
+        {open ? <BarHint /> : <Closed />}
+      </button>
+      {open && (
         <div className="island-open">
           <Header />
           {tab === 'home' && <Home />}
           {tab === 'shelf' && <Shelf />}
         </div>
-      ) : (
-        <button className="island-hit" data-cursor="play" aria-label="Open the notch" aria-expanded={false} onClick={enter}>
-          <Closed />
-        </button>
       )}
     </div>
   );
