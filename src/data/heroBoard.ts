@@ -167,7 +167,7 @@ export const BOARD_ITEMS: BoardItem[] = [
 
   // ── Stamps and a clipping
   { id: 'stamp-shipped', kind: 'stamp', x: 196, y: 128, w: 120, rot: -16, pin: 'red', text: 'SHIPPED' },
-  { id: 'stamp-open', kind: 'stamp', x: 150, y: 520, w: 130, rot: 9, pin: 'red', text: 'CASE OPEN' },
+  { id: 'stamp-open', kind: 'stamp', x: 176, y: 548, w: 124, rot: 8, pin: 'red', text: 'CASE OPEN' },
   { id: 'stamp-wip', kind: 'stamp', x: 1340, y: 700, w: 116, rot: -12, pin: 'red', text: 'IN THE LAB' },
   {
     id: 'clip',

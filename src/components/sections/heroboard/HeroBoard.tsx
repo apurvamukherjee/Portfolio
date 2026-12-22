@@ -526,10 +526,18 @@ export function HeroBoard() {
     }
   }
 
-  // On a narrow screen the board scrolls sideways: start it on the poster in the middle.
+  // On a narrow screen the board scrolls sideways: start it on the poster in the middle, and
+  // again when the screen turns (portrait to landscape changes how much of it fits).
   useEffect(() => {
     const el = scroller.current
-    if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2
+    if (!el) return
+    const centre = () => {
+      if (el.scrollWidth > el.clientWidth) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2
+    }
+    centre()
+    const turn = matchMedia('(orientation: portrait)')
+    turn.addEventListener('change', centre)
+    return () => turn.removeEventListener('change', centre)
   }, [])
 
   // The name on the wall drifts a touch with the pointer, as CSS variables (no re-render).
