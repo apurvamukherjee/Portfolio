@@ -40,7 +40,7 @@ export function Preloader({ short, onComplete }: PreloaderProps) {
       aria-label="Loading"
       className={`lo-root fixed inset-0 z-[999] cursor-pointer overflow-hidden bg-black ${short ? 'is-short' : ''}`}
     >
-      <svg viewBox="0 0 400 300" className="lo-scene absolute left-1/2 top-1/2 w-[min(100vw,1100px)]" aria-hidden>
+      <svg viewBox="0 0 400 300" overflow="visible" className="lo-scene overflow-visible absolute left-1/2 top-1/2 w-[min(100vw,1100px)]" aria-hidden>
         <defs>
           <radialGradient id="lo-glow" cx="50%" cy="50%" r="50%">
             <stop offset="0" stopColor="#ffd9a0" stopOpacity="0.55" />
@@ -82,7 +82,7 @@ export function Preloader({ short, onComplete }: PreloaderProps) {
         </g>
 
         {/* The cord and the bulb. */}
-        <path d="M200 -10 V 58" stroke="#26262b" strokeWidth="1.6" />
+        <path d="M200 -600 V 58" stroke="#26262b" strokeWidth="1.6" />
         <rect x="195" y="56" width="10" height="7" rx="1.5" fill="#3a3a40" />
         <path className="lo-bulb" d="M200 62 C 190 62 186 70 186 78 C 186 86 193 90 194 96 H 206 C 207 90 214 86 214 78 C 214 70 210 62 200 62 Z" />
         <path className="lo-filament" d="M196 92 L 198 80 L 200 86 L 202 80 L 204 92" fill="none" strokeWidth="1" />
