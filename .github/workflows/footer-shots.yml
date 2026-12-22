@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [clip]
+        run: [clip, chromium-dark, chromium-light, firefox-dark, webkit-light]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,7 +30,7 @@ jobs:
           npx playwright install --with-deps $B
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
-          if [ $RUN = clip ]; then node tests/scratch/perf.mjs | tee out/perf.txt; node tests/scratch/clip.mjs; else BROWSER=$B THEME=$T node tests/visual/footer.mjs || true; cp -r visual-out/*/. out/; fi
+          if [ $RUN = clip ]; then node tests/scratch/profile.mjs | tee out/prof.txt; node tests/scratch/perf.mjs | tee out/perf.txt; node tests/scratch/clip.mjs; else BROWSER=$B THEME=$T node tests/visual/footer.mjs || true; cp -r visual-out/*/. out/; fi
       - if: always()
         env:
           URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
