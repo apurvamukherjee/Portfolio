@@ -448,7 +448,6 @@ export const projects: Project[] = [
       "react-native-maps",
     ],
     status: "Ongoing",
-    githubUrl: "https://github.com/apurvamukherjee",
     images: [
       "/assets/projects/fitcart1.jpeg",
       "/assets/projects/fitcart2.jpeg",
@@ -473,8 +472,6 @@ export const projects: Project[] = [
     descriptionIsHtml: true,
     tech: ["Next.js", "React", "TypeScript", "Supabase", "TanStack Query", "Zustand", "Tailwind CSS", "MCP", "Zod"],
     status: "Ongoing",
-    openSource: true,
-    githubUrl: "https://github.com/apurvamukherjee/spency-pocket-wallet",
     liveUrl: "https://spency-pocket-wallet-1ioz.vercel.app/login",
     images: [
       "/assets/projects/spency/home.png",
@@ -635,7 +632,6 @@ export const projects: Project[] = [
     logoSrc: "/assets/projects/gemini.png",
     spineLogo: "/assets/projects/gemini.png",
     images: ["/assets/projects/ss-gemini.png"],
-    githubUrl: "https://github.com/apurvamukherjee/gemini-clone",
     liveUrl: "https://gemini-clone-sigma-steel.vercel.app/",
   },
 ];
