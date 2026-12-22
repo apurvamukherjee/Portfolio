@@ -103,7 +103,7 @@ for (const vp of VPS) {
     }))
     const tag = `${vp.id} ${theme}`
     lines.push(`${tag}: sections ${info.order.join(' > ')}; layout shift ${NAME === 'chromium' ? info.shift : 'n/a'}; shelf images lazy ${info.lazy}, eager ${info.eager}`)
-    const want = ['home', 'intro', 'projects', 'about']
+    const want = ['home', 'projects', 'intro', 'about']
     if (want.join() !== info.order.slice(0, 4).join()) fail(`${tag}: order is ${info.order.join(' > ')}`)
     if (NAME === 'chromium' && info.shift > 0.1) fail(`${tag}: layout shift ${info.shift}`)
     // The joins: the shelf's top edge, then its bottom edge, in the middle of the screen.

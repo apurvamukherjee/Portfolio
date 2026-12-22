@@ -85,7 +85,7 @@ export function Shelf({ groups, tech, outId, reduced, onOpen }: ShelfProps) {
       viewport={viewportOnce}
       variants={staggerContainer(0.04)}
     >
-      <span aria-hidden className="pointer-events-none absolute inset-x-8 top-0 h-32" style={BACKLIGHT_STYLE} />
+      <span aria-hidden className="shelf-backlight pointer-events-none absolute inset-x-8 top-0 h-32" style={BACKLIGHT_STYLE} />
 
       {/* Narrow screens scroll the board sideways rather than wrap it: a wrapped row would
           reflow every time the turned-out cover moved between lines. */}
