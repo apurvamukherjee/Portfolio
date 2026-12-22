@@ -1,0 +1,10 @@
+FAIL webkit dark-320: ink 11% at rest, 84% stirred | page scrolls sideways by 9 px: div.mt-8 w-full right=329 | div.glass-card group relative overflow-hidden flex fle right=329
+FAIL webkit dark-390: ink 15% at rest, 82% stirred | page scrolls sideways by 2 px: div.mt-8 w-full right=392 | div.glass-card group relative overflow-hidden flex fle right=392
+FAIL webkit dark-430: ink 14% at rest, 80% stirred | page scrolls sideways by 2 px: div.mt-8 w-full right=432 | div.glass-card group relative overflow-hidden flex fle right=432
+ok   webkit dark-land-844: ink 11% at rest, 70% stirred
+ok   webkit dark-768: ink 13% at rest, 65% stirred
+ok   webkit dark-1024: ink 10% at rest, 85% stirred
+ok   webkit dark-1440: ink 36% at rest, 86% stirred
+ok   webkit dark-1920: ink 48% at rest, 92% stirred
+FAIL webkit keyboard and drips: arrow keys inked 84% | no drop falls from a hovered print
+ok   webkit dark reduced motion
