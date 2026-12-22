@@ -1,5 +1,5 @@
 import type { IconType } from 'react-icons'
-import { TbBrandOpenSource, TbBrandReactNative, TbDeviceGamepad2Filled, TbDeviceMobileFilled, TbFlaskFilled } from 'react-icons/tb'
+import { TbBrandApple, TbBrandReactNative, TbBrowser, TbDeviceGamepad2Filled, TbDeviceMobileFilled, TbFlaskFilled } from 'react-icons/tb'
 import type { ShelfCategory } from '../data/projects'
 
 /** Book-cloth tones, assigned by spine identity so a project keeps its color across reorders. */
@@ -10,7 +10,8 @@ export const CLOTH = [
 
 /** Small foil-stamp glyph per category, embossed near the base of each book spine. */
 export const CATEGORY_ICON: Record<ShelfCategory, IconType> = {
-  oss: TbBrandOpenSource,
+  mac: TbBrandApple,
+  web: TbBrowser,
   games: TbDeviceGamepad2Filled,
   apps: TbDeviceMobileFilled,
   native: TbBrandReactNative,

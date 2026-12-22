@@ -5,30 +5,33 @@ export interface CaseStudy {
 }
 
 /** Bookshelf grouping — which shelf a project sits on in the Projects section. */
-export type ShelfCategory = "oss" | "games" | "apps" | "native" | "exp";
+export type ShelfCategory = "mac" | "web" | "games" | "apps" | "native" | "exp";
 
-export const SHELF_ORDER: ShelfCategory[] = ["oss", "games", "apps", "native", "exp"];
+export const SHELF_ORDER: ShelfCategory[] = ["mac", "web", "games", "native", "apps", "exp"];
 
 export const SHELF_LABELS: Record<ShelfCategory, string> = {
-  oss: "Open Source",
-  games: "Multiplayer & Games",
+  mac: "Mac Apps",
+  web: "Browser & Web Tools",
+  games: "Games",
   apps: "Offline-First Apps",
-  native: "Native Apps",
+  native: "Mobile Apps",
   exp: "Early Experiments",
 };
 
 /** Directory-style name on each shelf group's label plate. */
 export const SHELF_SLUGS: Record<ShelfCategory, string> = {
-  oss: "open-source",
+  mac: "mac",
+  web: "web",
   games: "games",
   apps: "offline-first",
-  native: "native",
+  native: "mobile",
   exp: "lab",
 };
 
-/** Which groups share a board. Eight books each, so both boards fit the page width with one cover turned out. */
+/** Which groups share a board. Seven or eight books each, so every board fits the page width with one cover turned out. */
 export const SHELF_BOARDS: ShelfCategory[][] = [
-  ["oss", "games", "native"],
+  ["mac", "web"],
+  ["games", "native"],
   ["apps", "exp"],
 ];
 
@@ -59,30 +62,231 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    name: "Monopolis",
-    category: "games",
-    spineLogo: "/assets/projects/logos/monopolis.svg",
+    variant: "web",
+    name: "Visor",
+    category: "mac",
+    spineLogo: "/assets/projects/logos/visor.png",
     description:
-      "Real-time multiplayer, Kolkata-themed property trading game for 2-8 players — no login, no database, no downloads. Pick a name, share a 6-character room code, and every roll, trade, and rent payment syncs live. Full Monopoly ruleset (houses/hotels with even-building enforcement, mortgages, bankruptcy with auto-liquidation) plus four host-toggleable <strong>chaos modes</strong>: Speed Round, Auction Mode, Double Rent Events, and Market Crash.",
+      "Free, open-source Mac app that turns the MacBook notch into something you can use. Closed, it shows the album cover and a live visualizer; hover and it opens into <strong>Now Playing</strong> beside your week's calendar and reminders. Includes a <strong>vinyl mode</strong> with a tonearm that drops on play, a file <strong>shelf</strong> with AirDrop, notch-native volume and brightness HUDs, a lock/unlock padlock, battery, and a one-click camera mirror.",
     descriptionIsHtml: true,
-    tech: ["React", "TypeScript", "Fastify", "Socket.io", "Zustand", "Tailwind CSS", "Three.js", "Zod"],
-    status: "Ongoing",
-    githubUrl: "https://github.com/apurvamukherjee/Monopolis",
-    liveUrl: "https://monopolis-client.vercel.app/",
+    tech: ["Swift", "SwiftUI", "AppKit", "EventKit", "MediaRemote", "AVFoundation", "XcodeGen"],
+    openSource: true,
+    githubUrl: "https://github.com/apurvamukherjee/visor-mac-island",
+    liveUrl: "https://apurvamukherjee.github.io/visor-mac-island/",
     caseStudy: {
       problem:
-        "A full Monopoly ruleset — rent tiers, even-building house rules, mortgages, trades, bankruptcy — is a lot of interlocking state to keep consistent across 2-8 live players with zero tolerance for desync.",
+        "The notch is a dead black bar on every modern MacBook, while music controls, the calendar and the system HUDs all fight for space somewhere else on screen.",
       approach:
-        "Server-authoritative game engine over Socket.io: clients only ever send intent (roll_dice, buy_property, ...) and render whatever the server broadcasts, never computing outcomes locally. Every socket handler validates against a Zod schema shared between server and client via a single @monopolis/shared package, so the two sides can't drift apart. A reconnect flow with a grace window survives a backgrounded mobile tab, and four chaos modes (Speed Round, Auction Mode, Double Rent Events, Market Crash) layer on as toggleable modifiers on top of the core rules engine.",
+        "An always-on overlay welded to the notch that works with any app reporting to macOS Now Playing — including YouTube Music in a browser — or Apple Music and Spotify directly. It replaces the system volume, brightness and keyboard-backlight HUDs, parks dragged files on a shelf that survives restarts, and opens on hover or a two-finger scroll with a haptic tap. Non-notched displays get a floating island, and every permission is optional: skip one and only the feature that needs it stays off.",
       impact:
-        "A fully playable, signup-free Monopoly clone for up to 8 concurrent players with real-time sync, backed by 99 passing tests including full room-to-bankruptcy integration runs over real sockets.",
+        "Shipped as a GPL-3.0 open-source app through 39 .dmg builds, a welcome tour that explains each permission before asking, and customisable accents, player buttons and shortcuts.",
     },
     images: [
-      "/assets/projects/monopolis/home.png",
-      "/assets/projects/monopolis/lobby.png",
-      "/assets/projects/monopolis/live-board.png",
-      "/assets/projects/monopolis/trade-market.png",
+      "/assets/projects/visor/home.webp",
+      "/assets/projects/visor/tinted.webp",
+      "/assets/projects/visor/closed.webp",
+      "/assets/projects/visor/shelf.webp",
     ],
+  },
+  {
+    variant: "web",
+    name: "SuperDock",
+    category: "mac",
+    spineLogo: "/assets/projects/logos/superdock.webp",
+    description:
+      "Free, open-source companion bar for the Mac's Dock. It attaches to the real Dock, follows it as it grows and hides with it, and carries <strong>57 live widgets</strong> in up to four sizes: time, system, weather, media and more. The headline tiles show your <strong>Claude Code and Codex limits</strong> with reset countdowns, and a <strong>coding-agents board</strong> where Limo, the mascot, pops up when an agent finishes or needs you.",
+    descriptionIsHtml: true,
+    tech: ["Swift", "SwiftUI", "AppKit", "Accessibility API", "ScreenCaptureKit", "XcodeGen"],
+    openSource: true,
+    githubUrl: "https://github.com/apurvamukherjee/SuperDoc",
+    caseStudy: {
+      problem:
+        "The good Dock add-ons are paid, and none of them show what a developer watches all day: how much AI usage is left and which coding agent is waiting for input.",
+      approach:
+        "A bar that lives beside the macOS Dock instead of replacing it. It sits in its own window-server space so it doesn't slide when you switch Spaces, reads the Dock's size and position through Accessibility, and builds every screen from one small design system: four bar styles (Liquid Glass, Frosted, Solid, Paper), one type scale, ten tile layouts and five shared states. Each widget is a type in a registry, and the services behind it only run while its tile is on screen.",
+      impact:
+        "57 widgets, universal on Apple silicon and Intel, MIT licensed, with no account, no analytics and no paid tier, shipped as DMG releases on GitHub.",
+    },
+    images: [
+      "/assets/projects/superdock/bar.webp",
+      "/assets/projects/superdock/styles.webp",
+      "/assets/projects/superdock/settings.webp",
+      "/assets/projects/superdock/limo.webp",
+    ],
+  },
+  {
+    variant: "web",
+    name: "Bezel",
+    category: "mac",
+    spineLogo: "/assets/projects/logos/bezel.webp",
+    description:
+      "A Mac menu-bar app that turns the trackpad's edges into controls. <strong>Slide</strong> the right edge for volume, the left for brightness and the top for the keyboard light or the app's own job, like browser tabs or zoom in Figma. <strong>Double-tap</strong> a corner for mute, Mission Control, a screenshot or anything else you pick. It idles at <strong>0.0% CPU and 11 MB</strong> of memory.",
+    descriptionIsHtml: true,
+    tech: ["Swift", "AppKit", "Core Animation", "MultitouchSupport", "DDC/CI", "Swift Testing"],
+    openSource: true,
+    githubUrl: "https://github.com/apurvamukherjee/bezel",
+    caseStudy: {
+      problem:
+        "Volume, brightness and the keyboard light sit behind keys or menu-bar clicks, while the trackpad's edges, the part your fingers already rest on, do nothing.",
+      approach:
+        "Raw touches come from the private MultitouchSupport framework, looked up at run time so a macOS change fails softly. A pure-Swift core holds the edge and swipe recognizers, a step mapper with a dead band, a 1-Euro filter and DDC/CI framing for external monitors, all unit tested. Only deliberate slides count: a slide has to start inside the edge band and run along it. Volume and brightness go through the same keys the keyboard sends, so macOS shows its own HUD, with a haptic tick on each step.",
+      impact:
+        "No timers and no polling, so nothing runs between touches. A finger away from the edges costs about 5 ns per frame, benchmarked in CI on every push.",
+    },
+    images: [
+      "/assets/projects/bezel/volume.webp",
+      "/assets/projects/bezel/brightness.webp",
+      "/assets/projects/bezel/edges.webp",
+      "/assets/projects/bezel/settings.webp",
+    ],
+  },
+  {
+    variant: "web",
+    name: "Komodo",
+    category: "mac",
+    spineLogo: "/assets/projects/logos/komodo.webp",
+    description:
+      "A native macOS to-do list that collapses into a focus timer. Plan the day on a Board where time has temperature — Backlog, This week, Today — press Start, and the live task follows you as a <strong>Focus Panel</strong> or a 40 pt <strong>floating timer</strong> above every app and Space. Pomodoro sprints, breaks that breathe, a celebration on every Done, and quick add that reads estimates like <code>Write spec 45m</code>. No account, no server — everything lives in SQLite on your Mac.",
+    descriptionIsHtml: true,
+    tech: ["Swift 6", "SwiftUI", "AppKit", "SQLite", "GRDB", "Swift Testing", "XcodeGen"],
+    status: "Ongoing",
+    openSource: true,
+    githubUrl: "https://github.com/apurvamukherjee/komordo-quicktasks",
+    caseStudy: {
+      problem:
+        "Most to-do apps stop at the list: you plan a day, then lose the thread the moment you switch windows, and never learn how long anything actually took.",
+      approach:
+        "The list becomes the timer. One live task drives a Focus Panel docked to the screen edge or a floating pill above every app, and every session is timed against its estimate. The focus dial and odometer digits read wall-clock time instead of counting ticks, so they never drift, and a 30-second heartbeat means even a crash only counts time Komodo was really running. Core logic lives in a separate KomodoCore Swift package tested with Swift Testing, on Swift 6 strict concurrency, with its own Obsidian Spectrum design system — cursor spotlight, border beam, focus dial — that honours Reduce Motion throughout.",
+      impact:
+        "A keyboard-first Mac app with a command palette, global shortcuts, recurring tasks with stable IDs, reminders that fire with the app closed, and one-click zip backups with verified restores — all fully local.",
+    },
+    images: [
+      "/assets/projects/komodo/board.webp",
+      "/assets/projects/komodo/focus-states.webp",
+      "/assets/projects/komodo/floating-timer.webp",
+      "/assets/projects/komodo/inspector.webp",
+      "/assets/projects/komodo/palette.webp",
+      "/assets/projects/komodo/settings.webp",
+    ],
+  },
+  {
+    variant: "web",
+    name: "Frost",
+    category: "web",
+    spineLogo: "/assets/projects/logos/frost.webp",
+    description:
+      "A Chrome extension that makes <strong>YouTube Music</strong> feel like a native macOS music app. The page takes its colours from the song that's playing, panels turn to frosted glass, the player bar becomes a <strong>floating dock</strong>, and album covers tilt in <strong>3D</strong> toward your pointer. Six themes, a full-screen player and a distraction-free Listening Room with the queue as a cover flow.",
+    descriptionIsHtml: true,
+    tech: ["TypeScript", "Chrome Extensions (MV3)", "CSS", "esbuild"],
+    openSource: true,
+    githubUrl: "https://github.com/apurvamukherjee/frost-yt-theme-launcher",
+    caseStudy: {
+      problem:
+        "YouTube Music is a great library wrapped in a flat black web page that looks nothing like the rest of a Mac.",
+      approach:
+        "Frost restyles the page rather than replacing it: play, pause, seek, like and volume stay YouTube Music's own buttons, so they behave exactly as before. A background worker reads the album art to pick the Cover theme's colours, and settings for theme, glass, covers, type and motion are saved with Chrome sync so they follow you to other computers.",
+      impact:
+        "Six themes with eight macOS accent colours, a floating glass dock, 3D, flat or vinyl covers and a keyboard-driven Listening Room. It runs only on music.youtube.com and collects nothing.",
+    },
+    images: [
+      "/assets/projects/frost/player.webp",
+      "/assets/projects/frost/listening-room.webp",
+      "/assets/projects/frost/themes.webp",
+      "/assets/projects/frost/covers.webp",
+    ],
+  },
+  {
+    variant: "web",
+    name: "Replica",
+    category: "web",
+    description:
+      "Bring a <strong>YouTube or Spotify playlist to Apple Music</strong>. Paste a link, watch every song get matched, play its 30-second preview, then add it with one click. Each song is marked matched, check this or not found, so you know what to double-check. No accounts, no API keys and no sign-in anywhere.",
+    descriptionIsHtml: true,
+    tech: ["TypeScript", "Node.js", "Vercel Functions", "iTunes Search API"],
+    githubUrl: "https://github.com/apurvamukherjee/music-replica",
+    liveUrl: "https://music-replica.vercel.app/",
+    caseStudy: {
+      problem:
+        "Moving a playlist to Apple Music usually means a paid tool, or signing in to every service involved.",
+      approach:
+        "A small Vercel function reads the public playlist once, from YouTube Music's web API or Spotify's embed page, and cleans the titles. The browser then searches Apple's free iTunes catalog itself and scores title and artist matches while ignoring noise like (feat. …) and remaster tags. Apple allows about 20 searches a minute, so requests are spaced 4.5 seconds apart, a gap measured to avoid rejections, with back-off and retry.",
+      impact:
+        "Zero runtime dependencies and one HTML file for the whole UI. Progress is saved in the browser, so a reopened playlist loads instantly and only new songs are searched.",
+    },
+    images: [
+      "/assets/projects/replica/app.webp",
+      "/assets/projects/replica/landing.webp",
+      "/assets/projects/replica/phone.webp",
+      "/assets/projects/replica/app-light.webp",
+    ],
+  },
+  {
+    variant: "web",
+    name: "Kettle UI",
+    category: "web",
+    spineLogo: "/assets/projects/logos/kettle.webp",
+    description:
+      "A React component library with ink outlines, hard offset shadows and spring animations, shipped as a <strong>shadcn registry</strong>: <code>npx shadcn add @kettle/pill-button</code> copies the source, npm packages, colour tokens and keyframes into your project. 21 components, among them a toy-train hero scene, strummable guitar strings, a box of items you can fling, a swipe deck and a <strong>cursor lab</strong> with six custom cursors.",
+    descriptionIsHtml: true,
+    tech: ["React 19", "TypeScript", "Next.js", "Tailwind CSS v4", "Motion", "shadcn registry"],
+    status: "Ongoing",
+    openSource: true,
+    githubUrl: "https://github.com/apurvamukherjee/kettle-ui",
+    liveUrl: "https://kettle-ui.vercel.app/",
+    caseStudy: {
+      problem:
+        "Most component libraries ship as a package you can't edit. Copy-paste kits leave you to wire up the colour tokens, keyframes and helper hooks each component depends on, so a pasted component often renders wrong.",
+      approach:
+        "Kettle UI is a shadcn registry. A build script lists every item with its npm and registry dependencies, and shadcn build turns that into one JSON file per item with the source inlined. Every item depends on a kettle-theme item that carries the CSS variables and keyframes, so a single add produces a component that renders correctly. Helper hooks like use-on-screen and use-fine-pointer come along automatically. Cursors and mouse dragging turn off on touch screens, and every loop respects prefers-reduced-motion.",
+      impact:
+        "21 components installable with one command each, or all at once with @kettle/kettle-all. The docs site and a motion gallery are built as a static Next.js export.",
+    },
+    images: [
+      "/assets/projects/kettle/docs.webp",
+      "/assets/projects/kettle/gallery.webp",
+    ],
+  },
+  {
+    variant: "web",
+    name: "Last District",
+    category: "games",
+    description:
+      "An original <strong>third-person survival story game</strong> that runs in the browser, set in the fictional harbour city of Port Calder in the winter of 1994. A blackout has left Kettle Row half dark: walk nine city blocks, play <strong>Chapter 1: Brownout</strong> with seven story missions and three side jobs, and survive on health, stamina, food and water through a full day and night cycle with rain, storms and fog.",
+    descriptionIsHtml: true,
+    tech: ["TypeScript", "Three.js", "Rapier", "Preact", "Vite", "Vitest"],
+    status: "Ongoing",
+    githubUrl: "https://github.com/apurvamukherjee/last-district",
+    liveUrl: "https://last-district-mauve.vercel.app/",
+    caseStudy: {
+      problem:
+        "Story-driven open-world games are big desktop installs. I wanted one that opens in a browser tab and still feels like a place.",
+      approach:
+        "Everything is made in code with no bought assets: the city, the people and the look. Three.js draws the district and Rapier handles physics. Streetlamps, neon, fire barrels and lanterns light the wet streets, and the dark is cover, so staying off lit ground makes you harder to spot. Checkpoints save as you go, and it plays with keyboard and mouse or a controller.",
+      impact:
+        "A nine-block district with shops, a covered market and a security depot, three firearms and three melee weapons, a minimap and a full district map, built to hold 60 frames a second on a recent laptop.",
+    },
+    images: [
+      "/assets/projects/last-district/title.webp",
+      "/assets/projects/last-district/street-night.webp",
+      "/assets/projects/last-district/market-hud.webp",
+      "/assets/projects/last-district/kestrel.webp",
+      "/assets/projects/last-district/metro-plaza.webp",
+      "/assets/projects/last-district/map.webp",
+    ],
+  },
+  {
+    variant: "web",
+    name: "Voidline",
+    category: "games",
+    spineLogo: "/assets/projects/logos/voidline.webp",
+    description:
+      "A <strong>first-person story shooter</strong> that runs in the browser, with nothing to install. A city is split by a tear in space, and you run packages across the line for the Kestrel Syndicate until the run your own sibling planned sells you to the Wardens. <strong>Part 1, The Crossing</strong>, has eight missions across five regions of the world map. Built on the AimForge engine, so every gun, map and sound is still <strong>generated in code</strong>.",
+    descriptionIsHtml: true,
+    tech: ["Three.js", "JavaScript", "WebGL 2", "Web Audio API"],
+    status: "Ongoing",
+    githubUrl: "https://github.com/apurvamukherjee/voidline",
+    liveUrl: "https://voidline-kappa.vercel.app/",
+    images: ["/assets/projects/voidline/title.webp"],
   },
   {
     name: "AimForge",
@@ -114,6 +318,59 @@ export const projects: Project[] = [
     ],
   },
   {
+    name: "Monopolis",
+    category: "games",
+    spineLogo: "/assets/projects/logos/monopolis.svg",
+    description:
+      "Real-time multiplayer, Kolkata-themed property trading game for 2-8 players — no login, no database, no downloads. Pick a name, share a 6-character room code, and every roll, trade, and rent payment syncs live. Full Monopoly ruleset (houses/hotels with even-building enforcement, mortgages, bankruptcy with auto-liquidation) plus four host-toggleable <strong>chaos modes</strong>: Speed Round, Auction Mode, Double Rent Events, and Market Crash.",
+    descriptionIsHtml: true,
+    tech: ["React", "TypeScript", "Fastify", "Socket.io", "Zustand", "Tailwind CSS", "Three.js", "Zod"],
+    status: "Ongoing",
+    githubUrl: "https://github.com/apurvamukherjee/Monopolis",
+    liveUrl: "https://monopolis-client.vercel.app/",
+    caseStudy: {
+      problem:
+        "A full Monopoly ruleset — rent tiers, even-building house rules, mortgages, trades, bankruptcy — is a lot of interlocking state to keep consistent across 2-8 live players with zero tolerance for desync.",
+      approach:
+        "Server-authoritative game engine over Socket.io: clients only ever send intent (roll_dice, buy_property, ...) and render whatever the server broadcasts, never computing outcomes locally. Every socket handler validates against a Zod schema shared between server and client via a single @monopolis/shared package, so the two sides can't drift apart. A reconnect flow with a grace window survives a backgrounded mobile tab, and four chaos modes (Speed Round, Auction Mode, Double Rent Events, Market Crash) layer on as toggleable modifiers on top of the core rules engine.",
+      impact:
+        "A fully playable, signup-free Monopoly clone for up to 8 concurrent players with real-time sync, backed by 99 passing tests including full room-to-bankruptcy integration runs over real sockets.",
+    },
+    images: [
+      "/assets/projects/monopolis/home.png",
+      "/assets/projects/monopolis/lobby.png",
+      "/assets/projects/monopolis/live-board.png",
+      "/assets/projects/monopolis/trade-market.png",
+    ],
+  },
+  {
+    name: "Pixelpanic",
+    category: "games",
+    spineLogo: "/assets/projects/logos/pixelpanic.webp",
+    description:
+      "Real-time multiplayer drawing-and-guessing game for up to 12 players — no accounts, just a name and a room code. <strong>Live incremental stroke sync</strong> so everyone watches the picture happen stroke by stroke, time-decayed scoring with progressive hint reveals, team mode, round-robin tournaments, and seven host-toggleable <strong>chaos modes</strong> (Momentum, Bounty Round, Reverse Mode, Sabotage &amp; more).",
+    descriptionIsHtml: true,
+    tech: ["React", "TypeScript", "Fastify", "Socket.IO", "Zustand", "Tailwind CSS", "SQLite"],
+    status: "Ongoing",
+    githubUrl: "https://github.com/apurvamukherjee/PixelPanic",
+    liveUrl: "https://pixelpanic.onrender.com/",
+    caseStudy: {
+      problem:
+        "Real-time drawing-and-guessing sync for up to 12 concurrent players, with no accounts, needed to actually feel live rather than laggy.",
+      approach:
+        "Incremental stroke-delta broadcast over Socket.IO instead of full canvas snapshots, a time-decayed scoring engine with progressive hint reveals, and a 7-mode chaos-mode plugin layer on top of the core game loop, backed by Fastify + SQLite for lightweight room and session state.",
+      impact:
+        "A fully playable, signup-free party game with near-instant draw sync and replayable variety via chaos modes and round-robin tournaments.",
+    },
+    images: [
+      "/assets/projects/Menu-PixelPanic.png",
+      "/assets/projects/wordpicker-pixelpanic.png",
+      "/assets/projects/paint-pixelpanic.png",
+      "/assets/projects/correct-pixelpanic.png",
+      "/assets/projects/ScoreBoard-PixelPanic.png",
+    ],
+  },
+  {
     name: "KeyStrike",
     category: "games",
     spineLogo: "/assets/projects/logos/keystrike.svg",
@@ -142,6 +399,35 @@ export const projects: Project[] = [
   },
   {
     variant: "app",
+    name: "FitCart",
+    category: "native",
+    spineLogo: "/assets/projects/logos/fitcart.webp",
+    description:
+      "AI-powered meal planning app with Gemini 1.5 Flash chat interface. Generates personalized recipes & grocery lists respecting allergies and dietary preferences. Animated 5-step health profile, 52-week planner, nearby store map with custom bottom-sheet.",
+    tech: [
+      "React Native",
+      "TypeScript",
+      "Gemini 1.5 Flash",
+      "react-native-maps",
+    ],
+    status: "Ongoing",
+    githubUrl: "https://github.com/apurvamukherjee",
+    images: [
+      "/assets/projects/fitcart1.jpeg",
+      "/assets/projects/fitcart2.jpeg",
+      "/assets/projects/fitcart3.jpeg",
+    ],
+    caseStudy: {
+      problem:
+        "Meal planning that actually respects allergies and dietary preferences normally means manually cross-referencing recipes.",
+      approach:
+        "Integrated Gemini 1.5 Flash as a conversational meal-planning assistant, an animated 5-step health-profile onboarding flow, a 52-week planner, and a nearby-store map with a custom bottom-sheet.",
+      impact:
+        "Collapses meal planning and grocery discovery into a single chat-driven flow in a cross-platform React Native app.",
+    },
+  },
+  {
+    variant: "app",
     name: "Spency",
     category: "apps",
     spineLogo: "/assets/projects/logos/spency.png",
@@ -163,30 +449,26 @@ export const projects: Project[] = [
   },
   {
     variant: "app",
-    name: "LearnMo",
+    name: "Zenith",
     category: "apps",
-    spineLogo: "/assets/projects/logos/learnmo.webp",
+    spineLogo: "/assets/projects/logos/zenith.webp",
     description:
-      "Minimal, mobile-first PWA for organizing what you're learning — by topic, with progress you can actually see. Write notes under the topic they belong to, mark each piece done, keep a running 'read next' queue, and watch every topic, entry, and note appear automatically on an <strong>interactive map</strong> you can drag, connect, and pinch-zoom. No accounts, no sync, no clutter — it lives on your phone and stays there.",
-    descriptionIsHtml: true,
-    tech: ["Svelte 5", "Vite", "@xyflow/svelte", "PWA"],
+      "Local-first personal tracker PWA — training, nutrition, sleep, hydration, study & bike fuel. Zero backend, data never leaves your device. XP leveling system, 84 achievement badges, 125-exercise library, social leaderboard via share codes.",
+    tech: ["React 19", "TypeScript", "Ant Design", "Dexie", "Framer Motion"],
     status: "Ongoing",
-    githubUrl: "https://github.com/apurvamukherjee/LearnMo",
+    liveUrl: "https://zenith-own-the-peak.vercel.app/",
     caseStudy: {
       problem:
-        "Learning notes usually end up scattered across apps that force an account, a sync backend, or a desktop-first layout that's awkward to use one-handed on a phone.",
+        "Fitness and habit trackers usually require an account and a backend, adding friction and privacy concerns for a tool meant for daily use.",
       approach:
-        "Built as an installable, offline-first PWA with on-device storage only — no accounts, no server. Topics group entries with a live progress bar, a touch-sized rich-text editor (headings, lists, checklists, quotes, links) handles the writing, and every topic/entry/note is mirrored onto an @xyflow/svelte-powered map you can drag, connect, and zoom to see how your knowledge base fits together. Ready-made prompts let you draft content or a map layout in any AI chat and paste it straight back in.",
+        "Built local-first on Dexie/IndexedDB as the only persistence layer — zero backend, data never leaves the device — with an XP/leveling system, 84 achievement badges, a 125-exercise library, and a share-code based leaderboard so friends can compare progress with no server accounts.",
       impact:
-        "A genuinely pocket-sized, zero-setup learning tracker that works fully offline and turns a flat notes list into a visual map of what you know.",
+        "A zero-backend PWA that works offline, keeps all health data on-device, and turns daily tracking into a habit-forming game loop.",
     },
     images: [
-      "/assets/projects/learnmo/topics-list.png",
-      "/assets/projects/learnmo/entry-editor.png",
-      "/assets/projects/learnmo/topic-detail.png",
-      "/assets/projects/learnmo/notes.png",
-      "/assets/projects/learnmo/map.png",
-      "/assets/projects/learnmo/settings.png",
+      "/assets/projects/zenith.jpeg",
+      "/assets/projects/zenith1.jpeg",
+      "/assets/projects/zenith3.jpeg",
     ],
   },
   {
@@ -241,166 +523,32 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "Pixelpanic",
-    category: "games",
-    spineLogo: "/assets/projects/logos/pixelpanic.webp",
-    description:
-      "Real-time multiplayer drawing-and-guessing game for up to 12 players — no accounts, just a name and a room code. <strong>Live incremental stroke sync</strong> so everyone watches the picture happen stroke by stroke, time-decayed scoring with progressive hint reveals, team mode, round-robin tournaments, and seven host-toggleable <strong>chaos modes</strong> (Momentum, Bounty Round, Reverse Mode, Sabotage &amp; more).",
-    descriptionIsHtml: true,
-    tech: ["React", "TypeScript", "Fastify", "Socket.IO", "Zustand", "Tailwind CSS", "SQLite"],
-    status: "Ongoing",
-    githubUrl: "https://github.com/apurvamukherjee/PixelPanic",
-    liveUrl: "https://pixelpanic.onrender.com/",
-    caseStudy: {
-      problem:
-        "Real-time drawing-and-guessing sync for up to 12 concurrent players, with no accounts, needed to actually feel live rather than laggy.",
-      approach:
-        "Incremental stroke-delta broadcast over Socket.IO instead of full canvas snapshots, a time-decayed scoring engine with progressive hint reveals, and a 7-mode chaos-mode plugin layer on top of the core game loop, backed by Fastify + SQLite for lightweight room and session state.",
-      impact:
-        "A fully playable, signup-free party game with near-instant draw sync and replayable variety via chaos modes and round-robin tournaments.",
-    },
-    images: [
-      "/assets/projects/Menu-PixelPanic.png",
-      "/assets/projects/wordpicker-pixelpanic.png",
-      "/assets/projects/paint-pixelpanic.png",
-      "/assets/projects/correct-pixelpanic.png",
-      "/assets/projects/ScoreBoard-PixelPanic.png",
-    ],
-  },
-  {
     variant: "app",
-    name: "Zenith",
+    name: "LearnMo",
     category: "apps",
-    spineLogo: "/assets/projects/logos/zenith.webp",
+    spineLogo: "/assets/projects/logos/learnmo.webp",
     description:
-      "Local-first personal tracker PWA — training, nutrition, sleep, hydration, study & bike fuel. Zero backend, data never leaves your device. XP leveling system, 84 achievement badges, 125-exercise library, social leaderboard via share codes.",
-    tech: ["React 19", "TypeScript", "Ant Design", "Dexie", "Framer Motion"],
-    status: "Ongoing",
-    liveUrl: "https://zenith-own-the-peak.vercel.app/",
-    caseStudy: {
-      problem:
-        "Fitness and habit trackers usually require an account and a backend, adding friction and privacy concerns for a tool meant for daily use.",
-      approach:
-        "Built local-first on Dexie/IndexedDB as the only persistence layer — zero backend, data never leaves the device — with an XP/leveling system, 84 achievement badges, a 125-exercise library, and a share-code based leaderboard so friends can compare progress with no server accounts.",
-      impact:
-        "A zero-backend PWA that works offline, keeps all health data on-device, and turns daily tracking into a habit-forming game loop.",
-    },
-    images: [
-      "/assets/projects/zenith.jpeg",
-      "/assets/projects/zenith1.jpeg",
-      "/assets/projects/zenith3.jpeg",
-    ],
-  },
-  {
-    variant: "web",
-    name: "Komodo",
-    category: "oss",
-    spineLogo: "/assets/projects/logos/komodo.webp",
-    description:
-      "A native macOS to-do list that collapses into a focus timer. Plan the day on a Board where time has temperature — Backlog, This week, Today — press Start, and the live task follows you as a <strong>Focus Panel</strong> or a 40 pt <strong>floating timer</strong> above every app and Space. Pomodoro sprints, breaks that breathe, a celebration on every Done, and quick add that reads estimates like <code>Write spec 45m</code>. No account, no server — everything lives in SQLite on your Mac.",
+      "Minimal, mobile-first PWA for organizing what you're learning — by topic, with progress you can actually see. Write notes under the topic they belong to, mark each piece done, keep a running 'read next' queue, and watch every topic, entry, and note appear automatically on an <strong>interactive map</strong> you can drag, connect, and pinch-zoom. No accounts, no sync, no clutter — it lives on your phone and stays there.",
     descriptionIsHtml: true,
-    tech: ["Swift 6", "SwiftUI", "AppKit", "SQLite", "GRDB", "Swift Testing", "XcodeGen"],
+    tech: ["Svelte 5", "Vite", "@xyflow/svelte", "PWA"],
     status: "Ongoing",
-    openSource: true,
-    githubUrl: "https://github.com/apurvamukherjee/komordo-quicktasks",
+    githubUrl: "https://github.com/apurvamukherjee/LearnMo",
     caseStudy: {
       problem:
-        "Most to-do apps stop at the list: you plan a day, then lose the thread the moment you switch windows, and never learn how long anything actually took.",
+        "Learning notes usually end up scattered across apps that force an account, a sync backend, or a desktop-first layout that's awkward to use one-handed on a phone.",
       approach:
-        "The list becomes the timer. One live task drives a Focus Panel docked to the screen edge or a floating pill above every app, and every session is timed against its estimate. The focus dial and odometer digits read wall-clock time instead of counting ticks, so they never drift, and a 30-second heartbeat means even a crash only counts time Komodo was really running. Core logic lives in a separate KomodoCore Swift package tested with Swift Testing, on Swift 6 strict concurrency, with its own Obsidian Spectrum design system — cursor spotlight, border beam, focus dial — that honours Reduce Motion throughout.",
+        "Built as an installable, offline-first PWA with on-device storage only — no accounts, no server. Topics group entries with a live progress bar, a touch-sized rich-text editor (headings, lists, checklists, quotes, links) handles the writing, and every topic/entry/note is mirrored onto an @xyflow/svelte-powered map you can drag, connect, and zoom to see how your knowledge base fits together. Ready-made prompts let you draft content or a map layout in any AI chat and paste it straight back in.",
       impact:
-        "A keyboard-first Mac app with a command palette, global shortcuts, recurring tasks with stable IDs, reminders that fire with the app closed, and one-click zip backups with verified restores — all fully local.",
+        "A genuinely pocket-sized, zero-setup learning tracker that works fully offline and turns a flat notes list into a visual map of what you know.",
     },
     images: [
-      "/assets/projects/komodo/board.webp",
-      "/assets/projects/komodo/focus-states.webp",
-      "/assets/projects/komodo/floating-timer.webp",
-      "/assets/projects/komodo/inspector.webp",
-      "/assets/projects/komodo/palette.webp",
-      "/assets/projects/komodo/settings.webp",
+      "/assets/projects/learnmo/topics-list.png",
+      "/assets/projects/learnmo/entry-editor.png",
+      "/assets/projects/learnmo/topic-detail.png",
+      "/assets/projects/learnmo/notes.png",
+      "/assets/projects/learnmo/map.png",
+      "/assets/projects/learnmo/settings.png",
     ],
-  },
-  {
-    variant: "web",
-    name: "Kettle UI",
-    category: "oss",
-    spineLogo: "/assets/projects/logos/kettle.webp",
-    description:
-      "A React component library with ink outlines, hard offset shadows and spring animations, shipped as a <strong>shadcn registry</strong>: <code>npx shadcn add @kettle/pill-button</code> copies the source, npm packages, colour tokens and keyframes into your project. 21 components, among them a toy-train hero scene, strummable guitar strings, a box of items you can fling, a swipe deck and a <strong>cursor lab</strong> with six custom cursors.",
-    descriptionIsHtml: true,
-    tech: ["React 19", "TypeScript", "Next.js", "Tailwind CSS v4", "Motion", "shadcn registry"],
-    status: "Ongoing",
-    openSource: true,
-    githubUrl: "https://github.com/apurvamukherjee/kettle-ui",
-    liveUrl: "https://kettle-ui.vercel.app/",
-    caseStudy: {
-      problem:
-        "Most component libraries ship as a package you can't edit. Copy-paste kits leave you to wire up the colour tokens, keyframes and helper hooks each component depends on, so a pasted component often renders wrong.",
-      approach:
-        "Kettle UI is a shadcn registry. A build script lists every item with its npm and registry dependencies, and shadcn build turns that into one JSON file per item with the source inlined. Every item depends on a kettle-theme item that carries the CSS variables and keyframes, so a single add produces a component that renders correctly. Helper hooks like use-on-screen and use-fine-pointer come along automatically. Cursors and mouse dragging turn off on touch screens, and every loop respects prefers-reduced-motion.",
-      impact:
-        "21 components installable with one command each, or all at once with @kettle/kettle-all. The docs site and a motion gallery are built as a static Next.js export.",
-    },
-    images: [
-      "/assets/projects/kettle/docs.webp",
-      "/assets/projects/kettle/gallery.webp",
-    ],
-  },
-  {
-    variant: "web",
-    name: "Visor",
-    category: "oss",
-    spineLogo: "/assets/projects/logos/visor.png",
-    description:
-      "Free, open-source Mac app that turns the MacBook notch into something you can use. Closed, it shows the album cover and a live visualizer; hover and it opens into <strong>Now Playing</strong> beside your week's calendar and reminders. Includes a <strong>vinyl mode</strong> with a tonearm that drops on play, a file <strong>shelf</strong> with AirDrop, notch-native volume and brightness HUDs, a lock/unlock padlock, battery, and a one-click camera mirror.",
-    descriptionIsHtml: true,
-    tech: ["Swift", "SwiftUI", "AppKit", "EventKit", "MediaRemote", "AVFoundation", "XcodeGen"],
-    openSource: true,
-    githubUrl: "https://github.com/apurvamukherjee/visor-mac-island",
-    liveUrl: "https://apurvamukherjee.github.io/visor-mac-island/",
-    caseStudy: {
-      problem:
-        "The notch is a dead black bar on every modern MacBook, while music controls, the calendar and the system HUDs all fight for space somewhere else on screen.",
-      approach:
-        "An always-on overlay welded to the notch that works with any app reporting to macOS Now Playing — including YouTube Music in a browser — or Apple Music and Spotify directly. It replaces the system volume, brightness and keyboard-backlight HUDs, parks dragged files on a shelf that survives restarts, and opens on hover or a two-finger scroll with a haptic tap. Non-notched displays get a floating island, and every permission is optional: skip one and only the feature that needs it stays off.",
-      impact:
-        "Shipped as a GPL-3.0 open-source app through 39 .dmg builds, a welcome tour that explains each permission before asking, and customisable accents, player buttons and shortcuts.",
-    },
-    images: [
-      "/assets/projects/visor/home.webp",
-      "/assets/projects/visor/tinted.webp",
-      "/assets/projects/visor/closed.webp",
-      "/assets/projects/visor/shelf.webp",
-    ],
-  },
-  {
-    variant: "app",
-    name: "FitCart",
-    category: "native",
-    spineLogo: "/assets/projects/logos/fitcart.webp",
-    description:
-      "AI-powered meal planning app with Gemini 1.5 Flash chat interface. Generates personalized recipes & grocery lists respecting allergies and dietary preferences. Animated 5-step health profile, 52-week planner, nearby store map with custom bottom-sheet.",
-    tech: [
-      "React Native",
-      "TypeScript",
-      "Gemini 1.5 Flash",
-      "react-native-maps",
-    ],
-    status: "Ongoing",
-    githubUrl: "https://github.com/apurvamukherjee",
-    images: [
-      "/assets/projects/fitcart1.jpeg",
-      "/assets/projects/fitcart2.jpeg",
-      "/assets/projects/fitcart3.jpeg",
-    ],
-    caseStudy: {
-      problem:
-        "Meal planning that actually respects allergies and dietary preferences normally means manually cross-referencing recipes.",
-      approach:
-        "Integrated Gemini 1.5 Flash as a conversational meal-planning assistant, an animated 5-step health-profile onboarding flow, a 52-week planner, and a nearby-store map with a custom bottom-sheet.",
-      impact:
-        "Collapses meal planning and grocery discovery into a single chat-driven flow in a cross-platform React Native app.",
-    },
   },
   {
     name: "Code Synth",

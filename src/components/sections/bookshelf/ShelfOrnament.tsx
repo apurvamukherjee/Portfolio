@@ -29,10 +29,15 @@ interface Ornament {
 
 /** Purely decorative knick-knacks standing at the end of each shelf — poke one for a one-line quip. */
 const ORNAMENTS: Record<ShelfCategory, Ornament[]> = {
-  oss: [
+  mac: [
+    { Icon: GiDeskLamp, label: 'a desk lamp', quip: 'notarized? not yet. loved? yes.', idle: 'glow' },
+    { Icon: GiCoffeeCup, label: 'a coffee mug', quip: 'compiled in 26 hours. caffeine did the rest.', idle: 'pulse' },
+    { Icon: GiCat, label: 'a desk cat', quip: 'sat on the trackpad. changed the volume.', idle: 'bob' },
+  ],
+  web: [
     { Icon: GiMusicalNotes, label: 'a few floating notes', quip: 'side A. always side A.', idle: 'spin' },
     { Icon: GiHeadphones, label: 'headphones on the shelf', quip: 'now playing: nothing. still listening.', idle: 'bob' },
-    { Icon: GiCoffeeCup, label: 'a coffee mug', quip: 'compiled in 26 hours. caffeine did the rest.', idle: 'pulse' },
+    { Icon: GiOwl, label: 'a small owl', quip: 'one more tab. then sleep.', idle: 'sway' },
   ],
   games: [
     { Icon: GiRobotGolem, label: 'a little figure standing watch', quip: 'beep. all servers nominal.', idle: 'bob' },
