@@ -98,12 +98,12 @@ function App() {
           <HeroBoard />
         </ErrorBoundary>
         <ErrorBoundary>
+          <Projects />
+        </ErrorBoundary>
+        <ErrorBoundary>
           <CommandsContext.Provider value={commands}>
             <Hero />
           </CommandsContext.Provider>
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <Projects />
         </ErrorBoundary>
         <ErrorBoundary>
           <About />

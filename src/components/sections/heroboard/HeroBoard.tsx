@@ -984,7 +984,7 @@ export function HeroBoard() {
       style={{ '--look-dur': `${(LOOK_MS * LOOK_K) / 1000}s` } as CSSProperties}
     >
       <a
-        href="#intro"
+        href="#projects"
         className="sr-only z-50 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:left-6 focus:top-24"
       >
         Skip the board
@@ -1239,7 +1239,7 @@ export function HeroBoard() {
         </div>
 
         <motion.a
-          href="#intro"
+          href="#projects"
           className="ws-cue hb-cue"
           initial={reduced ? false : { opacity: 0 }}
           animate={introDone ? { opacity: 1 } : undefined}
