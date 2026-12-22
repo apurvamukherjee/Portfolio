@@ -23,6 +23,11 @@ export type BoardItem =
   | (Base & { kind: 'poster' })
   | (Base & { kind: 'laptop'; caption: string; photo?: string })
   | (Base & { kind: 'headphones'; caption: string })
+  | (Base & { kind: 'mask' })
+  | (Base & { kind: 'tag'; text: string; sub: string })
+  | (Base & { kind: 'receipt'; title: string; rows: [string, string][]; total: [string, string] })
+  | (Base & { kind: 'lens' })
+  | (Base & { kind: 'ball' })
   | (Base & { kind: 'project'; project: string; thumb: string })
   | (Base & { kind: 'tab'; label: string })
   | (Base & { kind: 'card'; title: string; lines: string[]; stamp?: string })
@@ -57,9 +62,9 @@ const project = (project: string, x: number, y: number, rot: number, pin: PinCol
 export const MACBOOK_PHOTO = ''
 
 /** Items with no pin: stickers, stamps and photos that are taped on, and can be dragged about. */
-export const LOOSE = new Set(['photo', 'sticker', 'stamp'])
+export const LOOSE = new Set(['photo', 'sticker', 'stamp', 'lens', 'ball'])
 
-export const BOARD_ITEMS: BoardItem[] = [
+const PINNED: BoardItem[] = [
   // ── Mac apps, top left
   { id: 'tab-mac', kind: 'tab', label: 'MAC APPS', x: 44, y: 12, w: 112, rot: -6, pin: 'blue' },
   project('Visor', 20, 46, -8, 'red'),
@@ -156,7 +161,7 @@ export const BOARD_ITEMS: BoardItem[] = [
   { id: 'note-drag', kind: 'note', x: 1460, y: 704, w: 112, rot: -6, pin: 'green', tone: 'pink', text: 'the photos come off. drag them.' },
 
   // ── Me, off the clock. Taped on, so they can be moved.
-  { id: 'me-trek', kind: 'photo', x: 1010, y: 662, w: 116, rot: -9, pin: 'red', src: '/assets/board/me-trek.webp', caption: 'uttarakhand. close call.', aspect: 4 / 5 },
+  { id: 'me-trek', kind: 'photo', x: 1034, y: 676, w: 116, rot: -9, pin: 'red', src: '/assets/board/me-trek.webp', caption: 'uttarakhand. close call.', aspect: 4 / 5 },
   { id: 'me-hoops', kind: 'photo', x: 372, y: 806, w: 118, rot: 8, pin: 'red', src: '/assets/board/me-hoops.webp', caption: 'after hours', aspect: 1 },
   { id: 'me-grad', kind: 'photo', x: 330, y: 470, w: 108, rot: -5, pin: 'red', src: '/assets/board/me-grad.webp', caption: 'made it.', aspect: 3 / 4 },
   { id: 'me-sticker', kind: 'sticker', x: 1530, y: 290, w: 62, rot: 10, pin: 'red', src: '/assets/board/me-sticker.webp' },
@@ -166,6 +171,29 @@ export const BOARD_ITEMS: BoardItem[] = [
   { id: 'st-voidline', kind: 'sticker', x: 1414, y: 340, w: 44, rot: 14, pin: 'red', src: '/assets/projects/logos/voidline.webp', round: true },
   { id: 'st-monopolis', kind: 'sticker', x: 1124, y: 682, w: 44, rot: -8, pin: 'red', src: '/assets/projects/logos/monopolis.svg', round: true },
   { id: 'st-spency', kind: 'sticker', x: 268, y: 612, w: 42, rot: 10, pin: 'red', src: '/assets/projects/logos/spency.png', round: true },
+
+  // ── Odds and ends: the mask hung up top right, the bike key, a receipt, a lens and a balled-up v1
+  { id: 'mask', kind: 'mask', x: 1466, y: 16, w: 120, rot: 7, pin: 'red' },
+  { id: 'key-tag', kind: 'tag', x: 960, y: 346, w: 62, rot: -9, pin: 'yellow', text: 'CBR250R', sub: 'stage 2' },
+  {
+    id: 'receipt',
+    kind: 'receipt',
+    x: 626,
+    y: 602,
+    w: 78,
+    rot: 7,
+    pin: 'blue',
+    title: 'NIGHT SHIFT',
+    rows: [
+      ['git push', '×42'],
+      ['npm i', '4m 12s'],
+      ['conflicts', '3'],
+      ['bugs', '5'],
+    ],
+    total: ['TOTAL', 'shipped'],
+  },
+  { id: 'lens', kind: 'lens', x: 252, y: 538, w: 96, rot: -24, pin: 'red' },
+  { id: 'ball', kind: 'ball', x: 604, y: 944, w: 46, rot: 0, pin: 'red' },
 
   // ── Stamps and a clipping
   { id: 'stamp-shipped', kind: 'stamp', x: 196, y: 128, w: 120, rot: -16, pin: 'red', text: 'SHIPPED' },
@@ -184,6 +212,28 @@ export const BOARD_ITEMS: BoardItem[] = [
   },
 ]
 
+/** A small fixed jitter per item, from its id, so the board looks pinned up by hand. */
+function wobble(id: string, salt: number) {
+  let h = 2166136261 ^ salt
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619)
+  return ((h >>> 0) % 2001) / 1000 - 1
+}
+
+const STEADY = new Set(['poster', 'macbook', 'headphones', 'mask'])
+
+/** Every item, nudged a few units off its spot and tilt, and projects a little uneven in size. */
+export const BOARD_ITEMS: BoardItem[] = PINNED.map((item) => {
+  if (STEADY.has(item.id)) return item
+  const w = item.kind === 'project' ? Math.round(item.w + wobble(item.id, 4) * 9) : item.w
+  return {
+    ...item,
+    x: Math.round(item.x + wobble(item.id, 1) * 9),
+    y: Math.round(item.y + wobble(item.id, 2) * 9),
+    rot: +(item.rot + wobble(item.id, 3) * 2.6).toFixed(1),
+    w,
+  }
+})
+
 /** String from pin to pin: the story line first, then the MacBook out to every shelf. */
 export const BOARD_STRINGS: [string, string][] = [
   ['poster', 'case-file'],
@@ -194,6 +244,8 @@ export const BOARD_STRINGS: [string, string][] = [
   ['imc', 'driveblaze'],
   ['poster', 'macbook'],
   ['macbook', 'headphones'],
+  ['macbook', 'key-tag'],
+  ['driveblaze', 'receipt'],
   ['macbook', 'tab-mac'],
   ['macbook', 'tab-web'],
   ['macbook', 'tab-games'],

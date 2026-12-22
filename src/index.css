@@ -1207,8 +1207,16 @@
   z-index: 1;
   width: min(112vw, 96rem);
   translate: -50% -50%;
-  opacity: 0.62;
   pointer-events: none;
+}
+.bn {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.bn-glow {
+  opacity: 0.42;
 }
 
 /* The bulb swings a little on its cord, from the ceiling. */
@@ -1405,7 +1413,13 @@
   z-index: 9;
   display: grid;
   place-items: center;
-  background: rgba(0, 0, 0, 0.9);
+  /* A torch: a soft hole round the pointer, set as --fx/--fy while the lights are out. */
+  background: radial-gradient(
+    circle clamp(90px, 15vmin, 170px) at var(--fx, 50%) var(--fy, 45%),
+    rgba(0, 0, 0, 0.08) 0%,
+    rgba(0, 0, 0, 0.5) 60%,
+    rgba(0, 0, 0, 0.93) 100%
+  );
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s;
@@ -1585,6 +1599,19 @@
   .hb-notes {
     animation: hb-notes 2.6s ease-in-out infinite;
   }
+  .hb-swing {
+    transform-origin: 50% 4%;
+    animation: hb-swing 2.4s cubic-bezier(0.3, 0.6, 0.4, 1) both;
+  }
+}
+@keyframes hb-swing {
+  0% { transform: rotate(0deg); }
+  12% { transform: rotate(16deg); }
+  30% { transform: rotate(-11deg); }
+  48% { transform: rotate(7deg); }
+  66% { transform: rotate(-4deg); }
+  84% { transform: rotate(2deg); }
+  100% { transform: rotate(0deg); }
 }
 @keyframes hb-drift {
   0% {
