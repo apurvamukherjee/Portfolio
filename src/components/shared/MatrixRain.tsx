@@ -42,6 +42,7 @@ export function MatrixRain({ theme, unlocked }: MatrixRainProps) {
     let drops: number[] = []
     let rafId = 0
     let lastTime = 0
+    let shown = ''
 
     const resize = () => {
       canvas.width = window.innerWidth
@@ -58,7 +59,8 @@ export function MatrixRain({ theme, unlocked }: MatrixRainProps) {
       const green = unlockedRef.current
       // Every frame, not every tick, so the fade tracks the scroll smoothly.
       const fade = green ? 1 : Math.max(0, 1 - window.scrollY / (window.innerHeight * FADE_OVER_VIEWPORTS))
-      canvas.style.opacity = String(fade * (isMobile ? 0.9 : 0.7))
+      const opacity = String(fade * (isMobile ? 0.9 : 0.7))
+      if (opacity !== shown) canvas.style.opacity = shown = opacity
       if (fade === 0) return
       if (time - lastTime < (green ? UNLOCKED_FRAME_INTERVAL_MS : FRAME_INTERVAL_MS)) return
       lastTime = time

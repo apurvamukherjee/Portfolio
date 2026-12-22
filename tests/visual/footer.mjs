@@ -146,6 +146,10 @@ for (const theme of THEMES) {
       await page.evaluate(() => document.getElementById('contact').scrollIntoView({ block: 'start', behavior: 'instant' }))
       await wait(2300)
       await shot(page, `${tag}-1-top`)
+      // Where the page hands over to the footer, in the middle of the screen.
+      await page.evaluate(() => window.scrollBy({ top: -window.innerHeight * 0.5, behavior: 'instant' }))
+      await wait(900)
+      await shot(page, `${tag}-0-join`)
       await toEnd(page)
       await wait(700)
       await shot(page, `${tag}-2-arrival`)
