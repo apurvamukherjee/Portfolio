@@ -10,11 +10,11 @@ permissions:
 jobs:
   look:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        run: [chromium, firefox, webkit, clip]
+        run: [chromium-dark, chromium-light, firefox-dark, firefox-light, webkit-dark, webkit-light, clip]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,32 +22,23 @@ jobs:
           node-version: 20
           cache: npm
       - run: mkdir -p out && npm ci
-      - run: npm run lint 2>&1 | tee out/lint-${{ matrix.run }}.txt
-      - run: npm run build 2>&1 | tee out/build-${{ matrix.run }}.txt; test -d dist
+      - run: npm run lint 2>&1 | tee out/lint.txt
+      - run: npm run build 2>&1 | tee out/build.txt; test -d dist
       - run: |
-          B=${{ matrix.run }}; [ $B = clip ] && B=chromium
+          RUN=${{ matrix.run }}; B=${RUN%-*}; T=${RUN#*-}; [ $B = clip ] && B=chromium
           npm install --no-save playwright@1.66.1
           npx playwright install --with-deps $B
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
-          if [ ${{ matrix.run }} = clip ]; then node tests/scratch/clip.mjs; else BROWSER=$B node tests/visual/footer.mjs || true; cp -r visual-out/* out/; fi
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: look-${{ matrix.run }}
-          path: out
-          retention-days: 3
-  keep:
-    needs: look
-    if: always()
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: shots
-          merge-multiple: true
-      - run: |
-          cd shots && git init -q -b shots
-          git config user.name "Apurva Mukherjee" && git config user.email "apurvan.337@gmail.com"
-          git add -A && git commit -q -m "Footer check pictures"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots:check/footer-shots
+          if [ $RUN = clip ]; then node tests/scratch/clip.mjs; else BROWSER=$B THEME=$T node tests/visual/footer.mjs || true; cp -r visual-out/*/. out/; fi
+      - if: always()
+        env:
+          URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          git config --global user.name "Apurva Mukherjee" && git config --global user.email "apurvan.337@gmail.com"
+          for i in 1 2 3 4 5 6 7 8; do
+            rm -rf s && (git clone -q --depth 1 -b check/footer-shots "$URL" s || (mkdir s && cd s && git init -q -b check/footer-shots && git remote add origin "$URL"))
+            rm -rf s/${{ matrix.run }} && cp -r out s/${{ matrix.run }}
+            (cd s && git add -A && git commit -q -m "Footer check pictures" && git push -q origin check/footer-shots) && break
+            sleep $((RANDOM % 5 + 1))
+          done
