@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'framer-motion'
 import { useFinePointer } from '../../hooks/useFinePointer'
+import { useScrolled } from '../../hooks/useScrolled'
 import { iosSpring, pointerSpring } from '../../lib/motion'
 
 // Each click says the next line. After the hello they give away the site's hidden features.
@@ -16,16 +17,19 @@ const LINES = [
 const LOOK_RANGE = 420
 
 /**
- * The bitmoji in the navbar, behaving like it is alive: its head turns to follow the cursor
- * around the page, it leans into fast scrolling, perks up on hover, and hops and talks when
- * clicked. On touch and under reduced motion it falls back to the gentle idle sway.
+ * The bitmoji in the navbar, set in a round badge pinned to the header like a case photo: a
+ * dark disc, a red-to-amber rim, a fine inner ring, a pushpin at the top and an "online" dot.
+ * At the top of the page it sits still in its badge (only the rim warms on hover). Once the
+ * page has scrolled it comes alive: its head turns to follow the cursor, it leans into fast
+ * scrolling and perks up on hover. It hops and talks when clicked, anywhere on the page.
  */
 export function Logo() {
   const [clicks, setClicks] = useState(0)
   const [speaking, setSpeaking] = useState(false)
   const reduced = useReducedMotion()
   const fine = useFinePointer()
-  const alive = fine && !reduced
+  const scrolled = useScrolled(12)
+  const alive = fine && !reduced && scrolled
   const ref = useRef<HTMLButtonElement>(null)
 
   const lookX = useSpring(useMotionValue(0), pointerSpring)
@@ -57,6 +61,8 @@ export function Logo() {
     return () => {
       window.removeEventListener('pointermove', follow)
       document.documentElement.removeEventListener('pointerleave', rest)
+      // Back at the top: face forward and sit still in the badge.
+      rest()
     }
   }, [alive, lookX, lookY])
 
@@ -72,8 +78,10 @@ export function Logo() {
       aria-label="Apurva's avatar — click and it talks"
       data-cursor="say hi"
       onClick={play}
-      className="relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-14 md:w-14"
+      className="logo-badge group relative flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-14 md:w-14"
     >
+      {/* The badge: disc, rim and inner ring. The photo sits inside it, clipped to the circle. */}
+      <span aria-hidden className="logo-disc absolute inset-0 rounded-full" />
       {speaking && (
         <span
           key={`say-${clicks}`}
@@ -88,7 +96,7 @@ export function Logo() {
       {/* Keyed on the click count so every click replays the hop from the start. */}
       <motion.span
         key={`hop-${clicks}`}
-        className="block h-full w-full origin-bottom"
+        className="logo-photo absolute inset-[3px] block origin-bottom overflow-hidden rounded-full"
         animate={clicks > 0 && !reduced ? { y: [0, -9, 0], scaleY: [1, 1.1, 0.9, 1], scaleX: [1, 0.94, 1.07, 1] } : undefined}
         transition={{ duration: 0.5, ease: 'easeOut' }}
       >
@@ -100,9 +108,12 @@ export function Logo() {
           whileHover={alive ? { scale: 1.16 } : undefined}
           whileTap={alive ? { scale: 0.92 } : undefined}
           transition={iosSpring}
-          className={`h-full w-full origin-bottom object-contain ${alive || reduced ? '' : 'animate-headshake'}`}
+          className={`absolute bottom-0 left-1/2 h-[104%] w-[104%] max-w-none -translate-x-1/2 origin-bottom object-contain object-bottom ${!scrolled || alive || reduced ? '' : 'animate-headshake'}`}
         />
       </motion.span>
+      <span aria-hidden className="logo-ring pointer-events-none absolute inset-[3px] rounded-full" />
+      <span aria-hidden className="logo-pin pointer-events-none absolute left-1/2 top-[-3px] -translate-x-1/2" />
+      <span aria-hidden className="logo-dot pointer-events-none absolute bottom-[1px] right-[1px]" />
     </button>
   )
 }
