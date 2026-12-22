@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { TbArrowDown } from 'react-icons/tb'
 import { projects } from '../../../data/projects'
@@ -14,6 +14,8 @@ import { BoardMap } from '../pinboard/BoardMap'
 import { BoardName } from './BoardName'
 import { TicTacToe } from './BoardGames'
 import { Figure } from './Figure'
+import { MOTHS_AUTO } from './mothParams'
+import { MothMask, MothScene } from './MothScene'
 import { Portrait } from './Portrait'
 
 const FIRST_NAME = site.name.split(' ')[0].toUpperCase()
@@ -400,6 +402,8 @@ const ItemBody = memo(function ItemBody({ item, squashed }: { item: BoardItem; s
       )
     case 'mask':
       return <Mask />
+    case 'mothmask':
+      return <MothMask />
     case 'tag':
       return (
         <div className="relative text-center" style={{ paddingTop: u(14) }}>
@@ -783,6 +787,10 @@ export function HeroBoard() {
   const [openName, setOpenName] = useState<string | null>(null)
   const [lightsOff, setLightsOff] = useState(false)
   const [swing, setSwing] = useState(0)
+  // The moth scene: bumped to play it; ignored while it plays, so a second tap can't stack it.
+  const [mothRun, setMothRun] = useState(0)
+  const [mothsOn, setMothsOn] = useState(false)
+  const mothBusy = useRef(false)
   const [turned, setTurned] = useState(false)
   const [line, setLine] = useState(-1)
   const [squashed, setSquashed] = useState<boolean[]>(() => BOARD_BUGS.map(() => false))
@@ -891,6 +899,23 @@ export function HeroBoard() {
       'color:inherit;font:12px JetBrains Mono,monospace',
     )
   }, [])
+
+  const wakeMoths = useCallback(() => {
+    if (mothBusy.current) return
+    mothBusy.current = true
+    setLightsOff(false)
+    setMothsOn(true)
+    setMothRun((n) => n + 1)
+  }, [])
+  const mothsDone = useCallback(() => {
+    mothBusy.current = false
+    setMothsOn(false)
+  }, [])
+  useEffect(() => {
+    if (!MOTHS_AUTO || !introDone) return
+    const id = window.setTimeout(wakeMoths, 900)
+    return () => window.clearTimeout(id)
+  }, [introDone, wakeMoths])
 
   const poke = () => {
     setTurned(true)
@@ -1049,6 +1074,21 @@ export function HeroBoard() {
                       </div>
                     </motion.button>
                   )
+                if (item.kind === 'mothmask')
+                  return (
+                    <motion.button
+                      key={item.id}
+                      type="button"
+                      data-mothmask
+                      aria-label="Wake the moths"
+                      aria-disabled={mothsOn || !introDone}
+                      onClick={() => introDone && wakeMoths()}
+                      {...common}
+                      className={`${common.className} hb-mothmask ${mothsOn ? 'is-waking' : ''}`}
+                    >
+                      <ItemBody item={item} squashed={squashCount} />
+                    </motion.button>
+                  )
                 if (action)
                   return (
                     <motion.button key={item.id} type="button" aria-label={NOTE_ACTION[action].label} onClick={NOTE_ACTION[action].run} {...common}>
@@ -1142,6 +1182,8 @@ export function HeroBoard() {
             <Figure turned={turned} />
           </button>
         </div>
+
+        <MothScene run={mothRun} stage={stage} lite={lite} reduced={reduced} onDone={mothsDone} />
 
         <div aria-hidden className="hb-dark">
           <p className="hb-dark-note">lights out. still shipping.</p>

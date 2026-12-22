@@ -1676,6 +1676,102 @@
   }
 }
 
+/* The moth scene: a hidden paper moth mask in the board's bottom left corner. Its wings breathe;
+   wake it and a canvas over the stage plays the swarm (see MothScene). */
+.hb-mm-wings {
+  transform-box: view-box;
+  transform-origin: 80px 60px;
+}
+.hb-mothmask {
+  cursor: pointer;
+}
+.hb-moths {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: none;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hb-moths.is-live {
+  display: block;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.hb-moths-skip {
+  position: absolute;
+  right: clamp(0.75rem, 2vw, 1.5rem);
+  bottom: clamp(0.75rem, 2vw, 1.5rem);
+  z-index: 12;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid rgba(233, 222, 200, 0.25);
+  border-radius: 999px;
+  background: rgba(20, 16, 12, 0.6);
+  color: #e9dec8;
+  font: 500 11px/1.4 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.hb-moths-skip:focus-visible {
+  outline: 2px solid #ffb35c;
+  outline-offset: 3px;
+}
+/* While it plays the bulb is not a switch, and when the room goes dark the bulb goes out with it. */
+.hb-section.is-moths .hb-bulb {
+  pointer-events: none;
+}
+.hb-section.is-moth-dark .hb-cone,
+.hb-section.is-moth-dark .hb-bulb::before,
+.hb-section.is-moth-dark .hb-moth,
+.hb-section.is-moth-dark .hb-dust {
+  opacity: 0;
+  transition: none;
+}
+.hb-section.is-moth-dark .hb-glass {
+  fill: rgba(190, 196, 210, 0.2);
+  transition: none;
+}
+.hb-section.is-moth-dark .hb-filament {
+  stroke: #9a5530;
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hb-mm-wings {
+    animation: hb-mm-beat 4.6s ease-in-out infinite;
+  }
+  .hb-mothmask.is-waking .hb-mm-wings {
+    animation: hb-mm-beat 0.18s ease-in-out 5;
+  }
+  .hb-mothmask.is-waking .hb-mm {
+    animation: hb-mm-shiver 0.55s ease-in-out;
+  }
+}
+@keyframes hb-mm-beat {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.86);
+  }
+}
+@keyframes hb-mm-shiver {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-5deg);
+  }
+  45% {
+    transform: rotate(4deg);
+  }
+  70% {
+    transform: rotate(-2deg);
+  }
+}
+
 /* Off screen, or on a weak device: no ambient motion. */
 .hb-section.is-paused *,
 .hb-section.is-paused *::before {
@@ -1690,7 +1786,8 @@
 .hb-section.is-lite .hb-bug,
 .hb-section.is-lite .hb-cone,
 .hb-section.is-lite .hb-bulb::before,
-.hb-section.is-lite .hb-fig-head {
+.hb-section.is-lite .hb-fig-head,
+.hb-section.is-lite .hb-mothmask:not(.is-waking) .hb-mm-wings {
   animation: none !important;
 }
 

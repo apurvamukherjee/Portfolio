@@ -24,6 +24,7 @@ export type BoardItem =
   | (Base & { kind: 'laptop'; caption: string; photo?: string })
   | (Base & { kind: 'headphones'; caption: string })
   | (Base & { kind: 'mask' })
+  | (Base & { kind: 'mothmask' })
   | (Base & { kind: 'tag'; text: string; sub: string })
   | (Base & { kind: 'receipt'; title: string; rows: [string, string][]; total: [string, string] })
   | (Base & { kind: 'lens' })
@@ -174,6 +175,8 @@ const PINNED: BoardItem[] = [
 
   // ── Odds and ends: the mask hung up top right, the bike key, a receipt, a lens and a balled-up v1
   { id: 'mask', kind: 'mask', x: 1418, y: 14, w: 146, rot: 5, pin: 'red' },
+  // Tucked in the bottom left corner: a paper moth mask. Wake it and the moths come out.
+  { id: 'mothmask', kind: 'mothmask', x: 6, y: 846, w: 78, rot: -7, pin: 'yellow' },
   { id: 'key-tag', kind: 'tag', x: 960, y: 346, w: 62, rot: -9, pin: 'yellow', text: 'CBR250R', sub: 'stage 2' },
   {
     id: 'receipt',
@@ -219,7 +222,7 @@ function wobble(id: string, salt: number) {
   return ((h >>> 0) % 2001) / 1000 - 1
 }
 
-const STEADY = new Set(['poster', 'macbook', 'headphones', 'mask'])
+const STEADY = new Set(['poster', 'macbook', 'headphones', 'mask', 'mothmask'])
 
 /** Every item, nudged a few units off its spot and tilt, and projects a little uneven in size. */
 export const BOARD_ITEMS: BoardItem[] = PINNED.map((item) => {
