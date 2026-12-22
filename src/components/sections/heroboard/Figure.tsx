@@ -1,18 +1,88 @@
+import { useId } from 'react'
+
 /**
  * Me, from behind, standing at the board: hood up, headphones over it, hands in the hoodie's
  * pocket. Drawn flat with ink lines, cel shadows and one warm rim of light from the bulb above.
  * The body breathes and the head drifts between the poster and the shelves; CSS does the motion
  * (see .hb-fig-* in index.css), so it costs nothing on the main thread.
  */
+/** The outline of me, for the red lamp's shadow on the board and for clipping its light to my shape. */
+const BODY_SHAPES = [
+  'M104 352 L 100 520 L 140 522 L 146 360 Z',
+  'M196 352 L 200 520 L 160 522 L 154 360 Z',
+  'M92 520 C 92 508 146 508 146 520 L 146 538 L 90 538 Z',
+  'M154 520 C 154 508 208 508 208 520 L 210 538 L 154 538 Z',
+  'M70 176 C 82 160 110 150 150 150 C 190 150 218 160 230 176 L 222 344 C 190 356 110 356 78 344 Z',
+  'M78 344 C 110 356 190 356 222 344 L 220 368 C 190 380 110 380 80 368 Z',
+  'M72 178 C 56 210 50 262 58 304 C 62 322 74 334 92 336 L 100 318 C 88 312 84 300 84 284 C 84 250 90 214 98 192 Z',
+  'M228 178 C 244 210 250 262 242 304 C 238 322 226 334 208 336 L 200 318 C 212 312 216 300 216 284 C 216 250 210 214 202 192 Z',
+]
+const HOOD = 'M150 34 C 104 34 86 70 86 108 C 86 140 100 164 118 172 C 132 178 168 178 182 172 C 200 164 214 140 214 108 C 214 70 196 34 150 34 Z'
+
+/** Me as one flat shape: what the red lamp throws onto the board behind me. */
+export function FigureSilhouette() {
+  return (
+    <svg viewBox="0 0 300 560" className="block h-full w-full overflow-visible" aria-hidden>
+      <g fill="#000">
+        {BODY_SHAPES.map((d) => (
+          <path key={d} d={d} />
+        ))}
+        <path d={HOOD} />
+        <rect x="72" y="92" width="26" height="46" rx="11" />
+        <rect x="202" y="92" width="26" height="46" rx="11" />
+        <path d="M88 104 C 84 56 114 26 150 26 C 186 26 216 56 212 104" fill="none" stroke="#000" strokeWidth="12" />
+      </g>
+    </svg>
+  )
+}
+
 export function Figure({ turned }: { turned: boolean }) {
+  const id = useId().replace(/:/g, '')
   const ink = '#060608'
   const cloth = '#16161c'
   const shade = '#0b0b0f'
   const rim = '#ffc98a'
   return (
     <svg viewBox="0 0 300 560" className="block h-full w-full overflow-visible" aria-hidden>
+      <defs>
+        {/* The red lamp hangs up and to my left, in front of the board (see the lights-on intro). */}
+        <linearGradient id={`${id}-red`} x1="0" y1="0" x2="1" y2="0.55">
+          <stop offset="0" stopColor="#ff3324" stopOpacity="0.62" />
+          <stop offset="0.32" stopColor="#d4130f" stopOpacity="0.3" />
+          <stop offset="0.62" stopColor="#7a0606" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`${id}-far`} x1="0" y1="0" x2="1" y2="0.2">
+          <stop offset="0.42" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.62" />
+        </linearGradient>
+        <linearGradient id={`${id}-rim`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#ff5a44" />
+          <stop offset="0.55" stopColor="#ff2a1a" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#ff2a1a" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id={`${id}-pool`}>
+          <stop offset="0" stopColor="#ff2b1c" stopOpacity="0.7" />
+          <stop offset="0.45" stopColor="#b80c0a" stopOpacity="0.32" />
+          <stop offset="1" stopColor="#5a0000" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id={`${id}-body`}>
+          {BODY_SHAPES.map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </clipPath>
+        <clipPath id={`${id}-head`}>
+          <path d={HOOD} />
+          <rect x="72" y="92" width="26" height="46" rx="11" />
+          <rect x="202" y="92" width="26" height="46" rx="11" />
+          <path d="M88 104 C 84 56 114 26 150 26 C 186 26 216 56 212 104 L 206 104 C 210 62 182 32 150 32 C 118 32 90 62 94 104 Z" />
+        </clipPath>
+      </defs>
+
       {/* Shadow on the floor. */}
       <ellipse cx="150" cy="548" rx="104" ry="10" fill="#000" opacity="0.6" />
+      {/* Under the red lamp: a pool of red on the floor, and my shadow thrown away from it. */}
+      <ellipse className="hb-red" cx="206" cy="546" rx="92" ry="8" fill="#000" fillOpacity="0.7" />
+      <ellipse className="hb-red hb-red-add" cx="126" cy="547" rx="168" ry="19" fill={`url(#${id}-pool)`} />
 
       <g className="hb-fig-body">
         {/* Legs and sneakers. */}
@@ -51,6 +121,26 @@ export function Figure({ turned }: { turned: boolean }) {
         <path d="M76 172 C 92 158 118 152 150 152 C 182 152 208 158 224 172" fill="none" stroke={rim} strokeWidth="3" strokeLinecap="round" opacity="0.85" />
         <path d="M70 180 C 60 200 54 230 54 262" fill="none" stroke={rim} strokeWidth="2" strokeLinecap="round" opacity="0.45" />
 
+        {/* The red lamp on my body: light along the lit edges and folds, the far side in shadow. */}
+        <rect className="hb-red" x="0" y="140" width="300" height="420" fill={`url(#${id}-far)`} clipPath={`url(#${id}-body)`} />
+        <g className="hb-red hb-red-add" aria-hidden>
+          <rect x="0" y="140" width="300" height="420" fill={`url(#${id}-red)`} clipPath={`url(#${id}-body)`} />
+          <g fill="none" strokeLinecap="round">
+            <path d="M76 172 C 92 158 118 152 150 152 C 182 152 208 158 224 172" stroke={`url(#${id}-rim)`} strokeWidth="3" />
+            <path d="M72 179 C 56 210 50 262 58 304 C 62 322 74 334 92 336" stroke="#ff4a36" strokeWidth="3.4" />
+            <path d="M71 182 L 78 344" stroke="#ff3a28" strokeWidth="1.8" opacity="0.7" />
+            <path d="M66 232 C 63 252 63 274 67 292" stroke="#ff6a52" strokeWidth="1.5" opacity="0.65" />
+            <path d="M60 300 C 66 318 78 330 94 334" stroke="#ff4a36" strokeWidth="1.6" opacity="0.8" />
+            <path d="M96 196 C 90 222 87 252 87 282" stroke="#ff2a1a" strokeWidth="1.3" opacity="0.45" />
+            <path d="M80 368 C 100 376 120 378 140 379" stroke="#ff3a28" strokeWidth="1.6" opacity="0.7" />
+            <path d="M104 354 L 100 520" stroke="#ff3a28" strokeWidth="2.4" />
+            <path d="M118 382 L 116 512" stroke="#ff5a44" strokeWidth="1.2" opacity="0.5" />
+            <path d="M155 362 L 160 520" stroke="#ff2a1a" strokeWidth="1.2" opacity="0.4" />
+            <path d="M92 520 C 92 508 146 508 146 520" stroke="#ff5a44" strokeWidth="2.2" />
+            <path d="M154 520 C 154 510 178 508 194 511" stroke="#ff3a28" strokeWidth="1.6" opacity="0.6" />
+          </g>
+        </g>
+
         {/* Head: the back of the hood, with headphones over it. */}
         <g className={`hb-fig-head ${turned ? 'is-turned' : ''}`}>
           <g stroke={ink} strokeWidth="3.5" strokeLinejoin="round">
@@ -69,6 +159,21 @@ export function Figure({ turned }: { turned: boolean }) {
             <rect x="202" y="92" width="26" height="46" rx="11" fill="#414c46" />
             <rect x="74" y="100" width="6" height="30" rx="3" fill="#8b998f" stroke="none" />
             <rect x="220" y="100" width="6" height="30" rx="3" fill="#66746b" stroke="none" />
+          </g>
+
+          {/* The red lamp on the hood and headphones. */}
+          <rect className="hb-red" x="40" y="0" width="220" height="200" fill={`url(#${id}-far)`} clipPath={`url(#${id}-head)`} />
+          <g className="hb-red hb-red-add" aria-hidden>
+            <rect x="40" y="0" width="220" height="200" fill={`url(#${id}-red)`} clipPath={`url(#${id}-head)`} />
+            <g fill="none" strokeLinecap="round">
+              <path d="M150 35 C 106 35 87 70 87 108 C 87 140 100 163 118 171" stroke="#ff4a36" strokeWidth="3.4" />
+              <path d="M98 70 C 112 46 130 38 150 38" stroke="#ff6a52" strokeWidth="2.4" />
+              <path d="M89 102 C 85 58 114 28 150 27 C 168 27 184 33 196 43" stroke={`url(#${id}-rim)`} strokeWidth="2.6" />
+              <path d="M84 93 C 77 94 73 100 73 108 L 73 124" stroke="#ff5a44" strokeWidth="2.4" />
+              <path d="M104 120 C 104 142 114 160 128 170" stroke="#ff2a1a" strokeWidth="1.3" opacity="0.5" />
+              <path d="M214 112 L 214 120" stroke="#ff2a1a" strokeWidth="1.2" opacity="0.35" />
+            </g>
+            <rect x="74" y="100" width="6" height="30" rx="3" fill="#ff7a5c" opacity="0.8" />
           </g>
         </g>
       </g>

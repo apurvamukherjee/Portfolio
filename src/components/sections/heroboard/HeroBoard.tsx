@@ -13,7 +13,7 @@ import { OpenBook } from '../bookshelf/OpenBook'
 import { BoardMap } from '../pinboard/BoardMap'
 import { BoardName } from './BoardName'
 import { TicTacToe } from './BoardGames'
-import { Figure } from './Figure'
+import { Figure, FigureSilhouette } from './Figure'
 import { MOTHS_AUTO } from './mothParams'
 import { MothMask, MothScene } from './MothScene'
 import { Portrait } from './Portrait'
@@ -1163,6 +1163,10 @@ export function HeroBoard() {
 
         {/* Me, at the board. Poke me and I turn round. */}
         <div className="hb-figure">
+          {/* My shadow on the board, thrown by the red lamp in the lights-on intro. */}
+          <div aria-hidden className="hb-fig-cast">
+            <FigureSilhouette />
+          </div>
           <AnimatePresence>
             {turned && line >= 0 && (
               <motion.p
