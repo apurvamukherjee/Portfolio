@@ -692,7 +692,7 @@ const DUST = Array.from({ length: 18 }, (_, i) => ({
  */
 function Scribbles({ draw, reduced }: { draw: boolean; reduced: boolean }) {
   const stroke = { fill: 'none', stroke: '#c0201a', strokeWidth: 3, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
-  const t = (delay: number) => (reduced ? { duration: 0 } : { duration: 1.1, delay, ease: [0.65, 0, 0.35, 1] as const })
+  const t = (delay: number) => (reduced ? { duration: 0 } : { duration: 0.8, delay: delay * 0.55, ease: [0.65, 0, 0.35, 1] as const })
   const paths: [string, number][] = [
     // Loose ring round the poster.
     ['M 652 44 C 632 170 634 480 676 574 C 750 616 880 612 936 566 C 968 450 966 150 946 52 C 900 14 724 10 662 36', 1.4],
@@ -889,6 +889,14 @@ export function HeroBoard() {
   const squash = (i: number) => setSquashed((s) => s.map((v, j) => (j === i ? true : v)))
 
   const play = !reduced && !lite && introDone
+  // The entrance staggers each card and string in; after it, hover changes must apply at once
+  // (without this, letting go of a card waited out its entrance delay again before un-dimming).
+  const [settled, setSettled] = useState(false)
+  useEffect(() => {
+    if (!introDone) return
+    const id = window.setTimeout(() => setSettled(true), 2600)
+    return () => window.clearTimeout(id)
+  }, [introDone])
 
   return (
     <section
@@ -982,7 +990,7 @@ export function HeroBoard() {
                   },
                   transition: reduced
                     ? { duration: 0 }
-                    : { type: 'spring' as const, stiffness: 240, damping: 22, delay: active || !play ? 0 : 0.25 + i * 0.025 },
+                    : { type: 'spring' as const, stiffness: 240, damping: 22, delay: active || settled || !play ? 0 : 0.08 + i * 0.008 },
                 }
                 const body = SWAYS.has(item.kind) ? (
                   <div className="hb-sway" style={{ animationDelay: `${-(i % 7) * 0.9}s` }}>
@@ -1060,7 +1068,7 @@ export function HeroBoard() {
                       strokeLinecap="round"
                       initial={reduced ? false : { pathLength: 0 }}
                       animate={{ pathLength: introDone || reduced ? 1 : 0, opacity: active === null || on ? 0.95 : 0.2 }}
-                      transition={reduced ? { duration: 0 } : { duration: 1.2, delay: active ? 0 : 1 + (story ? 0 : 0.6) + i * 0.012, ease: [0.22, 1, 0.36, 1] }}
+                      transition={reduced ? { duration: 0 } : { duration: settled ? 0.3 : 0.9, delay: active || settled ? 0 : 0.35 + (story ? 0 : 0.3) + i * 0.005, ease: [0.22, 1, 0.36, 1] }}
                     />
                   )
                 })}
@@ -1128,7 +1136,7 @@ export function HeroBoard() {
           className="ws-cue hb-cue"
           initial={reduced ? false : { opacity: 0 }}
           animate={introDone ? { opacity: 1 } : undefined}
-          transition={{ delay: 1.6, duration: 0.6 }}
+          transition={{ delay: 1.4, duration: 0.6 }}
         >
           <span className="font-mono text-[11px] uppercase tracking-[0.18em]">More below</span>
           <TbArrowDown aria-hidden className="ws-cue-arrow h-4 w-4" />

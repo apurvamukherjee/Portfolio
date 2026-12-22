@@ -50,6 +50,9 @@ function App() {
   const { theme, toggle } = useTheme()
   const reducedMotion = useReducedMotion() ?? false
   const [seenBefore] = useState(hasSeenIntro)
+  // Two steps: the board may start its entrance once the bulb is on (`lit`), and the dark sheet
+  // goes once the light has spread (`introDone`).
+  const [lit, setLit] = useState(() => reducedMotion)
   const [introDone, setIntroDone] = useState(() => reducedMotion)
   const overlay = useUi((s) => s.overlay)
   const matrix = useUi((s) => s.matrix)
@@ -62,6 +65,7 @@ function App() {
     } catch {
       // sessionStorage unavailable — intro will just replay next load, acceptable fallback
     }
+    setLit(true)
     setIntroDone(true)
   }
 
@@ -73,10 +77,10 @@ function App() {
   useKeySequence(TILDE_SEQUENCE, () => setOverlay('terminal'))
 
   return (
-    <IntroContext.Provider value={introDone}>
+    <IntroContext.Provider value={lit}>
       {!introDone && (
         <Suspense fallback={<div className="fixed inset-0 z-[999] bg-black" />}>
-          <Preloader short={seenBefore} onComplete={handleIntroComplete} />
+          <Preloader short={seenBefore} onLit={() => setLit(true)} onComplete={handleIntroComplete} />
         </Suspense>
       )}
       <MatrixRain theme={theme} unlocked={matrix} />
