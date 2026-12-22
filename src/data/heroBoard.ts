@@ -161,7 +161,7 @@ const PINNED: BoardItem[] = [
   { id: 'note-drag', kind: 'note', x: 1460, y: 704, w: 112, rot: -6, pin: 'green', tone: 'pink', text: 'the photos come off. drag them.' },
 
   // ── Me, off the clock. Taped on, so they can be moved.
-  { id: 'me-trek', kind: 'photo', x: 1034, y: 676, w: 116, rot: -9, pin: 'red', src: '/assets/board/me-trek.webp', caption: 'uttarakhand. close call.', aspect: 4 / 5 },
+  { id: 'me-trek', kind: 'photo', x: 1072, y: 684, w: 116, rot: -9, pin: 'red', src: '/assets/board/me-trek.webp', caption: 'uttarakhand. close call.', aspect: 4 / 5 },
   { id: 'me-hoops', kind: 'photo', x: 372, y: 806, w: 118, rot: 8, pin: 'red', src: '/assets/board/me-hoops.webp', caption: 'after hours', aspect: 1 },
   { id: 'me-grad', kind: 'photo', x: 330, y: 470, w: 108, rot: -5, pin: 'red', src: '/assets/board/me-grad.webp', caption: 'made it.', aspect: 3 / 4 },
   { id: 'me-sticker', kind: 'sticker', x: 1530, y: 290, w: 62, rot: 10, pin: 'red', src: '/assets/board/me-sticker.webp' },
@@ -173,14 +173,14 @@ const PINNED: BoardItem[] = [
   { id: 'st-spency', kind: 'sticker', x: 268, y: 612, w: 42, rot: 10, pin: 'red', src: '/assets/projects/logos/spency.png', round: true },
 
   // ── Odds and ends: the mask hung up top right, the bike key, a receipt, a lens and a balled-up v1
-  { id: 'mask', kind: 'mask', x: 1466, y: 16, w: 120, rot: 7, pin: 'red' },
+  { id: 'mask', kind: 'mask', x: 1418, y: 14, w: 146, rot: 5, pin: 'red' },
   { id: 'key-tag', kind: 'tag', x: 960, y: 346, w: 62, rot: -9, pin: 'yellow', text: 'CBR250R', sub: 'stage 2' },
   {
     id: 'receipt',
     kind: 'receipt',
-    x: 626,
-    y: 602,
-    w: 78,
+    x: 606,
+    y: 600,
+    w: 98,
     rot: 7,
     pin: 'blue',
     title: 'NIGHT SHIFT',
