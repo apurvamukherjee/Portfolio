@@ -1,0 +1,1 @@
+FAIL says it is loading {"open":true,"playing":true,"visible":true,"w":640,"h":196,"top":0,"pos":2,"moving":true,"note":"Preview · 0:30","focus":"Pause the music"}
