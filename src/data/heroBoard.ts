@@ -22,6 +22,7 @@ interface Base {
 export type BoardItem =
   | (Base & { kind: 'poster' })
   | (Base & { kind: 'laptop'; caption: string; photo?: string })
+  | (Base & { kind: 'headphones'; caption: string })
   | (Base & { kind: 'project'; project: string; thumb: string })
   | (Base & { kind: 'tab'; label: string })
   | (Base & { kind: 'card'; title: string; lines: string[]; stamp?: string })
@@ -111,6 +112,7 @@ export const BOARD_ITEMS: BoardItem[] = [
     caption: 'the rig: sky blue M4 Air. everything here gets built on it.',
     photo: MACBOOK_PHOTO || undefined,
   },
+  { id: 'headphones', kind: 'headphones', x: 905, y: 700, w: 118, rot: -6, pin: 'green', caption: 'ULT 900, forest grey. always on.' },
   {
     id: 'case-file',
     kind: 'idcard',
@@ -191,6 +193,7 @@ export const BOARD_STRINGS: [string, string][] = [
   ['mindwebs', 'imc'],
   ['imc', 'driveblaze'],
   ['poster', 'macbook'],
+  ['macbook', 'headphones'],
   ['macbook', 'tab-mac'],
   ['macbook', 'tab-web'],
   ['macbook', 'tab-games'],
