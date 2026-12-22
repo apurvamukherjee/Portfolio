@@ -1582,6 +1582,9 @@
     transform-origin: 50% 0;
     animation: hb-sway 6s ease-in-out infinite;
   }
+  .hb-notes {
+    animation: hb-notes 2.6s ease-in-out infinite;
+  }
 }
 @keyframes hb-drift {
   0% {
@@ -1630,6 +1633,15 @@
     transform: rotate(1.6deg);
   }
 }
+@keyframes hb-notes {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
 
 /* Off screen, or on a weak device: no ambient motion. */
 .hb-section.is-paused *,
@@ -1641,6 +1653,7 @@
   display: none;
 }
 .hb-section.is-lite .hb-sway,
+.hb-section.is-lite .hb-notes,
 .hb-section.is-lite .hb-bug,
 .hb-section.is-lite .hb-cone,
 .hb-section.is-lite .hb-bulb::before,

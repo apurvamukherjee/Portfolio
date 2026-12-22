@@ -60,15 +60,15 @@ export function Figure({ turned }: { turned: boolean }) {
           </g>
           <path d="M98 70 C 112 46 130 38 150 38 C 172 38 190 48 202 68" fill="none" stroke={rim} strokeWidth="3.2" strokeLinecap="round" />
 
-          {/* Headphone band over the top of the hood, and the cups. */}
+          {/* My ULT 900s in forest grey: band over the top of the hood, and the cups. */}
           <g stroke={ink} strokeWidth="3.2" strokeLinejoin="round">
-            <path d="M88 104 C 84 56 114 26 150 26 C 186 26 216 56 212 104" fill="none" stroke="#202026" strokeWidth="10" />
+            <path d="M88 104 C 84 56 114 26 150 26 C 186 26 216 56 212 104" fill="none" stroke="#4b5851" strokeWidth="10" />
             <path d="M88 104 C 84 56 114 26 150 26 C 186 26 216 56 212 104" fill="none" />
             <path d="M118 30 C 130 26 170 26 182 30" fill="none" stroke={rim} strokeWidth="2.4" />
-            <rect x="72" y="92" width="26" height="46" rx="11" fill="#1b1b21" />
-            <rect x="202" y="92" width="26" height="46" rx="11" fill="#141418" />
-            <rect x="74" y="100" width="6" height="30" rx="3" fill="#e3261c" stroke="none" />
-            <rect x="220" y="100" width="6" height="30" rx="3" fill="#b41c14" stroke="none" />
+            <rect x="72" y="92" width="26" height="46" rx="11" fill="#56645c" />
+            <rect x="202" y="92" width="26" height="46" rx="11" fill="#414c46" />
+            <rect x="74" y="100" width="6" height="30" rx="3" fill="#8b998f" stroke="none" />
+            <rect x="220" y="100" width="6" height="30" rx="3" fill="#66746b" stroke="none" />
           </g>
         </g>
       </g>

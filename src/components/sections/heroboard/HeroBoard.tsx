@@ -165,6 +165,60 @@ function Rig() {
   )
 }
 
+/**
+ * My headphones, drawn in the same style as the MacBook: the ULT 900 in forest grey, with two
+ * notes floating out of them.
+ */
+function Cans() {
+  const ink = '#15171c'
+  const body = '#5c6b62'
+  const pad = '#3b4540'
+  const light = '#7c8a81'
+  return (
+    <svg viewBox="0 0 200 172" className="block w-full" aria-hidden>
+      <rect width="200" height="172" fill="#efe7d8" />
+      <g stroke="#d9cdb6" strokeWidth="1">
+        <path d="M0 40 H200 M0 72 H200 M0 104 H200 M0 136 H200" />
+      </g>
+      <ellipse cx="100" cy="158" rx="80" ry="7" fill="#000" opacity="0.18" />
+
+      <g stroke={ink} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+        {/* Headband, its padded underside, and the sliders. */}
+        <path d="M34 98 C 30 40 64 14 100 14 C 136 14 170 40 166 98 L 152 98 C 154 50 130 30 100 30 C 70 30 46 50 48 98 Z" fill={body} />
+        <path d="M52 70 C 58 44 78 34 100 34 C 122 34 142 44 148 70 C 140 52 122 42 100 42 C 78 42 60 52 52 70 Z" fill={pad} />
+        <rect x="34" y="88" width="14" height="22" rx="4" fill={light} />
+        <rect x="152" y="88" width="14" height="22" rx="4" fill={light} />
+        {/* Ear cups, with the cushions turned in. */}
+        <rect x="16" y="104" width="46" height="58" rx="20" fill={body} />
+        <path d="M50 108 Q 64 110 64 126 V 142 Q 64 158 50 160" fill={pad} />
+        <rect x="138" y="104" width="46" height="58" rx="20" fill={body} />
+        <path d="M150 108 Q 136 110 136 126 V 142 Q 136 158 150 160" fill={pad} />
+      </g>
+      <path d="M19 120 Q 18 106 34 105 L 40 105 Q 24 110 24 130 V 150 Q 18 146 19 136 Z" fill={light} opacity="0.7" />
+      <path d="M38 96 C 36 52 60 22 92 17" fill="none" stroke="#8b998f" strokeWidth="3" strokeLinecap="round" opacity="0.9" />
+      {/* Buttons and a mic hole. */}
+      <g fill="#2a312d">
+        <circle cx="161" cy="148" r="2.4" />
+        <rect x="172" y="122" width="3.2" height="12" rx="1.6" />
+        <circle cx="27" cy="150" r="1.8" />
+      </g>
+
+      <path d="M158 112 Q 170 112 174 122" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity="0.7" />
+      <g fill="#ffffff" stroke={ink} strokeWidth="1.2" strokeLinejoin="round">
+        <path d="M178 24 L 181 31 L 188 34 L 181 37 L 178 44 L 175 37 L 168 34 L 175 31 Z" />
+        <path d="M18 34 L 20 39 L 25 41 L 20 43 L 18 48 L 16 43 L 11 41 L 16 39 Z" />
+      </g>
+      <g className="hb-notes" fill={ink} stroke={ink} strokeWidth="1.6" strokeLinecap="round">
+        <path d="M86 66 V 52 L 98 49 V 63" fill="none" />
+        <ellipse cx="83.5" cy="66.5" rx="3.2" ry="2.4" stroke="none" />
+        <ellipse cx="95.5" cy="63.5" rx="3.2" ry="2.4" stroke="none" />
+        <path d="M112 78 V 64 Q 118 66 118 72" fill="none" />
+        <ellipse cx="109.5" cy="78.5" rx="3.2" ry="2.4" stroke="none" />
+      </g>
+    </svg>
+  )
+}
+
 function Bug({ rot }: { rot: number }) {
   return (
     <svg viewBox="0 0 24 24" className="block h-full w-full" style={{ transform: `rotate(${rot}deg)` }} aria-hidden>
@@ -248,6 +302,15 @@ const ItemBody = memo(function ItemBody({ item, squashed }: { item: BoardItem; s
             <Rig />
           )}
           <p className="text-[#2b2724]" style={{ fontFamily: HAND, fontSize: u(17), lineHeight: 1.2, marginTop: u(7) }}>
+            {item.caption}
+          </p>
+        </Paper>
+      )
+    case 'headphones':
+      return (
+        <Paper className="bg-[#f8f6f1]" style={{ padding: `${u(8)} ${u(8)} ${u(6)}` }}>
+          <Cans />
+          <p className="text-[#2b2724]" style={{ fontFamily: HAND, fontSize: u(16), lineHeight: 1.15, marginTop: u(6) }}>
             {item.caption}
           </p>
         </Paper>
@@ -453,7 +516,7 @@ const ItemBody = memo(function ItemBody({ item, squashed }: { item: BoardItem; s
 })
 
 /** Paper that hangs loose enough to stir in the draught. */
-const SWAYS = new Set(['note', 'sticker', 'photo', 'tab'])
+const SWAYS = new Set(['note', 'sticker', 'photo', 'tab', 'headphones'])
 
 // Dust in the bulb's light. Fixed so it doesn't shift between renders.
 const DUST = Array.from({ length: 18 }, (_, i) => ({
