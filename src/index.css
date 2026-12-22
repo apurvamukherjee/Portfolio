@@ -1862,22 +1862,26 @@ button.foot-secret:hover kbd {
 }
 
 /* ── Preloader, "Lights on", played on the real board: a black sheet with a soft hole on the
-   board's bulb. The hole flickers open, then widens until the room is lit. ── */
+   board's bulb. The bulb sputters on (on, off, a pop, off, a stutter, off, on), then its light
+   spreads over the room. Every time is scaled by --lo-k (6 with ?intro=slow, for checking). ── */
 @property --lo-r {
   syntax: "<length>";
   inherits: false;
   initial-value: 0px;
+}
+:root {
+  --lo-k: 1;
 }
 .lo-sheet {
   --lo-r: 0px;
   background: radial-gradient(
     circle at var(--bx, 50%) var(--by, 18%),
     rgba(0, 0, 0, 0) 0,
-    rgba(0, 0, 0, 0) calc(var(--lo-r) * 0.32),
-    rgba(0, 0, 0, 0.82) calc(var(--lo-r) * 0.72),
+    rgba(0, 0, 0, 0) calc(var(--lo-r) * 0.3),
+    rgba(14, 7, 2, 0.6) calc(var(--lo-r) * 0.56),
+    rgba(0, 0, 0, 0.9) calc(var(--lo-r) * 0.8),
     #000 var(--lo-r)
   );
-  background-color: transparent;
 }
 /* Before the sheet knows where the bulb is, and in the fallback, it is plain black. */
 .lo-sheet:not(.is-full):not(.is-short) {
@@ -1885,68 +1889,146 @@ button.foot-secret:hover kbd {
 }
 .lo-sheet.is-full {
   animation:
-    lo-light 2s linear both,
-    lo-clear 2s linear both;
+    lo-light calc(2.6s * var(--lo-k)) linear both,
+    lo-clear calc(2.6s * var(--lo-k)) linear both;
 }
 .lo-sheet.is-short {
   --lo-r: 90px;
   animation:
-    lo-light-short 0.75s cubic-bezier(0.5, 0, 0.3, 1) both,
-    lo-clear-short 0.75s linear both;
+    lo-light-short calc(0.75s * var(--lo-k)) cubic-bezier(0.5, 0, 0.3, 1) both,
+    lo-clear-short calc(0.75s * var(--lo-k)) linear both;
 }
 .lo-sheet.is-fade {
   background: #000;
-  animation: lo-clear-short 0.75s linear both;
+  animation: lo-clear-short calc(0.75s * var(--lo-k)) linear both;
+}
+
+/* The filament's glow, then the bloom each time the bulb catches. Screen-blended, so it only adds light. */
+.lo-bloom {
+  position: absolute;
+  left: var(--bx, 50%);
+  top: var(--by, 18%);
+  width: min(78vmin, 620px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 222, 0.95) 0,
+    rgba(255, 214, 150, 0.55) 7%,
+    rgba(255, 170, 80, 0.2) 24%,
+    rgba(255, 140, 60, 0.06) 46%,
+    transparent 68%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  opacity: 0;
+  animation: lo-bloom calc(2.6s * var(--lo-k)) linear both;
+}
+/* The case file number types itself out in the dark, then fades as the light comes. */
+.lo-caption {
+  opacity: 0;
+  animation: lo-caption calc(2.6s * var(--lo-k)) linear both;
+}
+.lo-type {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  width: 0;
+  animation: lo-type calc(0.7s * var(--lo-k)) steps(34, end) calc(0.12s * var(--lo-k)) both;
 }
 .lo-hint {
   opacity: 0;
-  animation: lo-hint 2s ease both;
+  animation: lo-hint calc(2.6s * var(--lo-k)) ease both;
 }
 
-/* Black, two flickers (on, off, on for good), then the light spreads over the room. The
-   spread eases out, like the eye adjusting: fast at first, then settling at the edges. */
+/* 1% is 26 ms. 0-17%: dark. 18%: on. 21%: off. 26%: a pop that flashes the room. 28.5%: off.
+   34-37%: a weak stutter. 40%: off. 44%: on for good, then the light spreads (eased) to 80%. */
 @keyframes lo-light {
-  0%, 15% { --lo-r: 0px; }
-  16.5% { --lo-r: 90px; }
-  19% { --lo-r: 30px; }
-  21% { --lo-r: 0px; }
-  24% { --lo-r: 0px; }
-  25.5% { --lo-r: 115px; }
-  30% { --lo-r: 135px; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
-  86% { --lo-r: 170vmax; }
-  100% { --lo-r: 220vmax; }
+  0%, 17% { --lo-r: 0px; }
+  18%, 20% { --lo-r: 210px; }
+  21%, 25% { --lo-r: 0px; }
+  26%, 27.5% { --lo-r: 70vmax; }
+  28.5%, 33% { --lo-r: 0px; }
+  34% { --lo-r: 180px; }
+  35.5% { --lo-r: 60px; }
+  37% { --lo-r: 200px; }
+  40%, 43% { --lo-r: 0px; }
+  44% { --lo-r: 230px; }
+  48% { --lo-r: 290px; animation-timing-function: cubic-bezier(0.4, 0, 0.25, 1); }
+  80% { --lo-r: 170vmax; }
+  100% { --lo-r: 230vmax; }
 }
 @keyframes lo-clear {
-  0%, 80% { opacity: 1; }
+  0%, 26% { opacity: 1; }
+  /* The pop: the whole room shows dimly for a beat. */
+  26.5% { opacity: 0.72; }
+  27.5% { opacity: 0.8; }
+  28.5%, 78% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes lo-bloom {
+  0%, 6% { opacity: 0; }
+  16%, 17% { opacity: 0.16; }
+  18% { opacity: 0.95; }
+  20% { opacity: 0.8; }
+  21%, 25% { opacity: 0.12; }
+  26% { opacity: 1; }
+  28.5%, 33% { opacity: 0.12; }
+  34% { opacity: 0.6; }
+  35.5% { opacity: 0.28; }
+  37% { opacity: 0.7; }
+  40%, 43% { opacity: 0.08; }
+  44% { opacity: 1; }
+  54% { opacity: 0.5; }
+  82% { opacity: 0.25; }
+  100% { opacity: 0; }
+}
+@keyframes lo-caption {
+  0%, 3% { opacity: 0; }
+  6%, 40% { opacity: 1; }
+  48%, 100% { opacity: 0; }
+}
+@keyframes lo-type {
+  to { width: calc(34 * (1ch + 0.28em)); }
+}
+@keyframes lo-hint {
+  0%, 20% { opacity: 0; }
+  30%, 80% { opacity: 1; }
   100% { opacity: 0; }
 }
 @keyframes lo-light-short {
   from { --lo-r: 90px; }
-  to { --lo-r: 220vmax; }
+  to { --lo-r: 230vmax; }
 }
 @keyframes lo-clear-short {
   0%, 70% { opacity: 1; }
   100% { opacity: 0; }
 }
-@keyframes lo-hint {
-  0%, 30% { opacity: 0; }
-  42%, 78% { opacity: 1; }
-  100% { opacity: 0; }
-}
 
-/* Under the light: APURVA thuds onto the wall as the light reaches it, and the room pulls back
-   a touch around the bulb. Both end exactly where the page rests, so nothing jumps when the
-   sheet goes. Individual transform properties, so they don't fight the page's own transforms. */
+/* Under the light: APURVA thuds onto the wall as the light reaches it and the room shakes a
+   touch, while the view pulls back around the bulb. All end where the page rests, so nothing
+   jumps when the sheet goes. Individual transform properties, so they don't fight the page's own. */
 :root[data-intro="full"] .hb-stage {
   transform-origin: 50% calc(var(--cord) + 2svh);
-  animation: lo-pull 2s cubic-bezier(0.45, 0, 0.2, 1) both;
+  animation:
+    lo-pull calc(2.6s * var(--lo-k)) cubic-bezier(0.45, 0, 0.2, 1) both,
+    lo-shake calc(0.22s * var(--lo-k)) linear calc(1.56s * var(--lo-k)) both;
 }
 :root[data-intro="full"] .hb-name {
-  animation: lo-thud 0.62s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.78s both;
+  animation: lo-thud calc(0.62s * var(--lo-k)) cubic-bezier(0.2, 0.9, 0.3, 1.25) calc(1.42s * var(--lo-k)) both;
 }
 @keyframes lo-pull {
-  0%, 26% { scale: 1.07; }
+  0%, 44% { scale: 1.07; }
   100% { scale: 1; }
+}
+@keyframes lo-shake {
+  0% { translate: 0 0; }
+  20% { translate: 0 3px; }
+  40% { translate: -2px -1px; }
+  60% { translate: 1px 2px; }
+  80% { translate: -1px 0; }
+  100% { translate: 0 0; }
 }
 @keyframes lo-thud {
   0% { opacity: 0; scale: 1.22; }

@@ -24,6 +24,7 @@ import { Experience } from './components/sections/Experience'
 import { Projects } from './components/sections/Projects'
 import { Leadership } from './components/sections/Leadership'
 import { Preloader } from './components/layout/Preloader'
+import { INTRO_SLOW } from './lib/introSpeed'
 
 // Lazy: CommandPalette and Terminal are overlays that stay invisible until explicitly opened, so
 // neither belongs in the first bundle. The Preloader is not lazy: it is under 2 KB, and loading it
@@ -50,7 +51,7 @@ function hasSeenIntro(): boolean {
 function App() {
   const { theme, toggle } = useTheme()
   const reducedMotion = useReducedMotion() ?? false
-  const [seenBefore] = useState(hasSeenIntro)
+  const [seenBefore] = useState(() => !INTRO_SLOW && hasSeenIntro())
   // Two steps: the board may start its entrance once the bulb is on (`lit`), and the dark sheet
   // goes once the light has spread (`introDone`).
   const [lit, setLit] = useState(() => reducedMotion)
