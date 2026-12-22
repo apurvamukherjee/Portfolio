@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { TbBrandGithub, TbX } from 'react-icons/tb'
 import type { Project } from '../../../data/projects'
@@ -11,6 +12,7 @@ import { ImageSlideshow } from '../../shared/ImageSlideshow'
 import { iosSpring } from '../../../lib/motion'
 import { BookBlock, Dust, TurningParts } from './BookParts'
 import { clothOf, fileNumber } from './geometry'
+import { BOOK_FULL } from './speed'
 import { useBookMotion, type Phase } from './useBookMotion'
 import './OpenBook.css'
 
@@ -29,13 +31,17 @@ function findOrigin(name: string, fromShelf: boolean): HTMLElement | null {
   return [...buttons].find((el) => 'spineW' in el.dataset === fromShelf) ?? null
 }
 
-/** Weak devices get two stiff leaves and no dust; phones get one leaf less than a wide screen. */
+/**
+ * How much paper a device turns. The memory goes on leaves, not on strips, so every device gets
+ * enough strips for a page to curl. Phones are only called weak under four cores: many good ones
+ * report exactly four.
+ */
 function pageBudget() {
-  const nav = navigator as Navigator & { deviceMemory?: number }
-  if ((nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4) return { leaves: 2, strips: 2, smooth: false, dust: false }
-  return matchMedia('(min-width: 768px)').matches 
-    ? { leaves: 4, strips: 4, smooth: true, dust: true }
-    : { leaves: 3, strips: 4, smooth: false, dust: true }
+  const { hardwareConcurrency: cores = 8, deviceMemory: memory = 8 } = navigator as Navigator & { deviceMemory?: number }
+  const wide = matchMedia('(min-width: 768px)').matches
+  const weak = !BOOK_FULL && (memory <= 4 || cores < (wide ? 5 : 4))
+  if (wide) return weak ? { leaves: 3, strips: 4, smooth: false, dust: false } : { leaves: 4, strips: 4, smooth: true, dust: true }
+  return weak ? { leaves: 2, strips: 4, smooth: false, dust: false } : { leaves: 3, strips: 4, smooth: false, dust: true }
 }
 
 /**
@@ -78,6 +84,11 @@ export function OpenBook({ project, onClose, onClosing, fromShelf = true }: Open
     }
   }, [origin, reduced])
 
+  // The pointer is still over whatever was clicked, so its cursor label would hang over the book.
+  useEffect(() => {
+    rootRef.current?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
+  }, [])
+
   function close() {
     if (reduced) return onClose()
     if (phase === 'closing') return
@@ -103,7 +114,8 @@ export function OpenBook({ project, onClose, onClosing, fromShelf = true }: Open
     return () => document.removeEventListener('keydown', listener)
   }, [])
 
-  return (
+  // In the body, because the board's section is a layer of its own that sits under the site's header.
+  return createPortal(
     <motion.div
       ref={rootRef}
       className={`ob-overlay ${moving ? 'is-moving' : ''}`}
@@ -112,6 +124,8 @@ export function OpenBook({ project, onClose, onClosing, fromShelf = true }: Open
       animate={{ opacity: 1 }}
       exit={reduced ? { opacity: 0 } : undefined}
       transition={{ duration: 0.15 }}
+      // A second click must not take the focus off Close while the book is still moving.
+      onMouseDown={(e) => moving && e.preventDefault()}
       onClickCapture={(e) => {
         if (!moving || closeBtnRef.current?.contains(e.target as Node)) return
         e.preventDefault()
@@ -276,6 +290,7 @@ export function OpenBook({ project, onClose, onClosing, fromShelf = true }: Open
       </div>
 
       {moving && dust && <Dust />}
-    </motion.div>
+    </motion.div>,
+    document.body,
   )
 }

@@ -331,9 +331,14 @@
   left: 0;
   width: calc((var(--pw) - 5px) / var(--strips));
 }
-/* A hair wider than the strip, so no light shows through the folds. */
+/* Each strip runs a little way past both of its folds, with its print to match, so that no line of
+   light shows where two of them meet. */
+.ob-strip {
+  --lap: 1px;
+}
 .ob-strip > .ob-face {
-  right: -0.6px;
+  left: calc(var(--lap) * -1);
+  right: calc(var(--lap) * -1);
 }
 .ob-slice {
   position: absolute;
@@ -345,10 +350,10 @@
     linear-gradient(180deg, var(--paper-lit), var(--paper) 45%, var(--paper-low) 130%);
 }
 .ob-slice-front {
-  left: calc(var(--leaf) / var(--strips) * var(--k) * -1);
+  left: calc(var(--lap) - var(--leaf) / var(--strips) * var(--k));
 }
 .ob-slice-back {
-  right: calc(var(--leaf) / var(--strips) * var(--k) * -1);
+  right: calc(var(--lap) - var(--leaf) / var(--strips) * var(--k));
   background:
     linear-gradient(270deg, rgba(70, 42, 12, 0.42), rgba(70, 42, 12, 0.1) 3%, transparent 10%),
     linear-gradient(180deg, var(--paper-lit), var(--paper) 45%, var(--paper-low) 130%);

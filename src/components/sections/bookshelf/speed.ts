@@ -1,8 +1,10 @@
 /**
- * `?book=slow` plays every book opening and closing eight times slower, so each stage can be
- * checked by eye or in screenshots. Visitors never hit it unless they type the query themselves.
+ * For checking the book by eye or in screenshots; visitors never hit these unless they type them.
+ * `?book=slow` plays every opening and closing eight times slower, `?book=full` gives a weak
+ * device the version strong ones get, and `?book=slow,full` does both.
  */
-const BOOK_SLOW = typeof location !== 'undefined' && new URLSearchParams(location.search).get('book') === 'slow'
+const flags = typeof location === 'undefined' ? [] : (new URLSearchParams(location.search).get('book') ?? '').split(',')
 
 /** Multiplier for every book duration and delay. */
-export const BOOK_K = BOOK_SLOW ? 8 : 1
+export const BOOK_K = flags.includes('slow') ? 8 : 1
+export const BOOK_FULL = flags.includes('full')
