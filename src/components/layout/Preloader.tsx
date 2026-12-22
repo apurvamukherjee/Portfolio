@@ -1,11 +1,14 @@
 import { useEffect, useEffectEvent, useRef } from 'react'
+import { INTRO_K } from '../../lib/introSpeed'
 
 /** The whole first visit, from black to a settled board. */
-const FULL_MS = 2000
-/** When the bulb has come on for good and the light starts to spread (the board starts its entrance). */
-const FULL_LIT_MS = 520
+const FULL_MS = 2600
+/** The bulb comes on for good: the light starts to spread and the board starts pinning up. */
+const FULL_LIT_MS = 1144
 /** A later visit in the same session: the light just spreads from the bulb. */
 const SHORT_MS = 750
+/** The three switch clicks, in time with the flicker's three "on"s (see lo-light in index.css). */
+const CLICKS_MS = [468, 676, 1144]
 
 interface PreloaderProps {
   /** A visit later in the same session: no flicker, the light just spreads out from the bulb. */
@@ -16,13 +19,13 @@ interface PreloaderProps {
 }
 
 /**
- * "Lights on", played on the real board rather than a drawing of one. The page sits under a
- * black sheet with a soft hole centred on the board's own bulb. The hole flickers open twice
- * (with a switch click if sound is allowed), then widens until the light has spread over the
- * whole room. Meanwhile the board pins itself up and draws its red string, APURVA thuds onto
- * the wall and the room pulls back a touch (those three are CSS keyed off `data-intro` on the
- * root). Nothing is swapped at the end: the sheet is already clear, so it just goes.
- * Transforms, opacity and one gradient only. A tap, click or key skips it.
+ * "Lights on", played on the real board. The page sits under a black sheet with a soft hole
+ * centred on the board's own bulb. In the dark the case file number types itself out and the
+ * filament glows faintly. Then the bulb sputters: on, off, a pop that flashes the whole room,
+ * off, a weak stutter, off, then on for good with a bloom of light. The light spreads over the
+ * room while the cards pin up nearest the bulb first, the string draws outwards, APURVA thuds
+ * onto the wall (the room shakes a little) and the view pulls back. The sheet is clear by the
+ * end, so nothing is swapped. Its stages live in index.css (lo-*), keyed off `data-intro`.
  */
 export function Preloader({ short, onLit, onComplete }: PreloaderProps) {
   const lit = useEffectEvent(onLit)
@@ -39,11 +42,13 @@ export function Preloader({ short, onLit, onComplete }: PreloaderProps) {
     const onScreen = bulb && bulb.bottom > 0 && bulb.top < window.innerHeight
     el.style.setProperty('--bx', onScreen ? `${Math.round(bulb.left + bulb.width / 2)}px` : '50%')
     el.style.setProperty('--by', onScreen ? `${Math.round(bulb.top + bulb.height * 0.62)}px` : '35%')
+    root.style.setProperty('--lo-k', String(INTRO_K))
 
     // Without @property the hole can't animate, so older browsers get a plain fade instead.
     const canGrow = typeof CSS !== 'undefined' && 'registerProperty' in CSS
+    const full = !short && canGrow
     el.classList.add(canGrow ? (short ? 'is-short' : 'is-full') : 'is-fade')
-    root.dataset.intro = short || !canGrow ? 'short' : 'full'
+    root.dataset.intro = full ? 'full' : 'short'
 
     let finished = false
     const finish = () => {
@@ -53,13 +58,21 @@ export function Preloader({ short, onLit, onComplete }: PreloaderProps) {
       done()
     }
     const timers = [
-      window.setTimeout(lit, short ? 0 : FULL_LIT_MS),
-      window.setTimeout(finish, short ? SHORT_MS : FULL_MS),
+      window.setTimeout(lit, full ? FULL_LIT_MS * INTRO_K : 0),
+      window.setTimeout(finish, (full ? FULL_MS : SHORT_MS) * INTRO_K),
     ]
     // Browsers block sound until the visitor has interacted (a reload after a click), so the
-    // switch only clicks then, in time with the first flicker.
+    // switch only clicks then.
     const activated = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive
-    if (!short && canGrow && activated) click()
+    let audio: AudioContext | undefined
+    if (full && activated) {
+      try {
+        audio = new AudioContext()
+        CLICKS_MS.forEach((ms, i) => click(audio!, (ms * INTRO_K) / 1000, i === 1 ? 0.32 : 0.22))
+      } catch {
+        // No audio: the clicks are a nice-to-have.
+      }
+    }
 
     window.addEventListener('keydown', finish)
     window.addEventListener('pointerdown', finish)
@@ -68,39 +81,42 @@ export function Preloader({ short, onLit, onComplete }: PreloaderProps) {
       window.removeEventListener('keydown', finish)
       window.removeEventListener('pointerdown', finish)
       delete root.dataset.intro
+      root.style.removeProperty('--lo-k')
+      void audio?.close()
     }
   }, [short])
 
   return (
     <div ref={sheet} role="status" aria-label="Loading" className="lo-sheet fixed inset-0 z-[999] cursor-pointer">
       {!short && (
-        <p className="lo-hint absolute bottom-6 left-1/2 -translate-x-1/2 font-mono text-[11px] uppercase tracking-[0.3em] text-white/35">
-          tap to skip
-        </p>
+        <>
+          {/* The filament's glow and the bloom when the bulb catches; it rides above the room. */}
+          <span aria-hidden className="lo-bloom" />
+          <p aria-hidden className="lo-caption absolute bottom-14 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.28em] text-[#d9b98a]/70">
+            <span className="lo-type">case file #0001 · apurva mukherjee</span>
+          </p>
+          <p className="lo-hint absolute bottom-6 left-1/2 -translate-x-1/2 font-mono text-[10px] uppercase tracking-[0.3em] text-white/30">
+            tap to skip
+          </p>
+        </>
       )}
     </div>
   )
 }
 
 /** A short switch click, made on the spot: a burst of noise through a tight band-pass. */
-function click() {
-  try {
-    const ctx = new AudioContext()
-    const len = Math.floor(ctx.sampleRate * 0.04)
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate)
-    const data = buf.getChannelData(0)
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3
-    const src = ctx.createBufferSource()
-    src.buffer = buf
-    const band = ctx.createBiquadFilter()
-    band.type = 'bandpass'
-    band.frequency.value = 2560
-    const gain = ctx.createGain()
-    gain.gain.value = 0.25
-    src.connect(band).connect(gain).connect(ctx.destination)
-    src.start(ctx.currentTime + 0.3)
-    src.onended = () => void ctx.close()
-  } catch {
-    // No audio: the click is a nice-to-have.
-  }
+function click(ctx: AudioContext, at: number, level: number) {
+  const len = Math.floor(ctx.sampleRate * 0.035)
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate)
+  const data = buf.getChannelData(0)
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3
+  const src = ctx.createBufferSource()
+  src.buffer = buf
+  const band = ctx.createBiquadFilter()
+  band.type = 'bandpass'
+  band.frequency.value = 2400 + Math.random() * 500
+  const gain = ctx.createGain()
+  gain.gain.value = level
+  src.connect(band).connect(gain).connect(ctx.destination)
+  src.start(ctx.currentTime + at)
 }

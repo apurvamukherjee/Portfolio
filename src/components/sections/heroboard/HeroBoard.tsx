@@ -6,6 +6,7 @@ import { site } from '../../../data/site'
 import { BOARD_BUGS, BOARD_ITEMS, BOARD_STRINGS, HB_H, HB_W, LOOSE, type BoardItem, type NoteAction, type PinColor } from '../../../data/heroBoard'
 import { useIntro } from '../../../hooks/useIntro'
 import { useKeySequence } from '../../../hooks/useKeySequence'
+import { INTRO_K } from '../../../lib/introSpeed'
 import { useUi } from '../../../lib/ui'
 import { openNotch } from '../../layout/visor-notch/openNotch'
 import { OpenBook } from '../bookshelf/OpenBook'
@@ -62,6 +63,16 @@ function Tape() {
 const pinPoint = (item: BoardItem) => ({ x: item.x + item.w / 2, y: item.y + 10 })
 
 /** A slack piece of string from pin to pin: it sags a little more the longer it runs. */
+/** Already on the board when the bulb first flickers, so the flashes catch the poster in the dark. */
+const ALREADY_UP = new Set(['poster', 'macbook'])
+/** Where the light comes from, in board units: the bulb hangs just above the top of the frame. */
+const LIGHT = { x: HB_W / 2, y: -60 }
+const FAR = Math.hypot(HB_W / 2, HB_H + 60)
+/** Seconds after the bulb comes on: things nearer the bulb are lit, and so pinned up, first. */
+function pinDelay(x: number, y: number) {
+  return (0.05 + (Math.hypot(x - LIGHT.x, y - LIGHT.y) / FAR) * 0.75) * INTRO_K
+}
+
 function stringPath(a: BoardItem, b: BoardItem) {
   const p = pinPoint(a)
   const q = pinPoint(b)
@@ -692,7 +703,7 @@ const DUST = Array.from({ length: 18 }, (_, i) => ({
  */
 function Scribbles({ draw, reduced }: { draw: boolean; reduced: boolean }) {
   const stroke = { fill: 'none', stroke: '#c0201a', strokeWidth: 3, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
-  const t = (delay: number) => (reduced ? { duration: 0 } : { duration: 0.8, delay: delay * 0.55, ease: [0.65, 0, 0.35, 1] as const })
+  const t = (delay: number) => (reduced ? { duration: 0 } : { duration: 0.8 * INTRO_K, delay: delay * 0.55 * INTRO_K, ease: [0.65, 0, 0.35, 1] as const })
   const paths: [string, number][] = [
     // Loose ring round the poster.
     ['M 652 44 C 632 170 634 480 676 574 C 750 616 880 612 936 566 C 968 450 966 150 946 52 C 900 14 724 10 662 36', 1.4],
@@ -894,7 +905,7 @@ export function HeroBoard() {
   const [settled, setSettled] = useState(false)
   useEffect(() => {
     if (!introDone) return
-    const id = window.setTimeout(() => setSettled(true), 2600)
+    const id = window.setTimeout(() => setSettled(true), 2600 * INTRO_K)
     return () => window.clearTimeout(id)
   }, [introDone])
 
@@ -963,6 +974,7 @@ export function HeroBoard() {
 
               {BOARD_ITEMS.map((item, i) => {
                 const dimmed = active !== null && active !== item.id && !linked.has(item.id)
+                const up = ALREADY_UP.has(item.id)
                 const action = item.kind === 'note' ? item.action : undefined
                 const opens = item.kind === 'project' || item.kind === 'laptop'
                 const interactive = opens || action !== undefined || item.kind === 'ttt'
@@ -981,16 +993,16 @@ export function HeroBoard() {
                     transformOrigin: '50% 0',
                     zIndex: active === item.id ? 30 : item.kind === 'poster' ? 25 : isLoose(item) ? 27 : item.kind === 'headphones' ? 22 : 10 + (i % 10),
                   },
-                  initial: reduced ? { rotate: item.rot } : { y: -18, opacity: 0, rotate: item.rot - 5 },
+                  initial: reduced || up ? { rotate: item.rot } : { y: -18, opacity: 0, rotate: item.rot - 5 },
                   animate: {
                     y: 0,
                     rotate: item.rot,
                     scale: active === item.id ? 1.05 : 1,
-                    opacity: introDone || reduced ? (dimmed ? 0.5 : 1) : 0,
+                    opacity: introDone || reduced || up ? (dimmed ? 0.5 : 1) : 0,
                   },
                   transition: reduced
                     ? { duration: 0 }
-                    : { type: 'spring' as const, stiffness: 240, damping: 22, delay: active || settled || !play ? 0 : 0.08 + i * 0.008 },
+                    : { type: 'spring' as const, stiffness: 240, damping: 22, delay: active || settled || !play ? 0 : pinDelay(item.x + item.w / 2, item.y) },
                 }
                 const body = SWAYS.has(item.kind) ? (
                   <div className="hb-sway" style={{ animationDelay: `${-(i % 7) * 0.9}s` }}>
@@ -1055,7 +1067,7 @@ export function HeroBoard() {
               {/* String and pins ride above the paper, as they would on a real board. */}
               <svg aria-hidden viewBox={`0 0 ${HB_W} ${HB_H}`} className="pointer-events-none absolute inset-0 z-40 h-full w-full">
                 <g style={{ filter: 'drop-shadow(0 3px 2px rgba(0,0,0,0.4))' }}>
-                {BOARD_STRINGS.map(([a, b], i) => {
+                {BOARD_STRINGS.map(([a, b]) => {
                   const on = active !== null && (a === active || b === active)
                   const story = isStory(a, b)
                   return (
@@ -1068,7 +1080,11 @@ export function HeroBoard() {
                       strokeLinecap="round"
                       initial={reduced ? false : { pathLength: 0 }}
                       animate={{ pathLength: introDone || reduced ? 1 : 0, opacity: active === null || on ? 0.95 : 0.2 }}
-                      transition={reduced ? { duration: 0 } : { duration: settled ? 0.3 : 0.9, delay: active || settled ? 0 : 0.35 + (story ? 0 : 0.3) + i * 0.005, ease: [0.22, 1, 0.36, 1] }}
+                      transition={reduced ? { duration: 0 } : {
+                              duration: settled ? 0.3 : 0.8 * INTRO_K,
+                              delay: active || settled ? 0 : 0.15 * INTRO_K + pinDelay((BY_ID[a].x + BY_ID[b].x) / 2, (BY_ID[a].y + BY_ID[b].y) / 2) * 1.15,
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
                     />
                   )
                 })}
@@ -1136,7 +1152,7 @@ export function HeroBoard() {
           className="ws-cue hb-cue"
           initial={reduced ? false : { opacity: 0 }}
           animate={introDone ? { opacity: 1 } : undefined}
-          transition={{ delay: 1.4, duration: 0.6 }}
+          transition={{ delay: 1.4 * INTRO_K, duration: 0.6 }}
         >
           <span className="font-mono text-[11px] uppercase tracking-[0.18em]">More below</span>
           <TbArrowDown aria-hidden className="ws-cue-arrow h-4 w-4" />
