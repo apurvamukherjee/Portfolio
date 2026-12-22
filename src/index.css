@@ -1860,3 +1860,125 @@ button.foot-secret:hover kbd {
   border-color: var(--color-accent);
   transform: translateY(-1px);
 }
+
+/* ── Preloader, "Lights on": black room, the bulb flickers on, string draws to the poster,
+   APURVA thuds in, then the view pulls back to the board. Transforms and opacity only. ── */
+.lo-scene {
+  translate: -50% -50%;
+  transform-origin: 50% 30%;
+  animation: lo-pull 1.9s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+.lo-root {
+  animation: lo-out 1.9s linear both;
+}
+.lo-bulb {
+  fill: #2a2a30;
+  stroke: #4a4a52;
+  stroke-width: 1;
+  animation: lo-bulb 1.9s steps(1, end) both;
+}
+.lo-filament {
+  stroke: #5b5b62;
+  animation: lo-filament 1.9s steps(1, end) both;
+}
+.lo-glow {
+  opacity: 0;
+  animation: lo-glow 1.9s steps(1, end) both;
+}
+.lo-poster,
+.lo-pins {
+  opacity: 0;
+  animation: lo-appear 1.9s ease-out both;
+}
+.lo-string {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: lo-draw 1.9s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+.lo-name {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: lo-thud 1.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.lo-hint {
+  opacity: 0;
+  animation: lo-hint 1.9s ease both;
+}
+
+/* A later visit in the session: the bulb comes on, then straight to the board. */
+.lo-root.is-short,
+.lo-root.is-short .lo-scene {
+  animation-duration: 0.7s;
+}
+.lo-root.is-short .lo-bulb,
+.lo-root.is-short .lo-filament,
+.lo-root.is-short .lo-glow {
+  animation: none;
+}
+.lo-root.is-short .lo-bulb {
+  fill: #ffe7b8;
+}
+.lo-root.is-short .lo-filament {
+  stroke: #fff9ea;
+}
+.lo-root.is-short .lo-glow,
+.lo-root.is-short .lo-poster,
+.lo-root.is-short .lo-pins,
+.lo-root.is-short .lo-name {
+  opacity: 1;
+  animation: none;
+}
+.lo-root.is-short .lo-string {
+  stroke-dashoffset: 0;
+  animation: none;
+}
+.lo-root.is-short .lo-hint {
+  display: none;
+}
+
+@keyframes lo-bulb {
+  0%, 20% { fill: #2a2a30; }
+  21% { fill: #ffe7b8; }
+  24% { fill: #2a2a30; }
+  27%, 100% { fill: #ffe7b8; }
+}
+@keyframes lo-filament {
+  0%, 20% { stroke: #5b5b62; }
+  21% { stroke: #fff9ea; }
+  24% { stroke: #5b5b62; }
+  27%, 100% { stroke: #fff9ea; }
+}
+@keyframes lo-glow {
+  0%, 20% { opacity: 0; }
+  21% { opacity: 0.7; }
+  24% { opacity: 0.1; }
+  27%, 100% { opacity: 1; }
+}
+@keyframes lo-appear {
+  0%, 30% { opacity: 0; }
+  38%, 100% { opacity: 1; }
+}
+@keyframes lo-draw {
+  0%, 34% { stroke-dashoffset: 1; }
+  56%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes lo-thud {
+  0%, 52% { opacity: 0; transform: scale(1.35); }
+  62% { opacity: 1; transform: scale(0.97); }
+  66% { transform: scale(1.01) translateY(1px); }
+  70%, 100% { opacity: 1; transform: scale(1); }
+}
+@keyframes lo-pull {
+  0%, 72% { transform: scale(1.25); }
+  100% { transform: scale(0.85); }
+}
+@keyframes lo-out {
+  0%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes lo-hint {
+  0%, 30% { opacity: 0; }
+  45%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
