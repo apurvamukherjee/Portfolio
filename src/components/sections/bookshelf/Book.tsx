@@ -120,6 +120,8 @@ export function Book({ project, open, dimmed, reduced, onActivate, onOpen }: Boo
             <img
               src={project.spineLogo}
               alt=""
+              loading="lazy"
+              decoding="async"
               className="h-6 w-6 rounded-full bg-black/25 object-contain p-0.5 ring-1 ring-gilt/40"
             />
           ) : (

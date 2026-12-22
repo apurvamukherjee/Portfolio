@@ -1,0 +1,46 @@
+name: Page order check
+
+# Opens the built site in Chromium, Firefox and WebKit on a phone and a desktop, in both themes,
+# and checks that links straight to the project shelf land on it and that the sections come in
+# the menu's order. Keeps pictures of the joins around the shelf as a download on the run.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  order:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install Playwright and its browser
+        run: |
+          npm install --no-save playwright@1.66.1
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Serve the build
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
+      - name: Check the page order and links to the shelf
+        run: node tests/visual/order.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: order-${{ matrix.browser }}
+          path: visual-out/order-${{ matrix.browser }}
+          retention-days: 14
