@@ -1,0 +1,9 @@
+ok   webkit light-320: ink 12% at rest, 79% stirred
+ok   webkit light-390: ink 13% at rest, 73% stirred
+ok   webkit light-430: ink 12% at rest, 70% stirred
+ok   webkit light-land-844: ink 10% at rest, 61% stirred
+ok   webkit light-768: ink 17% at rest, 63% stirred
+ok   webkit light-1024: ink 9% at rest, 78% stirred
+ok   webkit light-1440: ink 22% at rest, 74% stirred
+ok   webkit light-1920: ink 41% at rest, 83% stirred
+ok   webkit light reduced motion
