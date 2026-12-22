@@ -171,7 +171,7 @@ export const projects: Project[] = [
         alt: "The trackpad's top edge marked tabs, zoom and seek, with brightness on the left and volume on the right",
       },
       "/assets/projects/bezel/settings.webp": {
-        text: "settings: your trackpad, drawn live.",
+        text: "settings: your trackpad, live.",
         alt: "Bezel's settings, with a live drawing of the trackpad's edges and corners",
       },
     },
