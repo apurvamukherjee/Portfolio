@@ -81,12 +81,13 @@ export function MothMask() {
   )
 }
 
-const SR_LINE = 'The bulb goes out. Paper moths pour out of the mask, circle the dead bulb and settle on the wall as the letters A M, glowing, until the light comes back.'
+const SR_LINE =
+  'The bulb goes out. Paper moths pour out of the mask, circle the dead bulb and settle on the wall in the shape of a light bulb. Its filament glows, the glow fills the glass, and the real bulb comes back on.'
 
 /**
  * The scene itself: a canvas over the stage while it plays. Started by bumping `run`; calls
  * `onDone` when it has finished or been skipped (a click or tap anywhere, Escape, or the Skip
- * button). The calm version for reduced motion dims the room and lets the letters fade in.
+ * button). The calm version for reduced motion dims the room and lets the moth bulb fade in and glow.
  */
 export function MothScene({
   run,
@@ -112,6 +113,10 @@ export function MothScene({
   }, [onDone])
 
   useEffect(() => {
+    if (live) skipBtn.current?.focus({ preventScroll: true })
+  }, [live])
+
+  useEffect(() => {
     if (!run) return
     const st = stage.current
     const cv = canvas.current
@@ -126,8 +131,8 @@ export function MothScene({
     const section = st.closest('.hb-section')
     const sr = st.getBoundingClientRect()
     const centre = (r: DOMRect) => ({ x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2 })
-    // The initials go on the part of the board that's in view (on a phone it scrolls sideways),
-    // in its upper half, clear of my head.
+    // The moth bulb goes on the part of the board that's in view (on a phone it scrolls sideways),
+    // above my head.
     const br = boardEl.getBoundingClientRect()
     const left = Math.max(br.left, sr.left)
     const right = Math.min(br.right, sr.right)
@@ -135,7 +140,8 @@ export function MothScene({
     const bottom = Math.min(br.bottom, sr.bottom)
     const vw = Math.max(0, right - left)
     const vh = Math.max(0, bottom - top)
-    const letters = { x: (left + right) / 2 - sr.left, y: top - sr.top + vh * 0.37, h: Math.min(vh * 0.44, (vw * 0.8) / 2.02) }
+    const bh = Math.min(vh * 0.54, (vw * 0.8) / 0.64)
+    const shape = { x: (left + right) / 2 - sr.left, y: top - sr.top + vh * 0.04 + bh / 2, h: bh }
     const w = sr.width
     const h = sr.height
     const dpr = Math.min(window.devicePixelRatio || 1, lite ? 1 : 1.5)
@@ -147,7 +153,7 @@ export function MothScene({
       h,
       from: centre(maskEl.getBoundingClientRect()),
       bulb: centre(bulbEl.getBoundingClientRect()),
-      letters,
+      shape,
       count: lite ? 30 : w < 700 ? 42 : 64,
       reduced,
       seed: run * 7919,
@@ -159,12 +165,15 @@ export function MothScene({
 
     let raf = 0
     let skipAt = 0
+    let skipReq = false
+    let skipTimer = 0
     let finished = false
     const start = performance.now()
     const finish = () => {
       if (finished) return
       finished = true
       cancelAnimationFrame(raf)
+      clearTimeout(skipTimer)
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.clearRect(0, 0, cv.width, cv.height)
       section?.classList.remove('is-moths', 'is-moth-dark')
@@ -175,6 +184,7 @@ export function MothScene({
     const frame = (now: number) => {
       const t = (now - start) / MOTHS_K
       let fade = 1
+      if (skipReq && !skipAt) skipAt = now
       if (skipAt) {
         fade = 1 - (now - skipAt) / 320
         if (fade <= 0) return finish()
@@ -185,10 +195,12 @@ export function MothScene({
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
-    requestAnimationFrame(() => skipBtn.current?.focus({ preventScroll: true }))
 
+    // The fade runs on the frame clock, which can lag the wall clock; the timer ends it regardless.
     const skip = () => {
-      if (!skipAt) skipAt = performance.now()
+      if (skipReq) return
+      skipReq = true
+      skipTimer = window.setTimeout(finish, 600)
     }
     skipRef.current = skip
     const onKey = (e: KeyboardEvent) => {

@@ -1,7 +1,8 @@
 /**
  * The moths: a hidden scene on the board. A worn paper moth mask is pinned among the cards; wake it
  * and the bulb dies, a swarm of paper moths pours out of the mask, circles the dead bulb, then
- * settles on the wall as my initials and glows until the light comes back.
+ * settles on the wall in the shape of a light bulb. Its filament catches first, the glow spreads
+ * through the glass, swells, and the room's real bulb comes back on.
  *
  * Everything here is a pure function of time, so a frame can be drawn for any moment (the page
  * draws them live; the same code renders still frames for review). No DOM, no React.
@@ -20,8 +21,8 @@ export interface SwarmSetup {
   from: Pt
   /** The bulb they circle. */
   bulb: Pt
-  /** Centre and cap height of the initials on the wall. */
-  letters: Pt & { h: number }
+  /** Centre and height of the moth bulb on the wall. */
+  shape: Pt & { h: number }
   count: number
   reduced: boolean
   seed?: number
@@ -45,6 +46,8 @@ interface Moth {
   wobble: number
   land: number
   landEnd: number
+  /** When its glow starts: the filament first, the glass after, the base last. */
+  glowAt: number
   approach: Pt
   target: Pt
   restAngle: number
@@ -64,25 +67,31 @@ export interface Swarm {
   duration: number
   /** Screen scale: 1 on a 900 px tall stage. */
   k: number
+  /** The bulb's lines in px, drawn faintly behind the moths so the shape reads with few of them. */
+  lines: Pt[][]
+  /** Centre of the glass, where the swell of light comes from. */
+  glass: Pt
 }
 
 // ── Timeline, in ms. The calm version (reduced motion) uses its own.
 const T = {
   burst: 760,
   burstSpread: 650,
-  land: 3500,
-  landSpread: 1500,
-  glowIn: 4700,
-  glowFull: 5800,
-  lightsBack: 7000,
-  end: 8700,
+  land: 3300,
+  landSpread: 1300,
+  glowIn: 5100,
+  /** The glow takes this long to spread from the filament to the base. */
+  glowSpread: 900,
+  glowFull: 6300,
+  lightsBack: 7400,
+  end: 9100,
 }
 const CALM = { fadeIn: 500, spread: 700, glowFull: 1600, out: 3900, end: 4700 }
 
 /** How dark the room is (0 lit, 1 black) over the scene: the bulb stutters out, and back on. */
 const DARK: [number, number][] = [
   [0, 0], [300, 0], [360, 0.5], [420, 0.08], [540, 0.62], [610, 0.28], [740, 0.8], [860, 0.55], [1060, 0.93],
-  [7000, 0.93], [7080, 0.45], [7140, 0.82], [7260, 0.3], [7340, 0.56], [7700, 0],
+  [7400, 0.93], [7480, 0.45], [7540, 0.82], [7660, 0.3], [7740, 0.56], [8100, 0],
 ]
 const DARK_CALM: [number, number][] = [[0, 0], [700, 0.85], [3900, 0.85], [4700, 0]]
 
@@ -131,25 +140,71 @@ export function darkAt(swarm: Swarm, t: number) {
   return keyed(swarm.setup.reduced ? DARK_CALM : DARK, t)
 }
 
+type Stroke = [number, number][]
+
+/** An arc of the glass: centre (0, 0.32), radius 0.32, from a0 to a1 degrees, y down. */
+function arc(a0: number, a1: number, steps: number): Stroke {
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const a = ((a0 + ((a1 - a0) * i) / steps) * Math.PI) / 180
+    return [0.32 * Math.cos(a), 0.32 - 0.32 * Math.sin(a)] as [number, number]
+  })
+}
+
 /**
- * The initials as strokes, sampled into evenly spaced landing spots, in the order a hand would draw
- * them, so the letters fill in stroke by stroke.
+ * A plain household bulb in unit space: x across from -0.32 to 0.32, y down from 0 (top of the
+ * glass) to 1 (tip of the base). Each stroke lists the moths' landing line in the order they fill
+ * it in: the filament first, then the glass round from the right of the neck, then the base.
  */
-export function initialsPoints(c: Pt & { h: number }, n: number, rand: () => number): Pt[] {
-  const strokes: [number, number][][] = [
-    // A
-    [[0, 1], [0.41, 0], [0.82, 1]],
-    [[0.2, 0.58], [0.62, 0.58]],
-    // M
-    [[1.1, 1], [1.1, 0], [1.56, 0.62], [2.02, 0], [2.02, 1]],
-  ]
-  const len = (s: [number, number][]) => s.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - s[i][0], p[1] - s[i][1]), 0)
-  const lens = strokes.map(len)
-  const total = lens.reduce((a, b) => a + b, 0)
-  const counts = lens.map((l) => Math.max(2, Math.round((n * l) / total)))
-  // Give or take the last few so the counts add up to n exactly.
+const FILAMENT: Stroke = [
+  [-0.05, 0.6], [-0.07, 0.42],
+  ...Array.from({ length: 9 }, (_, i) => {
+    const a = Math.PI - (Math.PI * i) / 8
+    return [0.075 * Math.cos(a), 0.42 - 0.075 * Math.sin(a)] as [number, number]
+  }),
+  [0.07, 0.42], [0.05, 0.6],
+]
+const GLASS: Stroke = [[0.14, 0.7], ...arc(-50, 230, 36), [-0.14, 0.7]]
+const BASE: Stroke[] = [
+  [[-0.15, 0.715], [0.15, 0.715]],
+  [[-0.145, 0.775], [0.145, 0.775]],
+  [[-0.14, 0.835], [0.14, 0.835]],
+  [[-0.12, 0.895], [-0.06, 0.955], [0.06, 0.955], [0.12, 0.895]],
+]
+/** Where the moths land, with a weight on each line's share of them: the filament gets fewer so
+ *  it stays a thin wire, and only every other thread of the base takes moths. */
+const LANDING: { stroke: Stroke; part: 0 | 1 | 2; weight: number }[] = [
+  { stroke: FILAMENT, part: 0, weight: 0.6 },
+  { stroke: GLASS, part: 1, weight: 1 },
+  { stroke: BASE[0], part: 2, weight: 0.8 },
+  { stroke: BASE[2], part: 2, weight: 0.8 },
+  { stroke: BASE[3], part: 2, weight: 0.8 },
+]
+/** Drawn only as the faint line: the threads in between and the sides of the screw base. */
+const LINE_ONLY: Stroke[] = [
+  BASE[1],
+  [[-0.15, 0.715], [-0.12, 0.895]],
+  [[0.15, 0.715], [0.12, 0.895]],
+]
+const FILAMENT_MID: [number, number] = [0, 0.45]
+
+const strokeLen = (s: Stroke) => s.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - s[i][0], p[1] - s[i][1]), 0)
+
+function toPx(c: Pt & { h: number }, u: [number, number]): Pt {
+  return { x: c.x + u[0] * c.h, y: c.y + (u[1] - 0.5) * c.h }
+}
+
+/**
+ * The bulb sampled into n evenly spaced landing spots, in drawing order, each with a glow rank
+ * from 0 (filament, lights first) to 1 (base, lights last).
+ */
+export function bulbPoints(c: Pt & { h: number }, n: number, rand: () => number): { p: Pt; rank: number }[] {
+  const lens = LANDING.map((l) => strokeLen(l.stroke))
+  const shares = LANDING.map((l, i) => lens[i] * l.weight)
+  const total = shares.reduce((a, b) => a + b, 0)
+  const counts = shares.map((l) => Math.max(2, Math.round((n * l) / total)))
+  // Give or take the last few so the counts add up to n exactly; the glass gives first.
   let diff = n - counts.reduce((a, b) => a + b, 0)
-  for (let i = 0; diff !== 0; i = (i + 1) % counts.length) {
+  for (let i = 1; diff !== 0; i = (i + 1) % counts.length) {
     if (diff > 0) {
       counts[i]++
       diff--
@@ -158,8 +213,8 @@ export function initialsPoints(c: Pt & { h: number }, n: number, rand: () => num
       diff++
     }
   }
-  const out: Pt[] = []
-  strokes.forEach((s, si) => {
+  const out: { p: Pt; rank: number }[] = []
+  LANDING.forEach(({ stroke: s, part }, si) => {
     const m = counts[si]
     for (let k = 0; k < m; k++) {
       let d = (lens[si] * k) / (m - 1)
@@ -172,9 +227,11 @@ export function initialsPoints(c: Pt & { h: number }, n: number, rand: () => num
       }
       const seg = Math.hypot(s[j + 1][0] - s[j][0], s[j + 1][1] - s[j][1]) || 1
       const f = Math.min(1, d / seg)
-      const ux = lerp(s[j][0], s[j + 1][0], f) + (rand() - 0.5) * 0.05
-      const uy = lerp(s[j][1], s[j + 1][1], f) + (rand() - 0.5) * 0.05
-      out.push({ x: c.x + (ux - 1.01) * c.h, y: c.y + (uy - 0.5) * c.h })
+      const ux = lerp(s[j][0], s[j + 1][0], f) + (rand() - 0.5) * 0.018
+      const uy = lerp(s[j][1], s[j + 1][1], f) + (rand() - 0.5) * 0.018
+      const far = Math.hypot(ux - FILAMENT_MID[0], uy - FILAMENT_MID[1]) / 0.5
+      const rank = part === 0 ? 0 : part === 2 ? 1 : 0.2 + 0.7 * clamp01(far)
+      out.push({ p: toPx(c, [ux, uy]), rank })
     }
   })
   return out
@@ -184,8 +241,8 @@ export function planSwarm(setup: SwarmSetup): Swarm {
   const rand = mulberry(setup.seed ?? 7)
   const { w, h, count: n } = setup
   const k = Math.min(1.25, Math.max(0.64, Math.min(w, h * 1.2) / 900))
-  const targets = initialsPoints(setup.letters, n, rand)
-  const moths: Moth[] = targets.map((target, i) => {
+  const spots = bulbPoints(setup.shape, n, rand)
+  const moths: Moth[] = spots.map(({ p: target, rank }, i) => {
     const r = () => rand()
     const spawn = T.burst + (i / n) * T.burstSpread + r() * 90
     const rushEnd = spawn + 1300 + r() * 900
@@ -197,7 +254,7 @@ export function planSwarm(setup: SwarmSetup): Swarm {
     const order = i / n
     const land = T.land + order * T.landSpread + r() * 140
     const landEnd = land + 950 + r() * 420
-    const away = Math.atan2(target.y - setup.letters.y, target.x - setup.letters.x) + (r() - 0.5) * 1.6
+    const away = Math.atan2(target.y - setup.shape.y, target.x - setup.shape.x) + (r() - 0.5) * 1.6
     const reach = Math.max(w, h) * (0.65 + r() * 0.3)
     const leave = T.lightsBack + 60 + r() * 520
     return {
@@ -215,6 +272,7 @@ export function planSwarm(setup: SwarmSetup): Swarm {
       wobble: r() * Math.PI * 2,
       land,
       landEnd,
+      glowAt: T.glowIn + rank * T.glowSpread,
       approach: { x: (r() - 0.5) * 120 * k, y: -(40 + r() * 80) * k },
       target,
       restAngle: -Math.PI / 2 + (r() - 0.5) * 0.9,
@@ -222,12 +280,28 @@ export function planSwarm(setup: SwarmSetup): Swarm {
       twitchAt: r(),
       leave,
       leaveEnd: leave + 950 + r() * 650,
-      exit: { x: setup.letters.x + Math.cos(away) * reach, y: setup.letters.y + Math.sin(away) * reach },
+      exit: { x: setup.shape.x + Math.cos(away) * reach, y: setup.shape.y + Math.sin(away) * reach },
       exitCtl: { x: target.x + (r() - 0.5) * 140 * k, y: target.y - (50 + r() * 110) * k },
       exitDepth: r() < 0.5 ? 0.6 : 1.45,
     }
   })
-  return { setup, moths, duration: setup.reduced ? CALM.end : T.end, k }
+  const lines = [...LANDING.map((l) => l.stroke), ...LINE_ONLY].map((st) => st.map((u) => toPx(setup.shape, u)))
+  const glass = toPx(setup.shape, [0, 0.34])
+  return { setup, moths, duration: setup.reduced ? CALM.end : T.end, k, lines, glass }
+}
+
+/** How strongly the bulb glows as a whole, 0 to 1, and how far into its swell it is. */
+function bulbLight(swarm: Swarm, t: number): { line: number; swell: number } {
+  if (swarm.setup.reduced) {
+    const a = smooth(CALM.fadeIn + 300, CALM.glowFull, t) * (1 - smooth(CALM.out, CALM.end - 100, t))
+    return { line: a, swell: a * 0.6 }
+  }
+  const out = 1 - smooth(T.lightsBack, T.lightsBack + 500, t)
+  // A faint trace while they settle, so the shape reads before it lights.
+  const trace = 0.16 * smooth(T.land + 800, T.glowIn, t)
+  const lit = smooth(T.glowIn, T.glowFull, t)
+  const swell = smooth(T.glowFull - 200, T.lightsBack, t)
+  return { line: Math.max(trace, lit) * out, swell: swell * out }
 }
 
 /** Where a moth circling the bulb is at time t. */
@@ -299,7 +373,7 @@ export function poseAt(swarm: Swarm, i: number, t: number): MothPose | null {
     if (a <= 0) return null
     return {
       x: m.target.x, y: m.target.y, angle: m.restAngle, spread: 1, scale: m.size, alpha: a,
-      glow: smooth(at + 300, CALM.glowFull, t) * a,
+      glow: smooth(at + 300 + (m.glowAt - T.glowIn) * 0.5, CALM.glowFull, t) * a,
     }
   }
   if (t < m.spawn || t > m.leaveEnd) return null
@@ -324,9 +398,10 @@ export function poseAt(swarm: Swarm, i: number, t: number): MothPose | null {
   const fadeOut = 1 - smooth(0.55, 1, leaving)
   const scale = lerp(0.5 + 0.5 * z, 1, landed) * m.size
   const alpha = (0.55 + 0.45 * Math.min(1, z)) * fadeIn * fadeOut
-  const glowT = landed * smooth(m.landEnd - 200, m.landEnd + 700, t) * smooth(T.glowIn, T.glowFull, t)
-  const pulse = 0.85 + 0.15 * Math.sin(t / 420 + m.wobble)
-  return { x: p.x, y: p.y, angle, spread, scale, alpha, glow: glowT * pulse * (1 - smooth(0, 0.4, leaving)) }
+  const glowT = landed * smooth(m.landEnd - 200, m.landEnd + 500, t) * smooth(m.glowAt, m.glowAt + 600, t)
+  const swell = 1 + 0.5 * smooth(T.glowFull - 200, T.lightsBack, t)
+  const pulse = 0.88 + 0.12 * Math.sin(t / 420 + m.wobble)
+  return { x: p.x, y: p.y, angle, spread, scale, alpha, glow: glowT * pulse * swell * (1 - smooth(0, 0.4, leaving)) }
 }
 
 // ── Drawing
@@ -557,12 +632,35 @@ export function drawSwarm(c: Ctx2D, swarm: Swarm, t: number, sprites: Sprites, f
     c.globalAlpha = 1
     return
   }
-  // The glow first, behind the moths, adding light.
+  // The bulb's faint line and its swell of light, behind the moths.
+  const { line, swell } = bulbLight(swarm, t)
   c.globalCompositeOperation = 'lighter'
+  if (swell > 0.01) {
+    const r = swarm.setup.shape.h * 0.62
+    c.globalAlpha = 0.5 * swell * fade
+    c.drawImage(sprites.glow, swarm.glass.x - r, swarm.glass.y - r, r * 2, r * 2)
+  }
+  if (line > 0.01) {
+    c.lineCap = 'round'
+    for (const [width, alpha] of [[9 * k, 0.1], [2.2 * k, 0.42]] as const) {
+      c.lineWidth = width
+      c.strokeStyle = 'rgb(255,186,108)'
+      c.globalAlpha = alpha * line * fade
+      for (const pts of swarm.lines) {
+        c.beginPath()
+        c.moveTo(pts[0].x, pts[0].y)
+        for (let j = 1; j < pts.length; j++) c.lineTo(pts[j].x, pts[j].y)
+        c.stroke()
+      }
+    }
+  }
+  // Each moth's glow, behind it, adding light. Many moths close together would glare, so the
+  // glow of each is a little less the more of them there are.
+  const dense = Math.min(1, Math.max(0.55, 36 / swarm.moths.length))
   for (const p of poses) {
     if (p.glow <= 0.01) continue
     const r = 34 * k * p.scale
-    c.globalAlpha = p.glow * 0.75 * fade
+    c.globalAlpha = Math.min(1, p.glow * 0.75) * dense * fade
     c.drawImage(sprites.glow, p.x - r, p.y - r, r * 2, r * 2)
   }
   c.globalCompositeOperation = 'source-over'
