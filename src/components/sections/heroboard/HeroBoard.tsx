@@ -971,7 +971,7 @@ export function HeroBoard() {
                     top: `${(item.y / HB_H) * 100}%`,
                     width: `${(item.w / HB_W) * 100}%`,
                     transformOrigin: '50% 0',
-                    zIndex: active === item.id ? 30 : item.kind === 'poster' ? 25 : isLoose(item) ? 27 : 10 + (i % 10),
+                    zIndex: active === item.id ? 30 : item.kind === 'poster' ? 25 : isLoose(item) ? 27 : item.kind === 'headphones' ? 22 : 10 + (i % 10),
                   },
                   initial: reduced ? { rotate: item.rot } : { y: -18, opacity: 0, rotate: item.rot - 5 },
                   animate: {

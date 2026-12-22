@@ -57,7 +57,9 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
         className="site-header-wrap sticky top-0 z-50 px-3 pt-2 notch:pt-11"
       >
         <header data-scrolled={scrolled ? 'true' : 'false'} className="site-header mx-auto flex h-16 items-center justify-between gap-3 rounded-full border px-3 md:px-5">
-          <Logo />
+          <div className="shrink-0">
+            <Logo />
+          </div>
 
           <nav aria-label="Sections" className="hidden lg:block">
             <ul className="flex items-center gap-1">
@@ -79,7 +81,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
                       onClick={(e) => {
                         if (jumpToSection(link.id)) e.preventDefault()
                       }}
-                      className={`site-nav-link relative block rounded-full px-2.5 py-2 font-mono text-[13px] xl:px-3 xl:text-sm transition-colors duration-200 ${FOCUS} ${
+                      className={`site-nav-link relative block whitespace-nowrap rounded-full px-2.5 py-2 font-mono text-[13px] transition-colors duration-200 ${FOCUS} ${
                         active ? 'is-active font-semibold' : ''
                       }`}
                     >
@@ -91,7 +93,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             {/* The one visible door to everything hidden: sections, music, terminal, the Matrix. */}
             <button
               type="button"

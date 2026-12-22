@@ -226,7 +226,7 @@ export function Footer({ onOpenTerminal }: FooterProps) {
               <kbd>sudo</kbd> opens a terminal
             </button>
             <span className="foot-secret">
-              <kbd>↑↑↓↓←→←→BA</kbd> the Matrix
+              <kbd>konami</kbd> code finds the Matrix
             </span>
             <span className="foot-secret">the bulb up top is a switch</span>
           </Column>
