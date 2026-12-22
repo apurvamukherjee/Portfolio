@@ -82,7 +82,31 @@ for (const theme of ['dark', 'light']) {
       await press()
       const t0 = Date.now()
       await page.waitForSelector('.hb-section.is-look', { timeout: 2000 })
-      // Watch the whole stare and time how long both eyes are fully open. No pictures here:
+      // The stare's own timeline, read with the animations paused at set moments, so a slow
+      // machine can't skew it: both eyes and the turned face must be fully showing at each.
+      r.timeline = await page.evaluate((times) => {
+        const eyes = document.querySelector('.hb-section.is-look .hb-look-eyes')
+        const face = document.querySelector('.hb-section.is-look .hb-head-2')
+        const anims = [...eyes.getAnimations(), ...face.getAnimations()]
+        const saved = anims.map((a) => a.currentTime)
+        const out = {}
+        for (const t of times) {
+          for (const a of anims) {
+            a.pause()
+            a.currentTime = t
+          }
+          out[t] = [Number(getComputedStyle(eyes).opacity), Number(getComputedStyle(face).opacity)]
+        }
+        anims.forEach((a, i) => {
+          a.currentTime = saved[i]
+          a.play()
+        })
+        return out
+      }, [1300, 2000, 2700, 3150])
+      for (const [t, [e, f]] of Object.entries(r.timeline)) {
+        if (!(e > 0.95 && f > 0.95)) r.fails.push(`at ${t} ms into the stare the eyes (${e}) or face (${f}) are not fully showing`)
+      }
+      // Then watch the rest of it in real time, for the ring and the speech line. No pictures here:
       // a picture can take seconds in a slow browser and would eat the stare.
       let open = 0
       while (Date.now() - t0 < LOOK_MS - 200) {
@@ -130,9 +154,7 @@ for (const theme of ['dark', 'light']) {
       if (!r.pictured) r.fails.push('second stare: eyes never open for the picture')
       await wait(LOOK_MS + 600)
 
-      // Both eyes fully open for at least 1.2 s of the stare. Measured by the clock, because in a
-      // slow browser each look at the page can take far longer than 100 ms.
-      if (r.eyesOpenMs < 1200) r.fails.push(`eyes fully open for only ${r.eyesOpenMs} ms of the stare`)
+      // Real-time open span, for the record only: a slow test machine starts the animation late.
       if (r.ringMid || r.ringAfter) r.fails.push('focus ring round the figure after a tap or click')
       if (r.bubbleMid) r.fails.push('speech line in the DOM during the stare')
       if (!r.lookOver) r.fails.push('stare did not end')
