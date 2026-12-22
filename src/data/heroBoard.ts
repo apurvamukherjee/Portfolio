@@ -50,8 +50,8 @@ const project = (project: string, x: number, y: number, rot: number, pin: PinCol
 })
 
 /**
- * A photo of the real MacBook goes here when there is one (a path under /assets/board/). Until
- * then the board shows the drawn one in the same spot.
+ * A photo of the real MacBook can go here (a path under /assets/board/). Without one, the board
+ * shows the drawing of it: the sky blue M4 MacBook Air.
  */
 export const MACBOOK_PHOTO = ''
 
@@ -108,7 +108,7 @@ export const BOARD_ITEMS: BoardItem[] = [
     w: 206,
     rot: 5,
     pin: 'red',
-    caption: 'the rig. everything here gets built on it.',
+    caption: 'the rig: sky blue M4 Air. everything here gets built on it.',
     photo: MACBOOK_PHOTO || undefined,
   },
   {

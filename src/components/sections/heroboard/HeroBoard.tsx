@@ -25,7 +25,6 @@ const u = (n: number) => `${((n / HB_W) * 100).toFixed(3)}cqw`
 
 const HAND = "'Bradley Hand', 'Segoe Print', 'Marker Felt', 'Comic Neue', cursive"
 const SERIF = "Rockwell, 'Roboto Slab', Georgia, 'Times New Roman', serif"
-const MONO = "ui-monospace, 'JetBrains Mono', Menlo, monospace"
 const PAPER_SHADOW = '0 1px 1px rgba(0,0,0,0.3), 0 12px 20px -10px rgba(0,0,0,0.7)'
 
 const PIN_FILL: Record<PinColor, string> = {
@@ -83,43 +82,84 @@ const LINES = [
   'the bulb has a switch, you know.',
 ]
 
+/**
+ * My MacBook Air, drawn: the sky blue M4, open, in the same ink-and-flat-colour style as the rest
+ * of the board. Its screen shows a tiny copy of this board.
+ */
 function Rig() {
+  const ink = '#15171c'
+  const sky = '#bcd3e6'
+  const skyShade = '#9ebbd3'
+  const skyDeep = '#86a5bf'
   return (
     <svg viewBox="0 0 260 168" className="block w-full" aria-hidden>
+      <rect width="260" height="168" fill="#efe7d8" />
+      {/* Desk lines, like the sketch was done on lined paper. */}
+      <g stroke="#d9cdb6" strokeWidth="1">
+        <path d="M0 40 H260 M0 72 H260 M0 104 H260 M0 136 H260" />
+      </g>
+      <ellipse cx="130" cy="152" rx="112" ry="8" fill="#000" opacity="0.18" />
+
+      <g stroke={ink} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+        {/* Lid, with the shadow side flat-shaded. */}
+        <rect x="54" y="12" width="152" height="102" rx="8" fill={sky} />
+        <path d="M170 13 H198 A8 8 0 0 1 206 21 V106 A8 8 0 0 1 198 114 H182 Z" fill={skyShade} stroke="none" />
+        <rect x="54" y="12" width="152" height="102" rx="8" fill="none" />
+        {/* Screen and notch. */}
+        <rect x="61" y="19" width="138" height="88" rx="4" fill="#0d1016" />
+      </g>
+      {/* A tiny copy of this board on the screen. */}
+      <rect x="66" y="27" width="128" height="76" rx="2" fill="#a87b4f" />
+      <g fill="#f8f6f1">
+        <rect x="72" y="33" width="18" height="13" transform="rotate(-6 81 39)" />
+        <rect x="95" y="31" width="18" height="13" transform="rotate(5 104 37)" />
+        <rect x="150" y="32" width="18" height="13" transform="rotate(4 159 38)" />
+        <rect x="170" y="35" width="17" height="13" transform="rotate(-5 178 41)" />
+        <rect x="74" y="74" width="18" height="13" transform="rotate(5 83 80)" />
+        <rect x="160" y="72" width="18" height="13" transform="rotate(-6 169 78)" />
+      </g>
+      <rect x="120" y="33" width="22" height="34" fill="#f2e3c2" transform="rotate(-2 131 50)" />
+      <rect x="124" y="41" width="14" height="12" fill="#b3261e" transform="rotate(-2 131 47)" />
+      <g stroke="#d7261e" strokeWidth="1" fill="none">
+        <path d="M81 40 Q 105 52 131 42 M104 38 Q 118 46 131 42 M159 39 Q 145 47 131 42 M83 81 Q 108 70 131 64 M169 79 Q 150 70 131 64" />
+      </g>
+      <rect x="66" y="27" width="128" height="76" rx="2" fill="url(#hb-glare)" />
+      <rect x="122" y="19" width="16" height="6" rx="3" fill="#0d1016" />
       <defs>
-        <linearGradient id="hb-lid" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0" stopColor="#e7e9ed" />
-          <stop offset="0.55" stopColor="#c3c7ce" />
-          <stop offset="1" stopColor="#9da2ab" />
-        </linearGradient>
-        <linearGradient id="hb-sheen" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0.45" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        <linearGradient id="hb-glare" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.22" />
+          <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <rect width="260" height="168" fill="#1a1a20" />
-      {/* A shut silver MacBook seen from above, stickers on the lid. */}
-      <g transform="rotate(-6 130 84)">
-        <rect x="34" y="26" width="192" height="122" rx="10" fill="url(#hb-lid)" stroke="#6f747c" strokeWidth="1.5" />
-        <rect x="34" y="140" width="192" height="8" rx="4" fill="#8a8f97" />
-        <path d="M 60 26 L 130 26 L 80 148 L 40 148 Z" fill="url(#hb-sheen)" opacity="0.5" />
-        <g transform="rotate(-12 82 66)">
-          <rect x="58" y="50" width="52" height="30" rx="6" fill="#0d0d12" />
-          <text x="84" y="70" textAnchor="middle" fill="#ff3b30" fontFamily={MONO} fontSize="15" fontWeight="700">
-            {'</>'}
-          </text>
-        </g>
-        <circle cx="178" cy="66" r="18" fill="#ffd43b" />
-        <text x="178" y="71" textAnchor="middle" fill="#1d1d1f" fontFamily={MONO} fontSize="13" fontWeight="700">
-          :)
-        </text>
-        <g transform="rotate(8 150 116)">
-          <rect x="112" y="104" width="78" height="22" rx="4" fill="#f4f1ea" />
-          <text x="151" y="119" textAnchor="middle" fill="#1d1d1f" fontFamily={MONO} fontSize="10">
-            apurva.space
-          </text>
-        </g>
+
+      <g stroke={ink} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+        {/* Keyboard deck, then the thin front edge with its finger notch. */}
+        <path d="M44 114 H216 L236 136 H24 Z" fill={skyShade} />
+        <path d="M24 136 H236 V139 Q 236 144 230 144 H30 Q 24 144 24 139 Z" fill={skyDeep} />
+      </g>
+      {/* Keys and trackpad. */}
+      <g fill="#3a4250">
+        {[0, 1, 2].map((row) => (
+          <g key={row}>
+            {Array.from({ length: 12 }, (_, k) => {
+              const w0 = 120 + row * 12
+              const x0 = 130 - w0 / 2
+              return <rect key={k} x={x0 + k * (w0 / 12) + 0.6} y={117 + row * 4.6} width={w0 / 12 - 1.6} height="3.2" rx="0.8" />
+            })}
+          </g>
+        ))}
+      </g>
+      <rect x="108" y="131" width="44" height="3.6" rx="1.8" fill="#aac4da" stroke={ink} strokeWidth="1.4" />
+      <path d="M118 139.5 Q 130 142.5 142 139.5" fill="none" stroke={ink} strokeWidth="1.8" strokeLinecap="round" />
+
+      {/* Shine on the lid, and a little sparkle. */}
+      <g stroke="#ffffff" strokeLinecap="round" fill="none">
+        <path d="M60 104 L 64 98" strokeWidth="2.4" opacity="0.8" />
+        <path d="M66 104 L 68 101" strokeWidth="2" opacity="0.6" />
+      </g>
+      <g fill="#ffffff" stroke={ink} strokeWidth="1.2" strokeLinejoin="round">
+        <path d="M222 22 L 225 30 L 233 33 L 225 36 L 222 44 L 219 36 L 211 33 L 219 30 Z" />
+        <path d="M34 46 L 36 51 L 41 53 L 36 55 L 34 60 L 32 55 L 27 53 L 32 51 Z" />
       </g>
     </svg>
   )
