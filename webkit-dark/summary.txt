@@ -1,10 +1,10 @@
-ok   webkit dark-320: ink 11% at rest, 83% stirred
-ok   webkit dark-390: ink 14% at rest, 79% stirred
-ok   webkit dark-430: ink 14% at rest, 73% stirred
-ok   webkit dark-land-844: ink 10% at rest, 69% stirred
-ok   webkit dark-768: ink 24% at rest, 77% stirred
-ok   webkit dark-1024: ink 18% at rest, 85% stirred
-ok   webkit dark-1440: ink 40% at rest, 91% stirred
-ok   webkit dark-1920: ink 57% at rest, 94% stirred
-FAIL webkit keyboard and drips: arrow keys inked 84% | no drop falls from a hovered print
+ok   webkit dark-320: ink 11% at rest, 79% stirred
+ok   webkit dark-390: ink 14% at rest, 77% stirred
+ok   webkit dark-430: ink 12% at rest, 73% stirred
+ok   webkit dark-land-844: ink 10% at rest, 67% stirred
+ok   webkit dark-768: ink 23% at rest, 72% stirred
+ok   webkit dark-1024: ink 13% at rest, 81% stirred
+ok   webkit dark-1440: ink 36% at rest, 86% stirred
+ok   webkit dark-1920: ink 53% at rest, 87% stirred
+ok   webkit keyboard and drips: arrow keys inked 78%
 ok   webkit dark reduced motion
