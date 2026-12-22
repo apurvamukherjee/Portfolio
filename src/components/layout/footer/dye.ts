@@ -141,11 +141,12 @@ export class Dye {
         p[k] *= 0.8
       }
     }
-    for (let pass = 0; pass < 10; pass++) {
+    // Five over-relaxed passes settle further than ten plain ones.
+    for (let pass = 0; pass < 5; pass++) {
       for (let j = 1; j < rows - 1; j++) {
         for (let i = 1; i < cols - 1; i++) {
           const k = j * cols + i
-          p[k] = (p[k - 1] + p[k + 1] + p[k - cols] + p[k + cols] - div[k]) * 0.25
+          p[k] += ((p[k - 1] + p[k + 1] + p[k - cols] + p[k + cols] - div[k]) * 0.25 - p[k]) * 1.6
         }
       }
       for (let i = 0; i < cols; i++) {
