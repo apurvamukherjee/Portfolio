@@ -1,4 +1,7 @@
-perf 1440x900 cpu/1: 18 fps, slowest 5% over 83 ms, canvas 1440
-perf 1440x900 cpu/4: NaN fps, slowest 5% over NaN ms, canvas 1440
-perf 1440x900 cpu/6: NaN fps, slowest 5% over NaN ms, canvas 1440
-perf 390x844 cpu/4: NaN fps, slowest 5% over NaN ms, canvas 390
+perf 1440x900 cpu/1 none: 40 fps, slowest 5% over 33 ms, script 18.1 ms a frame
+perf 1440x900 cpu/1 stir: 27 fps, slowest 5% over 50 ms, script 23.8 ms a frame
+perf 1440x900 cpu/4 none: 9 fps, slowest 5% over 133 ms, script 81.4 ms a frame
+perf 1440x900 cpu/4 stir: 6 fps, slowest 5% over 200 ms, script 100.4 ms a frame
+perf 390x844 cpu/1 none: 49 fps, slowest 5% over 33 ms, script 16.5 ms a frame
+perf 390x844 cpu/1 stir: 36 fps, slowest 5% over 33 ms, script 21.9 ms a frame
+perf 390x844 cpu/4 stir: 9 fps, slowest 5% over 150 ms, script 95.3 ms a frame
