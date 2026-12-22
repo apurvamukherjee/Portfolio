@@ -14,14 +14,16 @@ import { iosSpring, iosSpringSoft } from '../../../lib/motion'
 interface OpenBookProps {
   project: Project
   onClose: () => void
+  /** False when opened from somewhere other than its spine, such as the pinboard: there is no book on screen to grow out of. */
+  fromShelf?: boolean
 }
 
-export function OpenBook({ project, onClose }: OpenBookProps) {
+export function OpenBook({ project, onClose, fromShelf = true }: OpenBookProps) {
   const reduced = useReducedMotion() ?? false
   const [settled, setSettled] = useState(reduced)
   // Below lg the board scrolls sideways and would clip a book growing out of it, so the spread
   // just fades in there instead of morphing from its place on the shelf.
-  const [morph] = useState(() => !reduced && matchMedia('(min-width: 1024px)').matches)
+  const [morph] = useState(() => fromShelf && !reduced && matchMedia('(min-width: 1024px)').matches)
   const [shot, setShot] = useState(0)
   const titleId = useId()
   const closeBtnRef = useRef<HTMLButtonElement>(null)

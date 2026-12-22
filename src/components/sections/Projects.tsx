@@ -1,38 +1,42 @@
+import { useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { TbBooks, TbList, TbX } from 'react-icons/tb'
-import { projects, projectsInListOrder } from '../../data/projects'
+import { TbX } from 'react-icons/tb'
+import { projects, SHELF_LABELS, SHELF_ORDER, SHELF_SLUGS, type ShelfCategory } from '../../data/projects'
 import { SectionHeading } from '../shared/SectionHeading'
-import { ProjectCard } from './ProjectCard'
 import { Bookshelf } from './bookshelf/Bookshelf'
-import { fadeUp, staggerContainer, viewportOnce, withMotionPreference } from '../../lib/motion'
+import { Pinboard } from './pinboard/Pinboard'
+import { fadeUp, viewportOnce, withMotionPreference } from '../../lib/motion'
 import { usesTech } from '../../lib/tech'
 import { useUi } from '../../lib/ui'
 
-const VIEW_OPTIONS = [
-  { id: 'list', label: 'List', Icon: TbList },
-  { id: 'shelf', label: 'Shelf', Icon: TbBooks },
-] as const
+const SHELF_COUNTS = Object.fromEntries(
+  SHELF_ORDER.map((c) => [c, projects.filter((p) => p.category === c).length]),
+) as Record<ShelfCategory, number>
+
+const CHIP_BASE =
+  'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[0.7rem] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2'
 
 export function Projects() {
   const reduced = useReducedMotion()
-  const view = useUi((s) => s.view)
   const tech = useUi((s) => s.tech)
-  const { setView, setTech } = useUi.getState()
-  const shown = projectsInListOrder.filter((p) => usesTech(p, tech))
+  const { setTech } = useUi.getState()
+  const [shelf, setShelf] = useState<ShelfCategory | null>(null)
+  const onShelf = shelf ? projects.filter((p) => p.category === shelf) : projects
+  const matching = onShelf.filter((p) => usesTech(p, tech)).length
 
   return (
     <section id="projects" className="w-full px-6 py-24 md:px-16">
       <div className="mx-auto flex max-w-5xl flex-col items-center gap-4">
         <div className="flex w-full flex-wrap items-center justify-between gap-4">
-          <SectionHeading tag="Projects" index={4} kicker="// side projects, from games to tools I use" />
+          <SectionHeading tag="Projects" index={4} kicker="// the library: every app, game and tool I've made" />
 
           {/* Same voice as the Skills readout: the section reports its own state like a shell would. */}
           <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted md:text-sm" aria-live="polite">
             {tech ? (
               <>
                 <span>
-                  <span className="text-accent">$</span> grep -l <span className="text-ink">"{tech}"</span> ~/projects{' '}
-                  <span className="text-accent">→</span> {shown.length} of {projects.length}
+                  <span className="text-accent">$</span> grep -l <span className="text-ink">"{tech}"</span> ~/library{' '}
+                  <span className="text-accent">→</span> {matching} of {onShelf.length}
                 </span>
                 <button
                   type="button"
@@ -45,52 +49,55 @@ export function Projects() {
               </>
             ) : (
               <span>
-                <span className="text-accent">$</span> ls ~/projects <span className="text-accent">→</span> {projects.length} projects
-                <span className="hidden sm:inline"> · click any tech tag to filter</span>
+                <span className="text-accent">$</span> ls ~/library{shelf ? `/${SHELF_SLUGS[shelf]}` : ''}{' '}
+                <span className="text-accent">→</span> {onShelf.length} {onShelf.length === 1 ? 'book' : 'books'}
               </span>
             )}
           </p>
-
-          <div role="radiogroup" aria-label="Projects view" className="inline-flex flex-none items-center gap-1 rounded-full border border-border bg-surface-raised p-1">
-            {VIEW_OPTIONS.map(({ id, label, Icon }) => (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={view === id}
-                onClick={() => setView(id)}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2 ${
-                  view === id ? 'bg-gradient-to-r from-accent to-accent-deep text-white' : 'text-muted hover:text-ink'
-                }`}
-              >
-                <Icon size={15} aria-hidden />
-                {label}
-              </button>
-            ))}
-          </div>
         </div>
 
-        {view === 'shelf' ? (
-          <div className="mt-8 w-full">
-            <Bookshelf projects={projects} tech={tech} />
-          </div>
-        ) : (
-          <motion.div
-            // Remount per filter so the cards that remain replay their entrance instead of sitting where they were.
-            key={tech ?? 'all'}
-            className="mt-8 flex w-full flex-col gap-8"
-            initial="hidden"
-            whileInView="visible"
-            viewport={viewportOnce}
-            variants={staggerContainer(0.1)}
+        <motion.div
+          role="group"
+          aria-label="Library shelves"
+          className="thin-scrollbar -mx-1 flex w-full gap-2 overflow-x-auto px-1 pb-1"
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewportOnce}
+          variants={withMotionPreference(fadeUp, reduced)}
+        >
+          <button
+            type="button"
+            aria-pressed={shelf === null}
+            onClick={() => setShelf(null)}
+            className={`${CHIP_BASE} ${shelf === null ? 'border-accent text-ink' : 'border-border text-muted hover:text-ink'}`}
           >
-            {shown.map((project) => (
-              <motion.div key={project.name} variants={withMotionPreference(fadeUp, reduced)}>
-                <ProjectCard {...project} />
-              </motion.div>
-            ))}
-          </motion.div>
-        )}
+            <span className="text-accent">~/</span>all
+            <span className="tabular-nums text-muted/70">{String(projects.length).padStart(2, '0')}</span>
+          </button>
+          {SHELF_ORDER.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={shelf === c}
+              title={SHELF_LABELS[c]}
+              onClick={() => setShelf((current) => (current === c ? null : c))}
+              className={`${CHIP_BASE} ${shelf === c ? 'border-accent text-ink' : 'border-border text-muted hover:text-ink'}`}
+            >
+              <span className="text-accent">~/</span>
+              {SHELF_SLUGS[c]}
+              <span className="tabular-nums text-muted/70">{String(SHELF_COUNTS[c]).padStart(2, '0')}</span>
+            </button>
+          ))}
+        </motion.div>
+
+        <div className="mt-4 w-full">
+          {/* Remount per shelf so each board picks its own first book to turn out. */}
+          <Bookshelf key={shelf ?? 'all'} projects={onShelf} tech={tech} />
+        </div>
+
+        <div className="mt-20 w-full">
+          <Pinboard />
+        </div>
       </div>
     </section>
   )
