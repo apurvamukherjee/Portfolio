@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#2a1d14"/><stop offset="1" stop-color="#0d0a08"/></radialGradient>
+    <linearGradient id="page" x1="0" x2="1"><stop offset="0" stop-color="#efe6d2"/><stop offset="1" stop-color="#fbf6ea"/></linearGradient>
+    <linearGradient id="page2" x1="1" x2="0"><stop offset="0" stop-color="#efe6d2"/><stop offset="1" stop-color="#fbf6ea"/></linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <g transform="translate(800 400)">
+    <ellipse cx="0" cy="250" rx="460" ry="26" fill="#000" opacity="0.45"/>
+    <path d="M-10 -190 C -150 -215 -300 -210 -430 -175 L -430 235 C -300 200 -150 195 -10 220 Z" fill="url(#page)"/>
+    <path d="M10 -190 C 150 -215 300 -210 430 -175 L 430 235 C 300 200 150 195 10 220 Z" fill="url(#page2)"/>
+    <rect x="-12" y="-192" width="24" height="414" fill="#c9b893"/>
+    <g fill="#b9a988">
+      <rect x="-370" y="-120" width="290" height="10" rx="5"/><rect x="-370" y="-90" width="300" height="10" rx="5"/><rect x="-370" y="-60" width="270" height="10" rx="5"/><rect x="-370" y="-30" width="295" height="10" rx="5"/><rect x="-370" y="0" width="240" height="10" rx="5"/><rect x="-370" y="40" width="300" height="10" rx="5"/><rect x="-370" y="70" width="280" height="10" rx="5"/><rect x="-370" y="100" width="210" height="10" rx="5"/>
+      <rect x="80" y="-120" width="290" height="10" rx="5"/><rect x="80" y="-90" width="300" height="10" rx="5"/><rect x="80" y="-60" width="260" height="10" rx="5"/><rect x="80" y="-30" width="300" height="10" rx="5"/><rect x="80" y="0" width="230" height="10" rx="5"/><rect x="80" y="40" width="295" height="10" rx="5"/><rect x="80" y="70" width="270" height="10" rx="5"/>
+    </g>
+  </g>
+  <text x="800" y="740" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="96" fill="#f5ecd9" letter-spacing="6">Redora</text>
+  <text x="800" y="800" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="30" fill="#c8a978" letter-spacing="4">A BOOK READER FOR THE MAC · IN THE MAKING</text>
+</svg>

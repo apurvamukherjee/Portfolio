@@ -28,7 +28,7 @@ export const SHELF_SLUGS: Record<ShelfCategory, string> = {
   exp: "lab",
 };
 
-/** Which groups share a board. Seven or eight books each, so every board fits the page width with one cover turned out. */
+/** Which groups share a board. Seven to nine books each, so every board fits the page width with one cover turned out. */
 export const SHELF_BOARDS: ShelfCategory[][] = [
   ["mac", "web"],
   ["games", "native"],
@@ -171,6 +171,16 @@ export const projects: Project[] = [
   },
   {
     variant: "web",
+    name: "Redora",
+    category: "mac",
+    description:
+      "A book reader made for the MacBook. In the making, with more to show soon.",
+    tech: [],
+    status: "Ongoing",
+    images: ["/assets/projects/redora/cover.svg"],
+  },
+  {
+    variant: "web",
     name: "Frost",
     category: "web",
     spineLogo: "/assets/projects/logos/frost.webp",
@@ -218,6 +228,32 @@ export const projects: Project[] = [
       "/assets/projects/replica/landing.webp",
       "/assets/projects/replica/phone.webp",
       "/assets/projects/replica/app-light.webp",
+    ],
+  },
+  {
+    variant: "web",
+    name: "Parley",
+    category: "web",
+    description:
+      "Read your chat exports like a messenger. Drop one or more <code>.jsonl</code> exports and Parley turns them into threads you can <strong>scroll, search, edit and export</strong>, in a window that follows the macOS look with Messages-style bubbles. Everything runs in the browser: files are read on your device, saved to IndexedDB and <strong>never uploaded</strong>.",
+    descriptionIsHtml: true,
+    tech: ["React 19", "TypeScript", "Vite", "react-window", "IndexedDB"],
+    githubUrl: "https://github.com/apurvamukherjee/parley",
+    liveUrl: "https://jsonl-reader-gamma.vercel.app/",
+    caseStudy: {
+      problem:
+        "Chat exports arrive as raw .jsonl files: one long line per message, impossible to read, search or fix by hand.",
+      approach:
+        "Files stream in line by line with a running count, and the thread is virtualized, so an archive of 100,000 messages stays smooth. New files merge by contact, exact instant and text, so an overlapping backup only adds what's new, and messages that share a timestamp keep their order. Edits are stored apart from the import, marked with a dot and can be reverted.",
+      impact:
+        "Search across every message and contact at once, filters by date and contact, Export this view, light and dark, and a layout that stacks on a phone, all without a server.",
+    },
+    images: [
+      "/assets/projects/parley/dark.webp",
+      "/assets/projects/parley/light.webp",
+      "/assets/projects/parley/filters.webp",
+      "/assets/projects/parley/import.webp",
+      "/assets/projects/parley/mobile.webp",
     ],
   },
   {
@@ -598,11 +634,4 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/apurvamukherjee/gemini-clone",
     liveUrl: "https://gemini-clone-eg27sqwhf-sameapurvas-projects.vercel.app/",
   },
-];
-
-/** Pinned first, as on GitHub; then the rest in their shelf order. The list view uses it. */
-export const PINNED_PROJECTS = ["Visor", "Zenith", "KeyStrike", "Pixelpanic", "Monopolis", "Kiwami"];
-export const projectsInListOrder: Project[] = [
-  ...PINNED_PROJECTS.flatMap((n) => projects.filter((p) => p.name === n)),
-  ...projects.filter((p) => !PINNED_PROJECTS.includes(p.name)),
 ];
