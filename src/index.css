@@ -1190,7 +1190,7 @@
   --px: 0;
   --py: 0;
   /* Long enough that the bulb hangs just below the floating header. */
-  --cord: clamp(104px, 13.5svh, 132px);
+  --cord: clamp(124px, 14svh, 140px);
 }
 .hb-wall {
   position: absolute;
