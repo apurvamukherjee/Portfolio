@@ -1,10 +1,10 @@
-ok   chromium dark-320: ink 19% at rest, 84% stirred
-ok   chromium dark-390: ink 18% at rest, 81% stirred
-ok   chromium dark-430: ink 18% at rest, 80% stirred
-ok   chromium dark-land-844: ink 15% at rest, 65% stirred
-ok   chromium dark-768: ink 18% at rest, 74% stirred
-ok   chromium dark-1024: ink 16% at rest, 66% stirred
-ok   chromium dark-1440: ink 15% at rest, 64% stirred
-ok   chromium dark-1920: ink 17% at rest, 71% stirred
-ok   chromium keyboard and drips: arrow keys inked 84%
+ok   chromium dark-320: ink 18% at rest, 83% stirred
+ok   chromium dark-390: ink 17% at rest, 78% stirred
+ok   chromium dark-430: ink 17% at rest, 78% stirred
+ok   chromium dark-land-844: ink 13% at rest, 66% stirred
+ok   chromium dark-768: ink 16% at rest, 72% stirred
+ok   chromium dark-1024: ink 15% at rest, 67% stirred
+ok   chromium dark-1440: ink 14% at rest, 65% stirred
+ok   chromium dark-1920: ink 6% at rest, 67% stirred
+ok   chromium keyboard and drips: arrow keys inked 82%
 ok   chromium dark reduced motion
