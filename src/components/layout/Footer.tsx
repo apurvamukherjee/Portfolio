@@ -193,7 +193,8 @@ export function Footer({ theme, onOpenTerminal }: FooterProps) {
       <div aria-hidden className="site-footer-glow pointer-events-none absolute inset-0" />
 
       <div className="relative flex flex-col items-center gap-3 px-6 text-center">
-        <p className="font-mono text-3xl font-bold text-gradient-accent md:text-5xl">
+        {/* One colour, not the site's gradient text: Safari's engine draws nothing for a gradient over the scramble's overlay. */}
+        <p className="font-mono text-3xl font-bold leading-tight text-accent md:text-5xl md:leading-tight">
           <ScrambleText text="getInTouch();" play={inView} />
         </p>
         <p className="max-w-md text-sm text-(--ft-text) md:text-base">{site.summary}</p>
