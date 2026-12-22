@@ -25,6 +25,7 @@ import { Projects } from './components/sections/Projects'
 import { Leadership } from './components/sections/Leadership'
 import { Preloader } from './components/layout/Preloader'
 import { INTRO_SLOW } from './lib/introSpeed'
+import { DEEP_LINK, useDeepLink } from './hooks/useDeepLink'
 
 // Lazy: CommandPalette and Terminal are overlays that stay invisible until explicitly opened, so
 // neither belongs in the first bundle. The Preloader is not lazy: it is under 2 KB, and loading it
@@ -54,8 +55,9 @@ function App() {
   const [seenBefore] = useState(() => !INTRO_SLOW && hasSeenIntro())
   // Two steps: the board may start its entrance once the bulb is on (`lit`), and the dark sheet
   // goes once the light has spread (`introDone`).
-  const [lit, setLit] = useState(() => reducedMotion)
-  const [introDone, setIntroDone] = useState(() => reducedMotion)
+  // A link straight to a section (say #projects) skips the lights-on intro and lands on it.
+  const [lit, setLit] = useState(() => reducedMotion || !!DEEP_LINK)
+  const [introDone, setIntroDone] = useState(() => reducedMotion || !!DEEP_LINK)
   const overlay = useUi((s) => s.overlay)
   const matrix = useUi((s) => s.matrix)
   const { setOverlay, closeOverlay, unlockMatrix } = useUi.getState()
@@ -71,6 +73,7 @@ function App() {
     setIntroDone(true)
   }
 
+  useDeepLink()
   useCommandPaletteShortcut(() => setOverlay(useUi.getState().overlay === 'palette' ? 'none' : 'palette'))
   useKeySequence(SUDO_SEQUENCE, () => setOverlay('terminal'))
   useKeySequence(KONAMI_SEQUENCE, unlockMatrix)
@@ -100,6 +103,9 @@ function App() {
           </CommandsContext.Provider>
         </ErrorBoundary>
         <ErrorBoundary>
+          <Projects />
+        </ErrorBoundary>
+        <ErrorBoundary>
           <About />
         </ErrorBoundary>
         <ErrorBoundary>
@@ -107,9 +113,6 @@ function App() {
         </ErrorBoundary>
         <ErrorBoundary>
           <Experience />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <Projects />
         </ErrorBoundary>
         <ErrorBoundary>
           <Leadership />
