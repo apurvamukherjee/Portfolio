@@ -53,6 +53,9 @@ async function newPage({ vp, theme, reduced = true, introSeen = true, scale = 1 
   const page = await ctx.newPage()
   const errors = []
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
+  page.on('response', (res) => {
+    if (res.status() >= 400) errors.push(`http ${res.status()}: ${res.url().replace(BASE, '/').slice(0, 120)}`)
+  })
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(`console: ${m.text().slice(0, 200)}`)
   })
