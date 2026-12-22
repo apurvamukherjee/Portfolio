@@ -1,0 +1,38 @@
+name: Notch check
+on:
+  push:
+    branches: [check/notch]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: mkdir -p out && npm ci
+      - run: npm run lint 2>&1 | tee out/lint.txt
+      - run: set -o pipefail; npm run build 2>&1 | tee out/build.txt
+        shell: bash
+      - run: |
+          npm install --no-save playwright@1.66.1
+          [ ${{ matrix.browser }} = chrome ] || npx playwright install --with-deps ${{ matrix.browser }}
+          npx vite preview --port 4173 --strictPort &
+          npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
+          BROWSER=${{ matrix.browser }} timeout 300 node tests/notch/check.mjs || true
+          [ ${{ matrix.browser }} = chrome ] && node tests/notch/tracks.mjs || true
+      - name: Keep the pictures on a scratch branch
+        if: always()
+        run: |
+          cd out && git init -q -b shots
+          git config user.name "Apurva Mukherjee" && git config user.email "apurvan.337@gmail.com"
+          git add -A && git commit -q -m "Notch check pictures"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots:check/notch-shots-${{ matrix.browser }}
