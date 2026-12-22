@@ -23,7 +23,8 @@ export function CoverFace({ project, picture = true, eager = false }: { project:
       <span aria-hidden className="absolute inset-0" style={CLOTH_WEAVE} />
 
       <span className="relative flex h-full flex-col p-[0.625em] pl-[1em]">
-        <span className="relative block h-[50%] flex-none overflow-hidden rounded-[2px] bg-black/45 ring-1 ring-gilt/35">
+        {/* Half the cover, but never taller than 5:4: on a phone the book is so tall that half of it would crop a picture's words. */}
+        <span className="relative block aspect-[5/4] max-h-[50%] w-full flex-none overflow-hidden rounded-[2px] bg-black/45 ring-1 ring-gilt/35">
           {picture && (
             <img
               src={project.images[0]}
