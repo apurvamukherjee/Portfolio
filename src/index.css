@@ -1861,124 +1861,102 @@ button.foot-secret:hover kbd {
   transform: translateY(-1px);
 }
 
-/* ── Preloader, "Lights on": black room, the bulb flickers on, string draws to the poster,
-   APURVA thuds in, then the view pulls back to the board. Transforms and opacity only. ── */
-.lo-scene {
-  translate: -50% -50%;
-  transform-origin: 50% 30%;
-  animation: lo-pull 1.9s cubic-bezier(0.6, 0, 0.2, 1) both;
+/* ── Preloader, "Lights on", played on the real board: a black sheet with a soft hole on the
+   board's bulb. The hole flickers open, then widens until the room is lit. ── */
+@property --lo-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
 }
-.lo-root {
-  animation: lo-out 1.9s linear both;
+.lo-sheet {
+  --lo-r: 0px;
+  background: radial-gradient(
+    circle at var(--bx, 50%) var(--by, 18%),
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) calc(var(--lo-r) * 0.32),
+    rgba(0, 0, 0, 0.82) calc(var(--lo-r) * 0.72),
+    #000 var(--lo-r)
+  );
+  background-color: transparent;
 }
-.lo-bulb {
-  fill: #2a2a30;
-  stroke: #4a4a52;
-  stroke-width: 1;
-  animation: lo-bulb 1.9s steps(1, end) both;
+/* Before the sheet knows where the bulb is, and in the fallback, it is plain black. */
+.lo-sheet:not(.is-full):not(.is-short) {
+  background: #000;
 }
-.lo-filament {
-  stroke: #5b5b62;
-  animation: lo-filament 1.9s steps(1, end) both;
+.lo-sheet.is-full {
+  animation:
+    lo-light 2s linear both,
+    lo-clear 2s linear both;
 }
-.lo-glow {
-  opacity: 0;
-  animation: lo-glow 1.9s steps(1, end) both;
+.lo-sheet.is-short {
+  --lo-r: 90px;
+  animation:
+    lo-light-short 0.75s cubic-bezier(0.5, 0, 0.3, 1) both,
+    lo-clear-short 0.75s linear both;
 }
-.lo-poster,
-.lo-pins {
-  opacity: 0;
-  animation: lo-appear 1.9s ease-out both;
-}
-.lo-string {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: lo-draw 1.9s cubic-bezier(0.5, 0, 0.3, 1) both;
-}
-.lo-name {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: 50% 60%;
-  animation: lo-thud 1.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+.lo-sheet.is-fade {
+  background: #000;
+  animation: lo-clear-short 0.75s linear both;
 }
 .lo-hint {
   opacity: 0;
-  animation: lo-hint 1.9s ease both;
+  animation: lo-hint 2s ease both;
 }
 
-/* A later visit in the session: the bulb comes on, then straight to the board. */
-.lo-root.is-short,
-.lo-root.is-short .lo-scene {
-  animation-duration: 0.7s;
+/* Black, two flickers (on, off, on for good), then the light spreads over the room. The
+   spread eases out, like the eye adjusting: fast at first, then settling at the edges. */
+@keyframes lo-light {
+  0%, 15% { --lo-r: 0px; }
+  16.5% { --lo-r: 90px; }
+  19% { --lo-r: 30px; }
+  21% { --lo-r: 0px; }
+  24% { --lo-r: 0px; }
+  25.5% { --lo-r: 115px; }
+  30% { --lo-r: 135px; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  86% { --lo-r: 170vmax; }
+  100% { --lo-r: 220vmax; }
 }
-.lo-root.is-short .lo-bulb,
-.lo-root.is-short .lo-filament,
-.lo-root.is-short .lo-glow {
-  animation: none;
-}
-.lo-root.is-short .lo-bulb {
-  fill: #ffe7b8;
-}
-.lo-root.is-short .lo-filament {
-  stroke: #fff9ea;
-}
-.lo-root.is-short .lo-glow,
-.lo-root.is-short .lo-poster,
-.lo-root.is-short .lo-pins,
-.lo-root.is-short .lo-name {
-  opacity: 1;
-  animation: none;
-}
-.lo-root.is-short .lo-string {
-  stroke-dashoffset: 0;
-  animation: none;
-}
-.lo-root.is-short .lo-hint {
-  display: none;
-}
-
-@keyframes lo-bulb {
-  0%, 20% { fill: #2a2a30; }
-  21% { fill: #ffe7b8; }
-  24% { fill: #2a2a30; }
-  27%, 100% { fill: #ffe7b8; }
-}
-@keyframes lo-filament {
-  0%, 20% { stroke: #5b5b62; }
-  21% { stroke: #fff9ea; }
-  24% { stroke: #5b5b62; }
-  27%, 100% { stroke: #fff9ea; }
-}
-@keyframes lo-glow {
-  0%, 20% { opacity: 0; }
-  21% { opacity: 0.7; }
-  24% { opacity: 0.1; }
-  27%, 100% { opacity: 1; }
-}
-@keyframes lo-appear {
-  0%, 30% { opacity: 0; }
-  38%, 100% { opacity: 1; }
-}
-@keyframes lo-draw {
-  0%, 34% { stroke-dashoffset: 1; }
-  56%, 100% { stroke-dashoffset: 0; }
-}
-@keyframes lo-thud {
-  0%, 52% { opacity: 0; transform: scale(1.35); }
-  62% { opacity: 1; transform: scale(0.97); }
-  66% { transform: scale(1.01) translateY(1px); }
-  70%, 100% { opacity: 1; transform: scale(1); }
-}
-@keyframes lo-pull {
-  0%, 72% { transform: scale(1.25); }
-  100% { transform: scale(0.85); }
-}
-@keyframes lo-out {
+@keyframes lo-clear {
   0%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes lo-light-short {
+  from { --lo-r: 90px; }
+  to { --lo-r: 220vmax; }
+}
+@keyframes lo-clear-short {
+  0%, 70% { opacity: 1; }
   100% { opacity: 0; }
 }
 @keyframes lo-hint {
   0%, 30% { opacity: 0; }
-  45%, 80% { opacity: 1; }
+  42%, 78% { opacity: 1; }
   100% { opacity: 0; }
+}
+
+/* Under the light: APURVA thuds onto the wall as the light reaches it, and the room pulls back
+   a touch around the bulb. Both end exactly where the page rests, so nothing jumps when the
+   sheet goes. Individual transform properties, so they don't fight the page's own transforms. */
+:root[data-intro="full"] .hb-stage {
+  transform-origin: 50% calc(var(--cord) + 2svh);
+  animation: lo-pull 2s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+:root[data-intro="full"] .hb-name {
+  animation: lo-thud 0.62s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.78s both;
+}
+@keyframes lo-pull {
+  0%, 26% { scale: 1.07; }
+  100% { scale: 1; }
+}
+@keyframes lo-thud {
+  0% { opacity: 0; scale: 1.22; }
+  55% { opacity: 1; scale: 0.975; }
+  78% { scale: 1.008; }
+  100% { opacity: 1; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-intro] .hb-stage,
+  :root[data-intro] .hb-name {
+    animation: none;
+  }
 }
