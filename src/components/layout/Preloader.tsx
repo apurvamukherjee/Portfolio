@@ -2,9 +2,9 @@ import { useEffect, useEffectEvent, useRef } from 'react'
 import { INTRO_K } from '../../lib/introSpeed'
 
 /** The whole first visit, from black to a settled board. */
-const FULL_MS = 2600
-/** The bulb comes on for good: the light starts to spread and the board starts pinning up. */
-const FULL_LIT_MS = 1144
+const FULL_MS = 3800
+/** After the red spotlight on me: the bulb's light starts to spread and the board pins up. */
+const FULL_LIT_MS = 2500
 /** A later visit in the same session: the light just spreads from the bulb. */
 const SHORT_MS = 750
 /** The three switch clicks, in time with the flicker's three "on"s (see lo-light in index.css). */
@@ -19,12 +19,14 @@ interface PreloaderProps {
 }
 
 /**
- * "Lights on", played on the real board. The page sits under a black sheet with a soft hole
- * centred on the board's own bulb. In the dark the case file number types itself out and the
- * filament glows faintly. Then the bulb sputters: on, off, a pop that flashes the whole room,
- * off, a weak stutter, off, then on for good with a bloom of light. The light spreads over the
- * room while the cards pin up nearest the bulb first, the string draws outwards, APURVA thuds
- * onto the wall (the room shakes a little) and the view pulls back. The sheet is clear by the
+ * "Lights on", played on the real board. The page sits under a black sheet masked with two soft
+ * holes, one on the board's own bulb and one on me. In the dark the case file number types
+ * itself out and the filament glows faintly. The bulb sputters: on, off, a pop that flashes the
+ * room, off, a weak stutter, off, then on for good, lighting only a small pool. Then, villain
+ * style, a red spotlight rises slowly on me from below, "suspect identified" types out over my
+ * head and I glance over my shoulder. A beat, and the bulb's light spreads over the board: the
+ * cards pin up nearest the bulb first, the string draws outwards, APURVA thuds onto the wall
+ * (the room shakes a little), the red fades and the view pulls back. The sheet is clear by the
  * end, so nothing is swapped. Its stages live in index.css (lo-*), keyed off `data-intro`.
  */
 export function Preloader({ short, onLit, onComplete }: PreloaderProps) {
@@ -42,6 +44,14 @@ export function Preloader({ short, onLit, onComplete }: PreloaderProps) {
     const onScreen = bulb && bulb.bottom > 0 && bulb.top < window.innerHeight
     el.style.setProperty('--bx', onScreen ? `${Math.round(bulb.left + bulb.width / 2)}px` : '50%')
     el.style.setProperty('--by', onScreen ? `${Math.round(bulb.top + bulb.height * 0.62)}px` : '35%')
+    // The red spotlight sits on me, sized to my figure.
+    const me = document.querySelector('.hb-figure')?.getBoundingClientRect()
+    if (me && me.width > 0) {
+      el.style.setProperty('--fx', `${Math.round(me.left + me.width / 2)}px`)
+      el.style.setProperty('--fy', `${Math.round(me.top + me.height * 0.5)}px`)
+      el.style.setProperty('--frx', `${Math.round(me.width * 0.85)}px`)
+      el.style.setProperty('--fry', `${Math.round(me.height * 0.62)}px`)
+    }
     root.style.setProperty('--lo-k', String(INTRO_K))
 
     // Without @property the hole can't animate, so older browsers get a plain fade instead.
@@ -87,11 +97,16 @@ export function Preloader({ short, onLit, onComplete }: PreloaderProps) {
   }, [short])
 
   return (
-    <div ref={sheet} role="status" aria-label="Loading" className="lo-sheet fixed inset-0 z-[999] cursor-pointer">
+    <div ref={sheet} role="status" aria-label="Loading" className="lo-root fixed inset-0 z-[999] cursor-pointer overflow-hidden">
+      <div aria-hidden className="lo-sheet" />
       {!short && (
         <>
           {/* The filament's glow and the bloom when the bulb catches; it rides above the room. */}
           <span aria-hidden className="lo-bloom" />
+          <span aria-hidden className="lo-red" />
+          <p aria-hidden className="lo-suspect whitespace-nowrap font-mono text-[11px] font-semibold uppercase tracking-[0.32em] text-[#ff4436]">
+            <span className="lo-type">suspect identified</span>
+          </p>
           <p aria-hidden className="lo-caption absolute bottom-14 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.28em] text-[#d9b98a]/70">
             <span className="lo-type">case file #0001 · apurva mukherjee</span>
           </p>
