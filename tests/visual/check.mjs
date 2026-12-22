@@ -119,8 +119,9 @@ for (const theme of THEMES) {
         await wait(300)
         r.ctaSize = [Math.round(box.width), Math.round(box.height)]
         if (box.height < 44 && vp.touch) r.notes.push(`contact button only ${Math.round(box.height)} px tall`)
-        // Keyboard: tab until the contact button has focus.
-        await page.evaluate(() => document.activeElement?.blur?.())
+        // Keyboard: start at the skip link, then tab until the contact button has focus.
+        await page.keyboard.press('Tab')
+        await page.locator('a[href="#main"]').first().focus().catch(() => {})
         let focused = false
         for (let i = 0; i < 25 && !focused; i++) {
           await page.keyboard.press('Tab')
@@ -223,7 +224,7 @@ for (const theme of THEMES) {
 
 await browser.close()
 fs.writeFileSync(`${OUT}/summary.json`, JSON.stringify(results, null, 2))
-const lines = results.map((r) => `${r.browser} ${r.tag}: overflow ${r.overflow ?? '?'} px, contact ${r.ctaSize ? r.ctaSize.join('x') : '-'}${r.notes?.length ? ' | ' + r.notes.join('; ') : ''}${r.errors?.length ? ` | ${r.errors.length} error(s)` : ''}`)
+const lines = results.map((r) => `${r.browser} ${r.tag}: overflow ${r.overflow ?? '?'} px, contact ${r.ctaSize ? r.ctaSize.join('x') : '-'}${r.notes?.length ? ' | ' + r.notes.join('; ') : ''}${r.errors?.length ? ` | ${r.errors.length} error(s): ${[...new Set(r.errors)].slice(0, 3).join(' / ')}` : ''}`)
 fs.writeFileSync(`${OUT}/summary.txt`, lines.join('\n') + '\n')
 console.log(lines.join('\n'))
 process.exit(failed ? 1 : 0)

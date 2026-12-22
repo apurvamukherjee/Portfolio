@@ -2466,6 +2466,7 @@ button.foot-secret:hover kbd {
   .av-turn { animation: none; }
 }
 
+@layer components {
 /* ── Get in touch: a paper case tag on a loop of red string, like the ones on the board. ── */
 .case-tag {
   position: relative;
@@ -2610,6 +2611,7 @@ button.foot-secret:hover kbd {
   .case-tag-ink {
     transition: none;
   }
+}
 }
 
 /* ── Light theme: the same room by day. ──────────────────────────────────────────────────────
