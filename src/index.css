@@ -71,15 +71,16 @@
 
 [data-theme="light"] {
   color-scheme: light;
-  --color-ink: #17140f;
-  --color-surface: #f2ede4;
-  --color-surface-raised: rgba(0, 0, 0, 0.04);
-  --color-muted: #55524b;
-  --color-border: rgba(0, 0, 0, 0.2);
-  --color-shadow: rgba(0, 0, 0, 0.16);
-  --color-accent: #d40000;
-  --color-accent-deep: #6b0000;
-  --color-accent-text: #8f0000;
+  /* The same room by day: warm daylit plaster rather than bright paper, and deeper reds. */
+  --color-ink: #1e1a15;
+  --color-surface: #e7e0d5;
+  --color-surface-raised: rgba(255, 251, 244, 0.5);
+  --color-muted: #595147;
+  --color-border: rgba(40, 30, 20, 0.15);
+  --color-shadow: rgba(60, 40, 20, 0.14);
+  --color-accent: #b5151b;
+  --color-accent-deep: #5c0a0d;
+  --color-accent-text: #8e1116;
 
   --color-foil: rgba(23, 20, 15, 0.82);
 
@@ -757,7 +758,7 @@
 [data-theme="light"] .nc-tower-far { fill: #c8beac; }
 [data-theme="light"] .nc-tower-near { fill: #a99e8b; }
 [data-theme="light"] .nc-win-warm,
-[data-theme="light"] .nc-win-cold { fill: #f2ede4; }
+[data-theme="light"] .nc-win-cold { fill: #e7e0d5; }
 [data-theme="light"] .nc-moon-disc { fill: #fffaf0; opacity: 0.9; }
 /* Phones: the skyline sits lower and shorter, so the figure's hood stands against the sky. */
 @media (max-width: 767px) {
@@ -2402,33 +2403,10 @@ button.foot-secret:hover kbd {
   }
 }
 
-/* ── Navbar avatar badge: the bitmoji pinned to the header like a case photo. ── */
+/* ── Navbar avatar: the bitmoji inside one uneven band of purple light. ── */
 .logo-disc {
   background:
     radial-gradient(circle at 50% 34%, #3a2018 0%, #1a1012 52%, #0b0a0d 100%);
-  box-shadow:
-    0 0 0 1.5px rgba(255, 255, 255, 0.04),
-    0 6px 18px -6px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-/* A red-to-amber rim, drawn as a ring with a mask so the photo shows through the middle. */
-.logo-disc::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  padding: 2px;
-  background: conic-gradient(from 210deg, #ff2a2a, #b3261e 25%, #ffb15c 50%, #b3261e 75%, #ff2a2a);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: 0.85;
-  transition: opacity 0.3s, filter 0.3s;
-}
-.logo-badge:hover .logo-disc::before,
-.logo-badge:focus-visible .logo-disc::before {
-  opacity: 1;
-  filter: drop-shadow(0 0 6px rgba(255, 60, 40, 0.55));
 }
 /* A fine inner ring, like the edge of a printed photo. */
 .logo-ring {
@@ -2436,25 +2414,261 @@ button.foot-secret:hover kbd {
     inset 0 0 0 1px rgba(255, 220, 180, 0.14),
     inset 0 -10px 14px -8px rgba(0, 0, 0, 0.55);
 }
-/* The pushpin holding it to the header. */
-.logo-pin {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff8a7a 0, #e0261c 45%, #8a0a0a 100%);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
-}
-/* "Online": a small green dot with a dark collar. */
-.logo-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #34d058;
-  box-shadow: 0 0 0 2px #0b0a0d, 0 0 6px rgba(52, 208, 88, 0.6);
-}
 [data-theme="light"] .logo-disc {
   background: radial-gradient(circle at 50% 34%, #fff1e6 0%, #f3e2d6 55%, #e7d3c5 100%);
 }
-[data-theme="light"] .logo-dot {
-  box-shadow: 0 0 0 2px #fff, 0 0 6px rgba(52, 208, 88, 0.5);
+.av-frame {
+  --av-hot: #d9c2ff;
+  --av-mid: #9a5cf0;
+  --av-cool: #4a1d8c;
+  --av-glow: #8d4bff;
+}
+[data-theme="light"] .av-frame {
+  --av-hot: #b78cf5;
+  --av-mid: #7434d6;
+  --av-cool: #3d1478;
+  --av-glow: #8a4be8;
+}
+.av-hot { stop-color: var(--av-hot); }
+.av-mid { stop-color: var(--av-mid); }
+.av-cool { stop-color: var(--av-cool); }
+/* Each layer is painted once and only turned, so the browser just rotates a finished picture. */
+.av-turn {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  animation: av-turn 46s linear infinite;
+}
+.av-turn-b {
+  animation-duration: 71s;
+  animation-direction: reverse;
+}
+.av-glow {
+  color: var(--av-glow);
+  opacity: 0.6;
+  transition: opacity 0.35s ease-out;
+}
+[data-theme="light"] .av-glow {
+  opacity: 0.42;
+}
+.av-second {
+  opacity: 0.82;
+  mix-blend-mode: normal;
+}
+.logo-badge:hover .av-glow,
+.logo-badge:focus-visible .av-glow {
+  opacity: 0.9;
+}
+@keyframes av-turn {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .av-turn { animation: none; }
+}
+
+/* ── Get in touch: a paper case tag on a loop of red string, like the ones on the board. ── */
+.case-tag {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.case-tag-body {
+  position: relative;
+  display: flex;
+  width: 100%;
+  transform-origin: 13px 50%;
+  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.38));
+}
+.case-tag-paper {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px 0 30px;
+  border-radius: 0 5px 5px 0;
+  background:
+    repeating-linear-gradient(100deg, rgba(120, 90, 40, 0.035) 0 1px, transparent 1px 4px),
+    linear-gradient(176deg, #f4ead6, #e7d8ba);
+  color: #1c1712;
+  /* The tag's cut corners on the string end, and the punched hole the string goes through. */
+  clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 calc(100% - 11px), 0 11px);
+  -webkit-mask: radial-gradient(circle at 13px 50%, transparent 3.6px, #000 4.1px);
+  mask: radial-gradient(circle at 13px 50%, transparent 3.6px, #000 4.1px);
+  transition: background-color 0.2s, filter 0.2s;
+}
+.case-tag-label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+/* A red ink line under the label, drawn in on hover. */
+.case-tag-ink {
+  position: absolute;
+  left: 28px;
+  right: 13px;
+  bottom: 7px;
+  height: 6px;
+  width: calc(100% - 41px);
+  overflow: visible;
+  fill: none;
+  stroke: #c3161c;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  transition: stroke-dashoffset 0.45s ease-out;
+}
+.case-tag-ink path {
+  vector-effect: non-scaling-stroke;
+}
+/* The reinforcing ring round the hole. */
+.case-tag-eyelet {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #c9a86e, 0 0 0 0.5px rgba(80, 55, 20, 0.35);
+  pointer-events: none;
+}
+.case-tag-string {
+  position: absolute;
+  left: 1px;
+  top: 3px;
+  width: 24px;
+  height: 36px;
+  overflow: visible;
+  fill: none;
+  stroke: #c3161c;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  pointer-events: none;
+  transform-origin: 12.5px 15.5px;
+  transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@media (hover: hover) {
+  .case-tag:hover .case-tag-body {
+    transform: rotate(-4deg);
+  }
+  .case-tag:hover .case-tag-string {
+    transform: rotate(14deg);
+  }
+  .case-tag:hover .case-tag-ink {
+    stroke-dashoffset: 0;
+  }
+}
+.case-tag:focus-visible .case-tag-ink {
+  stroke-dashoffset: 0;
+}
+.case-tag:focus-visible .case-tag-paper {
+  outline: none;
+}
+.case-tag:focus-visible .case-tag-body {
+  filter: drop-shadow(0 0 0 transparent) drop-shadow(0 5px 7px rgba(0, 0, 0, 0.38));
+}
+.case-tag:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 1px -5px 1px -3px;
+  border: 2px solid var(--color-accent);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.case-tag:active .case-tag-body {
+  transform: translateY(1.5px) rotate(-1.5deg);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+}
+.case-tag:active .case-tag-paper {
+  filter: brightness(0.94);
+}
+.case-tag:active .case-tag-ink {
+  stroke-dashoffset: 0;
+}
+[data-theme="light"] .case-tag-body {
+  filter: drop-shadow(0 4px 6px rgba(60, 40, 20, 0.28));
+}
+[data-theme="light"] .case-tag:active .case-tag-body {
+  filter: drop-shadow(0 1px 2px rgba(60, 40, 20, 0.3));
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-tag-body,
+  .case-tag-string,
+  .case-tag-ink {
+    transition: none;
+  }
+}
+
+/* ── Light theme: the same room by day. ──────────────────────────────────────────────────────
+   A mid-tone wall behind the board so the room doesn't jump from black to white, and no blurred
+   pink washes. The colour tokens are at the top of the file. */
+[data-theme="light"] .paper-bg {
+  background: linear-gradient(172deg, #ece6dc 0%, #e7e0d5 42%, #ded6c9 100%);
+}
+[data-theme="light"] .paper-bg::before {
+  opacity: 0.5;
+}
+.paper-glow {
+  display: none;
+}
+[data-theme="light"] .hb-stage {
+  background: #a3988a;
+}
+[data-theme="light"] .hb-wall {
+  background:
+    radial-gradient(55% 50% at 14% 0%, rgba(255, 249, 236, 0.4), transparent 70%),
+    radial-gradient(70% 60% at 50% 4%, rgba(255, 214, 160, 0.16), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(60, 40, 20, 0.02) 0 2px, transparent 2px 7px),
+    linear-gradient(to bottom, #bcb1a2 0%, #ada293 52%, #a3988a 84%, var(--color-surface) 100%);
+}
+[data-theme="light"] .hb-cone {
+  opacity: 0.4;
+}
+[data-theme="light"] .hb-bulb::before {
+  opacity: 0.55;
+}
+[data-theme="light"] .hb-cord {
+  background: linear-gradient(#2a241e, #4a423a);
+}
+[data-theme="light"] .bn-glow {
+  opacity: 0.16;
+}
+[data-theme="light"] .hb-board-light {
+  background:
+    radial-gradient(55% 70% at 50% -4%, rgba(255, 222, 165, 0.12), transparent 70%),
+    radial-gradient(120% 100% at 50% 18%, transparent 50%, rgba(50, 34, 20, 0.3) 100%);
+}
+/* At the top the header sits on the daylit wall, so its text turns dark there. */
+[data-theme="light"] .site-header[data-scrolled="false"] {
+  --nav-text: rgba(30, 26, 21, 0.8);
+  --nav-strong: #1e1a15;
+  --nav-hover: rgba(30, 26, 21, 0.07);
+  --nav-active: rgba(30, 26, 21, 0.12);
+}
+[data-theme="light"] .site-header[data-scrolled="false"] .site-toggle > button {
+  color: #1e1a15;
+  border-color: rgba(30, 26, 21, 0.24);
+}
+[data-theme="light"] .dragon-art {
+  --o: 0.24;
+}
+[data-theme="light"] .film-grain {
+  background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 65%, rgba(60, 40, 20, 0.08));
+}
+/* The footer is evening: warm charcoal rather than a black slab after a light page. */
+[data-theme="light"] .site-footer {
+  background: #2a241e;
 }

@@ -155,7 +155,31 @@ for (const theme of THEMES) {
       r.notes.push(`error: ${e.message.split('\n')[0]}`)
     }
     r.errors = errors
-    if (r.overflow > 1) { failed = true; r.notes.push(`page scrolls sideways by ${r.overflow} px`) }
+    if (r.overflow > 1) {
+      failed = true
+      r.notes.push(`page scrolls sideways by ${r.overflow} px`)
+      // Name what sticks out, so the cause can be found from the log alone.
+      r.wide = await page
+        .evaluate(() => {
+          const W = window.innerWidth
+          const out = []
+          for (const el of document.querySelectorAll('body *')) {
+            const b = el.getBoundingClientRect()
+            if (b.width === 0 || b.right <= W + 1) continue
+            let p = el.parentElement
+            let clipped = false
+            while (p && p !== document.body) {
+              const o = getComputedStyle(p).overflowX
+              if (o === 'hidden' || o === 'clip' || o === 'auto' || o === 'scroll') { clipped = true; break }
+              p = p.parentElement
+            }
+            if (!clipped) out.push(`${el.tagName.toLowerCase()}.${String(el.className?.baseVal ?? el.className).split(' ').slice(0, 3).join('.')} right=${Math.round(b.right)}`)
+          }
+          return out.slice(0, 6)
+        })
+        .catch(() => [])
+      r.notes.push(`sticks out: ${r.wide.join(' | ')}`)
+    }
     if (errors.some((e) => e.startsWith('pageerror'))) failed = true
     results.push(r)
     await ctx.close()
