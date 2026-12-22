@@ -3,14 +3,14 @@ import type React from 'react'
 import { INTRO_K } from '../../lib/introSpeed'
 
 /** The whole first visit: the lights-on run (2.6 s), then the red lamp on me. */
-const FULL_MS = 6800
+const FULL_MS = 5400
 /** The bulb comes on for good: the light starts to spread and the board starts pinning up. */
 const FULL_LIT_MS = 1144
 /** A later visit in the same session: the light just spreads from the bulb. */
 const SHORT_MS = 750
 /** The three switch clicks, in time with the flicker's three "on"s (see lo-light in index.css),
  *  then the red lamp's two catches (see lo-redon). */
-const CLICKS_MS = [468, 676, 1144, 3600, 3760]
+const CLICKS_MS = [468, 676, 1144, 3150, 3290]
 /** Dust in the red beam: [across, along, size, delay], all as fractions. Fixed, so every visit matches. */
 const MOTES = [
   [-0.3, 0.22, 0.7, 0.1], [0.18, 0.3, 1, 0.55], [-0.08, 0.38, 0.6, 0.3], [0.32, 0.44, 0.9, 0.8],
