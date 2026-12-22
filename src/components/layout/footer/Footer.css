@@ -7,6 +7,8 @@
   --ft-soft: rgb(255 255 255 / 0.52);
   --ft-line: rgb(255 255 255 / 0.12);
   color: var(--ft-strong);
+  /* A jump to #contact lands with the heading clear of the floating header. */
+  scroll-margin-top: 3.5rem;
   background:
     radial-gradient(70% 30rem at 50% 9rem, rgb(176 16 12 / 0.2), transparent 72%),
     linear-gradient(180deg, transparent, #070405 15rem);
@@ -32,7 +34,7 @@
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  margin: 2.75rem 0 3.5rem;
+  margin: 2.75rem 0 2.25rem;
 }
 .ft-line {
   --sag: 26;
@@ -71,7 +73,6 @@
 }
 .ft-hang {
   position: relative;
-  padding-top: 0;
   transform-origin: 50% 0;
   will-change: transform;
 }
@@ -82,9 +83,6 @@
   width: 13px;
   height: 32px;
   pointer-events: none;
-}
-.is-wide .ft-clip {
-  left: calc(50% - 6.5px);
 }
 @media (min-width: 998px) {
   .ft-line {
@@ -349,8 +347,9 @@ a.ft-verdict-text:hover {
     justify-content: center;
     text-align: center;
   }
+  /* Always two lines, so the page doesn't grow under the finger when the case closes. */
   .ft-verdict {
-    justify-content: center;
+    flex-direction: column;
   }
 }
 
@@ -384,14 +383,14 @@ a.ft-verdict-text:hover {
 /* The light the ink throws on the wall. It is a tiny canvas stretched out, so it needs no blur. */
 .ft-name-glow {
   position: absolute;
-  left: -3%;
-  bottom: -4%;
-  width: 106%;
-  height: 128%;
-  opacity: 0.42;
+  left: -2%;
+  bottom: -2%;
+  width: 104%;
+  height: 112%;
+  opacity: 0.24;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(transparent, #000 45%);
-  mask-image: linear-gradient(transparent, #000 45%);
+  -webkit-mask-image: linear-gradient(transparent 4%, #000 50%);
+  mask-image: linear-gradient(transparent 4%, #000 50%);
 }
 [data-theme="light"] .ft-name-glow {
   display: none;

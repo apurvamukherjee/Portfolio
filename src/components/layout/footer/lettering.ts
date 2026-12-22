@@ -112,7 +112,9 @@ const U: Draw = (x, w, top, base, stem) => {
 const DRAW: Record<string, Draw> = { A, P, U, R, V }
 /** Widths of the letters relative to each other. */
 const SHARE: Record<string, number> = { A: 1.16, P: 0.98, U: 1.02, R: 1.06, V: 1.16 }
+/** Space between letters, in the same units, but never under MIN_GAP pixels or they run together on a phone. */
 const GAP = 0.036
+const MIN_GAP = 3.4
 
 /** Spreads the word over `width`, letter by letter, with the V and the last A tucked together. */
 export function layOut(word: string, width: number, height: number): Lettering {
@@ -120,9 +122,10 @@ export function layOut(word: string, width: number, height: number): Lettering {
   // Tall narrow letters (phones) need a lighter stroke, or their counters close up.
   const weight = Math.min(0.375, 0.31 + 0.09 * (width / chars.length / height))
   const tuck = (a: string, b: string) => ((a === 'V' && b === 'A') || (a === 'A' && b === 'V') ? (SHARE.A - APEX * weight) / 2 : 0)
+  const gap = Math.max(GAP, (MIN_GAP * chars.length) / width)
   let units = 0
   const starts = chars.map((ch, i) => {
-    if (i > 0) units += GAP - tuck(chars[i - 1], ch)
+    if (i > 0) units += gap - tuck(chars[i - 1], ch)
     const at = units
     units += SHARE[ch]
     return at
