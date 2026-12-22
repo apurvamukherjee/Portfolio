@@ -7,6 +7,7 @@ import fs from 'node:fs'
 const ENGINES = { chromium, firefox, webkit }
 const NAME = process.env.BROWSER || 'chromium'
 const BASE = process.env.BASE || 'http://localhost:4173/'
+const THEMES = process.env.THEME ? [process.env.THEME] : ['dark', 'light']
 const OUT = `visual-out/footer-${NAME}`
 fs.mkdirSync(OUT, { recursive: true })
 
@@ -89,6 +90,19 @@ const readName = (page) =>
     return { left: Math.round(left * k), right: Math.round((w - right) * k), top: Math.round(top * k), bottom: Math.round((h - bottom) * k), ink: Math.round((ink / solid) * 100), thirds }
   })
 
+/** Names what sticks out of the page on the right. */
+const widest = () => {
+  const out = []
+  for (const el of document.querySelectorAll('body *')) {
+    const b = el.getBoundingClientRect()
+    if (!b.width || b.right <= window.innerWidth + 1) continue
+    let p = el.parentElement
+    while (p && p !== document.body && getComputedStyle(p).overflowX === 'visible') p = p.parentElement
+    if (p === document.body) out.push(`${el.tagName.toLowerCase()}.${String(el.className?.baseVal ?? el.className).slice(0, 50)} right=${Math.round(b.right)}`)
+  }
+  return out.slice(0, 6).join(' | ')
+}
+
 const nameBox = (page) => page.locator('.ft-name').boundingBox()
 const shot = (page, file) => page.screenshot({ path: `${OUT}/${file}.jpg`, type: 'jpeg', quality: 84 })
 /** The canvas pixels are read as soon as possible; the screenshot follows. */
@@ -116,7 +130,7 @@ async function sweep(page, box, touch) {
   }, [box])
 }
 
-for (const theme of ['dark', 'light']) {
+for (const theme of THEMES) {
   for (const vp of VIEWPORTS) {
     const tag = `${theme}-${vp.id}`
     const bad = []
@@ -130,7 +144,7 @@ for (const theme of ['dark', 'light']) {
       await toEnd(page)
       await wait(700)
       await shot(page, `${tag}-2-arrival`)
-      await wait(8500)
+      await wait(6500)
       const rest = await readName(page)
       await shot(page, `${tag}-3-rest`)
       const box = await nameBox(page)
@@ -139,7 +153,7 @@ for (const theme of ['dark', 'light']) {
       if (rest.bottom < 3 || rest.top < 0) bad.push('letters cut off')
       if (Math.abs(box.y + box.height - vp.height) > 2) bad.push(`name ends ${Math.round(vp.height - box.y - box.height)} px from the bottom of the page`)
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-      if (over > 1) bad.push(`page scrolls sideways by ${over} px`)
+      if (over > 1) bad.push(`page scrolls sideways by ${over} px: ${await page.evaluate(widest)}`)
       const covered = await page.evaluate((b) => {
         const out = []
         for (const fx of [0.02, 0.06, 0.5, 0.94, 0.98]) for (const fy of [0.35, 0.7, 0.96]) {
@@ -179,13 +193,13 @@ for (const theme of ['dark', 'light']) {
   }
 }
 
-// Keyboard, the prints' drips, copying the address, and reduced motion.
-{
+// Keyboard, the prints' drips, and reduced motion.
+if (THEMES.includes('dark')) {
   const vp = VIEWPORTS[6]
   const bad = []
   const { ctx, page } = await open({ vp, theme: 'dark' })
   await toEnd(page)
-  await wait(8500)
+  await wait(6500)
   await page.locator('.ft-name').focus()
   for (let i = 0; i < 6; i++) {
     await page.keyboard.press('ArrowRight')
@@ -196,7 +210,7 @@ for (const theme of ['dark', 'light']) {
   const keys = await readName(page)
   await shot(page, 'keyboard')
   if (keys.ink < 25 || keys.thirds.some((t) => !t)) bad.push(`arrow keys inked ${keys.ink}% (${keys.thirds})`)
-  await page.evaluate(() => document.querySelector('.ft-lines').scrollIntoView({ block: 'start', behavior: 'instant' }))
+  await page.evaluate(() => document.querySelector('.ft-lines').scrollIntoView({ block: 'center', behavior: 'instant' }))
   await wait(1200)
   const print = await page.locator('.ft-print').nth(2).boundingBox()
   await page.mouse.move(print.x + 20, print.y + 40)
@@ -210,7 +224,7 @@ for (const theme of ['dark', 'light']) {
   if (bad.length) failed = true
   await ctx.close()
 }
-for (const theme of ['dark', 'light']) {
+for (const theme of THEMES) {
   const bad = []
   const { ctx, page } = await open({ vp: VIEWPORTS[6], theme, reduced: true })
   await toEnd(page)
