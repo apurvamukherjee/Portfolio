@@ -57,6 +57,8 @@ export interface Project {
   variant?: "app" | "web";
   logoSrc?: string;
   images: string[];
+  /** What to write under a picture in the book, and what it shows for those who can't see it, by the picture's path. */
+  captions?: Record<string, { text: string; alt: string }>;
   caseStudy?: CaseStudy;
 }
 
@@ -120,25 +122,59 @@ export const projects: Project[] = [
     category: "mac",
     spineLogo: "/assets/projects/logos/bezel.webp",
     description:
-      "A Mac menu-bar app that turns the trackpad's edges into controls. <strong>Slide</strong> the right edge for volume, the left for brightness and the top for the keyboard light or the app's own job, like browser tabs or zoom in Figma. <strong>Double-tap</strong> a corner for mute, Mission Control, a screenshot or anything else you pick. It idles at <strong>0.0% CPU and 11 MB</strong> of memory.",
+      "A Mac menu-bar app that turns the trackpad's edges into controls. <strong>Slide</strong> the right edge for volume, the left for brightness, the top for the keyboard light and the bottom for the next track. In some apps the top edge does the app's own job instead, like tabs in a browser or zoom in Figma. <strong>Double-tap</strong> a corner for mute, Mission Control, another sound output or anything else you pick. Optional extras snap a window with a swipe on its title bar, and switch apps from the bottom edge. It idles at <strong>0.0% CPU and 11 MB</strong> of memory.",
     descriptionIsHtml: true,
-    tech: ["Swift", "AppKit", "Core Animation", "MultitouchSupport", "DDC/CI", "Swift Testing"],
+    tech: ["Swift", "AppKit", "SwiftUI", "Core Animation", "MultitouchSupport", "DDC/CI", "Swift Testing"],
     openSource: true,
     githubUrl: "https://github.com/apurvamukherjee/bezel",
     caseStudy: {
       problem:
         "Volume, brightness and the keyboard light sit behind keys or menu-bar clicks, while the trackpad's edges, the part your fingers already rest on, do nothing.",
       approach:
-        "Raw touches come from the private MultitouchSupport framework, looked up at run time so a macOS change fails softly. A pure-Swift core holds the edge and swipe recognizers, a step mapper with a dead band, a 1-Euro filter and DDC/CI framing for external monitors, all unit tested. Only deliberate slides count: a slide has to start inside the edge band and run along it. Volume and brightness go through the same keys the keyboard sends, so macOS shows its own HUD, with a haptic tick on each step.",
+        "Raw touches come from the private MultitouchSupport framework, looked up at run time so a macOS change fails softly. A pure-Swift core holds the edge and swipe recognizers, a step mapper with a dead band, a 1-Euro filter and DDC/CI framing for external monitors, all unit tested. Only deliberate slides count: a slide has to start inside the edge band and run along it. Volume, brightness and the keyboard light go through the same keys the keyboard sends, so macOS shows its own HUD, with a haptic tick on each step. Volume and brightness give a firmer bump at either end.",
       impact:
-        "No timers and no polling, so nothing runs between touches. A finger away from the edges costs about 5 ns per frame, benchmarked in CI on every push.",
+        "No timers and no polling, so nothing runs between touches. A finger away from the edges costs about 5 ns per frame, benchmarked in CI on every push. Free and MIT licensed, with no network code, shipped as DMG releases on GitHub.",
     },
+    // The first one is also the book's cover, which crops the sides: its words are the only ones that still fit.
     images: [
+      "/assets/projects/bezel/next-track.webp",
       "/assets/projects/bezel/volume.webp",
+      "/assets/projects/bezel/keyboard-light.webp",
+      "/assets/projects/bezel/keyboard-close-up.webp",
       "/assets/projects/bezel/brightness.webp",
       "/assets/projects/bezel/edges.webp",
       "/assets/projects/bezel/settings.webp",
     ],
+    captions: {
+      "/assets/projects/bezel/next-track.webp": {
+        text: "bottom edge: skip the song.",
+        alt: "Next track: a swipe along the trackpad's bottom edge changes the song",
+      },
+      "/assets/projects/bezel/volume.webp": {
+        text: "right edge: turn it up.",
+        alt: "Volume: a slide up the trackpad's right edge turns the music up",
+      },
+      "/assets/projects/bezel/keyboard-light.webp": {
+        text: "top edge: lights off, keep typing.",
+        alt: "Keyboard light: a slide along the trackpad's top edge lights the keys",
+      },
+      "/assets/projects/bezel/keyboard-close-up.webp": {
+        text: "up close: the keys wake up.",
+        alt: "Close-up of the keys lighting up as a finger slides along the top edge",
+      },
+      "/assets/projects/bezel/brightness.webp": {
+        text: "left edge: brighten any screen.",
+        alt: "Brightness: a slide up the trackpad's left edge brightens the screen",
+      },
+      "/assets/projects/bezel/edges.webp": {
+        text: "the top edge follows your app.",
+        alt: "The trackpad's top edge marked tabs, zoom and seek, with brightness on the left and volume on the right",
+      },
+      "/assets/projects/bezel/settings.webp": {
+        text: "settings: your trackpad, live.",
+        alt: "Bezel's settings, with a live drawing of the trackpad's edges and corners",
+      },
+    },
   },
   {
     variant: "web",
