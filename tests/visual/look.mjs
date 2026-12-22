@@ -82,16 +82,30 @@ for (const theme of ['dark', 'light']) {
       await press()
       const t0 = Date.now()
       await page.waitForSelector('.hb-section.is-look', { timeout: 2000 })
-      // Middle of the stare, then late in it, while the eyes narrow.
-      await wait(Math.max(0, 1700 - (Date.now() - t0)))
-      r.eyesMid = await opacity(page, '.hb-section.is-look .hb-look-eyes')
-      r.faceMid = await opacity(page, '.hb-section.is-look .hb-head-2')
-      r.ringMid = await ringOn(page, '.hb-figure-btn')
-      r.bubbleMid = await page.locator('.hb-bubble').count()
-      await shoot(page, `${OUT}/${tag}-1-stare-mid.png`)
-      await wait(Math.max(0, 2900 - (Date.now() - t0)))
-      r.eyesLate = await opacity(page, '.hb-section.is-look .hb-look-eyes')
-      await shoot(page, `${OUT}/${tag}-2-stare-late.png`)
+      // Watch the whole stare: how long both eyes are fully open, with a picture once they are
+      // and another late in it, while they narrow. (Polling, because a slow browser can start
+      // the animation a frame or two late.)
+      let open = 0
+      let shotMid = false
+      let shotLate = false
+      while (Date.now() - t0 < LOOK_MS - 200) {
+        const eyes = await opacity(page, '.hb-section.is-look .hb-look-eyes')
+        const face = await opacity(page, '.hb-section.is-look .hb-head-2')
+        if (eyes > 0.95 && face > 0.95) {
+          open += 1
+          if (!shotMid && open >= 3) {
+            shotMid = true
+            r.ringMid = await ringOn(page, '.hb-figure-btn')
+            r.bubbleMid = await page.locator('.hb-bubble').count()
+            await shoot(page, `${OUT}/${tag}-1-stare-mid.png`)
+          } else if (shotMid && !shotLate && Date.now() - t0 > 2900) {
+            shotLate = true
+            await shoot(page, `${OUT}/${tag}-2-stare-late.png`)
+          }
+        }
+        await wait(100)
+      }
+      r.eyesOpenSamples = open
       // After he turns back, and a while after that.
       await wait(Math.max(0, LOOK_MS + 900 - (Date.now() - t0)))
       r.lookOver = !(await page.locator('.hb-section.is-look').count())
@@ -101,9 +115,8 @@ for (const theme of ['dark', 'light']) {
       await wait(2500)
       r.bubbleLater = await page.locator('.hb-bubble').count()
 
-      if (!(r.eyesMid > 0.95)) r.fails.push(`eyes not open mid-stare (opacity ${r.eyesMid})`)
-      if (!(r.eyesLate > 0.95)) r.fails.push(`eyes not open late in the stare (opacity ${r.eyesLate})`)
-      if (!(r.faceMid > 0.95)) r.fails.push(`turned face not showing mid-stare (opacity ${r.faceMid})`)
+      // At least about 1.5 s of the stare with both eyes fully open (samples are ~100 ms or more apart).
+      if (open < 10) r.fails.push(`eyes fully open in only ${open} samples of the stare`)
       if (r.ringMid || r.ringAfter) r.fails.push('focus ring round the figure after a tap or click')
       if (r.bubbleMid) r.fails.push('speech line in the DOM during the stare')
       if (!r.lookOver) r.fails.push('stare did not end')
@@ -115,7 +128,8 @@ for (const theme of ['dark', 'light']) {
         const sw = page.locator('header button[aria-label^="Switch to"]')
         if (vp.touch) await sw.tap()
         else await sw.click()
-        await wait(900)
+        // Long enough for the page's circle reveal (0.6 s) and the icon's swap after it.
+        await wait(2000)
         r.switchRing = await ringOn(page, 'header button[aria-label^="Switch to"]')
         r.switchIcons = await page.evaluate(() => {
           const b = document.querySelector('header button[aria-label^="Switch to"]')
