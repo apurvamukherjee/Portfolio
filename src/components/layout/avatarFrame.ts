@@ -1,7 +1,7 @@
 // The two uneven edges of the avatar's frame, drawn in a 64 x 64 box (the badge).
 
 const C = 32
-const INNER = 27.6
+export const INNER = 27.6
 const STEPS = 144
 
 type Wave = [amp: number, freq: number, phase: number]
@@ -36,3 +36,6 @@ function band(base: number, waves: Wave[], lobes: Wave): string {
 export const EDGE_A = band(31.6, [[0.9, 3, 0.4], [0.6, 5, 2.2], [0.35, 9, 1.1], [0.22, 14, 4.0]], [2.1, 4, 0.9])
 export const EDGE_B = band(31.2, [[0.8, 2, 1.7], [0.55, 6, 0.3], [0.3, 11, 2.8], [0.2, 17, 0.6]], [1.7, 5, 3.4])
 
+
+/** The outer edge alone, filled solid: blurred, it throws the frame's light outward. */
+export const HALO_A = EDGE_A.slice(0, EDGE_A.indexOf('ZM') + 1)

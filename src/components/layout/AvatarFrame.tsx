@@ -5,28 +5,39 @@
  * ever jumping. Only transforms move, on layers that are painted once.
  */
 
-import { EDGE_A, EDGE_B } from './avatarFrame'
+import { EDGE_A, EDGE_B, HALO_A, INNER } from './avatarFrame'
 
-function Layer({ d, id, kind }: { d: string; id: string; kind: 'glow' | 'body' }) {
+/* The halo layer needs room to spread, so every layer shares a viewBox larger than the band. */
+const BLUR = { glow: 2.6, halo: 8 }
+
+function Layer({ d, id, kind }: { d: string; id: string; kind: 'halo' | 'glow' | 'body' }) {
+  const soft = kind !== 'body'
   return (
-    <svg aria-hidden viewBox="-8 -8 80 80" className="block h-full w-full overflow-visible">
+    <svg aria-hidden viewBox="-32 -32 128 128" className="block h-full w-full overflow-visible">
       <defs>
         <radialGradient id={`${id}-fill`} cx="32" cy="32" r="35" gradientUnits="userSpaceOnUse">
           <stop offset="0.78" className="av-hot" />
           <stop offset="0.9" className="av-mid" />
           <stop offset="1" className="av-cool" />
         </radialGradient>
-        {kind === 'glow' && (
-          <filter id={`${id}-blur`} x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="2.6" />
+        {kind === 'halo' && (
+          <mask id={`${id}-cut`} maskUnits="userSpaceOnUse" x="-32" y="-32" width="128" height="128">
+            <rect x="-32" y="-32" width="128" height="128" fill="#fff" />
+            <circle cx="32" cy="32" r={INNER} fill="#000" />
+          </mask>
+        )}
+        {soft && (
+          <filter id={`${id}-blur`} x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation={BLUR[kind]} />
           </filter>
         )}
       </defs>
       <path
         d={d}
+        mask={kind === 'halo' ? `url(#${id}-cut)` : undefined}
         fillRule="evenodd"
-        fill={kind === 'glow' ? 'currentColor' : `url(#${id}-fill)`}
-        filter={kind === 'glow' ? `url(#${id}-blur)` : undefined}
+        fill={soft ? 'currentColor' : `url(#${id}-fill)`}
+        filter={soft ? `url(#${id}-blur)` : undefined}
       />
     </svg>
   )
@@ -34,7 +45,10 @@ function Layer({ d, id, kind }: { d: string; id: string; kind: 'glow' | 'body' }
 
 export function AvatarFrame() {
   return (
-    <span aria-hidden className="av-frame pointer-events-none absolute inset-[-12.5%]">
+    <span aria-hidden className="av-frame pointer-events-none absolute inset-[-50%]">
+      <span className="av-turn av-turn-a av-halo">
+        <Layer d={HALO_A} id="av-ha" kind="halo" />
+      </span>
       <span className="av-turn av-turn-a av-glow">
         <Layer d={EDGE_A} id="av-ga" kind="glow" />
       </span>

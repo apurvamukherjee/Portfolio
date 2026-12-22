@@ -2451,6 +2451,19 @@ button.foot-secret:hover kbd {
 [data-theme="light"] .av-glow {
   opacity: 0.42;
 }
+/* A wide, faint light thrown off the band onto the dark header. Kept very low by day. */
+.av-halo {
+  color: var(--av-glow);
+  opacity: 0.6;
+  transition: opacity 0.35s ease-out;
+}
+[data-theme="light"] .av-halo {
+  opacity: 0.14;
+}
+.logo-badge:hover .av-halo,
+.logo-badge:focus-visible .av-halo {
+  opacity: 0.85;
+}
 .av-second {
   opacity: 0.82;
   mix-blend-mode: normal;
@@ -2599,17 +2612,27 @@ button.foot-secret:hover kbd {
 .case-tag:active .case-tag-ink {
   stroke-dashoffset: 0;
 }
+/* By day the tag gets a thin ink-brown edge and a closer shadow, so its outline holds on the wall. */
 [data-theme="light"] .case-tag-body {
-  filter: drop-shadow(0 0 0.5px rgba(70, 48, 20, 0.55)) drop-shadow(0 4px 6px rgba(60, 40, 20, 0.28));
+  filter: drop-shadow(1px 0 0 rgba(96, 66, 28, 0.5)) drop-shadow(-1px 0 0 rgba(96, 66, 28, 0.5))
+    drop-shadow(0 1px 0 rgba(96, 66, 28, 0.5)) drop-shadow(0 -1px 0 rgba(96, 66, 28, 0.45))
+    drop-shadow(0 4px 7px rgba(60, 40, 20, 0.32));
+}
+[data-theme="light"] .case-tag:focus-visible .case-tag-body {
+  filter: drop-shadow(1px 0 0 rgba(96, 66, 28, 0.5)) drop-shadow(-1px 0 0 rgba(96, 66, 28, 0.5))
+    drop-shadow(0 1px 0 rgba(96, 66, 28, 0.5)) drop-shadow(0 -1px 0 rgba(96, 66, 28, 0.45))
+    drop-shadow(0 4px 7px rgba(60, 40, 20, 0.32));
 }
 /* On the daylit page the tag is a shade deeper, so it doesn't fade into the wall. */
 [data-theme="light"] .case-tag-paper {
   background:
     repeating-linear-gradient(100deg, rgba(120, 90, 40, 0.04) 0 1px, transparent 1px 4px),
-    linear-gradient(176deg, #f1e2bf, #dcc597);
+    linear-gradient(176deg, #efd9aa, #d5b67c);
 }
 [data-theme="light"] .case-tag:active .case-tag-body {
-  filter: drop-shadow(0 1px 2px rgba(60, 40, 20, 0.3));
+  filter: drop-shadow(1px 0 0 rgba(96, 66, 28, 0.5)) drop-shadow(-1px 0 0 rgba(96, 66, 28, 0.5))
+    drop-shadow(0 1px 0 rgba(96, 66, 28, 0.5)) drop-shadow(0 -1px 0 rgba(96, 66, 28, 0.45))
+    drop-shadow(0 1px 2px rgba(60, 40, 20, 0.3));
 }
 @media (prefers-reduced-motion: reduce) {
   .case-tag-body,
