@@ -1,10 +1,10 @@
-FAIL chromium dark-320: ink 19% at rest, 89% stirred | name ends -18 px from the bottom of the page
-FAIL chromium dark-390: ink 18% at rest, 86% stirred | name ends -5 px from the bottom of the page
-FAIL chromium dark-430: ink 18% at rest, 83% stirred | name ends -5 px from the bottom of the page
-ok   chromium dark-land-844: ink 15% at rest, 71% stirred
-ok   chromium dark-768: ink 16% at rest, 74% stirred
-ok   chromium dark-1024: ink 16% at rest, 73% stirred
-ok   chromium dark-1440: ink 14% at rest, 71% stirred
-ok   chromium dark-1920: ink 12% at rest, 73% stirred
+ok   chromium dark-320: ink 19% at rest, 88% stirred
+ok   chromium dark-390: ink 18% at rest, 84% stirred
+ok   chromium dark-430: ink 18% at rest, 82% stirred
+ok   chromium dark-land-844: ink 14% at rest, 70% stirred
+ok   chromium dark-768: ink 18% at rest, 76% stirred
+ok   chromium dark-1024: ink 15% at rest, 72% stirred
+ok   chromium dark-1440: ink 14% at rest, 74% stirred
+ok   chromium dark-1920: ink 9% at rest, 69% stirred
 ok   chromium keyboard and drips: arrow keys inked 89%
 ok   chromium dark reduced motion

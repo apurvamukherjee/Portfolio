@@ -7,4 +7,4 @@
 ::warning file=src/main.tsx,line=8,endLine=8,col=10,endColumn=27,title=react(only-export-components)::Fast refresh only works when a file has exports. Move your component(s) to a separate file.
 
 Found 3 warnings and 0 errors.
-Finished in 24ms on 140 files with 103 rules using 4 threads.
+Finished in 19ms on 140 files with 103 rules using 4 threads.
