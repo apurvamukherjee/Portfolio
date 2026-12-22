@@ -1,0 +1,84 @@
+ok   chromium dark-320 first press turns the cover out
+ok   chromium dark-320 7 thumbnails
+ok   chromium dark-320 next-track.webp 1600px shown 250w ratio 1.75 "bottom edge: skip the song." 1 line(s) side 0/0
+ok   chromium dark-320 volume.webp 1600px shown 250w ratio 1.75 "right edge: turn it up." 1 line(s) side 0/0
+ok   chromium dark-320 keyboard-light.webp 1600px shown 250w ratio 1.75 "top edge: lights off, keep typing." 2 line(s) side 0/0
+ok   chromium dark-320 keyboard-close-up.webp 1600px shown 250w ratio 1.75 "up close: the keys wake up." 1 line(s) side 0/0
+ok   chromium dark-320 brightness.webp 1280px shown 250w ratio 1.75 "left edge: brighten any screen." 1 line(s) side 0/0
+ok   chromium dark-320 edges.webp 1280px shown 250w ratio 1.75 "the top edge follows your app." 1 line(s) side 0/0
+ok   chromium dark-320 settings.webp 1600px shown 250w ratio 1.75 "settings: your trackpad, drawn live." 2 line(s) side 0/0
+ok   chromium dark-320 errors: none
+ok   chromium dark-390 first press turns the cover out
+ok   chromium dark-390 7 thumbnails
+ok   chromium dark-390 next-track.webp 1600px shown 321w ratio 1.75 "bottom edge: skip the song." 1 line(s) side 0/0
+ok   chromium dark-390 volume.webp 1600px shown 321w ratio 1.75 "right edge: turn it up." 1 line(s) side 0/0
+ok   chromium dark-390 keyboard-light.webp 1600px shown 321w ratio 1.75 "top edge: lights off, keep typing." 1 line(s) side 0/0
+ok   chromium dark-390 keyboard-close-up.webp 1600px shown 321w ratio 1.75 "up close: the keys wake up." 1 line(s) side 0/0
+ok   chromium dark-390 brightness.webp 1280px shown 321w ratio 1.75 "left edge: brighten any screen." 1 line(s) side 0/0
+ok   chromium dark-390 edges.webp 1280px shown 321w ratio 1.75 "the top edge follows your app." 1 line(s) side 0/0
+ok   chromium dark-390 settings.webp 1600px shown 321w ratio 1.75 "settings: your trackpad, drawn live." 1 line(s) side 0/0
+ok   chromium dark-390 book still open after closing the enlarged picture
+ok   chromium dark-390 errors: none
+ok   chromium dark-430 first press turns the cover out
+ok   chromium dark-430 7 thumbnails
+ok   chromium dark-430 next-track.webp 1600px shown 361w ratio 1.75 "bottom edge: skip the song." 1 line(s) side 0/0
+ok   chromium dark-430 volume.webp 1600px shown 361w ratio 1.75 "right edge: turn it up." 1 line(s) side 0/0
+ok   chromium dark-430 keyboard-light.webp 1600px shown 361w ratio 1.75 "top edge: lights off, keep typing." 1 line(s) side 0/0
+ok   chromium dark-430 keyboard-close-up.webp 1600px shown 361w ratio 1.75 "up close: the keys wake up." 1 line(s) side 0/0
+ok   chromium dark-430 brightness.webp 1280px shown 361w ratio 1.75 "left edge: brighten any screen." 1 line(s) side 0/0
+ok   chromium dark-430 edges.webp 1280px shown 361w ratio 1.75 "the top edge follows your app." 1 line(s) side 0/0
+ok   chromium dark-430 settings.webp 1600px shown 361w ratio 1.75 "settings: your trackpad, drawn live." 1 line(s) side 0/0
+ok   chromium dark-430 errors: none
+ok   chromium dark-land first press turns the cover out
+ok   chromium dark-land 7 thumbnails
+ok   chromium dark-land next-track.webp 1600px shown 297w ratio 1.75 "bottom edge: skip the song." 1 line(s) side 0/0
+ok   chromium dark-land volume.webp 1600px shown 297w ratio 1.75 "right edge: turn it up." 1 line(s) side 0/0
+ok   chromium dark-land keyboard-light.webp 1600px shown 297w ratio 1.75 "top edge: lights off, keep typing." 1 line(s) side 0/0
+ok   chromium dark-land keyboard-close-up.webp 1600px shown 297w ratio 1.75 "up close: the keys wake up." 1 line(s) side 0/0
+ok   chromium dark-land brightness.webp 1280px shown 297w ratio 1.75 "left edge: brighten any screen." 1 line(s) side 0/0
+ok   chromium dark-land edges.webp 1280px shown 297w ratio 1.75 "the top edge follows your app." 1 line(s) side 0/0
+ok   chromium dark-land settings.webp 1600px shown 297w ratio 1.75 "settings: your trackpad, drawn live." 1 line(s) side 0/0
+ok   chromium dark-land book still open after closing the enlarged picture
+ok   chromium dark-land errors: none
+ok   chromium dark-768 first press turns the cover out
+ok   chromium dark-768 7 thumbnails
+ok   chromium dark-768 next-track.webp 1600px shown 261w ratio 1.75 "bottom edge: skip the song." 1 line(s) side 0/0
+ok   chromium dark-768 volume.webp 1600px shown 261w ratio 1.75 "right edge: turn it up." 1 line(s) side 0/0
+ok   chromium dark-768 keyboard-light.webp 1600px shown 261w ratio 1.75 "top edge: lights off, keep typing." 1 line(s) side 0/0
+ok   chromium dark-768 keyboard-close-up.webp 1600px shown 261w ratio 1.75 "up close: the keys wake up." 1 line(s) side 0/0
+ok   chromium dark-768 brightness.webp 1280px shown 261w ratio 1.75 "left edge: brighten any screen." 1 line(s) side 0/0
+ok   chromium dark-768 edges.webp 1280px shown 261w ratio 1.75 "the top edge follows your app." 1 line(s) side 0/0
+ok   chromium dark-768 settings.webp 1600px shown 261w ratio 1.75 "settings: your trackpad, drawn live." 2 line(s) side 0/0
+ok   chromium dark-768 errors: none
+ok   chromium dark-1024 first press turns the cover out
+ok   chromium dark-1024 7 thumbnails
+ok   chromium dark-1024 next-track.webp 1600px shown 372w ratio 1.75 "bottom edge: skip the song." 1 line(s) side 0/0
+ok   chromium dark-1024 volume.webp 1600px shown 372w ratio 1.75 "right edge: turn it up." 1 line(s) side 0/0
+ok   chromium dark-1024 keyboard-light.webp 1600px shown 372w ratio 1.75 "top edge: lights off, keep typing." 1 line(s) side 0/0
+ok   chromium dark-1024 keyboard-close-up.webp 1600px shown 372w ratio 1.75 "up close: the keys wake up." 1 line(s) side 0/0
+ok   chromium dark-1024 brightness.webp 1280px shown 372w ratio 1.75 "left edge: brighten any screen." 1 line(s) side 0/0
+ok   chromium dark-1024 edges.webp 1280px shown 372w ratio 1.75 "the top edge follows your app." 1 line(s) side 0/0
+ok   chromium dark-1024 settings.webp 1600px shown 372w ratio 1.75 "settings: your trackpad, drawn live." 1 line(s) side 0/0
+ok   chromium dark-1024 errors: none
+ok   chromium dark-1440 first press turns the cover out
+ok   chromium dark-1440 7 thumbnails
+ok   chromium dark-1440 next-track.webp 1600px shown 431w ratio 1.75 "bottom edge: skip the song." 1 line(s) side 0/0
+ok   chromium dark-1440 volume.webp 1600px shown 431w ratio 1.75 "right edge: turn it up." 1 line(s) side 0/0
+ok   chromium dark-1440 keyboard-light.webp 1600px shown 431w ratio 1.75 "top edge: lights off, keep typing." 1 line(s) side 0/0
+ok   chromium dark-1440 keyboard-close-up.webp 1600px shown 431w ratio 1.75 "up close: the keys wake up." 1 line(s) side 0/0
+ok   chromium dark-1440 brightness.webp 1280px shown 431w ratio 1.75 "left edge: brighten any screen." 1 line(s) side 0/0
+ok   chromium dark-1440 edges.webp 1280px shown 431w ratio 1.75 "the top edge follows your app." 1 line(s) side 0/0
+ok   chromium dark-1440 settings.webp 1600px shown 431w ratio 1.75 "settings: your trackpad, drawn live." 1 line(s) side 0/0
+ok   chromium dark-1440 book still open after closing the enlarged picture
+ok   chromium dark-1440 errors: none
+ok   chromium dark-1920 first press turns the cover out
+ok   chromium dark-1920 7 thumbnails
+ok   chromium dark-1920 next-track.webp 1600px shown 431w ratio 1.75 "bottom edge: skip the song." 1 line(s) side 0/0
+ok   chromium dark-1920 volume.webp 1600px shown 431w ratio 1.75 "right edge: turn it up." 1 line(s) side 0/0
+ok   chromium dark-1920 keyboard-light.webp 1600px shown 431w ratio 1.75 "top edge: lights off, keep typing." 1 line(s) side 0/0
+ok   chromium dark-1920 keyboard-close-up.webp 1600px shown 431w ratio 1.75 "up close: the keys wake up." 1 line(s) side 0/0
+ok   chromium dark-1920 brightness.webp 1280px shown 431w ratio 1.75 "left edge: brighten any screen." 1 line(s) side 0/0
+ok   chromium dark-1920 edges.webp 1280px shown 431w ratio 1.75 "the top edge follows your app." 1 line(s) side 0/0
+ok   chromium dark-1920 settings.webp 1600px shown 431w ratio 1.75 "settings: your trackpad, drawn live." 1 line(s) side 0/0
+ok   chromium dark-1920 errors: none
+all fine
