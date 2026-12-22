@@ -1,5 +1,0 @@
-ok   chromium dark-390-board errors: none
-ok   chromium light-390-board errors: none
-ok   chromium dark-1440-board errors: none
-ok   chromium light-1440-board errors: none
-all fine

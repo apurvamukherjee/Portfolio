@@ -35,7 +35,7 @@ async function open(vp, theme, reduced, path = '') {
 const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.jpg`, type: 'jpeg', quality: 82 })
 
 const PART = process.env.PART
-for (const theme of ['dark', 'light'].filter((t) => t === PART)) for (const vp of VPS) {
+for (const theme of ['dark', 'light'].filter((t) => t === PART)) for (const vp of [VPS[6], VPS[1], VPS[0], VPS[4], VPS[7], VPS[3], VPS[2], VPS[5]]) {
   const tag = `${theme}-${vp.id}`
   try {
     const { ctx, page, errors } = await open(vp, theme, true)
@@ -45,7 +45,7 @@ for (const theme of ['dark', 'light'].filter((t) => t === PART)) for (const vp o
     await wait(900)
     if ((await spine.getAttribute('aria-label')).startsWith('Show')) { await spine.evaluate((el) => el.click()); await wait(900) }
     say(tag, (await spine.getAttribute('aria-label')) === 'Open Bezel', 'first press turns the cover out')
-    if (vp.keep) await shot(page, `${tag}-shelf`)
+    if (vp.keep) { await wait(2500); await shot(page, `${tag}-shelf`) }
     await spine.evaluate((el) => el.click())
     await page.locator('[role=dialog]').waitFor()
     await wait(900)
@@ -80,6 +80,7 @@ for (const theme of ['dark', 'light'].filter((t) => t === PART)) for (const vp o
       await page.evaluate(() => { for (const s of ['.ob-pages', '.ob-page-right', '.ob-page-left']) { const e = document.querySelector(s); if (e) e.scrollTop = e.scrollHeight } })
       await wait(300); await shot(page, `${tag}-book-end`)
     }
+    if (vp.id === '320') { await page.evaluate(() => { document.querySelector('.ob-pages').scrollTop = 0 }); await wait(1500); await shot(page, `${tag}-book-late`) }
     say(tag, errors.length === 0, `errors: ${errors.join(' | ') || 'none'}`)
     await ctx.close()
   } catch (e) { say(tag, false, e.message.split('\n')[0]) }
