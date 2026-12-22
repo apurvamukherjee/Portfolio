@@ -1,9 +1,9 @@
-FAIL chromium light-320: ink 17% at rest, 87% stirred | name ends -18 px from the bottom of the page
-FAIL chromium light-390: ink 16% at rest, 84% stirred | name ends -5 px from the bottom of the page
-FAIL chromium light-430: ink 16% at rest, 82% stirred | name ends -5 px from the bottom of the page
-ok   chromium light-land-844: ink 12% at rest, 69% stirred
-ok   chromium light-768: ink 13% at rest, 74% stirred
-ok   chromium light-1024: ink 13% at rest, 68% stirred
-ok   chromium light-1440: ink 12% at rest, 68% stirred
-ok   chromium light-1920: ink 3% at rest, 67% stirred
+ok   chromium light-320: ink 17% at rest, 85% stirred
+ok   chromium light-390: ink 16% at rest, 82% stirred
+ok   chromium light-430: ink 15% at rest, 80% stirred
+ok   chromium light-land-844: ink 12% at rest, 67% stirred
+ok   chromium light-768: ink 16% at rest, 73% stirred
+ok   chromium light-1024: ink 12% at rest, 69% stirred
+ok   chromium light-1440: ink 12% at rest, 62% stirred
+ok   chromium light-1920: ink 7% at rest, 67% stirred
 ok   chromium light reduced motion
