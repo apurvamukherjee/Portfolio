@@ -23,10 +23,11 @@ import { Skills } from './components/sections/Skills'
 import { Experience } from './components/sections/Experience'
 import { Projects } from './components/sections/Projects'
 import { Leadership } from './components/sections/Leadership'
+import { Preloader } from './components/layout/Preloader'
 
-// Lazy: the Preloader is only needed at load, and CommandPalette/Terminal are overlays that stay invisible until explicitly opened —
-// none of the three belong in the critical initial bundle.
-const Preloader = lazy(() => import('./components/layout/Preloader').then((m) => ({ default: m.Preloader })))
+// Lazy: CommandPalette and Terminal are overlays that stay invisible until explicitly opened, so
+// neither belongs in the first bundle. The Preloader is not lazy: it is under 2 KB, and loading it
+// separately only added a black wait before the bulb could come on.
 const CommandPalette = lazy(() =>
   import('./components/shared/CommandPalette').then((m) => ({ default: m.CommandPalette })),
 )
@@ -79,9 +80,7 @@ function App() {
   return (
     <IntroContext.Provider value={lit}>
       {!introDone && (
-        <Suspense fallback={<div className="fixed inset-0 z-[999] bg-black" />}>
-          <Preloader short={seenBefore} onLit={() => setLit(true)} onComplete={handleIntroComplete} />
-        </Suspense>
+        <Preloader short={seenBefore} onLit={() => setLit(true)} onComplete={handleIntroComplete} />
       )}
       <MatrixRain theme={theme} unlocked={matrix} />
       <CursorSpotlight />
