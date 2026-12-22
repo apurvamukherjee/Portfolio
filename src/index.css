@@ -1275,9 +1275,8 @@
   translate: -50% 0;
   pointer-events: none;
   background:
-    radial-gradient(42% 78% at 50% calc(var(--cord) + 3svh), rgba(255, 206, 140, 0.16), transparent 72%),
+    radial-gradient(42% 78% at 50% calc(var(--cord) + 3svh), rgba(255, 206, 140, 0.09), transparent 72%),
     conic-gradient(from 160deg at 50% calc(var(--cord) + 3svh), transparent 0deg, rgba(255, 210, 150, 0.05) 14deg, rgba(255, 210, 150, 0.05) 26deg, transparent 40deg);
-  mix-blend-mode: screen;
   transition: opacity 0.3s;
 }
 
@@ -1295,7 +1294,7 @@
 }
 .hb-frame {
   margin: 0 auto;
-  width: min(94vw, 118svh);
+  width: min(94vw, 112svh);
   padding: 1.1%;
   border-radius: 8px;
   background: linear-gradient(135deg, #5a3a22, #2f1c0f);
@@ -1306,6 +1305,7 @@
 }
 .hb-board {
   position: relative;
+  contain: layout paint;
   width: 100%;
   overflow: hidden;
   border-radius: 3px;
@@ -1363,7 +1363,6 @@
   width: 100%;
   height: 100%;
   cursor: pointer;
-  filter: drop-shadow(0 0 18px rgba(255, 190, 110, 0.12));
 }
 .hb-figure-btn:focus-visible {
   outline: 2px solid #ff3b30;
@@ -1454,7 +1453,9 @@
   .hb-bulb::before {
     animation: hb-flicker 9s steps(1, end) infinite;
   }
-  .hb-fig-body {
+  /* Breathing moves the whole drawing as one layer, so the browser doesn't redraw it every frame. */
+  .hb-figure-btn {
+    transform-origin: 50% 100%;
     animation: hb-breathe 4.6s ease-in-out infinite;
   }
   .hb-fig-head:not(.is-turned) {
@@ -1527,4 +1528,122 @@
   75% {
     translate: 1px 1px;
   }
+}
+
+/* Dust turning in the bulb's light, and a moth that won't leave the bulb alone. */
+.hb-dust {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.hb-dust span {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 226, 180, 0.55);
+  box-shadow: 0 0 4px rgba(255, 210, 150, 0.5);
+  opacity: 0;
+}
+.hb-moth {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--cord) + 0.6rem);
+  width: 14px;
+  height: 10px;
+  margin-left: -7px;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.hb-moth-wing {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+}
+.hb-moth-wing.is-right {
+  transform-origin: 0% 50%;
+}
+.hb-section.is-off .hb-moth,
+.hb-section.is-off .hb-dust {
+  opacity: 0;
+}
+.hb-loose {
+  cursor: grab;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hb-dust span {
+    animation: hb-drift 11s ease-in-out infinite;
+  }
+  .hb-moth {
+    animation: hb-orbit 5.5s linear infinite;
+  }
+  .hb-moth-wing {
+    animation: hb-flap 0.12s ease-in-out infinite alternate;
+  }
+  .hb-sway {
+    transform-origin: 50% 0;
+    animation: hb-sway 6s ease-in-out infinite;
+  }
+}
+@keyframes hb-drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(18px, 70px);
+  }
+}
+@keyframes hb-orbit {
+  0% {
+    transform: rotate(0deg) translateX(30px) rotate(0deg) translateY(0);
+  }
+  25% {
+    transform: rotate(90deg) translateX(22px) rotate(-90deg) translateY(-6px);
+  }
+  50% {
+    transform: rotate(180deg) translateX(34px) rotate(-180deg) translateY(4px);
+  }
+  75% {
+    transform: rotate(270deg) translateX(20px) rotate(-270deg) translateY(-3px);
+  }
+  100% {
+    transform: rotate(360deg) translateX(30px) rotate(-360deg) translateY(0);
+  }
+}
+@keyframes hb-flap {
+  to {
+    transform: scaleX(0.35);
+  }
+}
+@keyframes hb-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
+/* Off screen, or on a weak device: no ambient motion. */
+.hb-section.is-paused *,
+.hb-section.is-paused *::before {
+  animation-play-state: paused !important;
+}
+.hb-section.is-lite .hb-dust,
+.hb-section.is-lite .hb-moth {
+  display: none;
+}
+.hb-section.is-lite .hb-sway,
+.hb-section.is-lite .hb-bug,
+.hb-section.is-lite .hb-cone,
+.hb-section.is-lite .hb-bulb::before,
+.hb-section.is-lite .hb-fig-head {
+  animation: none !important;
 }
