@@ -1,0 +1,4 @@
+perf 1440x900 cpu/1: 18 fps, slowest 5% over 83 ms, canvas 1440
+perf 1440x900 cpu/4: NaN fps, slowest 5% over NaN ms, canvas 1440
+perf 1440x900 cpu/6: NaN fps, slowest 5% over NaN ms, canvas 1440
+perf 390x844 cpu/4: NaN fps, slowest 5% over NaN ms, canvas 390
