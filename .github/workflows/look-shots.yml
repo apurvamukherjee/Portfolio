@@ -1,0 +1,38 @@
+name: Look shots
+on:
+  push:
+    branches: [check/look]
+concurrency:
+  group: look-shots
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci && npm run build
+      - run: |
+          npm install --no-save playwright@1.66.1
+          npx playwright install --with-deps ${{ matrix.browser }}
+          npx vite preview --port 4173 --strictPort &
+          npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
+          BROWSER=${{ matrix.browser }} node tests/visual/look.mjs 2>&1 | tee look.txt || true
+          mkdir -p visual-out/${{ matrix.browser }}/look && cp look.txt visual-out/${{ matrix.browser }}/look/
+      - name: Keep the pictures on a scratch branch
+        if: always()
+        run: |
+          cd visual-out/${{ matrix.browser }}/look && git init -q -b shots
+          git config user.name "Apurva Mukherjee" && git config user.email "apurvan.337@gmail.com"
+          git add -A && git commit -q -m "Look check pictures"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots:check/look-shots-${{ matrix.browser }}
