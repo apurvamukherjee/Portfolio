@@ -17,7 +17,7 @@ import { FloatingResumeButton } from './components/layout/FloatingResumeButton'
 import { BackToTopButton } from './components/layout/BackToTopButton'
 import { VisorNotch } from './components/layout/VisorNotch'
 import { Hero } from './components/sections/Hero'
-import { Workstation } from './components/sections/workstation/Workstation'
+import { HeroBoard } from './components/sections/heroboard/HeroBoard'
 import { About } from './components/sections/About'
 import { Skills } from './components/sections/Skills'
 import { Experience } from './components/sections/Experience'
@@ -88,7 +88,7 @@ function App() {
 
       <main className="relative">
         <ErrorBoundary>
-          <Workstation />
+          <HeroBoard />
         </ErrorBoundary>
         <ErrorBoundary>
           <CommandsContext.Provider value={commands}>
