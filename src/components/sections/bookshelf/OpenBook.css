@@ -203,6 +203,12 @@
   width: min(100%, 20rem);
   margin-inline: auto;
 }
+/* Written on the print by hand, like the names on the evidence board. */
+.ob-caption {
+  margin-top: 0.55rem;
+  font: 400 1.2rem/1.2 "Bradley Hand", "Segoe Print", "Marker Felt", "Comic Neue", cursive;
+  color: #2b2724;
+}
 .ob-tape {
   position: absolute;
   z-index: 2;
