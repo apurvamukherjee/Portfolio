@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { TbArrowDown } from 'react-icons/tb'
 import { projects } from '../../../data/projects'
 import { site } from '../../../data/site'
-import { BOARD_BUGS, BOARD_ITEMS, BOARD_STRINGS, HB_H, HB_W, type BoardItem, type NoteAction, type PinColor } from '../../../data/heroBoard'
+import { BOARD_BUGS, BOARD_ITEMS, BOARD_STRINGS, HB_H, HB_W, LOOSE, type BoardItem, type NoteAction, type PinColor } from '../../../data/heroBoard'
 import { useIntro } from '../../../hooks/useIntro'
 import { useKeySequence } from '../../../hooks/useKeySequence'
 import { useUi } from '../../../lib/ui'
@@ -34,6 +34,28 @@ const PIN_FILL: Record<PinColor, string> = {
 }
 
 const BY_ID = Object.fromEntries(BOARD_ITEMS.map((i) => [i.id, i]))
+
+// Anything on a string keeps its pin. Taped-on photos and stickers with no string can be dragged.
+const ON_STRING = new Set(BOARD_STRINGS.flat())
+const isLoose = (item: BoardItem) => LOOSE.has(item.kind) && !ON_STRING.has(item.id)
+
+/** Strips of masking tape across the top corners of a taped-on photo. */
+function Tape() {
+  const strip: CSSProperties = {
+    position: 'absolute',
+    top: u(-8),
+    width: u(46),
+    height: u(16),
+    background: 'rgba(240, 232, 205, 0.78)',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.25)',
+  }
+  return (
+    <>
+      <span aria-hidden style={{ ...strip, left: u(-12), transform: 'rotate(-32deg)' }} />
+      <span aria-hidden style={{ ...strip, right: u(-12), transform: 'rotate(30deg)' }} />
+    </>
+  )
+}
 
 /** Items turn about their top centre, so the pin stays put whatever the angle. */
 const pinPoint = (item: BoardItem) => ({ x: item.x + item.w / 2, y: item.y + 10 })
@@ -134,7 +156,8 @@ function Paper({ children, style, className = '' }: { children: ReactNode; style
   )
 }
 
-function ItemBody({ item, squashed }: { item: BoardItem; squashed: number }) {
+/** One piece of paper. Memoised: hovering re-renders the board, but no paper needs redrawing for it. */
+const ItemBody = memo(function ItemBody({ item, squashed }: { item: BoardItem; squashed: number }) {
   switch (item.kind) {
     case 'poster':
       return (
@@ -177,7 +200,11 @@ function ItemBody({ item, squashed }: { item: BoardItem; squashed: number }) {
     case 'laptop':
       return (
         <Paper className="bg-[#f8f6f1]" style={{ padding: `${u(10)} ${u(10)} ${u(8)}` }}>
-          <Rig />
+          {item.photo ? (
+            <img src={item.photo} alt="" loading="lazy" decoding="async" className="block aspect-[260/168] w-full object-cover" />
+          ) : (
+            <Rig />
+          )}
           <p className="text-[#2b2724]" style={{ fontFamily: HAND, fontSize: u(17), lineHeight: 1.2, marginTop: u(7) }}>
             {item.caption}
           </p>
@@ -197,17 +224,14 @@ function ItemBody({ item, squashed }: { item: BoardItem; squashed: number }) {
             className="block aspect-[16/10] w-full object-cover object-top"
             style={{ filter: 'saturate(0.9) contrast(1.02)' }}
           />
-          <p className="truncate text-[#2b2724]" style={{ fontFamily: HAND, fontSize: u(17), lineHeight: 1.15, marginTop: u(5) }}>
-            {item.project}
+          <p className="flex items-baseline justify-between gap-1 text-[#2b2724]" style={{ fontFamily: HAND, fontSize: u(17), lineHeight: 1.15, marginTop: u(5) }}>
+            <span className="truncate">{item.project}</span>
+            {p?.status === 'Ongoing' && (
+              <span className="shrink-0 text-[#b3261e]" style={{ fontSize: u(12) }}>
+                wip
+              </span>
+            )}
           </p>
-          {p?.status === 'Ongoing' && (
-            <span
-              className="absolute font-mono font-bold tracking-wider text-white"
-              style={{ right: u(-6), top: u(14), background: '#b3261e', padding: `${u(2)} ${u(5)}`, fontSize: u(10), transform: 'rotate(5deg)' }}
-            >
-              IN PROGRESS
-            </span>
-          )}
         </Paper>
       )
     }
@@ -315,6 +339,68 @@ function ItemBody({ item, squashed }: { item: BoardItem; squashed: number }) {
         </Paper>
       )
     }
+    case 'photo':
+      return (
+        <div className="relative bg-[#fbfaf6]" style={{ padding: `${u(8)} ${u(8)} ${u(6)}`, boxShadow: PAPER_SHADOW }}>
+          <Tape />
+          <img
+            src={item.src}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="block w-full object-cover"
+            style={{ aspectRatio: item.aspect, filter: 'contrast(1.04) saturate(0.92)' }}
+          />
+          <p className="text-[#2b2724]" style={{ fontFamily: HAND, fontSize: u(15), lineHeight: 1.15, marginTop: u(5) }}>
+            {item.caption}
+          </p>
+        </div>
+      )
+    case 'sticker':
+      return (
+        <img
+          src={item.src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className={`block w-full ${item.round ? 'aspect-square rounded-full object-cover' : ''}`}
+          style={{
+            border: item.round ? `${u(3)} solid #fff` : undefined,
+            filter: 'drop-shadow(0 3px 3px rgba(0,0,0,0.45))',
+          }}
+        />
+      )
+    case 'stamp':
+      return (
+        <p
+          className="text-center font-mono font-black uppercase"
+          style={{
+            color: 'rgba(179, 38, 30, 0.72)',
+            border: `${u(3)} solid rgba(179, 38, 30, 0.72)`,
+            borderRadius: u(4),
+            padding: `${u(3)} ${u(6)}`,
+            fontSize: u(17),
+            letterSpacing: '0.16em',
+          }}
+        >
+          {item.text}
+        </p>
+      )
+    case 'clip':
+      return (
+        <Paper style={{ background: '#ece6d6', padding: u(9) }}>
+          <p className="font-bold uppercase text-[#1d1d1f]" style={{ fontFamily: SERIF, fontSize: u(13.5), lineHeight: 1.1, letterSpacing: '0.02em' }}>
+            {item.headline}
+          </p>
+          <div className="grid grid-cols-2" style={{ gap: u(6), marginTop: u(6) }}>
+            {Array.from({ length: item.lines * 2 }, (_, i) => (
+              <span key={i} className="block bg-[#1d1d1f]/25" style={{ height: u(4), width: i % 3 === 2 ? '70%' : '100%' }} />
+            ))}
+          </div>
+        </Paper>
+      )
     case 'ttt':
       return (
         <Paper style={{ background: '#fbf7ee', padding: u(10) }}>
@@ -322,6 +408,64 @@ function ItemBody({ item, squashed }: { item: BoardItem; squashed: number }) {
         </Paper>
       )
   }
+})
+
+/** Paper that hangs loose enough to stir in the draught. */
+const SWAYS = new Set(['note', 'sticker', 'photo', 'tab'])
+
+// Dust in the bulb's light. Fixed so it doesn't shift between renders.
+const DUST = Array.from({ length: 18 }, (_, i) => ({
+  x: 38 + ((i * 37) % 24),
+  y: 8 + ((i * 53) % 58),
+  s: 1.5 + (i % 3),
+  delay: -((i * 1.7) % 9),
+  dur: 9 + (i % 5) * 2.2,
+}))
+
+/**
+ * Red marker on the cork: a ring round the poster, arrows, question marks and notes to self. It
+ * draws itself in once the board has gone up.
+ */
+function Scribbles({ draw, reduced }: { draw: boolean; reduced: boolean }) {
+  const stroke = { fill: 'none', stroke: '#c0201a', strokeWidth: 3, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+  const t = (delay: number) => (reduced ? { duration: 0 } : { duration: 1.1, delay, ease: [0.65, 0, 0.35, 1] as const })
+  const paths: [string, number][] = [
+    // Loose ring round the poster.
+    ['M 652 44 C 632 170 634 480 676 574 C 750 616 880 612 936 566 C 968 450 966 150 946 52 C 900 14 724 10 662 36', 1.4],
+    // From the note to self over to the poster.
+    ['M 556 16 C 590 6 620 8 646 22', 2],
+    ['M 632 12 L 648 23 L 630 30', 2.2],
+    // Under the bug hunt.
+    ['M 1098 328 C 1140 336 1190 330 1232 322', 2.4],
+    // A circle round the tic-tac-toe title.
+    ['M 486 724 C 520 712 640 712 660 728 C 672 744 630 752 560 750 C 500 748 476 738 490 722', 2.6],
+  ]
+  return (
+    <svg aria-hidden viewBox={`0 0 ${HB_W} ${HB_H}`} className="pointer-events-none absolute inset-0 z-[35] h-full w-full">
+      {/* Coffee rings, before anything else was pinned up. */}
+      <circle cx="160" cy="950" r="44" fill="none" stroke="#6b4423" strokeOpacity="0.25" strokeWidth="5" />
+      <circle cx="176" cy="944" r="40" fill="none" stroke="#6b4423" strokeOpacity="0.12" strokeWidth="3" />
+      <circle cx="1540" cy="150" r="38" fill="none" stroke="#6b4423" strokeOpacity="0.2" strokeWidth="4" />
+      {paths.map(([d, delay]) => (
+        <motion.path
+          key={d}
+          d={d}
+          {...stroke}
+          opacity={0.8}
+          initial={reduced ? false : { pathLength: 0 }}
+          animate={{ pathLength: draw ? 1 : 0 }}
+          transition={t(delay)}
+        />
+      ))}
+      <g fill="#c0201a" fontFamily={HAND} opacity={0.85}>
+        <text x="420" y="22" fontSize="22" transform="rotate(-4 420 22)">start here →</text>
+        <text x="420" y="300" fontSize="30" transform="rotate(10 420 300)">??</text>
+        <text x="1330" y="362" fontSize="17" transform="rotate(-3 1330 362)">all real. promise.</text>
+        <text x="980" y="996" fontSize="19" transform="rotate(-2 980 996)">more coming…</text>
+        <text x="200" y="604" fontSize="18" transform="rotate(4 200 604)">built for me first ↓</text>
+      </g>
+    </svg>
+  )
 }
 
 const NOTE_ACTION: Record<NoteAction, { label: string; run: () => void }> = {
@@ -347,6 +491,7 @@ export function HeroBoard() {
 
   const stage = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
+  const boardRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState<string | null>(null)
   const [openName, setOpenName] = useState<string | null>(null)
   const [lightsOff, setLightsOff] = useState(false)
@@ -354,6 +499,22 @@ export function HeroBoard() {
   const [line, setLine] = useState(-1)
   const [squashed, setSquashed] = useState<boolean[]>(() => BOARD_BUGS.map(() => false))
   const [decrypt, setDecrypt] = useState(0)
+  const [onScreen, setOnScreen] = useState(true)
+  // Weak devices get the board without the ambient motion (dust, moth, swaying paper, flicker).
+  const [lite] = useState(() => {
+    const nav = navigator as Navigator & { deviceMemory?: number }
+    return (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4
+  })
+  const section = useRef<HTMLElement>(null)
+
+  // Ambient animation stops once the hero has scrolled away, so the rest of the page scrolls free.
+  useEffect(() => {
+    const el = section.current
+    if (!el) return
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   const openProject = openName ? (projects.find((p) => p.name === openName) ?? null) : null
   const squashCount = squashed.filter(Boolean).length
 
@@ -419,10 +580,15 @@ export function HeroBoard() {
 
   const squash = (i: number) => setSquashed((s) => s.map((v, j) => (j === i ? true : v)))
 
-  const play = !reduced && introDone
+  const play = !reduced && !lite && introDone
 
   return (
-    <section id="home" aria-labelledby="home-title" className={`hb-section ${lightsOff ? 'is-off' : ''}`}>
+    <section
+      id="home"
+      ref={section}
+      aria-labelledby="home-title"
+      className={`hb-section ${lightsOff ? 'is-off' : ''} ${onScreen ? '' : 'is-paused'} ${lite ? 'is-lite' : ''}`}
+    >
       <a
         href="#intro"
         className="sr-only z-50 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:left-6 focus:top-24"
@@ -440,6 +606,13 @@ export function HeroBoard() {
         {/* The one bulb, on its cord. It is also the light switch. */}
         <div className="hb-lamp">
           <span aria-hidden className="hb-cord" />
+          <span aria-hidden className="hb-moth">
+            <svg viewBox="0 0 20 14" className="block h-full w-full">
+              <path className="hb-moth-wing" d="M10 7 C 6 0 0 1 1 6 C 2 10 7 10 10 7 Z" fill="#cfc6b4" />
+              <path className="hb-moth-wing is-right" d="M10 7 C 14 0 20 1 19 6 C 18 10 13 10 10 7 Z" fill="#bdb3a0" />
+              <ellipse cx="10" cy="7.5" rx="1.4" ry="3.2" fill="#5a4f40" />
+            </svg>
+          </span>
           <button
             type="button"
             className="hb-bulb"
@@ -456,10 +629,16 @@ export function HeroBoard() {
           </button>
         </div>
         <div aria-hidden className="hb-cone" />
+        <div aria-hidden className="hb-dust">
+          {DUST.map((d, i) => (
+            <span key={i} style={{ left: `${d.x}%`, top: `${d.y}%`, width: d.s, height: d.s, animationDelay: `${d.delay}s`, animationDuration: `${d.dur}s` }} />
+          ))}
+        </div>
 
         <div ref={scroller} className="hb-scroller thin-scrollbar">
           <div className="hb-frame">
             <div
+              ref={boardRef}
               className="hb-board"
               style={{ aspectRatio: `${HB_W} / ${HB_H}`, containerType: 'inline-size' } as CSSProperties}
               onMouseLeave={() => setActive(null)}
@@ -483,7 +662,7 @@ export function HeroBoard() {
                     top: `${(item.y / HB_H) * 100}%`,
                     width: `${(item.w / HB_W) * 100}%`,
                     transformOrigin: '50% 0',
-                    zIndex: active === item.id ? 30 : item.kind === 'poster' ? 25 : 10 + (i % 10),
+                    zIndex: active === item.id ? 30 : item.kind === 'poster' ? 25 : isLoose(item) ? 27 : 10 + (i % 10),
                   },
                   initial: reduced ? { rotate: item.rot } : { y: -18, opacity: 0, rotate: item.rot - 5 },
                   animate: {
@@ -496,6 +675,29 @@ export function HeroBoard() {
                     ? { duration: 0 }
                     : { type: 'spring' as const, stiffness: 240, damping: 22, delay: active || !play ? 0 : 0.25 + i * 0.025 },
                 }
+                const body = SWAYS.has(item.kind) ? (
+                  <div className="hb-sway" style={{ animationDelay: `${-(i % 7) * 0.9}s` }}>
+                    <ItemBody item={item} squashed={squashCount} />
+                  </div>
+                ) : (
+                  <ItemBody item={item} squashed={squashCount} />
+                )
+                if (isLoose(item))
+                  return (
+                    <motion.div
+                      key={item.id}
+                      aria-hidden
+                      drag={!reduced}
+                      dragConstraints={boardRef}
+                      dragMomentum={false}
+                      dragElastic={0.15}
+                      whileDrag={{ scale: 1.08, rotate: item.rot * 0.4, zIndex: 60, cursor: 'grabbing' }}
+                      {...common}
+                      className={`${common.className} hb-loose touch-none`}
+                    >
+                      {body}
+                    </motion.div>
+                  )
                 if (item.kind === 'project')
                   return (
                     <motion.button key={item.id} type="button" aria-label={`Open ${item.project}`} onClick={() => setOpenName(item.project)} {...common}>
@@ -511,18 +713,21 @@ export function HeroBoard() {
                 if (action)
                   return (
                     <motion.button key={item.id} type="button" aria-label={NOTE_ACTION[action].label} onClick={NOTE_ACTION[action].run} {...common}>
-                      <ItemBody item={item} squashed={squashCount} />
+                      {body}
                     </motion.button>
                   )
                 return (
                   <motion.div key={item.id} aria-hidden={interactive ? undefined : item.kind === 'tab'} {...common}>
-                    <ItemBody item={item} squashed={squashCount} />
+                    {body}
                   </motion.div>
                 )
               })}
 
+              <Scribbles draw={introDone || reduced} reduced={reduced} />
+
               {/* String and pins ride above the paper, as they would on a real board. */}
               <svg aria-hidden viewBox={`0 0 ${HB_W} ${HB_H}`} className="pointer-events-none absolute inset-0 z-40 h-full w-full">
+                <g style={{ filter: 'drop-shadow(0 3px 2px rgba(0,0,0,0.4))' }}>
                 {BOARD_STRINGS.map(([a, b], i) => {
                   const on = active !== null && (a === active || b === active)
                   const story = isStory(a, b)
@@ -534,14 +739,14 @@ export function HeroBoard() {
                       stroke={on ? '#ff2d20' : '#c0201a'}
                       strokeWidth={on ? 3.4 : story ? 3 : 1.8}
                       strokeLinecap="round"
-                      style={{ filter: 'drop-shadow(0 3px 2px rgba(0,0,0,0.4))' }}
                       initial={reduced ? false : { pathLength: 0 }}
                       animate={{ pathLength: introDone || reduced ? 1 : 0, opacity: active === null || on ? 0.95 : 0.2 }}
                       transition={reduced ? { duration: 0 } : { duration: 1.2, delay: active ? 0 : 1 + (story ? 0 : 0.6) + i * 0.012, ease: [0.22, 1, 0.36, 1] }}
                     />
                   )
                 })}
-                {BOARD_ITEMS.map((item) => {
+                </g>
+                {BOARD_ITEMS.filter((item) => !isLoose(item)).map((item) => {
                   const p = pinPoint(item)
                   return (
                     <g key={item.id}>
