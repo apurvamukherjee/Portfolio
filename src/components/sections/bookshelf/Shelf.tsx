@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { motion } from 'framer-motion'
 import type { Project, ShelfCategory } from '../../../data/projects'
 import { SHELF_LABELS, SHELF_SLUGS } from '../../../data/projects'
@@ -6,6 +6,7 @@ import { fadeUp, staggerContainer, viewportOnce, withMotionPreference } from '..
 import { usesTech } from '../../../lib/tech'
 import { Book } from './Book'
 import { bookSize } from './geometry'
+import { BOOK_K } from './speed'
 import { ShelfOrnaments } from './ShelfOrnament'
 
 export interface ShelfGroup {
@@ -17,7 +18,8 @@ interface ShelfProps {
   groups: ShelfGroup[]
   /** Tech the section is filtered to; books without it are pushed back. */
   tech: string | null
-  openId: string | null
+  /** The book that is off the shelf, if any: the ones beside it lean into the gap. */
+  outId: string | null
   reduced: boolean
   onOpen: (name: string) => void
 }
@@ -45,12 +47,28 @@ const GLOW_STYLE = {
     'radial-gradient(50% 50% at 50% 60%, color-mix(in srgb, var(--color-accent) 55%, transparent), transparent 75%)',
 }
 
+/** Degrees the first, second and third book beside an empty slot tip over. */
+const LEAN = [6.5, 4, 1.8]
+
+/** With a book gone, its neighbours tip into the gap, and stand up again just before it is pushed back in. */
+function leanInto(index: number, gap: number): CSSProperties {
+  const away = gap < 0 ? 0 : index - gap
+  const deg = -Math.sign(away) * (LEAN[Math.abs(away) - 1] ?? 0)
+  return {
+    transform: `rotate(${deg}deg)`,
+    transformOrigin: away < 0 ? '100% 100%' : '0% 100%',
+    transition: deg
+      ? `transform ${0.55 * BOOK_K}s cubic-bezier(0.34, 1.6, 0.64, 1) ${(0.13 + Math.abs(away) * 0.04) * BOOK_K}s`
+      : `transform ${0.3 * BOOK_K}s cubic-bezier(0.3, 0, 0.2, 1) ${0.5 * BOOK_K}s`,
+  }
+}
+
 /**
  * One board of the bookcase, holding a few category groups side by side. Exactly one book on
  * the board has its cover turned out at any time, so the row never changes width as the
  * visitor moves along it: the next book opens as the last one closes.
  */
-export function Shelf({ groups, tech, openId, reduced, onOpen }: ShelfProps) {
+export function Shelf({ groups, tech, outId, reduced, onOpen }: ShelfProps) {
   const books = groups.flatMap((g) => g.projects)
   const [picked, setPicked] = useState(books[0]?.name)
   // With a filter on, a cover that doesn't match gives way to the first book that does.
@@ -78,8 +96,9 @@ export function Shelf({ groups, tech, openId, reduced, onOpen }: ShelfProps) {
           {groups.map((group) => (
             <section key={group.category} aria-label={SHELF_LABELS[group.category]} className="relative flex flex-none flex-col">
               <ul className="flex list-none items-end gap-[3px]" style={{ height: BOOKS_H }}>
-                {group.projects.map((project) => {
+                {group.projects.map((project, i) => {
                   const open = project.name === active
+                  const lean = reduced ? undefined : leanInto(i, group.projects.findIndex((p) => p.name === outId))
                   const { width, height, openWidth } = bookSize(project.name)
                   return (
                     <motion.li
@@ -97,15 +116,16 @@ export function Shelf({ groups, tech, openId, reduced, onOpen }: ShelfProps) {
                         }`}
                         style={GLOW_STYLE}
                       />
-                      <Book
-                        project={project}
-                        open={open}
-                        dimmed={!usesTech(project, tech)}
-                        hidden={project.name === openId}
-                        reduced={reduced}
-                        onActivate={() => setPicked(project.name)}
-                        onOpen={() => onOpen(project.name)}
-                      />
+                      <div className="absolute inset-0" style={lean}>
+                        <Book
+                          project={project}
+                          open={open}
+                          dimmed={!usesTech(project, tech)}
+                          reduced={reduced}
+                          onActivate={() => setPicked(project.name)}
+                          onOpen={() => onOpen(project.name)}
+                        />
+                      </div>
                     </motion.li>
                   )
                 })}

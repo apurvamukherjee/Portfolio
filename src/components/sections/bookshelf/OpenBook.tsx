@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { TbBrandGithub, TbX } from 'react-icons/tb'
 import type { Project } from '../../../data/projects'
 import { SHELF_LABELS } from '../../../data/projects'
@@ -8,162 +8,206 @@ import { Chip } from '../../shared/Chip'
 import { CtaLink } from '../../shared/CtaLink'
 import { CaseStudy } from '../../shared/CaseStudy'
 import { ImageSlideshow } from '../../shared/ImageSlideshow'
-import { BookLoader } from './BookLoader'
-import { iosSpring, iosSpringSoft } from '../../../lib/motion'
+import { iosSpring } from '../../../lib/motion'
+import { BookBlock, Dust, TurningParts } from './BookParts'
+import { clothOf, fileNumber } from './geometry'
+import { useBookMotion, type Phase } from './useBookMotion'
+import './OpenBook.css'
 
 interface OpenBookProps {
   project: Project
   onClose: () => void
-  /** False when opened from somewhere other than its spine, such as the pinboard: there is no book on screen to grow out of. */
+  /** Called as the book starts to shut, before `onClose`, so the shelf can make room for it again. */
+  onClosing?: () => void
+  /** False when opened from somewhere other than its spine, such as a photo on the evidence board. */
   fromShelf?: boolean
 }
 
-export function OpenBook({ project, onClose, fromShelf = true }: OpenBookProps) {
+/** The button that opened this book: its cover on the shelf, or its photo on a board. */
+function findOrigin(name: string, fromShelf: boolean): HTMLElement | null {
+  const buttons = document.querySelectorAll<HTMLElement>(`button[aria-label="${CSS.escape(`Open ${name}`)}"]`)
+  return [...buttons].find((el) => 'spineW' in el.dataset === fromShelf) ?? null
+}
+
+/** Weak devices get two stiff leaves and no dust; phones get one leaf less than a wide screen. */
+function pageBudget() {
+  const nav = navigator as Navigator & { deviceMemory?: number }
+  if ((nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4) return { leaves: 2, strips: 2, smooth: false, dust: false }
+  return matchMedia('(min-width: 768px)').matches 
+    ? { leaves: 4, strips: 4, smooth: true, dust: true }
+    : { leaves: 3, strips: 4, smooth: false, dust: true }
+}
+
+/**
+ * A project, as a book. It comes off the shelf (or its photo comes off the evidence board and
+ * turns over), opens on the desk under the lamp, and its pages are printed as they land. The
+ * dialog and all its text are in the document from the first frame; only the look of it is late.
+ */
+export function OpenBook({ project, onClose, onClosing, fromShelf = true }: OpenBookProps) {
   const reduced = useReducedMotion() ?? false
-  const [settled, setSettled] = useState(reduced)
-  // Below lg the board scrolls sideways and would clip a book growing out of it, so the spread
-  // just fades in there instead of morphing from its place on the shelf.
-  const [morph] = useState(() => fromShelf && !reduced && matchMedia('(min-width: 1024px)').matches)
+  const [phase, setPhase] = useState<Phase>(reduced ? 'open' : 'opening')
+  const [{ leaves, strips, smooth, dust }] = useState(pageBudget)
+  const [origin] = useState(() => findOrigin(project.name, fromShelf))
   const [shot, setShot] = useState(0)
   const titleId = useId()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const bookRef = useRef<HTMLDivElement>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
-  const previousFocusRef = useRef<Element | null>(null)
+
+  const moving = phase !== 'open'
+  const shots = project.images.length
 
   useLockBodyScroll(true)
+  const hurry = useBookMotion(rootRef, bookRef, {
+    phase,
+    leaves,
+    strips,
+    findOrigin: () => origin,
+    onOpened: () => setPhase('open'),
+    onClosed: onClose,
+  })
 
-  useEffect(() => {
-    previousFocusRef.current = document.activeElement
-    const id = requestAnimationFrame(() => closeBtnRef.current?.focus())
+  // While the book is out its slot is empty, and it gets the focus back when the book does.
+  useLayoutEffect(() => {
+    if (origin && !reduced) origin.style.visibility = 'hidden'
+    closeBtnRef.current?.focus({ preventScroll: true })
     return () => {
-      cancelAnimationFrame(id)
-      const previous = previousFocusRef.current
-      if (previous instanceof HTMLElement) previous.focus()
+      if (!origin) return
+      origin.style.visibility = ''
+      origin.focus({ preventScroll: true })
     }
+  }, [origin, reduced])
+
+  function close() {
+    if (reduced) return onClose()
+    if (phase === 'closing') return
+    onClosing?.()
+    setPhase('closing')
+  }
+
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key === 'Escape') return close()
+    if (moving) {
+      if (e.key === 'Tab' || e.metaKey || e.ctrlKey || e.altKey) return
+      // The key that opened the book may still be held down, and Close already has the focus.
+      if (e.key === 'Enter' || e.key === ' ') e.preventDefault()
+      if (!e.repeat) hurry()
+      return
+    }
+    if (e.key === 'ArrowRight') setShot((i) => (i + 1) % shots)
+    if (e.key === 'ArrowLeft') setShot((i) => (i - 1 + shots) % shots)
+  })
+  useEffect(() => {
+    const listener = (e: KeyboardEvent) => onKey(e)
+    document.addEventListener('keydown', listener)
+    return () => document.removeEventListener('keydown', listener)
   }, [])
-
-  useEffect(() => {
-    if (reduced) return
-    // A fixed timer rather than onLayoutAnimationComplete: spring "settle" detection is inherently
-    // fuzzy and its real-world timing varies across browsers/devices, which left the loader cover
-    // visible a few hundred ms longer than intended in some engines (Firefox would briefly composite
-    // a stale frame of it as a ghost). A flat delay tuned to the spring below is fully deterministic.
-    const id = setTimeout(() => setSettled(true), 560)
-    return () => clearTimeout(id)
-  }, [reduced])
-
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
-      const count = project.images.length
-      if (e.key === 'ArrowRight') setShot((i) => (i + 1) % count)
-      if (e.key === 'ArrowLeft') setShot((i) => (i - 1 + count) % count)
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [onClose, project.images.length])
 
   return (
     <motion.div
-      className="fixed inset-0 z-[90] flex items-center justify-center p-0 md:p-6"
-      initial={{ opacity: 0 }}
+      ref={rootRef}
+      className={`ob-overlay ${moving ? 'is-moving' : ''}`}
+      style={{ '--cloth': clothOf(project.name).color, '--strips': strips } as CSSProperties}
+      initial={reduced ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: reduced ? 0.12 : 0.25 }}
+      exit={reduced ? { opacity: 0 } : undefined}
+      transition={{ duration: 0.15 }}
+      onClickCapture={(e) => {
+        if (!moving || closeBtnRef.current?.contains(e.target as Node)) return
+        e.preventDefault()
+        e.stopPropagation()
+        hurry()
+      }}
     >
-      {/* Opacity is already animated by the parent overlay; this only adds the blur. */}
-      <div aria-hidden className="absolute inset-0 bg-black/60 md:backdrop-blur-sm" onClick={onClose} />
+      <div aria-hidden data-part="backdrop" className="ob-backdrop" onClick={close} />
+      <div aria-hidden data-part="lamp" className="ob-lamp" />
+      <div aria-hidden data-part="shadow" className="ob-shadow" />
 
-      <motion.div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        layoutId={morph ? `book-${project.name}` : undefined}
-        transition={reduced ? { duration: 0.15 } : iosSpringSoft}
-        className="relative flex h-full w-full flex-col overflow-hidden bg-surface shadow-card md:h-[min(600px,86vh)] md:w-[min(920px,92vw)] md:rounded-2xl md:border md:border-border"
-        style={{ perspective: 1600 }}
-      >
-        <button
-          ref={closeBtnRef}
-          type="button"
-          onClick={onClose}
-          aria-label="Close book"
-          className="absolute right-3 top-3 z-[3] flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
-        >
-          <TbX size={18} />
-        </button>
+      <div ref={bookRef} role="dialog" aria-modal="true" aria-labelledby={titleId} data-part="book" className="ob-book">
+        {moving && <BookBlock project={project} snapshot={fromShelf ? null : (origin?.querySelector('img')?.src ?? project.images[0])} />}
 
-        <AnimatePresence>{!reduced && !settled && <BookLoader project={project} />}</AnimatePresence>
+        <div aria-hidden data-part="left" className="ob-left">
+          <div className="ob-board" />
+          <div className="ob-paper" />
+        </div>
+        <div aria-hidden className="ob-right">
+          <div className="ob-board" />
+          <div className="ob-paper" />
+        </div>
 
-        <motion.div
-          className="thin-scrollbar relative z-[1] flex h-full min-h-0 flex-col overflow-y-auto md:flex-row md:overflow-hidden"
-          initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : 8 }}
-          animate={{ opacity: settled ? 1 : 0, y: settled ? 0 : 8 }}
-          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1], delay: settled ? 0.04 : 0 }}
-        >
-          <section className="thin-scrollbar p-6 md:flex-1 md:overflow-y-auto md:border-r md:border-border md:p-8">
-            {project.logoSrc ? (
-              <img src={project.logoSrc} alt="" className="h-12 w-12 rounded-full bg-white object-contain p-1" />
-            ) : (
-              <div
-                aria-hidden
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-surface-raised text-xl font-semibold text-ink"
-              >
-                {project.name.charAt(0)}
+        <div className="ob-pages thin-scrollbar">
+          <section className="ob-page ob-page-left thin-scrollbar">
+            <header className="ob-head">
+              <p className="ob-stamp" data-ink="stamp" data-at="l 60 260">
+                File {fileNumber(project)} · {SHELF_LABELS[project.category]}
+              </p>
+              <div className="mt-4 flex items-center gap-4">
+                {project.logoSrc && (
+                  <img
+                    src={project.logoSrc}
+                    alt=""
+                    data-ink="rise"
+                    data-at="l 0 0"
+                    className="h-12 w-12 flex-none rounded-full bg-white object-contain p-1 ring-1 ring-border"
+                  />
+                )}
+                <h2 id={titleId} className="ob-title min-w-0" data-ink="print" data-at="l 0 0">
+                  {project.name}
+                </h2>
               </div>
-            )}
+            </header>
 
-            <p className="mt-5 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-muted">
-              {SHELF_LABELS[project.category]}
-            </p>
-            <h2 id={titleId} className="mt-2 text-2xl font-semibold tracking-[-0.01em] text-ink md:text-[1.75rem]">
-              {project.name}
-            </h2>
-
-            {project.descriptionIsHtml ? (
-              <p className="rich-text mt-3 text-muted" dangerouslySetInnerHTML={{ __html: project.description }} />
-            ) : (
-              <p className="mt-3 text-muted">{project.description}</p>
-            )}
-
-            {project.tech.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                {project.tech.map((t) => (
-                  <Chip key={t}>
-                    {t}
-                  </Chip>
-                ))}
+            <div className="ob-words">
+              <div data-ink="rise" data-at="l 110 220">
+                {project.descriptionIsHtml ? (
+                  <p className="rich-text mt-5 text-muted" dangerouslySetInnerHTML={{ __html: project.description }} />
+                ) : (
+                  <p className="mt-5 text-muted">{project.description}</p>
+                )}
               </div>
-            )}
 
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              {project.githubUrl && (
-                <motion.a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Visit ${project.name} on GitHub`}
-                  whileHover={{ scale: 1.1, rotate: -6 }}
-                  whileTap={{ scale: 0.92 }}
-                  transition={iosSpring}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-ink transition-colors hover:border-accent hover:text-accent"
-                >
-                  <TbBrandGithub size={18} />
-                </motion.a>
+              {project.tech.length > 0 && (
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {project.tech.map((t, i) => (
+                    <span key={t} data-ink="rise" data-at={`l ${Math.min(190, 150 + i * 12)} ${270 + i * 16}`}>
+                      <Chip>{t}</Chip>
+                    </span>
+                  ))}
+                </div>
               )}
-              {project.liveUrl && <CtaLink href={project.liveUrl}>Live view</CtaLink>}
-              {project.status && <Chip variant="accent">● {project.status}</Chip>}
-              {project.openSource && <Chip>Open Source</Chip>}
+
+              <div data-ink="rise" data-at="l 200 380" className="mt-6 flex flex-wrap items-center gap-3">
+                {project.githubUrl && (
+                  <motion.a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit ${project.name} on GitHub`}
+                    whileHover={{ scale: 1.1, rotate: -6 }}
+                    whileTap={{ scale: 0.92 }}
+                    transition={iosSpring}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-ink transition-colors hover:border-accent hover:text-accent"
+                  >
+                    <TbBrandGithub size={18} />
+                  </motion.a>
+                )}
+                {project.liveUrl && <CtaLink href={project.liveUrl} className="ob-cta">Live view</CtaLink>}
+                {project.status && <Chip variant="accent">● {project.status}</Chip>}
+                {project.openSource && <Chip>Open Source</Chip>}
+              </div>
             </div>
           </section>
 
-          <section className="thin-scrollbar order-first border-b border-border p-4 pt-14 sm:p-6 sm:pt-14 md:order-none md:flex-[1.6] md:overflow-y-auto md:border-b-0 md:p-8">
-            <div className="rounded-xl border border-border bg-surface-raised p-3 sm:p-4">
+          <section className="ob-page ob-page-right thin-scrollbar">
+            <div className={`ob-photo ${project.variant === 'app' ? 'ob-photo-tall' : ''}`} data-ink="photo" data-at="r 20 90">
+              <span aria-hidden className="ob-tape" data-ink="tape" data-at="r 330 400" />
+              <span aria-hidden className="ob-tape" data-ink="tape" data-at="r 410 480" />
               <div
                 data-cursor="zoom"
                 className={
                   project.variant === 'app'
-                    ? 'relative mx-auto aspect-[9/19] h-[min(60vh,560px)] overflow-hidden rounded-[2rem] border-4 border-white/10 bg-black shadow-card'
-                    : 'relative aspect-video w-full overflow-hidden rounded-lg bg-black shadow-card'
+                    ? 'relative mx-auto aspect-[9/19] h-[min(60vh,560px)] overflow-hidden rounded-[2rem] border-4 border-black/80 bg-black md:h-[min(50vh,430px)]'
+                    : 'relative aspect-video w-full overflow-hidden rounded-[2px] bg-black'
                 }
               >
                 <ImageSlideshow
@@ -177,15 +221,15 @@ export function OpenBook({ project, onClose, fromShelf = true }: OpenBookProps) 
                 />
               </div>
 
-              <div className="mt-3 flex items-center justify-between text-xs text-muted">
+              <div className="mt-2 flex items-center justify-between gap-3 text-xs">
                 <span className="tabular-nums">
-                  {shot + 1} / {project.images.length}
+                  {shot + 1} / {shots}
                 </span>
-                <span>Click image to enlarge{project.images.length > 1 && ' · ← → to browse'}</span>
+                <span>Click image to enlarge{shots > 1 && ' · ← → to browse'}</span>
               </div>
 
-              {project.images.length > 1 && (
-                <div className="thin-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
+              {shots > 1 && (
+                <div className="thin-scrollbar mt-2 flex gap-2 overflow-x-auto pb-1">
                   {project.images.map((src, i) => (
                     <button
                       key={src}
@@ -193,9 +237,9 @@ export function OpenBook({ project, onClose, fromShelf = true }: OpenBookProps) 
                       onClick={() => setShot(i)}
                       aria-label={`Show screen ${i + 1}`}
                       aria-current={i === shot}
-                      className={`shrink-0 overflow-hidden rounded-md border-2 bg-black transition-all ${
-                        project.variant === 'app' ? 'aspect-[9/19] w-12' : 'aspect-video w-24'
-                      } ${i === shot ? 'border-accent opacity-100' : 'border-transparent opacity-50 hover:opacity-90'}`}
+                      className={`shrink-0 overflow-hidden rounded-[3px] border-2 bg-black transition-all ${
+                        project.variant === 'app' ? 'aspect-[9/19] w-12' : 'aspect-video w-20'
+                      } ${i === shot ? 'border-accent opacity-100' : 'border-transparent opacity-60 hover:opacity-90'}`}
                     >
                       <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
                     </button>
@@ -204,15 +248,34 @@ export function OpenBook({ project, onClose, fromShelf = true }: OpenBookProps) 
               )}
             </div>
 
-            {project.caseStudy ? (
-              // Held until the book has opened, or the stagger would play under the loader cover.
-              <CaseStudy caseStudy={project.caseStudy} delay={0.6} className="mt-6" />
-            ) : (
-              <p className="mt-6 text-sm italic text-muted">No case study written up for this one yet.</p>
-            )}
+            <div className="ob-case mt-7">
+              {project.caseStudy ? (
+                <CaseStudy caseStudy={project.caseStudy} />
+              ) : (
+                <p data-ink="rise" data-at="r 320 460" className="text-sm italic text-muted">
+                  No case study written up for this one yet.
+                </p>
+              )}
+            </div>
           </section>
-        </motion.div>
-      </motion.div>
+        </div>
+
+        <div aria-hidden data-part="ribbon" className="ob-ribbon" />
+
+        <button
+          ref={closeBtnRef}
+          type="button"
+          onClick={close}
+          aria-label="Close book"
+          className="ob-close flex h-9 w-9 items-center justify-center rounded-full border border-[#4a301242] bg-[#f7efdd] text-[#1f1810] transition-colors hover:border-[#1f1810] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1f1810] focus-visible:outline-offset-2"
+        >
+          <TbX size={18} />
+        </button>
+
+        {moving && <TurningParts project={project} leaves={leaves} strips={strips} smooth={smooth} />}
+      </div>
+
+      {moving && dust && <Dust />}
     </motion.div>
   )
 }

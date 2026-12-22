@@ -15,6 +15,8 @@ export function Bookshelf({ projects, tech }: BookshelfProps) {
   const reduced = useReducedMotion() ?? false
   const fine = useFinePointer()
   const [openId, setOpenId] = useState<string | null>(null)
+  /** The book whose slot is empty. Clears a moment before `openId`, so its neighbours stand up as it comes back. */
+  const [outId, setOutId] = useState<string | null>(null)
 
   const boards = SHELF_BOARDS.map((categories) =>
     categories
@@ -36,14 +38,28 @@ export function Bookshelf({ projects, tech }: BookshelfProps) {
           key={groups[0].category}
           groups={groups}
           tech={tech}
-          openId={openId}
+          outId={outId}
           reduced={reduced}
-          onOpen={(name) => setOpenId((current) => current ?? name)}
+          onOpen={(name) => {
+            if (openId) return
+            setOpenId(name)
+            setOutId(name)
+          }}
         />
       ))}
 
       <AnimatePresence>
-        {openProject && <OpenBook key={openProject.name} project={openProject} onClose={() => setOpenId(null)} />}
+        {openProject && (
+          <OpenBook
+            key={openProject.name}
+            project={openProject}
+            onClosing={() => setOutId(null)}
+            onClose={() => {
+              setOpenId(null)
+              setOutId(null)
+            }}
+          />
+        )}
       </AnimatePresence>
     </div>
   )
