@@ -16,6 +16,8 @@ import { Figure } from './Figure'
 import { Portrait } from './Portrait'
 
 const FIRST_NAME = site.name.split(' ')[0].toUpperCase()
+/** How long the pointer rests on one item before the board dims around it. */
+const HOVER_DELAY_MS = 1200
 const NAME_SEQUENCE = FIRST_NAME.toLowerCase().split('')
 
 /** Board units to a share of the board's width, so type and paper scale with the board. */
@@ -493,6 +495,18 @@ export function HeroBoard() {
   const scroller = useRef<HTMLDivElement>(null)
   const boardRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState<string | null>(null)
+  // Hovering only pulls focus once the pointer has rested on one item, so passing over the board
+  // keeps the whole of it in view. Keyboard focus is meant, so it lights up at once.
+  const hoverTimer = useRef<number | undefined>(undefined)
+  const hoverIn = (id: string) => {
+    window.clearTimeout(hoverTimer.current)
+    hoverTimer.current = window.setTimeout(() => setActive(id), HOVER_DELAY_MS)
+  }
+  const hoverOut = () => {
+    window.clearTimeout(hoverTimer.current)
+    setActive(null)
+  }
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), [])
   const [openName, setOpenName] = useState<string | null>(null)
   const [lightsOff, setLightsOff] = useState(false)
   const [turned, setTurned] = useState(false)
@@ -649,7 +663,7 @@ export function HeroBoard() {
               ref={boardRef}
               className="hb-board"
               style={{ aspectRatio: `${HB_W} / ${HB_H}`, containerType: 'inline-size' } as CSSProperties}
-              onMouseLeave={() => setActive(null)}
+              onMouseLeave={hoverOut}
             >
               <BoardMap w={HB_W} h={HB_H} />
 
@@ -659,7 +673,8 @@ export function HeroBoard() {
                 const opens = item.kind === 'project' || item.kind === 'laptop'
                 const interactive = opens || action !== undefined || item.kind === 'ttt'
                 const common = {
-                  onMouseEnter: () => setActive(item.id),
+                  onMouseEnter: () => hoverIn(item.id),
+                  onMouseLeave: hoverOut,
                   onFocus: () => setActive(item.id),
                   onBlur: () => setActive(null),
                   className: `absolute block text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff3b30] ${
