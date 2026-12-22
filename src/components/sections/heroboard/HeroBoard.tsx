@@ -197,17 +197,14 @@ function ItemBody({ item, squashed }: { item: BoardItem; squashed: number }) {
             className="block aspect-[16/10] w-full object-cover object-top"
             style={{ filter: 'saturate(0.9) contrast(1.02)' }}
           />
-          <p className="truncate text-[#2b2724]" style={{ fontFamily: HAND, fontSize: u(17), lineHeight: 1.15, marginTop: u(5) }}>
-            {item.project}
+          <p className="flex items-baseline justify-between gap-1 text-[#2b2724]" style={{ fontFamily: HAND, fontSize: u(17), lineHeight: 1.15, marginTop: u(5) }}>
+            <span className="truncate">{item.project}</span>
+            {p?.status === 'Ongoing' && (
+              <span className="shrink-0 text-[#b3261e]" style={{ fontSize: u(12) }}>
+                wip
+              </span>
+            )}
           </p>
-          {p?.status === 'Ongoing' && (
-            <span
-              className="absolute font-mono font-bold tracking-wider text-white"
-              style={{ right: u(-6), top: u(14), background: '#b3261e', padding: `${u(2)} ${u(5)}`, fontSize: u(10), transform: 'rotate(5deg)' }}
-            >
-              IN PROGRESS
-            </span>
-          )}
         </Paper>
       )
     }

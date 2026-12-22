@@ -1189,7 +1189,8 @@
   user-select: none;
   --px: 0;
   --py: 0;
-  --cord: clamp(36px, 8svh, 96px);
+  /* Long enough that the bulb hangs just below the floating header. */
+  --cord: clamp(104px, 13.5svh, 132px);
 }
 .hb-wall {
   position: absolute;
@@ -1285,7 +1286,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--cord) + 6.5svh);
+  top: calc(var(--cord) + 5svh);
   z-index: 3;
   overflow-x: auto;
   overflow-y: hidden;
@@ -1294,7 +1295,7 @@
 }
 .hb-frame {
   margin: 0 auto;
-  width: min(94vw, 126svh);
+  width: min(94vw, 118svh);
   padding: 1.1%;
   border-radius: 8px;
   background: linear-gradient(135deg, #5a3a22, #2f1c0f);
