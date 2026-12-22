@@ -846,6 +846,8 @@ export function HeroBoard() {
     if (!el) return
     let raf = 0
     const onMove = (e: PointerEvent) => {
+      // Scrolled past: these variables restyle the whole board, and nobody can see it.
+      if (window.scrollY >= el.offsetHeight) return
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
         el.style.setProperty('--px', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3))

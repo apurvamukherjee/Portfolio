@@ -21,7 +21,7 @@ export function BackToTopButton() {
           whileHover={{ y: -4 }}
           whileTap={{ scale: 0.9 }}
           transition={iosSpring}
-          className={`fixed z-40 flex h-12 w-12 items-center justify-center rounded-full border border-border bg-surface/80 text-ink shadow-card backdrop-blur-sm ${isScrolling ? 'pointer-events-none' : ''}`}
+          className={`corner-float fixed z-40 flex h-12 w-12 items-center justify-center rounded-full border border-border bg-surface/80 text-ink shadow-card backdrop-blur-sm ${isScrolling ? 'pointer-events-none' : ''}`}
           style={{
             bottom: 'max(1.25rem, env(safe-area-inset-bottom))',
             right: 'max(1.25rem, env(safe-area-inset-right))',

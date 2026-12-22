@@ -342,6 +342,12 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Cards waiting to tip up into view are a few pixels wider than a phone. Uncut, they widened the
+     page, and the phone then zoomed out and pushed the footer's last row off the screen. */
+  #main {
+    overflow-x: clip;
+  }
+
   /* Anchor jumps land below the fixed floating navbar instead of under it. */
   section[id] {
     scroll-margin-top: 5.5rem;
@@ -1925,41 +1931,6 @@
   }
 }
 
-/* Footer: a red glow that follows the pointer, and hover states on its links and secrets. */
-.site-footer-glow {
-  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, -20%), rgb(255 0 0 / 0.09), transparent 70%);
-  transition: background 0.2s;
-}
-.foot-secret {
-  display: inline-flex;
-  min-height: 2rem;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 0.25rem;
-  text-align: left;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.8rem;
-  color: rgb(255 255 255 / 0.55);
-  transition: color 0.2s;
-}
-button.foot-secret:hover {
-  color: #fff;
-}
-.foot-secret kbd {
-  border: 1px solid rgb(255 255 255 / 0.18);
-  border-bottom-width: 2px;
-  border-radius: 0.35rem;
-  padding: 0.05rem 0.4rem;
-  font-family: inherit;
-  font-size: 0.72rem;
-  color: var(--color-accent-text);
-  transition: transform 0.15s, border-color 0.2s;
-}
-button.foot-secret:hover kbd {
-  border-color: var(--color-accent);
-  transform: translateY(-1px);
-}
-
 /* ── Preloader, "Lights on", played on the real board: a black sheet with a soft hole on the
    board's bulb. The bulb sputters on (on, off, a pop, off, a stutter, off, on), then its light
    spreads over the room. Every time is scaled by --lo-k (6 with ?intro=slow, for checking). ── */
@@ -2699,18 +2670,6 @@ button.foot-secret:hover kbd {
 }
 [data-theme="light"] .film-grain {
   background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 65%, rgba(60, 40, 20, 0.08));
-}
-/* The footer is evening: warm charcoal rather than a black slab after a light page. */
-[data-theme="light"] .site-footer {
-  background: #2a241e;
-}
-/* Dusk before the footer, so the cream page doesn't stop dead against the charcoal. */
-[data-theme="light"] #main::after {
-  content: "";
-  display: block;
-  height: 140px;
-  background: linear-gradient(180deg, transparent, rgba(42, 36, 30, 0.3));
-  pointer-events: none;
 }
 /* The shelf's red backlight reads as a pink stain on the daylit page; keep only a trace. */
 [data-theme="light"] .shelf-backlight {
