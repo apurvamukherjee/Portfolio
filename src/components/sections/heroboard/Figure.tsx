@@ -238,13 +238,13 @@ function LookBack({ ink, cloth, shade, rim }: { ink: string; cloth: string; shad
           <rect x="92" y="96" width="26" height="48" rx="11" fill="#56645c" />
           <rect x="94" y="104" width="6" height="30" rx="3" fill="#8b998f" stroke="none" />
         </g>
-        {/* Two flat white eyes. They open late and narrow a little during the stare. */}
+        {/* Two flat white eyes, big enough to read on a phone. They open once he has turned and narrow a little during the stare. */}
         <g className="hb-look-eyes" fill="#f4f2ec">
-          <g transform="translate(192 111)">
-            <path className="hb-eye" d={eyePath(20, 9)} />
+          <g transform="translate(190 111)">
+            <path className="hb-eye" d={eyePath(26, 12)} />
           </g>
-          <g transform="translate(214 109)">
-            <path className="hb-eye" d={eyePath(13, 8)} />
+          <g transform="translate(215 109)">
+            <path className="hb-eye" d={eyePath(17, 10)} />
           </g>
         </g>
       </g>

@@ -1209,6 +1209,8 @@ export function HeroBoard() {
           <div aria-hidden className="hb-fig-cast">
             <FigureSilhouette />
           </div>
+          {/* Gone at once while he looks back, so no line is left half faded to come back after. */}
+          {!looking && (
           <AnimatePresence>
             {turned && line >= 0 && (
               <motion.p
@@ -1224,6 +1226,7 @@ export function HeroBoard() {
               </motion.p>
             )}
           </AnimatePresence>
+          )}
           <button type="button" className="hb-figure-btn" aria-label="Say hi to me" onClick={poke} onMouseEnter={() => !looking && setTurned(true)}>
             <Figure turned={turned} />
           </button>
