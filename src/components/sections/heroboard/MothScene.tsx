@@ -112,6 +112,10 @@ export function MothScene({
   }, [onDone])
 
   useEffect(() => {
+    if (live) skipBtn.current?.focus({ preventScroll: true })
+  }, [live])
+
+  useEffect(() => {
     if (!run) return
     const st = stage.current
     const cv = canvas.current
@@ -159,12 +163,15 @@ export function MothScene({
 
     let raf = 0
     let skipAt = 0
+    let skipReq = false
+    let skipTimer = 0
     let finished = false
     const start = performance.now()
     const finish = () => {
       if (finished) return
       finished = true
       cancelAnimationFrame(raf)
+      clearTimeout(skipTimer)
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.clearRect(0, 0, cv.width, cv.height)
       section?.classList.remove('is-moths', 'is-moth-dark')
@@ -175,6 +182,7 @@ export function MothScene({
     const frame = (now: number) => {
       const t = (now - start) / MOTHS_K
       let fade = 1
+      if (skipReq && !skipAt) skipAt = now
       if (skipAt) {
         fade = 1 - (now - skipAt) / 320
         if (fade <= 0) return finish()
@@ -185,10 +193,12 @@ export function MothScene({
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
-    requestAnimationFrame(() => skipBtn.current?.focus({ preventScroll: true }))
 
+    // The fade runs on the frame clock, which can lag the wall clock; the timer ends it regardless.
     const skip = () => {
-      if (!skipAt) skipAt = performance.now()
+      if (skipReq) return
+      skipReq = true
+      skipTimer = window.setTimeout(finish, 600)
     }
     skipRef.current = skip
     const onKey = (e: KeyboardEvent) => {
