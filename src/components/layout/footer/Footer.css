@@ -338,6 +338,8 @@ a.ft-verdict-text:hover {
   .ft-case {
     flex-direction: column;
     justify-content: center;
+    /* Clear of the letters when they stand up. */
+    padding-bottom: 0.75rem;
     text-align: center;
   }
   /* Always two lines, so the page doesn't grow under the finger when the case closes. */

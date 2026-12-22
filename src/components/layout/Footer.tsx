@@ -268,7 +268,7 @@ export function Footer({ theme, onOpenTerminal }: FooterProps) {
             <span>
               updated <time dateTime={__BUILD_DATE__}>{UPDATED}</time>
             </span>
-            <span aria-hidden>·</span>
+            <span aria-hidden className="max-sm:hidden">·</span>
             <a
               href="#main"
               onClick={(e) => {
