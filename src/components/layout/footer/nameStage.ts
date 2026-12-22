@@ -275,7 +275,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     // Only where a letter already is.
     c.globalCompositeOperation = 'source-atop'
     c.imageSmoothingEnabled = true
-    c.imageSmoothingQuality = 'high'
+    c.imageSmoothingQuality = 'medium'
     c.drawImage(paper, 0, 0, width, height)
     if (theme === 'dark') {
       paintGlow(dye, table, new Uint32Array(light.data.buffer), glow.width, glow.height, GLOW_STEP)
