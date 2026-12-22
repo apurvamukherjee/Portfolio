@@ -34,7 +34,8 @@ async function open(vp, theme, reduced, path = '') {
 }
 const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.jpg`, type: 'jpeg', quality: 82 })
 
-for (const theme of ['dark', 'light']) for (const vp of VPS) {
+const PART = process.env.PART
+for (const theme of ['dark', 'light'].filter((t) => t === PART)) for (const vp of VPS) {
   const tag = `${theme}-${vp.id}`
   try {
     const { ctx, page, errors } = await open(vp, theme, true)
@@ -83,7 +84,7 @@ for (const theme of ['dark', 'light']) for (const vp of VPS) {
 }
 
 // The board photo, and the book opening from it with motion on.
-for (const vp of [VPS[1], VPS[6]]) for (const theme of ['dark', 'light']) {
+if (PART === 'board') for (const vp of [VPS[1], VPS[6]]) for (const theme of ['dark', 'light']) {
   const tag = `${theme}-${vp.id}-board`
   try {
     const { ctx, page, errors } = await open(vp, theme, false, '?book=slow,full')
