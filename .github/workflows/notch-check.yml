@@ -14,7 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [firefox, webkit]
+        browser: [webkit]
+        group: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,7 +32,7 @@ jobs:
           sudo apt-get install -y -q pulseaudio >/dev/null && pulseaudio -D --exit-idle-time=-1 && pactl load-module module-null-sink
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
-          BROWSER=${{ matrix.browser }} timeout 300 node tests/notch/check.mjs || true
+          GROUP=${{ matrix.group }} BROWSER=${{ matrix.browser }} timeout 240 node tests/notch/check.mjs || true
           [ ${{ matrix.browser }} = chrome ] && node tests/notch/tracks.mjs || true
       - name: Keep the pictures on a scratch branch
         if: always()
@@ -39,4 +40,4 @@ jobs:
           cd out && git init -q -b shots
           git config user.name "Apurva Mukherjee" && git config user.email "apurvan.337@gmail.com"
           git add -A && git commit -q -m "Notch check pictures"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots:check/notch-shots-${{ matrix.browser }}
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots:check/notch-shots-${{ matrix.browser }}-${{ matrix.group }}

@@ -5,7 +5,7 @@ const OUT = `out/${NAME}`; fs.mkdirSync(OUT, { recursive: true })
 const BASE = 'http://localhost:4173/'
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const lines = []
-const ok = (name, pass, extra = '') => { const l = `${pass ? 'pass' : 'FAIL'} ${name} ${extra}`; lines.push(l); console.log(NAME, l) }
+const ok = (name, pass, extra = '') => { const l = `${pass ? 'pass' : 'FAIL'} ${name} ${extra}`; lines.push(l); console.log(NAME, l); fs.writeFileSync(`${OUT}/result.txt`, lines.join('\n')) }
 
 // A quiet 30 s tone, so the check needs neither Apple's servers nor an AAC decoder.
 const rate = 8000, n = rate * 30, wav = Buffer.alloc(44 + n * 2)
@@ -119,6 +119,7 @@ for (const [id, w, h] of [['phone-390', 390, 844], ['phone-320', 320, 640], ['ph
   s = await p.st(); ok(`${id}: paused and closed, it goes away`, !s.visible, j(s))
   ok(`${id}: no page errors`, p.errors.length === 0, p.errors.join(';')); await p.context().close()
 })
+if (process.env.GROUP) jobs.splice(0, jobs.length, ...jobs.filter((_, i) => i % 4 === +process.env.GROUP))
 await Promise.all((NAME === 'webkit' ? [0] : [0, 1]).map(async () => { while (jobs.length) await jobs.shift()() }))
 fs.writeFileSync(`${OUT}/result.txt`, lines.join('\n'))
 await browser.close()
