@@ -84,7 +84,12 @@ function StillName({ theme, onInked, ref }: FooterNameProps) {
 
   useEffect(() => onInked(inks.map((i) => i !== null)), [inks, onInked])
 
+  const { w, h } = size
+  const pad = Math.max(7, w * 0.011)
+  const lettering = w ? layOut(NAME, w - pad * 2, h * 0.92 - pad) : null
+
   const ink = (letter: number) => {
+    if (letter < 0 || letter === at.current) return
     at.current = letter
     next.current = (next.current + 3) % INK_COUNT
     const n = next.current
@@ -96,26 +101,29 @@ function StillName({ theme, onInked, ref }: FooterNameProps) {
     surge: () => setInks(NAME.split('').map((_, i) => (i * 3 + 1) % INK_COUNT)),
   }))
 
-  const { w, h } = size
-  const pad = Math.max(7, w * 0.011)
-  const lettering = w ? layOut(NAME, w - pad * 2, h * 0.92 - pad) : null
-
   return (
     <button
       ref={root}
       type="button"
       className="ft-name"
       aria-label={LABEL}
+      onPointerMove={(e) => {
+        const x = e.clientX - e.currentTarget.getBoundingClientRect().left - pad
+        ink(lettering?.letters.findIndex((l) => x >= l.x && x <= l.x + l.w) ?? -1)
+      }}
+      onPointerLeave={() => {
+        at.current = -1
+      }}
       onKeyDown={(e) => {
         const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
         if (step) {
           e.preventDefault()
-          ink((at.current + step + NAME.length) % NAME.length)
+          ink(at.current < 0 && step < 0 ? NAME.length - 1 : (at.current + step + NAME.length) % NAME.length)
         }
       }}
       onClick={(e) => {
-        // A press from the keyboard has no place of its own, so it inks the letter the arrows are on.
-        if (e.detail === 0) ink(Math.max(0, at.current))
+        // A press from the keyboard has no place of its own, so it moves on to the next letter.
+        if (e.detail === 0) ink((at.current + 1) % NAME.length)
       }}
     >
       {lettering && (
@@ -130,7 +138,7 @@ function StillName({ theme, onInked, ref }: FooterNameProps) {
             const d = outline(l, h * 0.08, h - pad, lettering.stem)
             const n = inks[i]
             return (
-              <g key={i} onPointerEnter={() => ink(i)}>
+              <g key={i}>
                 <path d={d} fillRule="evenodd" fill="url(#ft-face)" />
                 <path d={d} fillRule="evenodd" className="ft-name-tint" fill={inkColour(n ?? 0, theme)} opacity={n === null ? 0 : 1} />
               </g>
