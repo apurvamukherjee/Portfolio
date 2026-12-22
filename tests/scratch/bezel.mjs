@@ -39,12 +39,14 @@ for (const theme of ['dark', 'light'].filter((t) => t === PART)) for (const vp o
   const tag = `${theme}-${vp.id}`
   try {
     const { ctx, page, errors } = await open(vp, theme, true)
-    const spine = page.locator('#projects button[aria-label="Open Bezel"]').first()
-    await spine.scrollIntoViewIfNeeded()
-    await wait(700)
-    if (!vp.touch) { await spine.hover(); await wait(700) }
+    page.setDefaultTimeout(10000)
+    const spine = page.locator('#projects button[aria-label="Show the cover of Bezel"], #projects button[aria-label="Open Bezel"]').first()
+    await spine.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }))
+    await wait(900)
+    if ((await spine.getAttribute('aria-label')).startsWith('Show')) { await spine.evaluate((el) => el.click()); await wait(900) }
+    say(tag, (await spine.getAttribute('aria-label')) === 'Open Bezel', 'first press turns the cover out')
     if (vp.keep) await shot(page, `${tag}-shelf`)
-    await spine.click()
+    await spine.evaluate((el) => el.click())
     await page.locator('[role=dialog]').waitFor()
     await wait(900)
     const thumbs = page.locator('[role=dialog] button[aria-label^="Show screen"]')

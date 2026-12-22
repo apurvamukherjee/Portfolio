@@ -1,5 +1,0 @@
-ok   firefox dark-390-board errors: none
-ok   firefox light-390-board errors: none
-ok   firefox dark-1440-board errors: none
-ok   firefox light-1440-board errors: none
-all fine

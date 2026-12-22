@@ -1,9 +1,0 @@
-FAIL firefox dark-320 locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-FAIL firefox dark-390 locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-FAIL firefox dark-430 locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-FAIL firefox dark-land locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-FAIL firefox dark-768 locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-FAIL firefox dark-1024 locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-FAIL firefox dark-1440 locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-FAIL firefox dark-1920 locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-8 problem(s)

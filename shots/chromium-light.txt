@@ -1,9 +1,0 @@
-FAIL chromium light-320 locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-FAIL chromium light-390 locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-FAIL chromium light-430 locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-FAIL chromium light-land locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-FAIL chromium light-768 locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-FAIL chromium light-1024 locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-FAIL chromium light-1440 locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-FAIL chromium light-1920 locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
-8 problem(s)

@@ -1,5 +1,0 @@
-ok   webkit dark-390-board errors: none
-ok   webkit light-390-board errors: none
-ok   webkit dark-1440-board errors: none
-ok   webkit light-1440-board errors: none
-all fine
