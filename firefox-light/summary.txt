@@ -1,9 +1,9 @@
-FAIL firefox light-320: ink 18% at rest, 88% stirred | page scrolls sideways by 9 px: div.mt-8 w-full right=329 | div.glass-card group relative overflow-hidden flex fle right=329
-FAIL firefox light-390: ink 16% at rest, 85% stirred | page scrolls sideways by 2 px: div.mt-8 w-full right=392 | div.glass-card group relative overflow-hidden flex fle right=392
-FAIL firefox light-430: ink 15% at rest, 84% stirred | page scrolls sideways by 2 px: div.mt-8 w-full right=432 | div.glass-card group relative overflow-hidden flex fle right=432
-ok   firefox light-land-844: ink 12% at rest, 67% stirred
-ok   firefox light-768: ink 13% at rest, 64% stirred
-ok   firefox light-1024: ink 12% at rest, 77% stirred
-ok   firefox light-1440: ink 11% at rest, 75% stirred
-ok   firefox light-1920: ink 14% at rest, 71% stirred
+ok   firefox light-320: ink 17% at rest, 86% stirred
+ok   firefox light-390: ink 16% at rest, 82% stirred
+ok   firefox light-430: ink 16% at rest, 82% stirred
+ok   firefox light-land-844: ink 13% at rest, 66% stirred
+ok   firefox light-768: ink 16% at rest, 74% stirred
+ok   firefox light-1024: ink 12% at rest, 74% stirred
+ok   firefox light-1440: ink 11% at rest, 79% stirred
+ok   firefox light-1920: ink 19% at rest, 71% stirred
 ok   firefox light reduced motion
