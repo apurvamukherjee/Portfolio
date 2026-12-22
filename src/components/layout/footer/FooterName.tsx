@@ -52,12 +52,12 @@ function WetName({ theme, onInked, ref }: FooterNameProps) {
   }, [theme])
 
   useImperativeHandle(ref, () => ({
-    drop: (x, ink) => stage.current?.drop(x, ink),
+    drop: (x, ink, mine) => stage.current?.drop(x, ink, mine),
     surge: () => stage.current?.surge(),
   }))
 
   return (
-    <button ref={root} type="button" className="ft-name" aria-label={LABEL} data-cursor="stir">
+    <button ref={root} type="button" className="ft-name" aria-label={LABEL}>
       <canvas ref={glow} aria-hidden className="ft-name-glow" />
       <canvas ref={canvas} aria-hidden className="ft-name-ink" />
     </button>

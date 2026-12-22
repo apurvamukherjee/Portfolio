@@ -34,6 +34,8 @@ const PRINTS: { scene: Scene; label: string; href: string; icon: IconType; ink: 
   { scene: 'leetcode', label: 'LeetCode', href: linkTo('leetcode'), icon: SiLeetcode, ink: 1 },
 ]
 const DRIP_EVERY_MS = 450
+/** Left alone, one print after another lets a drop go this often. */
+const SELF_DRIP_MS = 3600
 
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2'
 
@@ -88,12 +90,12 @@ export function Footer({ theme, onOpenTerminal }: FooterProps) {
   const openPalette = () => useUi.getState().setOverlay('palette')
 
   const drip = useCallback(
-    (from: HTMLElement, ink: number, drops = 1) => {
+    (from: HTMLElement, ink: number, { drops = 1, mine = true } = {}) => {
       const now = performance.now()
       if (reduced || !ref.current || (drops === 1 && now - lastDrip.current < DRIP_EVERY_MS)) return
       lastDrip.current = now
       for (let i = 0; i < drops; i++) {
-        setTimeout(() => ref.current && spill(from, ref.current, inkColour(ink, theme), (x) => name.current?.drop(x, ink)), i * 130)
+        setTimeout(() => ref.current && spill(from, ref.current, inkColour(ink, theme), (x) => name.current?.drop(x, ink, mine)), i * 130)
       }
     },
     [reduced, theme],
@@ -120,11 +122,34 @@ export function Footer({ theme, onOpenTerminal }: FooterProps) {
     }
   }, [reduced])
 
+  // The prints aren't dry: while they are on screen, one lets a drop go every few seconds.
+  useEffect(() => {
+    const lines = ref.current?.querySelector('.ft-lines')
+    if (!lines || reduced) return
+    const prints = [...lines.querySelectorAll<HTMLElement>('.ft-print')]
+    const inks = [MAIL_INK, ...PRINTS.map((p) => p.ink)]
+    let turn = 0
+    let id = 0
+    const watch = new IntersectionObserver(([entry]) => {
+      clearInterval(id)
+      if (!entry.isIntersecting) return
+      id = window.setInterval(() => {
+        const i = (turn++ * 5 + 2) % prints.length
+        if (!document.hidden) drip(prints[i], inks[i], { mine: false })
+      }, SELF_DRIP_MS)
+    })
+    watch.observe(lines)
+    return () => {
+      clearInterval(id)
+      watch.disconnect()
+    }
+  }, [drip, reduced])
+
   function copyEmail(from: HTMLElement) {
     navigator.clipboard.writeText(EMAIL).then(
       () => {
         setCopied(true)
-        drip(from, MAIL_INK, 3)
+        drip(from, MAIL_INK, { drops: 3 })
         clearTimeout(timer.current)
         timer.current = setTimeout(() => setCopied(false), COPIED_MS)
       },

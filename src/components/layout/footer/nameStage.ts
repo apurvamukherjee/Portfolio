@@ -4,11 +4,12 @@ import { INK_COUNT, inkPlace, inkTable, paintDye, paintGlow } from './inks'
 import { layOut, outline, type Lettering } from './lettering'
 
 export const NAME = 'APURVA'
+const PAIR = NAME.indexOf('VA')
 
 export interface NameStage {
   setTheme: (theme: Theme) => void
-  /** Ink number `ink` lands on the name at `clientX`, from above. */
-  drop: (clientX: number, ink: number) => void
+  /** Ink number `ink` lands on the name at `clientX`, from above. `mine`: the visitor sent it. */
+  drop: (clientX: number, ink: number, mine: boolean) => void
   /** Every letter jumps and floods, left to right. */
   surge: () => void
   destroy: () => void
@@ -198,8 +199,8 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
     const calm = !pointer && !scripts.some((s) => s.mine || s.radius > 0.1) && now - quietSince > 1500
-    // Sixty frames a second at most, thirty while it only drifts.
-    if (now - then < (calm ? 31 : 14)) return
+    // Sixty frames a second at most, thirty while it only drifts or on a machine that can't keep up.
+    if (now - then < (calm || cost > SLOW_MS * 1.5 ? 31 : 14)) return
     const dt = Math.min((now - then) / 1000, 1 / 30)
     then = now
     const began = performance.now()
@@ -265,7 +266,9 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     c.setTransform(dpr, 0, 0, dpr, pad * dpr, 0)
     c.fillStyle = face
     lettering.letters.forEach((l, i) => {
-      const top = Math.max(1, capTop - rise[i].at * capTop * 0.94)
+      // The V and the last A share a slanted gap, which only stays even if they stand equally tall.
+      const up = i >= PAIR ? Math.max(rise[PAIR].at, rise[PAIR + 1].at) : rise[i].at
+      const top = Math.max(1, capTop - up * capTop * 0.94)
       c.fill(new Path2D(outline(l, top, base, lettering.stem)), 'evenodd')
     })
     c.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -388,12 +391,12 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
       if (theme === 'light') glowCtx.clearRect(0, 0, glow.width, glow.height)
       draw()
     },
-    drop(clientX, ink) {
+    drop(clientX, ink, mine) {
       const r = canvas.getBoundingClientRect()
       const x = Math.min(width - pad, Math.max(pad, clientX - r.left))
       splash(x, capTop + (base - capTop) * 0.22, ink, 190)
       const i = letterAt(x)
-      if (i >= 0) inkedAt[i] = performance.now()
+      if (mine && i >= 0) inkedAt[i] = performance.now()
       quietSince = performance.now()
     },
     surge() {

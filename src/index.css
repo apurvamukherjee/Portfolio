@@ -342,6 +342,12 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Cards waiting to tip up into view are a few pixels wider than a phone. Uncut, they widened the
+     page, and the phone then zoomed out and pushed the footer's last row off the screen. */
+  #main {
+    overflow-x: clip;
+  }
+
   /* Anchor jumps land below the fixed floating navbar instead of under it. */
   section[id] {
     scroll-margin-top: 5.5rem;
