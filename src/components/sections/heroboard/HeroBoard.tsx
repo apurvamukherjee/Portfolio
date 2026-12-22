@@ -10,7 +10,7 @@ import { useUi } from '../../../lib/ui'
 import { openNotch } from '../../layout/visor-notch/openNotch'
 import { OpenBook } from '../bookshelf/OpenBook'
 import { BoardMap } from '../pinboard/BoardMap'
-import { HeroName } from '../workstation/HeroName'
+import { BoardName } from './BoardName'
 import { TicTacToe } from './BoardGames'
 import { Figure } from './Figure'
 import { Portrait } from './Portrait'
@@ -219,6 +219,78 @@ function Cans() {
   )
 }
 
+/**
+ * A hero's mask, hung up on the board by its tie: black cloth, crumpled, with forest grey
+ * stitching round the edge and the bulb catching its top. Original, mine, nobody else's.
+ */
+const MASK_PATH =
+  'M52 70 C 76 62 100 60 118 72 C 136 84 148 104 146 126 C 144 140 132 150 118 150 C 106 150 98 142 90 136 C 82 142 72 146 62 142 C 46 136 38 118 40 100 C 41 88 45 78 52 70 Z'
+
+function Mask() {
+  return (
+    <svg viewBox="0 0 170 210" className="block w-full overflow-visible" aria-hidden>
+      {/* Its shadow on the cork, thrown down and to the right by the bulb. */}
+      <path d={MASK_PATH} transform="translate(8 11)" fill="#1a0e06" opacity="0.4" />
+      <path d="M86 12 C 82 30 70 50 58 72 C 50 96 56 124 62 150 C 64 162 58 176 50 190" transform="translate(6 8)" fill="none" stroke="#1a0e06" strokeWidth="5" opacity="0.3" />
+      <g strokeLinejoin="round" strokeLinecap="round">
+        <path d="M86 12 C 98 26 106 44 112 66" fill="none" stroke="#141418" strokeWidth="5" />
+        <path d="M86 12 C 82 30 70 50 58 72 C 50 96 56 124 62 150 C 64 162 58 176 50 190" fill="none" stroke="#141418" strokeWidth="5" />
+        <path d={MASK_PATH} fill="#17171c" stroke="#0b0b0d" strokeWidth="2.6" />
+        {/* Eye holes, with the cork showing through. */}
+        <path d="M60 96 C 66 88 80 88 86 98 C 82 108 66 110 60 96 Z" fill="#a87b4f" stroke="#0b0b0d" strokeWidth="2.6" />
+        <path d="M100 104 C 108 96 124 100 128 112 C 122 122 104 120 100 104 Z" fill="#9c7146" stroke="#0b0b0d" strokeWidth="2.6" />
+      </g>
+      {/* Folds: light ridges and dark valleys. */}
+      <g fill="none" strokeLinecap="round">
+        <g stroke="#3a3b44" strokeWidth="2">
+          <path d="M56 76 C 70 74 86 74 98 78" />
+          <path d="M92 84 C 96 92 96 100 94 106" />
+          <path d="M48 112 C 54 122 62 128 74 130" />
+          <path d="M108 136 C 118 134 128 128 136 118" />
+          <path d="M112 76 C 126 84 136 96 140 108" />
+          <path d="M64 118 C 72 116 80 118 86 124" />
+        </g>
+        <g stroke="#050506" strokeWidth="2.4">
+          <path d="M70 80 C 74 86 76 90 74 94" />
+          <path d="M88 120 C 92 126 92 132 90 136" />
+          <path d="M46 96 C 50 100 54 102 58 102" />
+          <path d="M130 130 C 128 136 124 142 120 146" />
+          <path d="M104 86 C 110 88 114 92 116 98" />
+        </g>
+      </g>
+      <path d="M55 74 C 78 66 100 65 116 76 C 132 87 142 104 141 124 C 139 137 129 145 118 145 C 107 145 99 138 90 131 C 82 137 72 141 63 137 C 50 131 44 116 45 101 C 46 90 49 81 55 74 Z" fill="none" stroke="#6f7f75" strokeWidth="1.4" strokeDasharray="3 3" />
+      <path d="M60 70 C 80 63 100 63 114 71" fill="none" stroke="#ffd9a8" strokeWidth="1.8" strokeLinecap="round" opacity="0.6" />
+      <path d="M138 128 C 146 140 140 152 148 162" fill="none" stroke="#c0261e" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** A detective's magnifying glass, left lying on the board. */
+function Lens() {
+  return (
+    <svg viewBox="0 0 120 120" className="block w-full overflow-visible" aria-hidden style={{ filter: 'drop-shadow(4px 8px 5px rgba(0,0,0,0.5))' }}>
+      <rect x="70" y="70" width="16" height="48" rx="7" transform="rotate(-45 78 94)" fill="#3a2414" stroke="#120a05" strokeWidth="3" />
+      <rect x="72" y="70" width="12" height="10" rx="2" transform="rotate(-45 78 75)" fill="#b9a27a" stroke="#120a05" strokeWidth="2.4" />
+      <circle cx="46" cy="46" r="36" fill="rgba(200,230,255,0.18)" stroke="#120a05" strokeWidth="9" />
+      <circle cx="46" cy="46" r="36" fill="none" stroke="#c9b48a" strokeWidth="4" />
+      <path d="M24 34 C 28 24 38 18 48 18" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
+    </svg>
+  )
+}
+
+/** The first version, balled up and thrown at the board. */
+function Ball() {
+  return (
+    <svg viewBox="0 0 60 60" className="block w-full overflow-visible" aria-hidden style={{ filter: 'drop-shadow(3px 5px 3px rgba(0,0,0,0.45))' }}>
+      <path d="M30 4 L 44 9 L 54 20 L 56 34 L 49 48 L 36 56 L 21 55 L 9 46 L 4 32 L 8 17 L 18 8 Z" fill="#f3efe4" stroke="#8b8270" strokeWidth="1.6" strokeLinejoin="round" />
+      <g fill="none" stroke="#b3aa95" strokeWidth="1.2" strokeLinecap="round">
+        <path d="M18 8 L 26 22 L 44 9 M26 22 L 22 38 L 9 46 M22 38 L 40 40 L 49 48 M40 40 L 54 20 M26 22 L 40 40 M4 32 L 22 38 L 21 55 M40 40 L 36 56" />
+      </g>
+      <text x="27" y="33" fontSize="11" fontFamily="'Bradley Hand', 'Segoe Print', cursive" fill="#b3261e" transform="rotate(-12 27 33)">v1</text>
+    </svg>
+  )
+}
+
 function Bug({ rot }: { rot: number }) {
   return (
     <svg viewBox="0 0 24 24" className="block h-full w-full" style={{ transform: `rotate(${rot}deg)` }} aria-hidden>
@@ -315,10 +387,66 @@ const ItemBody = memo(function ItemBody({ item, squashed }: { item: BoardItem; s
           </p>
         </Paper>
       )
+    case 'mask':
+      return <Mask />
+    case 'tag':
+      return (
+        <div className="relative text-center" style={{ paddingTop: u(14) }}>
+          {/* Key ring and the key, on its tag. */}
+          <svg viewBox="0 0 40 40" aria-hidden className="absolute left-1/2 -translate-x-1/2" style={{ top: u(-2), width: u(34) }}>
+            <circle cx="20" cy="12" r="9" fill="none" stroke="#8e9196" strokeWidth="3" />
+            <path d="M20 21 V 38 M20 30 H 26 M20 35 H 24" stroke="#c9ccd1" strokeWidth="3.4" strokeLinecap="round" />
+          </svg>
+          <div
+            className="font-mono font-bold text-[#f4efe2]"
+            style={{ marginTop: u(16), background: '#b3261e', borderRadius: `${u(6)} ${u(6)} ${u(14)} ${u(14)}`, padding: `${u(7)} ${u(4)} ${u(8)}`, boxShadow: PAPER_SHADOW, fontSize: u(11), letterSpacing: '0.06em' }}
+          >
+            <span className="mx-auto block rounded-full bg-[#7a1712]" style={{ width: u(8), height: u(8), marginBottom: u(4) }} />
+            {item.text}
+            <span className="block font-normal opacity-80" style={{ fontFamily: HAND, fontSize: u(12), letterSpacing: 0 }}>
+              {item.sub}
+            </span>
+          </div>
+        </div>
+      )
+    case 'receipt':
+      return (
+        <div
+          className="font-mono text-[#2b2724]"
+          style={{
+            background: '#fbfaf5',
+            padding: `${u(8)} ${u(7)} ${u(12)}`,
+            fontSize: u(9.5),
+            lineHeight: 1.45,
+            filter: 'drop-shadow(0 6px 6px rgba(0,0,0,0.4))',
+            clipPath: 'polygon(0 0, 100% 0, 100% 96%, 92% 100%, 84% 96%, 76% 100%, 68% 96%, 60% 100%, 52% 96%, 44% 100%, 36% 96%, 28% 100%, 20% 96%, 12% 100%, 4% 96%, 0 100%)',
+          }}
+        >
+          <p className="text-center font-bold" style={{ letterSpacing: '0.12em' }}>
+            {item.title}
+          </p>
+          <p className="text-center opacity-60">* * * * *</p>
+          {item.rows.map(([k, v]) => (
+            <p key={k} className="flex justify-between gap-1">
+              <span>{k}</span>
+              <span>{v}</span>
+            </p>
+          ))}
+          <p className="flex justify-between gap-1 font-bold" style={{ borderTop: '1px dashed #2b272466', marginTop: u(3), paddingTop: u(3) }}>
+            <span>{item.total[0]}</span>
+            <span>{item.total[1]}</span>
+          </p>
+        </div>
+      )
+    case 'lens':
+      return <Lens />
+    case 'ball':
+      return <Ball />
     case 'project': {
       const p = projects.find((x) => x.name === item.project)
       return (
         <Paper className="bg-[#f8f6f1]" style={{ padding: `${u(8)} ${u(8)} ${u(6)}` }}>
+          <Extra id={item.id} />
           <img
             src={item.thumb}
             alt=""
@@ -515,8 +643,38 @@ const ItemBody = memo(function ItemBody({ item, squashed }: { item: BoardItem; s
   }
 })
 
+/** One small extra on some project photos, picked from the name: tape, a paperclip or a coffee ring. */
+function Extra({ id }: { id: string }) {
+  let h = 0
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0
+  const pick = h % 6
+  if (pick === 0)
+    return (
+      <span
+        aria-hidden
+        className="absolute z-[1]"
+        style={{ left: '30%', top: u(-7), width: u(48), height: u(15), background: 'rgba(240, 232, 205, 0.8)', transform: `rotate(${(h % 9) - 4}deg)`, boxShadow: '0 1px 2px rgba(0,0,0,0.25)' }}
+      />
+    )
+  if (pick === 1)
+    return (
+      <svg aria-hidden viewBox="0 0 14 40" className="absolute z-[1]" style={{ right: u(14), top: u(-12), width: u(11) }}>
+        <path d="M4 30 V 8 A 4 4 0 0 1 12 8 V 34 A 5 5 0 0 1 2 34 V 14" fill="none" stroke="#8e9196" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    )
+  if (pick === 2)
+    return (
+      <span
+        aria-hidden
+        className="pointer-events-none absolute z-[1] rounded-full"
+        style={{ right: u(-14), bottom: u(-12), width: u(52), height: u(52), border: `${u(3)} solid rgba(110, 66, 30, 0.28)` }}
+      />
+    )
+  return null
+}
+
 /** Paper that hangs loose enough to stir in the draught. */
-const SWAYS = new Set(['note', 'sticker', 'photo', 'tab', 'headphones'])
+const SWAYS = new Set(['note', 'sticker', 'photo', 'tab', 'headphones', 'tag', 'receipt'])
 
 // Dust in the bulb's light. Fixed so it doesn't shift between renders.
 const DUST = Array.from({ length: 18 }, (_, i) => ({
@@ -612,6 +770,7 @@ export function HeroBoard() {
   useEffect(() => () => window.clearTimeout(hoverTimer.current), [])
   const [openName, setOpenName] = useState<string | null>(null)
   const [lightsOff, setLightsOff] = useState(false)
+  const [swing, setSwing] = useState(0)
   const [turned, setTurned] = useState(false)
   const [line, setLine] = useState(-1)
   const [squashed, setSquashed] = useState<boolean[]>(() => BOARD_BUGS.map(() => false))
@@ -677,6 +836,29 @@ export function HeroBoard() {
     }
   }, [reduced])
 
+  // Lights out: a torch follows the pointer (or a finger) across the dark room.
+  useEffect(() => {
+    if (!lightsOff) return
+    const el = stage.current
+    if (!el) return
+    let raf = 0
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect()
+        el.style.setProperty('--fx', `${Math.round(e.clientX - r.left)}px`)
+        el.style.setProperty('--fy', `${Math.round(e.clientY - r.top)}px`)
+      })
+    }
+    el.addEventListener('pointermove', onMove, { passive: true })
+    el.addEventListener('pointerdown', onMove, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      el.removeEventListener('pointermove', onMove)
+      el.removeEventListener('pointerdown', onMove)
+    }
+  }, [lightsOff])
+
   // He turns back to the board a few seconds after the last poke.
   useEffect(() => {
     if (!turned) return
@@ -725,7 +907,7 @@ export function HeroBoard() {
         <div aria-hidden className="hb-wall" />
 
         <div aria-hidden className="hb-name">
-          <HeroName word={FIRST_NAME} reduced={reduced} decrypt={decrypt} />
+          <BoardName word={FIRST_NAME} reduced={reduced} decrypt={decrypt} />
         </div>
 
         {/* The one bulb, on its cord. It is also the light switch. */}
@@ -835,6 +1017,16 @@ export function HeroBoard() {
                     <motion.a key={item.id} href="#projects" aria-label="The MacBook: go to the library of everything built on it" {...common}>
                       <ItemBody item={item} squashed={squashCount} />
                     </motion.a>
+                  )
+                if (item.kind === 'mask')
+                  return (
+                    <motion.button key={item.id} type="button" aria-label="Swing the mask" onClick={() => setSwing((n) => n + 1)} {...common}>
+                      <div key={swing} className={swing && !reduced ? 'hb-swing' : undefined}>
+                        <div className="hb-sway" style={{ animationDelay: '-2s' }}>
+                          <ItemBody item={item} squashed={squashCount} />
+                        </div>
+                      </div>
+                    </motion.button>
                   )
                 if (action)
                   return (
