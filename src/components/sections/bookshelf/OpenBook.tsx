@@ -62,6 +62,7 @@ export function OpenBook({ project, onClose, onClosing, fromShelf = true }: Open
 
   const moving = phase !== 'open'
   const shots = project.images.length
+  const caption = project.captions?.[project.images[shot]]
 
   useLockBodyScroll(true)
   const hurry = useBookMotion(rootRef, bookRef, {
@@ -226,7 +227,7 @@ export function OpenBook({ project, onClose, onClosing, fromShelf = true }: Open
               >
                 <ImageSlideshow
                   images={project.images}
-                  alt={`${project.name} preview`}
+                  alt={caption?.alt ?? `${project.name} preview`}
                   fit="contain"
                   index={shot}
                   onIndexChange={setShot}
@@ -234,6 +235,8 @@ export function OpenBook({ project, onClose, onClosing, fromShelf = true }: Open
                   showDots={false}
                 />
               </div>
+
+              {caption && <p className="ob-caption">{caption.text}</p>}
 
               <div className="mt-2 flex items-center justify-between gap-3 text-xs">
                 <span className="tabular-nums">
