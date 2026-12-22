@@ -1,0 +1,46 @@
+name: Footer check
+
+# Opens the built site's footer in Chromium, Firefox and WebKit, from a 320 px phone to a 1920 px
+# desktop, in both themes: the name must reach both edges uncovered and uncut, take ink from a
+# mouse, a finger and the arrow keys, and stop painting off screen. Keeps the pictures on the run.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  footer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install Playwright and its browser
+        run: |
+          npm install --no-save playwright@1.66.1
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Serve the build
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
+      - name: Check the footer
+        run: node tests/visual/footer.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: footer-${{ matrix.browser }}
+          path: visual-out/footer-${{ matrix.browser }}
+          retention-days: 14

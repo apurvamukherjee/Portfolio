@@ -119,7 +119,7 @@ function App() {
         </ErrorBoundary>
       </main>
 
-      <Footer onOpenTerminal={() => setOverlay('terminal')} />
+      <Footer theme={theme} onOpenTerminal={() => setOverlay('terminal')} />
       <FloatingResumeButton />
       <BackToTopButton />
 

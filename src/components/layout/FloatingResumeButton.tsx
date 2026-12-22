@@ -26,7 +26,7 @@ export function FloatingResumeButton() {
       whileTap={{ y: 3 }}
       animate={{ opacity: isScrolling ? 0.4 : 1, scale: reduced ? 1 : isScrolling ? 0.85 : 1 }}
       transition={iosSpring}
-      className={`fixed z-40 flex h-12 w-12 items-center justify-center rounded-xl border-2 border-black bg-gradient-to-b sm:h-16 sm:w-16 sm:rounded-2xl from-accent to-accent-deep ${isScrolling ? 'pointer-events-none' : ''}`}
+      className={`corner-float fixed z-40 flex h-12 w-12 items-center justify-center rounded-xl border-2 border-black bg-gradient-to-b sm:h-16 sm:w-16 sm:rounded-2xl from-accent to-accent-deep ${isScrolling ? 'pointer-events-none' : ''}`}
       style={{
         boxShadow: '0 4px 0 0 #1a0000, 0 10px 20px var(--color-shadow)',
         bottom: 'max(1.25rem, env(safe-area-inset-bottom))',
