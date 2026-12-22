@@ -93,6 +93,9 @@ for (const theme of ['dark', 'light']) {
         const face = await opacity(page, '.hb-section.is-look .hb-head-2')
         if (eyes > 0.95 && face > 0.95) {
           open += 1
+          const now = Date.now() - t0
+          r.eyesFrom ??= now
+          r.eyesTo = now
           if (!shotMid && open >= 3) {
             shotMid = true
             r.ringMid = await ringOn(page, '.hb-figure-btn')
@@ -106,6 +109,7 @@ for (const theme of ['dark', 'light']) {
         await wait(100)
       }
       r.eyesOpenSamples = open
+      r.eyesOpenMs = open ? r.eyesTo - r.eyesFrom : 0
       // After he turns back, and a while after that.
       await wait(Math.max(0, LOOK_MS + 900 - (Date.now() - t0)))
       r.lookOver = !(await page.locator('.hb-section.is-look').count())
@@ -115,8 +119,9 @@ for (const theme of ['dark', 'light']) {
       await wait(2500)
       r.bubbleLater = await page.locator('.hb-bubble').count()
 
-      // At least about 1.5 s of the stare with both eyes fully open (samples are ~100 ms or more apart).
-      if (open < 10) r.fails.push(`eyes fully open in only ${open} samples of the stare`)
+      // Both eyes fully open for at least 1.2 s of the stare. Measured by the clock, because in a
+      // slow browser each look at the page can take far longer than 100 ms.
+      if (r.eyesOpenMs < 1200) r.fails.push(`eyes fully open for only ${r.eyesOpenMs} ms of the stare`)
       if (r.ringMid || r.ringAfter) r.fails.push('focus ring round the figure after a tap or click')
       if (r.bubbleMid) r.fails.push('speech line in the DOM during the stare')
       if (!r.lookOver) r.fails.push('stare did not end')
@@ -128,13 +133,20 @@ for (const theme of ['dark', 'light']) {
         const sw = page.locator('header button[aria-label^="Switch to"]')
         if (vp.touch) await sw.tap()
         else await sw.click()
-        // Long enough for the page's circle reveal (0.6 s) and the icon's swap after it.
-        await wait(2000)
+        // The page's circle reveal (0.6 s) runs first, then the icon swaps; a slow browser gets up to 5 s.
+        const icons = () =>
+          page.evaluate(() => {
+            const b = document.querySelector('header button[aria-label^="Switch to"]')
+            return [...b.querySelectorAll('svg')].filter((s) => Number(getComputedStyle(s.parentElement).opacity) > 0.9).length
+          })
+        const s0 = Date.now()
+        r.switchIcons = await icons()
+        while (r.switchIcons !== 1 && Date.now() - s0 < 5000) {
+          await wait(200)
+          r.switchIcons = await icons()
+        }
+        r.switchMs = Date.now() - s0
         r.switchRing = await ringOn(page, 'header button[aria-label^="Switch to"]')
-        r.switchIcons = await page.evaluate(() => {
-          const b = document.querySelector('header button[aria-label^="Switch to"]')
-          return [...b.querySelectorAll('svg')].filter((s) => Number(getComputedStyle(s.parentElement).opacity) > 0.9).length
-        })
         const box = await sw.boundingBox()
         await page.screenshot({ path: `${OUT}/${tag}-4-switch.png`, clip: { x: box.x - 16, y: box.y - 16, width: box.width + 32, height: box.height + 32 } })
         if (r.switchRing) r.fails.push('focus ring on the light/dark switch after a click or tap')
