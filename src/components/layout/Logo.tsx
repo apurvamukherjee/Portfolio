@@ -3,6 +3,7 @@ import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTran
 import { useFinePointer } from '../../hooks/useFinePointer'
 import { useScrolled } from '../../hooks/useScrolled'
 import { iosSpring, pointerSpring } from '../../lib/motion'
+import { AvatarFrame } from './AvatarFrame'
 
 // Each click says the next line. After the hello they give away the site's hidden features.
 const LINES = [
@@ -17,9 +18,9 @@ const LINES = [
 const LOOK_RANGE = 420
 
 /**
- * The bitmoji in the navbar, set in a round badge pinned to the header like a case photo: a
- * dark disc, a red-to-amber rim, a fine inner ring, a pushpin at the top and an "online" dot.
- * At the top of the page it sits still in its badge (only the rim warms on hover). Once the
+ * The bitmoji in the navbar, set in a rough forged-metal ring with low purple flames licking up
+ * from its underside. At the top of the page the bitmoji sits still in the ring (only the flames
+ * move, and they rise a little on hover). Once the
  * page has scrolled it comes alive: its head turns to follow the cursor, it leans into fast
  * scrolling and perks up on hover. It hops and talks when clicked, anywhere on the page.
  */
@@ -78,10 +79,11 @@ export function Logo() {
       aria-label="Apurva's avatar — click and it talks"
       data-cursor="say hi"
       onClick={play}
-      className="logo-badge group relative flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-14 md:w-14"
+      className="logo-badge group relative flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-offset-[5px] focus-visible:outline-accent md:h-14 md:w-14"
     >
-      {/* The badge: disc, rim and inner ring. The photo sits inside it, clipped to the circle. */}
-      <span aria-hidden className="logo-disc absolute inset-0 rounded-full" />
+      {/* Flames behind the ring, then the dark disc the photo sits on, clipped to the circle. */}
+      <AvatarFrame layer="back" />
+      <span aria-hidden className="logo-disc absolute inset-[3px] rounded-full" />
       {speaking && (
         <span
           key={`say-${clicks}`}
@@ -112,8 +114,7 @@ export function Logo() {
         />
       </motion.span>
       <span aria-hidden className="logo-ring pointer-events-none absolute inset-[3px] rounded-full" />
-      <span aria-hidden className="logo-pin pointer-events-none absolute left-1/2 top-[-3px] -translate-x-1/2" />
-      <span aria-hidden className="logo-dot pointer-events-none absolute bottom-[1px] right-[1px]" />
+      <AvatarFrame layer="front" />
     </button>
   )
 }

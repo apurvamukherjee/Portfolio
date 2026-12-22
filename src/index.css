@@ -2402,33 +2402,10 @@ button.foot-secret:hover kbd {
   }
 }
 
-/* ── Navbar avatar badge: the bitmoji pinned to the header like a case photo. ── */
+/* ── Navbar avatar: the bitmoji in a rough forged ring, with low purple flames under it. ── */
 .logo-disc {
   background:
     radial-gradient(circle at 50% 34%, #3a2018 0%, #1a1012 52%, #0b0a0d 100%);
-  box-shadow:
-    0 0 0 1.5px rgba(255, 255, 255, 0.04),
-    0 6px 18px -6px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-/* A red-to-amber rim, drawn as a ring with a mask so the photo shows through the middle. */
-.logo-disc::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  padding: 2px;
-  background: conic-gradient(from 210deg, #ff2a2a, #b3261e 25%, #ffb15c 50%, #b3261e 75%, #ff2a2a);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: 0.85;
-  transition: opacity 0.3s, filter 0.3s;
-}
-.logo-badge:hover .logo-disc::before,
-.logo-badge:focus-visible .logo-disc::before {
-  opacity: 1;
-  filter: drop-shadow(0 0 6px rgba(255, 60, 40, 0.55));
 }
 /* A fine inner ring, like the edge of a printed photo. */
 .logo-ring {
@@ -2436,25 +2413,58 @@ button.foot-secret:hover kbd {
     inset 0 0 0 1px rgba(255, 220, 180, 0.14),
     inset 0 -10px 14px -8px rgba(0, 0, 0, 0.55);
 }
-/* The pushpin holding it to the header. */
-.logo-pin {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff8a7a 0, #e0261c 45%, #8a0a0a 100%);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
-}
-/* "Online": a small green dot with a dark collar. */
-.logo-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #34d058;
-  box-shadow: 0 0 0 2px #0b0a0d, 0 0 6px rgba(52, 208, 88, 0.6);
-}
 [data-theme="light"] .logo-disc {
   background: radial-gradient(circle at 50% 34%, #fff1e6 0%, #f3e2d6 55%, #e7d3c5 100%);
 }
-[data-theme="light"] .logo-dot {
-  box-shadow: 0 0 0 2px #fff, 0 0 6px rgba(52, 208, 88, 0.5);
+/* Three flat purples, cut like paper: no glow, no gradient. */
+.av-deep { fill: #4b2180; }
+.av-mid { fill: #8a4fcf; }
+.av-pale { fill: #d3bbf5; }
+.av-shine { opacity: 0.8; transition: opacity 0.3s; }
+/* Each tongue sways from its base on its own slow clock; the pale core keeps a second one. */
+.av-lick,
+.av-tip {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: av-lick-a var(--d, 2.4s) ease-in-out var(--dl, 0s) infinite;
+}
+.av-tip {
+  animation-name: av-lick-b;
+}
+@keyframes av-lick-a {
+  0%, 100% { transform: skewX(0deg) scale(1, 1); }
+  23% { transform: skewX(-3deg) scale(0.96, 0.84); }
+  41% { transform: skewX(2deg) scale(1.03, 1.07); }
+  64% { transform: skewX(-1.5deg) scale(0.98, 0.9); }
+  82% { transform: skewX(2.5deg) scale(1.02, 1.04); }
+}
+@keyframes av-lick-b {
+  0%, 100% { transform: skewX(0deg) scale(1, 1); }
+  17% { transform: skewX(3deg) scale(1.05, 0.78); }
+  38% { transform: skewX(-2.5deg) scale(0.94, 1.1); }
+  57% { transform: skewX(1.5deg) scale(1.02, 0.86); }
+  79% { transform: skewX(-2deg) scale(0.97, 1.06); }
+}
+/* On hover the fire rises a little and the metal catches the light. */
+.av-fire {
+  transform-box: view-box;
+  transform-origin: 32px 68px;
+  transition: transform 0.35s ease-out;
+}
+.logo-badge:hover .av-fire,
+.logo-badge:focus-visible .av-fire {
+  transform: scale(1.04, 1.12);
+}
+.logo-badge:hover .av-shine,
+.logo-badge:focus-visible .av-shine {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .av-lick,
+  .av-tip {
+    animation: none;
+  }
+  .av-fire {
+    transition: none;
+  }
 }
