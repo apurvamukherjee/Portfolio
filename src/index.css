@@ -2718,6 +2718,10 @@
 .hb-section.is-look .hb-figure-btn {
   cursor: default;
 }
+/* No focus ring round him while he stares, even after a keyboard press. */
+.hb-section.is-look .hb-figure-btn:focus-visible {
+  outline: none;
+}
 /* With the lights already off, the scene starts in the dark and the bulb stays dead. */
 .hb-section.is-off.is-look .hb-dark {
   opacity: 0;
@@ -2754,13 +2758,13 @@
 }
 /* The eyes open late, after the turn has landed. */
 @keyframes look-eyes {
-  0%, 33% { opacity: 0; }
-  37%, 73.5% { opacity: 1; }
+  0%, 24% { opacity: 0; }
+  27%, 73.5% { opacity: 1; }
   74.5%, 100% { opacity: 0; }
 }
 @keyframes look-narrow {
   0%, 52% { transform: scaleY(1); }
-  58%, 100% { transform: scaleY(0.55); }
+  58%, 100% { transform: scaleY(0.75); }
 }
 /* The shoulders follow the head a little, in the same cuts. */
 @keyframes look-shoulders {

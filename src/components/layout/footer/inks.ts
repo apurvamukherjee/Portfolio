@@ -83,9 +83,10 @@ export function mixInks(theme: Theme): Inks {
 }
 
 /** Paints a coarse, unveined copy of the dye, one pixel for every `step` cells: the light the ink
-    throws on the wall behind the letters. */
+    throws on the wall behind the letters, fading out toward the top. */
 export function paintGlow(dye: Dye, inks: Inks, out: Uint32Array, width: number, height: number, step: number) {
   for (let y = 0; y < height; y++) {
+    const fade = Math.min(1, (y / height) * 2)
     for (let x = 0; x < width; x++) {
       let wet = 0
       let ix = 0
@@ -100,7 +101,7 @@ export function paintGlow(dye: Dye, inks: Inks, out: Uint32Array, width: number,
         }
       }
       const colour = inks.colours[(turns(ix, iy) * INKS) & (INKS - 1)]
-      const alpha = Math.min(255, (wet / (step * step)) * 255)
+      const alpha = (wet / (step * step)) * 255 * fade
       out[y * width + x] = ((alpha << 24) | (colour & 0xffffff)) >>> 0
     }
   }

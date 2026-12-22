@@ -20,13 +20,6 @@
   --ft-line: rgb(60 40 20 / 0.22);
   background: linear-gradient(180deg, transparent, rgb(146 108 62 / 0.17) 55%, rgb(132 92 48 / 0.3));
 }
-.site-footer-glow {
-  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, -20%), rgb(255 0 0 / 0.09), transparent 70%);
-}
-[data-theme="light"] .site-footer-glow {
-  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, -20%), rgb(255 246 226 / 0.55), transparent 70%);
-}
-
 /* ── The string and its prints ── */
 .ft-lines {
   --print: clamp(3.75rem, 19.4vw, 7.75rem);
@@ -389,8 +382,6 @@ a.ft-verdict-text:hover {
   height: 112%;
   opacity: 0.24;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(transparent 4%, #000 50%);
-  mask-image: linear-gradient(transparent 4%, #000 50%);
 }
 [data-theme="light"] .ft-name-glow {
   display: none;
