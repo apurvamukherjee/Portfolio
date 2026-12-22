@@ -108,7 +108,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             <span className="site-toggle">
               <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             </span>
-            {!atContact && <ContactCta className="hidden min-[380px]:inline-flex" />}
+            {!atContact && <ContactCta className="hidden min-[360px]:inline-flex" />}
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
