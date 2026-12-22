@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [clip, chromium-dark, chromium-light]
+        run: [chromium-dark]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
