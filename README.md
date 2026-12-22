@@ -19,7 +19,7 @@ gallery with real case studies behind it — no template, no theme picker, all c
 
 ---
 
-![Hero](screenshots/hero.png)
+![Hero](screenshots/hero.jpg)
 
 Every section is built to feel like part of one machine instead of a stack of
 landing-page blocks: the nav bar reads like import tags (`</Home>`, `</Projects>`),
@@ -75,7 +75,16 @@ layout or scroll performance.
 | ![About](screenshots/about.png) | ![Skills](screenshots/skills.png) |
 | ![Experience](screenshots/experience.png) | ![Leadership](screenshots/leadership.png) |
 
-![Projects](screenshots/projects.png)
+### The library and the pinboard
+
+![A walkthrough of the library and the pinboard](screenshots/walkthrough.gif)
+
+A longer cut is in [`screenshots/walkthrough.mp4`](screenshots/walkthrough.mp4).
+
+| | |
+|---|---|
+| ![The library, with every project as a book](screenshots/library.jpg) | ![A book opened from the shelf](screenshots/library-book.jpg) |
+| ![The pinboard of the tools I use and make](screenshots/pinboard.jpg) | ![Following one tool's strings on the pinboard](screenshots/pinboard-strings.jpg) |
 
 ## Stack
 
