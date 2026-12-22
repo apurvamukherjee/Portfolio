@@ -1,0 +1,48 @@
+pass says it is loading {"open":true,"playing":true,"visible":true,"w":611,"h":182,"top":0,"pos":0,"moving":false,"note":"Loading…","focus":"Pause the music"}
+pass move and press in one go plays {"open":true,"playing":true,"visible":true,"w":640,"h":196,"top":0,"pos":2,"moving":true,"note":"Preview · 0:30","focus":"Pause the music"}
+pass hover opens it {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Preview · 0:30","focus":null}
+pass skipping while it loads keeps the music on {"open":true,"playing":true,"visible":true,"w":640,"h":196,"top":0,"pos":4,"moving":true,"note":"Preview · 0:30","focus":"Next track"}
+pass a press on the notch plays {"open":true,"playing":true,"visible":true,"w":640,"h":196,"top":0,"pos":3,"moving":true,"note":"Preview · 0:30","focus":"Pause the music"}
+pass leaves, closes, keeps playing {"open":false,"playing":true,"visible":true,"w":300,"h":32,"top":0,"pos":-1,"moving":true,"focus":"Open the notch"}
+pass a song that will not load says so {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Didn’t play, try again","focus":"Play music in the notch"}
+pass a second press pauses {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":8,"moving":false,"note":"Preview · 0:30","focus":"Play music in the notch"}
+pass no page errors 
+pass and the next press plays it {"open":true,"playing":true,"visible":true,"w":640,"h":196,"top":0,"pos":2,"moving":true,"note":"Preview · 0:30","focus":"Pause the music"}
+pass Enter opens, plays and keeps focus {"open":true,"playing":true,"visible":true,"w":640,"h":196,"top":0,"pos":2,"moving":true,"note":"Preview · 0:30","focus":"Pause the music"}
+pass Tab goes into the island Home
+pass Escape closes and gives focus back {"open":false,"playing":true,"visible":true,"w":300,"h":32,"top":0,"pos":-1,"moving":true,"focus":"Open the notch"}
+pass the sticky note opens it, light {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Preview · 0:30","focus":"Open the music notch"}
+pass phone-390: out of the way until asked for {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":null}
+pass tablet: one tap opens and plays {"open":true,"playing":true,"visible":true,"w":640,"h":196,"top":0,"pos":2,"moving":true,"note":"Preview · 0:30","focus":"Pause the music"}
+pass phone-390: the sticky note opens it {"open":true,"playing":false,"visible":true,"w":374,"h":196,"top":0,"pos":0,"moving":false,"note":"Preview · 0:30","focus":"Open the music notch"}
+pass tablet: tapping it again opens without stopping {"open":true,"playing":true,"visible":true,"w":640,"h":196,"top":0,"pos":4,"moving":true,"note":"Preview · 0:30","focus":"Pause the music"}
+pass phone-320: out of the way until asked for {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":null}
+pass phone-390: plays {"open":true,"playing":true,"visible":true,"w":374,"h":196,"top":0,"pos":2,"moving":true,"note":"Preview · 0:30","focus":"Pause"}
+pass phone-320: the sticky note opens it {"open":true,"playing":false,"visible":true,"w":304,"h":196,"top":0,"pos":0,"moving":false,"note":"Preview · 0:30","focus":"Open the music notch"}
+pass phone-390: leaves a slim tab while playing {"open":false,"playing":true,"visible":true,"w":132,"h":16,"top":0,"pos":-1,"moving":true,"focus":"Say hi to me"}
+pass phone-390: the tab covers no header button 
+pass phone-390: the tab opens it, music on {"open":true,"playing":true,"visible":true,"w":374,"h":196,"top":0,"pos":5,"moving":true,"note":"Preview · 0:30","focus":null}
+pass phone-375: out of the way until asked for {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":null}
+pass phone-390: paused and closed, it goes away {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":"Say hi to me"}
+pass phone-390: no page errors 
+pass phone-320: plays {"open":true,"playing":true,"visible":true,"w":304,"h":196,"top":0,"pos":2,"moving":true,"note":"Preview · 0:30","focus":"Pause"}
+pass phone-320: leaves a slim tab while playing {"open":false,"playing":true,"visible":true,"w":132,"h":16,"top":0,"pos":-1,"moving":true,"focus":"Say hi to me"}
+pass phone-375: the sticky note opens it {"open":true,"playing":false,"visible":true,"w":359,"h":196,"top":0,"pos":0,"moving":false,"note":"Preview · 0:30","focus":"Open the music notch"}
+pass phone-320: the tab covers no header button 
+pass phone-320: the tab opens it, music on {"open":true,"playing":true,"visible":true,"w":304,"h":196,"top":0,"pos":5,"moving":true,"note":"Preview · 0:30","focus":null}
+pass phone-320: paused and closed, it goes away {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":"Say hi to me"}
+pass phone-320: no page errors 
+pass phone-375: plays {"open":true,"playing":true,"visible":true,"w":359,"h":196,"top":0,"pos":2,"moving":true,"note":"Preview · 0:30","focus":"Pause"}
+pass land-844: out of the way until asked for {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":null}
+pass phone-375: leaves a slim tab while playing {"open":false,"playing":true,"visible":true,"w":132,"h":16,"top":0,"pos":-1,"moving":true,"focus":"Say hi to me"}
+pass phone-375: the tab covers no header button 
+pass phone-375: the tab opens it, music on {"open":true,"playing":true,"visible":true,"w":359,"h":196,"top":0,"pos":5,"moving":true,"note":"Preview · 0:30","focus":null}
+pass phone-375: paused and closed, it goes away {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":"Say hi to me"}
+pass phone-375: no page errors 
+pass land-844: the sticky note opens it {"open":true,"playing":false,"visible":true,"w":640,"h":196,"top":0,"pos":0,"moving":false,"note":"Preview · 0:30","focus":"Open the music notch"}
+pass land-844: plays {"open":true,"playing":true,"visible":true,"w":640,"h":196,"top":0,"pos":2,"moving":true,"note":"Preview · 0:30","focus":"Pause"}
+pass land-844: leaves a slim tab while playing {"open":false,"playing":true,"visible":true,"w":132,"h":16,"top":0,"pos":-1,"moving":true,"focus":"Say hi to me"}
+pass land-844: the tab covers no header button 
+pass land-844: the tab opens it, music on {"open":true,"playing":true,"visible":true,"w":640,"h":196,"top":0,"pos":5,"moving":true,"note":"Preview · 0:30","focus":null}
+pass land-844: paused and closed, it goes away {"open":false,"playing":false,"visible":false,"w":132,"h":16,"top":-16,"pos":-1,"moving":false,"focus":"Say hi to me"}
+pass land-844: no page errors 
