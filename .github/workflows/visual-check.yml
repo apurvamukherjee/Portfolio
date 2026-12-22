@@ -38,6 +38,11 @@ jobs:
         run: node tests/visual/check.mjs
         env:
           BROWSER: ${{ matrix.browser }}
+      - name: Check the look-back by tap and click
+        if: always()
+        run: node tests/visual/look.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
