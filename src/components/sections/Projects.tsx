@@ -4,7 +4,6 @@ import { TbX } from 'react-icons/tb'
 import { projects, SHELF_LABELS, SHELF_ORDER, SHELF_SLUGS, type ShelfCategory } from '../../data/projects'
 import { SectionHeading } from '../shared/SectionHeading'
 import { Bookshelf } from './bookshelf/Bookshelf'
-import { Pinboard } from './pinboard/Pinboard'
 import { fadeUp, viewportOnce, withMotionPreference } from '../../lib/motion'
 import { usesTech } from '../../lib/tech'
 import { useUi } from '../../lib/ui'
@@ -93,10 +92,6 @@ export function Projects() {
         <div className="mt-4 w-full">
           {/* Remount per shelf so each board picks its own first book to turn out. */}
           <Bookshelf key={shelf ?? 'all'} projects={onShelf} tech={tech} />
-        </div>
-
-        <div className="mt-20 w-full">
-          <Pinboard />
         </div>
       </div>
     </section>
