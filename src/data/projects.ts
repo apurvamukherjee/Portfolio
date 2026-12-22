@@ -131,7 +131,7 @@ export const projects: Project[] = [
       problem:
         "Volume, brightness and the keyboard light sit behind keys or menu-bar clicks, while the trackpad's edges, the part your fingers already rest on, do nothing.",
       approach:
-        "Raw touches come from the private MultitouchSupport framework, looked up at run time so a macOS change fails softly. A pure-Swift core holds the edge and swipe recognizers, a step mapper with a dead band, a 1-Euro filter and DDC/CI framing for external monitors, all unit tested. Only deliberate slides count: a slide has to start inside the edge band and run along it. Volume, brightness and the keyboard light go through the same keys the keyboard sends, so macOS shows its own HUD, with a haptic tick on each step and a firmer bump at either end.",
+        "Raw touches come from the private MultitouchSupport framework, looked up at run time so a macOS change fails softly. A pure-Swift core holds the edge and swipe recognizers, a step mapper with a dead band, a 1-Euro filter and DDC/CI framing for external monitors, all unit tested. Only deliberate slides count: a slide has to start inside the edge band and run along it. Volume, brightness and the keyboard light go through the same keys the keyboard sends, so macOS shows its own HUD, with a haptic tick on each step. Volume and brightness give a firmer bump at either end.",
       impact:
         "No timers and no polling, so nothing runs between touches. A finger away from the edges costs about 5 ns per frame, benchmarked in CI on every push. Free and MIT licensed, with no network code, shipped as DMG releases on GitHub.",
     },
