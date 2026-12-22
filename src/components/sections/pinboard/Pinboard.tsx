@@ -41,7 +41,7 @@ function Tag({ children }: { children: ReactNode }) {
   return (
     <span
       className="absolute font-mono font-bold tracking-wider text-white"
-      style={{ right: u(-6), top: u(18), background: '#b3261e', padding: `${u(2)} ${u(6)}`, fontSize: u(10), transform: 'rotate(4deg)' }}
+      style={{ right: u(-6), top: u(18), background: '#b3261e', padding: `${u(2)} ${u(6)}`, fontSize: u(12), transform: 'rotate(4deg)' }}
     >
       {children}
     </span>
@@ -89,7 +89,7 @@ function ItemBody({ item }: { item: PinItem }) {
           ) : (
             <Laptop />
           )}
-          <p className="text-[#2b2724]" style={{ fontFamily: HAND, fontSize: u(15), lineHeight: 1.2, marginTop: u(8) }}>
+          <p className="text-[#2b2724]" style={{ fontFamily: HAND, fontSize: u(18), lineHeight: 1.2, marginTop: u(8) }}>
             {item.caption}
           </p>
           {item.tag && <Tag>{item.tag}</Tag>}
@@ -105,8 +105,8 @@ function ItemBody({ item }: { item: PinItem }) {
             boxShadow: PAPER_SHADOW,
           }}
         >
-          <p style={{ fontFamily: SERIF, fontWeight: 800, fontSize: u(34), letterSpacing: '0.08em', lineHeight: 1 }}>WANTED</p>
-          <p className="font-mono uppercase" style={{ fontSize: u(9), letterSpacing: '0.18em', margin: `${u(4)} 0 ${u(8)}` }}>
+          <p style={{ fontFamily: SERIF, fontWeight: 800, fontSize: u(36), letterSpacing: '0.08em', lineHeight: 1 }}>WANTED</p>
+          <p className="font-mono uppercase" style={{ fontSize: u(12), letterSpacing: '0.18em', margin: `${u(4)} 0 ${u(8)}` }}>
             for {item.wantedFor}
           </p>
           <img
@@ -117,8 +117,8 @@ function ItemBody({ item }: { item: PinItem }) {
             className="block aspect-[4/3] w-full object-cover"
             style={{ filter: 'sepia(0.55) contrast(1.05)', border: `${u(3)} solid #3a2a1a` }}
           />
-          <p style={{ fontFamily: SERIF, fontWeight: 800, fontSize: u(24), letterSpacing: '0.06em', marginTop: u(8) }}>{item.name}</p>
-          <p className="font-mono uppercase" style={{ fontSize: u(10), letterSpacing: '0.14em', borderTop: '1px solid #3a2a1a55', paddingTop: u(5), marginTop: u(4) }}>
+          <p style={{ fontFamily: SERIF, fontWeight: 800, fontSize: u(26), letterSpacing: '0.06em', marginTop: u(8) }}>{item.name}</p>
+          <p className="font-mono uppercase" style={{ fontSize: u(12), letterSpacing: '0.14em', borderTop: '1px solid #3a2a1a55', paddingTop: u(5), marginTop: u(4) }}>
             reward: {item.reward}
           </p>
         </div>
@@ -132,13 +132,13 @@ function ItemBody({ item }: { item: PinItem }) {
             className="absolute left-1/2 -translate-x-1/2 rounded-sm bg-[#1c1c1e]"
             style={{ top: u(-10), width: u(56), height: u(18), boxShadow: 'inset 0 -3px 0 rgba(255,255,255,0.15)' }}
           />
-          <p className="font-mono font-bold uppercase" style={{ fontSize: u(11), letterSpacing: '0.16em', marginBottom: u(8) }}>
+          <p className="font-mono font-bold uppercase" style={{ fontSize: u(14), letterSpacing: '0.16em', marginBottom: u(8) }}>
             {item.title}
           </p>
           {item.image && (
             <img src={item.image} alt="" loading="lazy" decoding="async" className="block aspect-[16/7] w-full object-cover" style={{ filter: 'saturate(0.85)' }} />
           )}
-          <ul className="font-mono" style={{ fontSize: u(10.5), lineHeight: 1.55, marginTop: u(8) }}>
+          <ul className="font-mono" style={{ fontSize: u(13.5), lineHeight: 1.55, marginTop: u(8) }}>
             {item.lines.map((line) => (
               <li key={line}>— {line}</li>
             ))}
@@ -154,7 +154,7 @@ function ItemBody({ item }: { item: PinItem }) {
             background: tone,
             padding: `${u(18)} ${u(12)} ${u(14)}`,
             fontFamily: HAND,
-            fontSize: u(16),
+            fontSize: u(19),
             lineHeight: 1.25,
             boxShadow: '0 1px 1px rgba(0,0,0,0.2), 0 12px 14px -10px rgba(0,0,0,0.5)',
           }}
@@ -169,7 +169,7 @@ function ItemBody({ item }: { item: PinItem }) {
           className="bg-[#fbfbf8] font-mono text-[#26241f]"
           style={{
             padding: `${u(14)} ${u(12)} ${u(20)}`,
-            fontSize: u(10.5),
+            fontSize: u(13.5),
             boxShadow: PAPER_SHADOW,
             clipPath:
               'polygon(0 0, 100% 0, 100% calc(100% - 6px), 95% 100%, 90% calc(100% - 6px), 85% 100%, 80% calc(100% - 6px), 75% 100%, 70% calc(100% - 6px), 65% 100%, 60% calc(100% - 6px), 55% 100%, 50% calc(100% - 6px), 45% 100%, 40% calc(100% - 6px), 35% 100%, 30% calc(100% - 6px), 25% 100%, 20% calc(100% - 6px), 15% 100%, 10% calc(100% - 6px), 5% 100%, 0 calc(100% - 6px))',
@@ -198,7 +198,7 @@ function ItemBody({ item }: { item: PinItem }) {
             className="absolute left-1/2 -translate-x-1/2 rounded-sm"
             style={{ top: u(6), width: u(80), height: u(22), background: 'linear-gradient(#e3e5ea, #9ea3ab)' }}
           />
-          <div className="bg-white font-mono text-[#1d1d1f]" style={{ padding: u(10), fontSize: u(10.5) }}>
+          <div className="bg-white font-mono text-[#1d1d1f]" style={{ padding: u(10), fontSize: u(13.5) }}>
             <p className="font-bold" style={{ letterSpacing: '0.14em', marginBottom: u(6), borderBottom: '2px solid #1d1d1f', paddingBottom: u(4) }}>
               {item.title}
             </p>

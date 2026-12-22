@@ -36,11 +36,23 @@ layout or scroll performance.
 - **Keyboard-first navigation** throughout: focus states, escape-to-close, arrow-key
   list traversal in the palette.
 
-### A projects section that isn't just a grid of links
-- Every project card carries a **problem → approach → impact** case study, a live
-  image carousel, real tech-stack tags, and links to the live deploy and the repo —
-  data-driven from a single typed file, no copy-pasted JSX per project.
-- Tilt-on-hover cards with a gradient sweep that tracks the cursor.
+### A library instead of a grid of links
+- Every project is a **book on a shelf**. Hover a spine to turn its cover out, click
+  the cover to open it: a **problem → approach → impact** case study, a screenshot
+  carousel, the real tech stack and links to the live deploy and the repo.
+- Six shelves read as one range, from **Mac apps** (Visor, SuperDock, Bezel, Komodo,
+  Redora) and **browser tools** (Frost, Replica, Parley) to games, a mobile app,
+  offline-first apps and the early experiments. Chips above the bookcase show one
+  shelf at a time.
+- Everything comes from one typed file, `src/data/projects.ts`, with no JSX per project.
+
+### A pinboard of the tools I use and make
+- Below the library, an evidence board pins the MacBook and every utility I've built
+  over a made-up city map: polaroids, wanted posters, printouts, sticky notes, a
+  receipt and a case-file clipboard, tied together with red string.
+- Hover anything to pull its strings tight. Anything with a book in the library opens it.
+- Drawn in plain SVG and CSS, scaled with container query units, from
+  `src/data/pinboard.ts`.
 
 ### Built like a product, not a brochure
 - **Live GitHub stats** pulled straight from the API — stars, top language, streaks —
@@ -81,8 +93,9 @@ src/
   components/
     layout/     Navbar, mobile menu, footer, preloader, floating buttons
     shared/     Command palette, Matrix rain, cursor spotlight, tilt cards, ...
-    sections/   One component per landing-page section (Hero, Skills, Projects, ...)
-  data/         Site content as typed data — skills, projects, experience, commands
+    sections/   One component per landing-page section (Hero, Skills, Projects, ...),
+                with the bookshelf in bookshelf/ and the tools board in pinboard/
+  data/         Site content as typed data — skills, projects, pinboard, experience, commands
   hooks/        useTheme, useReducedMotion, useScrollSpy, useMagnetic, ...
   lib/motion.ts Shared Framer Motion variants
 public/
