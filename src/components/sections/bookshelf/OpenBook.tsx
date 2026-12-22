@@ -153,7 +153,7 @@ export function OpenBook({ project, onClose, onClosing, fromShelf = true }: Open
           <section className="ob-page ob-page-left thin-scrollbar">
             <header className="ob-head">
               <p className="ob-stamp" data-ink="stamp" data-at="l 60 260">
-                File {fileNumber(project)} · {SHELF_LABELS[project.category]}
+                <span>File {fileNumber(project)}</span> · <span>{SHELF_LABELS[project.category]}</span>
               </p>
               <div className="mt-4 flex items-center gap-4">
                 {project.logoSrc && (
@@ -200,7 +200,7 @@ export function OpenBook({ project, onClose, onClosing, fromShelf = true }: Open
                     whileHover={{ scale: 1.1, rotate: -6 }}
                     whileTap={{ scale: 0.92 }}
                     transition={iosSpring}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-ink transition-colors hover:border-accent hover:text-accent"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-ink pointer-coarse:h-11 pointer-coarse:w-11 transition-colors hover:border-accent hover:text-accent"
                   >
                     <TbBrandGithub size={18} />
                   </motion.a>
@@ -239,7 +239,8 @@ export function OpenBook({ project, onClose, onClosing, fromShelf = true }: Open
                 <span className="tabular-nums">
                   {shot + 1} / {shots}
                 </span>
-                <span>Click image to enlarge{shots > 1 && ' · ← → to browse'}</span>
+                <span className="pointer-coarse:hidden">Click image to enlarge{shots > 1 && ' · ← → to browse'}</span>
+                <span className="hidden pointer-coarse:inline">Tap image to enlarge</span>
               </div>
 
               {shots > 1 && (
@@ -281,9 +282,9 @@ export function OpenBook({ project, onClose, onClosing, fromShelf = true }: Open
           type="button"
           onClick={close}
           aria-label="Close book"
-          className="ob-close flex h-9 w-9 items-center justify-center rounded-full border border-[#4a301242] bg-[#f7efdd] text-[#1f1810] transition-colors hover:border-[#1f1810] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1f1810] focus-visible:outline-offset-2"
+          className="ob-close flex h-11 w-11 items-center justify-center rounded-full border border-[#4a301242] bg-[#f7efdd] text-[#1f1810] transition-colors hover:border-[#1f1810] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1f1810] focus-visible:outline-offset-2"
         >
-          <TbX size={18} />
+          <TbX size={20} />
         </button>
 
         {moving && <TurningParts project={project} leaves={leaves} strips={strips} smooth={smooth} />}

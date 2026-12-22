@@ -130,8 +130,8 @@
   inset: 0 6px 0 0;
   display: flex;
   flex-direction: column;
-  padding: 1.25rem 1.25rem 2.5rem 1.6rem;
-  overflow-y: auto;
+  padding: calc(1.5rem + env(safe-area-inset-top)) 1.25rem calc(2.5rem + env(safe-area-inset-bottom)) 1.6rem;
+  overflow: hidden auto;
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
   color: var(--color-ink);
@@ -143,7 +143,7 @@
 .ob-page {
   display: contents;
 }
-.ob-head { order: 1; padding-right: 3rem; }
+.ob-head { order: 1; }
 .ob-photo { order: 2; margin-top: 1.5rem; }
 .ob-words { order: 3; }
 .ob-case { order: 4; }
@@ -162,6 +162,10 @@
   /* Uneven ink. */
   -webkit-mask: radial-gradient(130% 220% at 22% 30%, #000 52%, rgba(0, 0, 0, 0.62) 78%, #000);
   mask: radial-gradient(130% 220% at 22% 30%, #000 52%, rgba(0, 0, 0, 0.62) 78%, #000);
+}
+/* Too narrow for one line, it breaks between the number and the shelf, never inside either. */
+.ob-stamp span {
+  white-space: nowrap;
 }
 .ob-title {
   font: 900 clamp(2rem, 4.2vw, 2.9rem)/1.05 Rockwell, "Roboto Slab", Georgia, "Times New Roman", serif;
@@ -218,11 +222,13 @@
   display: none;
 }
 
+/* Outside the scrolling page, so it stays put while a long one goes by under it. */
 .ob-close {
   position: absolute;
-  right: 14px;
-  top: 12px;
+  right: 10px;
+  top: calc(10px + env(safe-area-inset-top));
   z-index: 3;
+  box-shadow: 0 2px 8px rgba(60, 36, 10, 0.3);
 }
 
 /* ── Parts that only exist while it moves ─────────────────────────────────────────────────── */
@@ -564,7 +570,7 @@
 @media (min-width: 768px) {
   .ob-overlay {
     --pw: min(540px, 47vw);
-    --ph: min(660px, 86vh);
+    --ph: min(660px, 86dvh);
     --hang: 9px;
   }
   .ob-book {
@@ -625,14 +631,14 @@
   }
   .ob-page-right {
     right: 8px;
-    padding-top: 3.4rem;
+    padding-top: 3.6rem;
   }
   /* Above the leaves that have landed on the left; under the ones still to turn on the right. */
   .is-moving .ob-page-left {
     transform: translateZ(5px);
   }
-  .ob-head { padding-right: 0; }
   .ob-photo { margin-top: 0; }
+  .ob-close { top: 10px; }
 
   /* The same red as the string on the evidence board. */
   .ob-ribbon {
@@ -651,6 +657,12 @@
 @media (max-width: 767px) {
   .ob-paper {
     border-radius: 0;
+  }
+  /* Clear of the Close button, and one line from a 360px phone up. */
+  .ob-stamp {
+    max-width: calc(100% - 2.25rem);
+    font-size: clamp(0.56rem, 2.75vw, 0.66rem);
+    letter-spacing: 0.1em;
   }
   .ob-tape:first-child { left: -14px; }
   .ob-tape:nth-child(2) { right: -10px; }
