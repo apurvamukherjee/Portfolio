@@ -1,9 +1,9 @@
-ok   firefox light-320: ink 17% at rest, 86% stirred
-ok   firefox light-390: ink 16% at rest, 82% stirred
-ok   firefox light-430: ink 16% at rest, 82% stirred
-ok   firefox light-land-844: ink 13% at rest, 66% stirred
-ok   firefox light-768: ink 16% at rest, 74% stirred
-ok   firefox light-1024: ink 12% at rest, 74% stirred
-ok   firefox light-1440: ink 11% at rest, 79% stirred
-ok   firefox light-1920: ink 19% at rest, 71% stirred
+ok   firefox light-320: ink 18% at rest, 76% stirred
+ok   firefox light-390: ink 16% at rest, 73% stirred
+ok   firefox light-430: ink 16% at rest, 72% stirred
+ok   firefox light-land-844: ink 12% at rest, 59% stirred
+ok   firefox light-768: ink 15% at rest, 62% stirred
+ok   firefox light-1024: ink 11% at rest, 68% stirred
+ok   firefox light-1440: ink 11% at rest, 72% stirred
+ok   firefox light-1920: ink 21% at rest, 64% stirred
 ok   firefox light reduced motion
