@@ -8,6 +8,13 @@ export const CLOTH = [
   'bg-cloth-5', 'bg-cloth-6', 'bg-cloth-7', 'bg-cloth-8',
 ] as const
 
+/** Woven cloth: two hairline gratings at opposing angles, at an opacity you read as texture
+ *  rather than see as stripes. */
+export const CLOTH_WEAVE = {
+  backgroundImage:
+    'repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 3px), repeating-linear-gradient(0deg, rgba(0,0,0,0.05) 0 1px, transparent 1px 3px)',
+}
+
 /** Small foil-stamp glyph per category, embossed near the base of each book spine. */
 export const CATEGORY_ICON: Record<ShelfCategory, IconType> = {
   mac: TbBrandApple,

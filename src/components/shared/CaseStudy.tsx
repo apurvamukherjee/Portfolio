@@ -1,9 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import type { IconType } from 'react-icons'
-import { motion, useReducedMotion } from 'framer-motion'
 import { TbAlertTriangle, TbBulb, TbTrendingUp } from 'react-icons/tb'
 import type { CaseStudy as CaseStudyData } from '../../data/projects'
-import { fadeUp, staggerContainer, withMotionPreference } from '../../lib/motion'
 
 interface Section {
   key: keyof CaseStudyData
@@ -43,29 +41,15 @@ function highlightMetrics(text: string): ReactNode[] {
   )
 }
 
-interface CaseStudyProps {
-  caseStudy: CaseStudyData
-  /** Seconds to hold the stagger, e.g. while a parent dialog finishes opening. */
-  delay?: number
-  className?: string
-}
-
-/** Problem → Approach → Impact as three colour-coded, glowing beats that stagger in. */
-export function CaseStudy({ caseStudy, delay = 0, className = '' }: CaseStudyProps) {
-  const reduced = useReducedMotion()
-  const item = withMotionPreference(fadeUp, reduced)
-
+/** Problem → Approach → Impact as three colour-coded beats. `data-ink` times each one into the book's opening. */
+export function CaseStudy({ caseStudy }: { caseStudy: CaseStudyData }) {
   return (
-    <motion.dl
-      className={`flex flex-col gap-3 ${className}`}
-      initial="hidden"
-      animate="visible"
-      variants={staggerContainer(0.12, reduced ? 0 : delay)}
-    >
-      {SECTIONS.map(({ key, label, Icon, color }) => (
-        <motion.div
+    <dl className="flex flex-col gap-3">
+      {SECTIONS.map(({ key, label, Icon, color }, i) => (
+        <div
           key={key}
-          variants={item}
+          data-ink="rise"
+          data-at={`r ${300 + i * 70} ${460 + i * 40}`}
           style={{ '--cs': color } as CSSProperties}
           className="relative overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--cs)_28%,transparent)] bg-[color-mix(in_srgb,var(--cs)_7%,transparent)] py-3.5 pl-5 pr-4 transition-[box-shadow,border-color] duration-300 hover:border-[color-mix(in_srgb,var(--cs)_55%,transparent)] hover:shadow-[0_0_28px_-8px_var(--cs)]"
         >
@@ -75,8 +59,8 @@ export function CaseStudy({ caseStudy, delay = 0, className = '' }: CaseStudyPro
             {label}
           </dt>
           <dd className="text-sm leading-relaxed text-muted">{highlightMetrics(caseStudy[key])}</dd>
-        </motion.div>
+        </div>
       ))}
-    </motion.dl>
+    </dl>
   )
 }
