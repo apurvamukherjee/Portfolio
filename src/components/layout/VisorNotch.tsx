@@ -48,7 +48,7 @@ export function VisorNotch() {
             transition={{ delay: 1.2, duration: reduced ? 0 : 0.4 }}
             className="absolute left-full top-2 ml-3 whitespace-nowrap font-mono text-[11px] font-medium text-accent"
           >
-            ← hover me, it plays music
+            ← press me, I play music
           </motion.span>
         </div>
       )}

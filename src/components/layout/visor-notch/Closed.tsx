@@ -25,7 +25,7 @@ function Hud({ hud, value }: { hud: HudKind; value: number }) {
 
 export function Closed() {
   const track = trackAt(useNotch((s) => s.track));
-  const playing = useNotch((s) => s.playing);
+  const playing = useNotch((s) => s.sound === 'on');
   const transient = useNotch((s) => s.transient);
 
   if (transient?.kind === 'hud') return <Hud hud={transient.hud} value={transient.value} />;

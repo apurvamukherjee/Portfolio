@@ -1,5 +1,5 @@
 import { Calendar } from './Calendar';
-import { useNotch } from './store';
+import { useNotch, type Sound } from './store';
 import { Cover } from './Cover';
 import { PREVIEW_S, formatTime, trackAt } from './tracks';
 
@@ -18,8 +18,10 @@ function Control({ label, path, big, onClick }: { label: string; path: React.Rea
   );
 }
 
+const soundNote: Partial<Record<Sound, string>> = { loading: 'Loading…', failed: 'Didn’t play, try again' };
+
 export function Player() {
-  const { track: index, playing, position, togglePlay, skip, seek } = useNotch();
+  const { track: index, playing, sound, position, togglePlay, skip, seek } = useNotch();
   const track = trackAt(index);
   return (
     <div className="player">
@@ -37,7 +39,7 @@ export function Player() {
           style={{ '--p': `${(position / PREVIEW_S) * 100}%` } as React.CSSProperties}
           onChange={(e) => seek(Number(e.target.value))}
         />
-        <div className="player-times"><span>{formatTime(position)}</span><span>Preview · {formatTime(PREVIEW_S)}</span></div>
+        <div className="player-times"><span>{formatTime(position)}</span><span role="status">{soundNote[sound] ?? `Preview · ${formatTime(PREVIEW_S)}`}</span></div>
         <div className="player-controls">
           <Control label="Previous track" path={icon.prev} onClick={() => skip(-1)} />
           <Control label={playing ? 'Pause' : 'Play'} path={playing ? icon.pause : icon.play} big onClick={togglePlay} />

@@ -20,12 +20,11 @@ function load(track: number) {
 
 function play() {
   load(useNotch.getState().track);
+  useNotch.setState({ sound: 'loading' });
   audio.play().catch((err: unknown) => {
-    useNotch.setState({ playing: false });
-    // Autoplay without a click is expected to be refused; anything else is a real failure.
-    if (!(err instanceof DOMException && (err.name === 'NotAllowedError' || err.name === 'AbortError'))) {
-      throw new PlaybackError(`Could not play ${trackAt(loaded).title}`, { cause: err });
-    }
+    // Skipping or pausing while a track loads cancels its play(); that is not a failure, and what replaced it
+    // must keep going. A file that won't load is reported by the `error` event below.
+    if (err instanceof DOMException && err.name === 'NotAllowedError') useNotch.setState({ playing: false, sound: 'failed' });
   });
 }
 
@@ -35,6 +34,24 @@ audio.addEventListener('timeupdate', () => {
   if (!seeking) useNotch.getState().setPosition(audio.currentTime);
 });
 audio.addEventListener('ended', () => useNotch.getState().skip(1));
+// Either can arrive just after a pause, when the store has already moved on.
+audio.addEventListener('playing', () => { if (!audio.paused) useNotch.setState({ sound: 'on' }); });
+audio.addEventListener('waiting', () => { if (!audio.paused) useNotch.setState({ sound: 'loading' }); });
+audio.addEventListener('error', () => {
+  const { title } = trackAt(loaded);
+  // An element that errored only plays again after a fresh load, so the next press has to set the source again.
+  loaded = -1;
+  useNotch.setState({ playing: false, sound: 'failed' });
+  throw new PlaybackError(`Could not play ${title}`, { cause: audio.error });
+});
+
+// Media keys, the lock screen and phone calls pause and resume the element without going through the store.
+const follow = () => {
+  if (audio.ended || useNotch.getState().playing !== audio.paused) return;
+  useNotch.setState({ playing: !audio.paused, sound: 'off' });
+};
+audio.addEventListener('pause', follow);
+audio.addEventListener('play', follow);
 
 useNotch.subscribe((s, prev) => {
   if (s.track !== prev.track) {
