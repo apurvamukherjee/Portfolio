@@ -24,8 +24,7 @@ import { Experience } from './components/sections/Experience'
 import { Projects } from './components/sections/Projects'
 import { Leadership } from './components/sections/Leadership'
 
-// Lazy: Preloader pulls in the dotlottie player (only needed once per session, first visit),
-// and CommandPalette/Terminal are overlays that stay invisible until explicitly opened —
+// Lazy: the Preloader is only needed at load, and CommandPalette/Terminal are overlays that stay invisible until explicitly opened —
 // none of the three belong in the critical initial bundle.
 const Preloader = lazy(() => import('./components/layout/Preloader').then((m) => ({ default: m.Preloader })))
 const CommandPalette = lazy(() =>
@@ -50,7 +49,8 @@ function hasSeenIntro(): boolean {
 function App() {
   const { theme, toggle } = useTheme()
   const reducedMotion = useReducedMotion() ?? false
-  const [introDone, setIntroDone] = useState(() => reducedMotion || hasSeenIntro())
+  const [seenBefore] = useState(hasSeenIntro)
+  const [introDone, setIntroDone] = useState(() => reducedMotion)
   const overlay = useUi((s) => s.overlay)
   const matrix = useUi((s) => s.matrix)
   const { setOverlay, closeOverlay, unlockMatrix } = useUi.getState()
@@ -75,8 +75,8 @@ function App() {
   return (
     <IntroContext.Provider value={introDone}>
       {!introDone && (
-        <Suspense fallback={<div className="fixed inset-0 z-[999] bg-surface" />}>
-          <Preloader onComplete={handleIntroComplete} />
+        <Suspense fallback={<div className="fixed inset-0 z-[999] bg-black" />}>
+          <Preloader short={seenBefore} onComplete={handleIntroComplete} />
         </Suspense>
       )}
       <MatrixRain theme={theme} unlocked={matrix} />
