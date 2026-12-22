@@ -160,14 +160,6 @@ export function Footer({ theme, onOpenTerminal }: FooterProps) {
     )
   }
 
-  // A soft red glow follows the pointer across the footer.
-  function glow(e: ReactPointerEvent<HTMLElement>) {
-    if (reduced) return
-    const r = e.currentTarget.getBoundingClientRect()
-    e.currentTarget.style.setProperty('--gx', `${e.clientX - r.left}px`)
-    e.currentTarget.style.setProperty('--gy', `${e.clientY - r.top}px`)
-  }
-
   const sectionLink = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (jumpToSection(id)) e.preventDefault()
   }
@@ -189,9 +181,7 @@ export function Footer({ theme, onOpenTerminal }: FooterProps) {
   ))
 
   return (
-    <footer ref={ref} id="contact" onPointerMove={glow} data-developed={inView || undefined} className="site-footer relative w-full overflow-hidden pt-16">
-      <div aria-hidden className="site-footer-glow pointer-events-none absolute inset-0" />
-
+    <footer ref={ref} id="contact" data-developed={inView || undefined} className="site-footer relative w-full overflow-hidden pt-16">
       <div className="relative flex flex-col items-center gap-3 px-6 text-center">
         {/* One colour, not the site's gradient text: Safari's engine draws nothing for a gradient over the scramble's overlay. */}
         <p className="font-mono text-3xl font-bold leading-tight text-accent md:text-5xl md:leading-tight">
