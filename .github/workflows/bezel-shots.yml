@@ -1,0 +1,34 @@
+name: Bezel pictures (scratch)
+on:
+  push:
+    branches: [check/bezel]
+concurrency:
+  group: bezel-shots
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: rm -rf shots && mkdir shots && npm ci
+      - run: npm run lint 2>&1 | tee shots/lint.txt
+      - run: npm run build 2>&1 | tee shots/build.txt; test -d dist
+      - run: |
+          sudo apt-get install -y -q fonts-comic-neue >/dev/null || true
+          npm install --no-save playwright@1.66.1
+          npx playwright install --with-deps chromium firefox webkit >/dev/null
+          npx vite preview --port 4173 --strictPort &
+          npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
+          for b in chromium firefox webkit; do (BROWSER=$b timeout 900 node tests/scratch/bezel.mjs > shots/$b.txt 2>&1; echo "exit $?" >> shots/$b.txt) & done; wait %2 %3 %4 || true
+          cat shots/*.txt | tail -200
+      - if: always()
+        run: |
+          git config user.name "Apurva Mukherjee" && git config user.email "apurvan.337@gmail.com"
+          git checkout -q -- . ; git add -A shots && git commit -q -m "Bezel check pictures" && git push -q origin HEAD:check/bezel
