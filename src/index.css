@@ -1189,8 +1189,15 @@
   user-select: none;
   --px: 0;
   --py: 0;
-  /* Long enough that the bulb hangs just below the floating header. */
+  /* How far down the bulb hangs, from the top of the room: just below the floating header. */
   --cord: clamp(124px, 14svh, 140px);
+  /* The header's own row. The cord and the name on the wall start below it, so nothing sits behind the nav. */
+  --hdr: 4.5rem;
+}
+@media (min-width: 744px) and (min-height: 600px) {
+  .hb-stage {
+    --hdr: 6.75rem;
+  }
 }
 .hb-wall {
   position: absolute;
@@ -1203,10 +1210,10 @@
 .hb-name {
   position: absolute;
   left: 50%;
-  top: 24%;
+  top: calc(var(--hdr) + 0.4rem);
   z-index: 1;
-  width: min(112vw, 96rem);
-  translate: -50% -50%;
+  width: min(112vw, 150rem);
+  translate: -50% 0;
   pointer-events: none;
 }
 .bn {
@@ -1223,7 +1230,7 @@
 .hb-lamp {
   position: absolute;
   left: 50%;
-  top: 0;
+  top: var(--hdr);
   z-index: 10;
   translate: -50% 0;
   transform-origin: 50% 0;
@@ -1234,7 +1241,7 @@
 .hb-cord {
   display: block;
   width: 2px;
-  height: var(--cord);
+  height: max(14px, calc(var(--cord) - var(--hdr)));
   background: linear-gradient(#000, #26262b);
 }
 .hb-bulb {
@@ -1335,7 +1342,6 @@
     width: 112svh;
   }
   .hb-name {
-    top: 14%;
     width: 100vw;
   }
 }
@@ -1601,10 +1607,10 @@
   }
   .hb-swing {
     transform-origin: 50% 4%;
-    animation: hb-swing 2.4s cubic-bezier(0.3, 0.6, 0.4, 1) both;
+    animation: hb-mask-swing 2.4s cubic-bezier(0.3, 0.6, 0.4, 1) both;
   }
 }
-@keyframes hb-swing {
+@keyframes hb-mask-swing {
   0% { transform: rotate(0deg); }
   12% { transform: rotate(16deg); }
   30% { transform: rotate(-11deg); }
