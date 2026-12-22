@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [chromium-dark, chromium-light, chromium-board, firefox-dark, firefox-light, firefox-board, webkit-dark, webkit-light, webkit-board]
+        run: [chromium-swap, firefox-swap, webkit-swap]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,7 +31,7 @@ jobs:
           npx playwright install --with-deps $B >/dev/null
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
-          BROWSER=$B PART=${RUN#*-} timeout 420 node tests/scratch/bezel.mjs 2>&1 | tee shots/$RUN.txt
+          BROWSER=$B timeout 240 node tests/scratch/swap.mjs 2>&1 | tee shots/$RUN.txt
       - if: always()
         env:
           URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
