@@ -1,0 +1,19 @@
+FAIL firefox dark-320: ink 21% at rest, 88% stirred | page scrolls sideways by 9 px
+FAIL firefox dark-390: ink 19% at rest, 86% stirred | page scrolls sideways by 2 px
+FAIL firefox dark-430: ink 19% at rest, 85% stirred | page scrolls sideways by 2 px
+ok   firefox dark-land-844: ink 15% at rest, 71% stirred
+ok   firefox dark-768: ink 17% at rest, 66% stirred
+ok   firefox dark-1024: ink 17% at rest, 72% stirred
+ok   firefox dark-1440: ink 13% at rest, 74% stirred
+ok   firefox dark-1920: ink 24% at rest, 79% stirred
+FAIL firefox light-320: ink 18% at rest, 85% stirred | page scrolls sideways by 9 px
+FAIL firefox light-390: ink 15% at rest, 83% stirred | page scrolls sideways by 2 px
+FAIL firefox light-430: ink 15% at rest, 82% stirred | page scrolls sideways by 2 px
+ok   firefox light-land-844: ink 12% at rest, 67% stirred
+ok   firefox light-768: ink 12% at rest, 71% stirred
+ok   firefox light-1024: ink 12% at rest, 76% stirred
+ok   firefox light-1440: ink 11% at rest, 76% stirred
+ok   firefox light-1920: ink 10% at rest, 71% stirred
+FAIL firefox keyboard and drips: arrow keys inked 89% | no drop falls from a hovered print
+FAIL firefox dark reduced motion | letters did not take ink
+FAIL firefox light reduced motion | letters did not take ink
