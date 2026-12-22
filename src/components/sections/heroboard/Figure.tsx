@@ -118,8 +118,8 @@ export function Figure({ turned }: { turned: boolean }) {
         </g>
 
         {/* Rim light along the shoulders. */}
-        <path d="M76 172 C 92 158 118 152 150 152 C 182 152 208 158 224 172" fill="none" stroke={rim} strokeWidth="3" strokeLinecap="round" opacity="0.85" />
-        <path d="M70 180 C 60 200 54 230 54 262" fill="none" stroke={rim} strokeWidth="2" strokeLinecap="round" opacity="0.45" />
+        <path className="hb-rim" d="M76 172 C 92 158 118 152 150 152 C 182 152 208 158 224 172" fill="none" stroke={rim} strokeWidth="3" strokeLinecap="round" opacity="0.85" />
+        <path className="hb-rim" d="M70 180 C 60 200 54 230 54 262" fill="none" stroke={rim} strokeWidth="2" strokeLinecap="round" opacity="0.45" />
 
         {/* The red lamp on my body: light along the lit edges and folds, the far side in shadow. */}
         <rect className="hb-red" x="0" y="140" width="300" height="420" fill={`url(#${id}-far)`} clipPath={`url(#${id}-body)`} />
@@ -143,12 +143,13 @@ export function Figure({ turned }: { turned: boolean }) {
 
         {/* Head: the back of the hood, with headphones over it. */}
         <g className={`hb-fig-head ${turned ? 'is-turned' : ''}`}>
+          <g className="hb-head-0">
           <g stroke={ink} strokeWidth="3.5" strokeLinejoin="round">
             <path d="M150 34 C 104 34 86 70 86 108 C 86 140 100 164 118 172 C 132 178 168 178 182 172 C 200 164 214 140 214 108 C 214 70 196 34 150 34 Z" fill={cloth} />
             <path d="M178 40 C 202 54 214 80 214 108 C 214 140 200 164 182 172 C 176 174 170 176 164 176 C 186 150 194 104 178 40 Z" fill={shade} stroke="none" />
             <path d="M150 40 C 146 80 146 130 150 174" fill="none" stroke="#25252d" strokeWidth="1.8" />
           </g>
-          <path d="M98 70 C 112 46 130 38 150 38 C 172 38 190 48 202 68" fill="none" stroke={rim} strokeWidth="3.2" strokeLinecap="round" />
+          <path className="hb-rim" d="M98 70 C 112 46 130 38 150 38 C 172 38 190 48 202 68" fill="none" stroke={rim} strokeWidth="3.2" strokeLinecap="round" />
 
           {/* My ULT 900s in forest grey: band over the top of the hood, and the cups. */}
           <g stroke={ink} strokeWidth="3.2" strokeLinejoin="round">
@@ -175,8 +176,78 @@ export function Figure({ turned }: { turned: boolean }) {
             </g>
             <rect x="74" y="100" width="6" height="30" rx="3" fill="#ff7a5c" opacity="0.8" />
           </g>
+          </g>
+          <LookBack ink={ink} cloth={cloth} shade={shade} rim={rim} />
         </g>
       </g>
     </svg>
+  )
+}
+
+/** An anime eye: an arched top, a flatter lower lid and sharp corners, the outer one lifted. */
+function eyePath(w: number, h: number) {
+  return `M${-w / 2} ${h * 0.15}C${-w * 0.25} ${-h * 0.9} ${w * 0.2} ${-h} ${w / 2} ${-h * 0.55}C${w * 0.25} ${h * 0.55} ${-w * 0.2} ${h * 0.6} ${-w / 2} ${h * 0.15}Z`
+}
+
+/**
+ * The look back over my right shoulder, on the third poke. Two drawn positions, a three-quarter
+ * back and the look over the shoulder, held like anime cels rather than one drawing turned. The
+ * face inside the hood is in shadow, with two flat white eyes. CSS (`.is-look`) decides which
+ * drawing shows when; at rest both are hidden.
+ */
+function LookBack({ ink, cloth, shade, rim }: { ink: string; cloth: string; shade: string; rim: string }) {
+  const warm = '#d9a066'
+  return (
+    <>
+      <g className="hb-head-1">
+        <g stroke={ink} strokeWidth="3.5" strokeLinejoin="round">
+          <path d="M146 34 C 102 36 86 72 88 110 C 90 142 104 164 122 172 C 138 178 172 176 188 168 C 206 158 216 134 215 106 C 214 70 192 34 146 34 Z" fill={cloth} />
+          <path d="M170 38 C 196 48 214 74 215 106 C 216 134 206 158 188 168 C 182 171 176 173 170 174 C 190 146 194 100 170 38 Z" fill={shade} stroke="none" />
+          <path d="M144 40 C 138 80 138 130 144 174" fill="none" stroke="#25252d" strokeWidth="1.8" />
+          <path d="M201 60 C 218 80 222 116 212 144 C 207 156 199 163 190 167 C 199 140 204 98 201 60 Z" fill="#000" strokeWidth="2.6" />
+        </g>
+        <path className="hb-rim" d="M96 72 C 110 48 128 40 148 39 C 168 39 184 46 196 60" fill="none" stroke={rim} strokeWidth="3" strokeLinecap="round" />
+        <path d="M203 63 C 216 80 220 108 214 134" fill="none" stroke={warm} strokeWidth="1.6" strokeLinecap="round" opacity="0.7" />
+        <g stroke={ink} strokeWidth="3.2" strokeLinejoin="round">
+          <path d="M90 106 C 86 58 114 27 148 27 C 182 27 208 54 206 100" fill="none" stroke="#4b5851" strokeWidth="10" />
+          <path d="M90 106 C 86 58 114 27 148 27 C 182 27 208 54 206 100" fill="none" />
+          <rect x="76" y="94" width="22" height="46" rx="10" fill="#56645c" />
+          <rect x="198" y="92" width="15" height="46" rx="7" fill="#414c46" />
+          <rect x="78" y="102" width="5" height="30" rx="2.5" fill="#8b998f" stroke="none" />
+        </g>
+      </g>
+      <g className="hb-head-2">
+        <g stroke={ink} strokeWidth="3.5" strokeLinejoin="round">
+          <path d="M138 36 C 100 40 84 74 88 112 C 92 146 110 168 134 176 C 154 182 182 176 198 162 C 218 144 228 118 224 90 C 220 60 194 36 138 36 Z" fill={cloth} />
+          <path d="M150 40 C 140 80 140 130 150 176" fill="none" stroke="#25252d" strokeWidth="1.8" />
+          {/* The face, turned out of the hood and in shadow. */}
+          <path d="M186 54 C 210 60 226 84 226 110 C 226 136 214 156 196 166 C 186 170 178 170 172 168 C 166 146 164 112 170 84 C 174 68 178 58 186 54 Z" fill="#000" strokeWidth="2.8" />
+          {/* The fringe, falling out from under the hood. */}
+          <path d="M172 74 Q 176 82 180 90 Q 182 80 185 71 Q 189 82 193 92 Q 195 80 197 70 Q 202 82 205 93 Q 207 82 208 73 Q 212 82 215 90 L 214 66 C 204 56 190 52 176 58 Z" fill="#0d0d12" strokeWidth="2" />
+          <path d="M172 168 C 184 174 196 172 206 164" fill="none" stroke="#25252d" strokeWidth="1.6" />
+        </g>
+        <path className="hb-rim" d="M100 70 C 112 48 128 40 146 39 C 164 39 178 44 188 52" fill="none" stroke={rim} strokeWidth="3" strokeLinecap="round" />
+        {/* A faint warm edge on the face and hair, so the dark face still parts from the dark room. */}
+        <g className="hb-look-edge" fill="none" stroke={warm} strokeLinecap="round">
+          <path d="M216 70 C 226 86 230 110 224 132" strokeWidth="1.8" opacity="0.75" />
+          <path d="M185 72 L 183 63 M197 71 L 197 62 M208 73 L 210 65" strokeWidth="1.3" opacity="0.6" />
+        </g>
+        <g stroke={ink} strokeWidth="3.2" strokeLinejoin="round">
+          <path d="M100 112 C 94 62 120 30 152 30 C 178 30 196 42 206 58" fill="none" stroke="#4b5851" strokeWidth="10" />
+          <path d="M100 112 C 94 62 120 30 152 30 C 178 30 196 42 206 58" fill="none" />
+          <rect x="92" y="96" width="26" height="48" rx="11" fill="#56645c" />
+          <rect x="94" y="104" width="6" height="30" rx="3" fill="#8b998f" stroke="none" />
+        </g>
+        {/* Two flat white eyes. They open late and narrow a little during the stare. */}
+        <g className="hb-look-eyes" fill="#f4f2ec">
+          <g transform="translate(192 111)">
+            <path className="hb-eye" d={eyePath(20, 9)} />
+          </g>
+          <g transform="translate(214 109)">
+            <path className="hb-eye" d={eyePath(13, 8)} />
+          </g>
+        </g>
+      </g>
+    </>
   )
 }
