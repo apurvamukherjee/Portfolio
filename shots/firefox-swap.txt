@@ -1,0 +1,15 @@
+ok   firefox 1440 picture 2: volume.webp@1.00
+ok   firefox 1440 picture 3: keyboard-light.webp@1.00
+ok   firefox 1440 picture 4: keyboard-close-up.webp@1.00
+ok   firefox 1440 picture 5: brightness.webp@1.00
+ok   firefox 1440 picture 6: edges.webp@1.00
+ok   firefox 1440 picture 7: settings.webp@1.00
+ok   firefox 1440 three quick presses: keyboard-light.webp@1.00
+ok   firefox 390 picture 2: volume.webp@1.00
+ok   firefox 390 picture 3: keyboard-light.webp@1.00
+ok   firefox 390 picture 4: keyboard-close-up.webp@1.00
+ok   firefox 390 picture 5: brightness.webp@1.00
+ok   firefox 390 picture 6: edges.webp@1.00
+ok   firefox 390 picture 7: settings.webp@1.00
+ok   firefox 390 three quick presses: keyboard-light.webp@1.00
+all fine
