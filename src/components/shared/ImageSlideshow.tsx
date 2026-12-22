@@ -104,13 +104,14 @@ export function ImageSlideshow({
         document.body,
       )}
 
+      {/* The arrows only show on hover, so on a touch screen they would be unseen buttons over the picture. */}
       {hasMultiple && (
         <>
           <button
             type="button"
             aria-label="Previous image"
             onClick={() => goTo(index - 1)}
-            className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover/slide:opacity-100"
+            className="absolute left-2 top-1/2 flex pointer-coarse:hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover/slide:opacity-100"
           >
             <TbChevronLeft size={18} />
           </button>
@@ -118,7 +119,7 @@ export function ImageSlideshow({
             type="button"
             aria-label="Next image"
             onClick={() => goTo(index + 1)}
-            className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover/slide:opacity-100"
+            className="absolute right-2 top-1/2 flex pointer-coarse:hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover/slide:opacity-100"
           >
             <TbChevronRight size={18} />
           </button>

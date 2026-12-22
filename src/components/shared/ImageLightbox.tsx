@@ -96,7 +96,8 @@ export function ImageLightbox({ src, alt, from, naturalWidth, naturalHeight, fit
         type="button"
         onClick={onClose}
         aria-label="Close full-size image"
-        className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+        style={{ top: 'max(1rem, env(safe-area-inset-top))', right: 'max(1rem, env(safe-area-inset-right))' }}
+        className="absolute flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
       >
         <TbX size={20} />
       </button>
