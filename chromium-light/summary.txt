@@ -1,9 +1,0 @@
-ok   chromium light-320: ink 16% at rest, 77% stirred
-ok   chromium light-390: ink 15% at rest, 73% stirred
-ok   chromium light-430: ink 14% at rest, 72% stirred
-ok   chromium light-land-844: ink 11% at rest, 58% stirred
-ok   chromium light-768: ink 14% at rest, 64% stirred
-ok   chromium light-1024: ink 11% at rest, 55% stirred
-ok   chromium light-1440: ink 11% at rest, 60% stirred
-ok   chromium light-1920: ink 5% at rest, 62% stirred
-ok   chromium light reduced motion
