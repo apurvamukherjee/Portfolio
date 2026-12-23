@@ -1,0 +1,12 @@
+FAIL firefox dark-320: ink 16% at rest, 74% stirred, soft | WebGL never painted
+FAIL firefox dark-390: ink 15% at rest, 71% stirred, soft | WebGL never painted
+FAIL firefox dark-430: ink 15% at rest, 69% stirred, soft | WebGL never painted
+FAIL firefox dark-land-844: ink 12% at rest, 56% stirred, soft | WebGL never painted
+FAIL firefox dark-768: ink 22% at rest, 61% stirred, soft | WebGL never painted
+FAIL firefox dark-1024: ink 10% at rest, 58% stirred, soft | WebGL never painted
+FAIL firefox dark-1440: ink 10% at rest, 63% stirred, soft | WebGL never painted
+FAIL firefox dark-1920: ink 22% at rest, 63% stirred, soft | WebGL never painted
+ok   firefox keyboard and drips: arrow keys inked 74%
+ok   firefox webgl-none: ink 81%
+FAIL firefox webgl-lost: ink 86% | painted by soft
+ok   firefox dark reduced motion
