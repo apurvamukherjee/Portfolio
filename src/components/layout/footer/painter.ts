@@ -22,8 +22,7 @@ const WATCH_MS = 800
 /**
  * Picks how the ink gets painted on this machine: at the screen's own sharpness by the graphics chip,
  * or softer by the processor where there is no chip or it gives up. Told how each frame went, it
- * steps down to something quicker when frames run late. If a step doesn't help, the painting wasn't
- * what held things up, so the better picture comes back and stays.
+ * moves on to something quicker when the painting is what holds the frames up.
  */
 export function startPainting(loop: Uint8Array) {
   const soft = softPainter()
@@ -33,10 +32,13 @@ export function startPainting(loop: Uint8Array) {
   })
   let steps = [sharp, soft].flatMap((painter) => (painter ? [false, true].map((small) => ({ painter, small })) : []))
   let at = 0
-  let watch = { frames: 0, script: 0, time: 0 }
+  let watch = { frames: 0, script: 0, picture: 0, time: 0 }
+  /** The first frames are slow on any machine and say nothing. */
+  let warm = false
   let cost = 0
-  let before: { cost: number; pace: number } | null = null
-  let settled = false
+  /** Time between frames before the chip got a smaller picture to paint. */
+  let paceBefore = 0
+  let chipIsFine = false
   sharp?.setLoop(loop)
   soft.setLoop(loop)
 
@@ -57,24 +59,38 @@ export function startPainting(loop: Uint8Array) {
       painter.paint(dye, width, height, line, small)
       return painter.canvas
     },
-    /** `script` is what the last frame's work took and `gap` how long after the one before it came. */
-    frameTook(script: number, gap: number) {
+    /** `script` is what the last frame's work took, `picture` the painting's part of it, and `gap` how
+        long after the one before it came. */
+    frameTook(script: number, picture: number, gap: number) {
       // A long gap is the tab coming back or something else loading, not a slow picture.
-      if (settled || gap > 250) return
+      if (gap > 250) return
       watch.frames++
       watch.script += script
+      watch.picture += picture
       watch.time += gap
       if (watch.time < WATCH_MS || watch.frames < 6) return
-      cost = watch.script / watch.frames
       const pace = watch.time / watch.frames
-      watch = { frames: 0, script: 0, time: 0 }
-      if (before && cost > before.cost * 0.92 && pace > before.pace * 0.92) {
-        at = Math.max(0, at - 1)
-        settled = true
-      } else if (at < steps.length - 1 && (cost > SLOW_MS || pace > SLOW_FRAME_MS)) {
-        before = { cost, pace }
+      const drawing = watch.picture / watch.frames
+      cost = watch.script / watch.frames
+      watch = { frames: 0, script: 0, picture: 0, time: 0 }
+      if (!warm) {
+        warm = true
+        return
+      }
+      if (steps[at].painter === soft) {
+        if (cost > SLOW_MS && at < steps.length - 1) at++
+      } else if (drawing > SLOW_MS) {
+        // Script should hardly notice a real chip painting.
+        at = steps.findIndex((s) => s.painter === soft)
+      } else if (paceBefore && pace > paceBefore * 0.92) {
+        // Less to paint didn't help, so something else on the page is late.
+        at = 0
+        paceBefore = 0
+        chipIsFine = true
+      } else if (!chipIsFine && cost <= SLOW_MS && pace > SLOW_FRAME_MS) {
+        paceBefore = pace
         at++
-      } else settled = at > 0
+      }
     },
     destroy() {
       sharp?.destroy()

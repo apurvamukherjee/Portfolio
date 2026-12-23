@@ -27,6 +27,12 @@ const lines = []
 let failed = false
 const browser = await ENGINES[NAME].launch(NAME === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true } } : {})
 
+// Some browsers have no WebGL at all on a machine without a graphics chip.
+const probe = await browser.newPage()
+const HAS_WEBGL = await probe.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))
+await probe.close()
+if (!HAS_WEBGL) console.log(`no WebGL in this ${NAME}, so only the soft painter gets checked`)
+
 async function open({ vp, theme, reduced = false, webgl = true }) {
   const opts = {
     viewport: { width: vp.width, height: vp.height },
@@ -201,7 +207,7 @@ for (const theme of THEMES) {
       if (!closed) bad.push('case not closed after all six letters')
       await shot(page, `${tag}-5-closed`)
       const painters = await paintersOf(page)
-      if (painters[0] !== 'sharp') bad.push('WebGL never painted')
+      if (painters[0] !== (HAS_WEBGL ? 'sharp' : 'soft')) bad.push('WebGL never painted')
       note = `ink ${rest.ink}% at rest, ${stirred.ink}% stirred, ${painters.join(' then ')}`
 
       // Off screen: no more painting.
@@ -256,7 +262,7 @@ if (THEMES.includes('dark')) {
   await ctx.close()
 }
 // Without WebGL, and with WebGL taken away halfway, the ink still flows.
-for (const webgl of THEMES.includes('dark') ? [false, true] : []) {
+for (const webgl of THEMES.includes('dark') ? [false, true].slice(0, HAS_WEBGL ? 2 : 1) : []) {
   const bad = []
   const { ctx, page, errors } = await open({ vp: VIEWPORTS[0], theme: 'dark', webgl })
   await toEnd(page)
@@ -270,8 +276,8 @@ for (const webgl of THEMES.includes('dark') ? [false, true] : []) {
   const what = webgl ? 'webgl-lost' : 'webgl-none'
   await shot(page, what)
   if (ink < 25) bad.push(`only ${ink}% inked`)
-  const painters = (await paintersOf(page)).join(' then ')
-  if (painters !== (webgl ? 'sharp then soft' : 'soft')) bad.push(`painted by ${painters}`)
+  const painters = await paintersOf(page)
+  if (painters[0] !== (webgl ? 'sharp' : 'soft') || painters.at(-1) !== 'soft') bad.push(`painted by ${painters.join(' then ')}`)
   if (errors.length) bad.push(`page errors: ${errors.join(' / ')}`)
   lines.push(`${bad.length ? 'FAIL' : 'ok  '} ${NAME} ${what}: ink ${ink}%${bad.length ? ' | ' + bad.join('; ') : ''}`)
   console.log(lines.at(-1))

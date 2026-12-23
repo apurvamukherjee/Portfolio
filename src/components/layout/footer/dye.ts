@@ -170,7 +170,7 @@ export class Dye {
 
   /** Moves the ink along the flow, which it reads between the water's cells, and dries it by `loss`. */
   private carry(dt: number, loss: number): boolean {
-    const { cols, inkCols, inkRows, u, v, ink: from, spareInk: to } = this
+    const { cols, rows, inkCols, inkRows, u, v, ink: from, spareInk: to } = this
     const maxX = inkCols - 1.001
     const maxY = inkRows - 1.001
     const row = inkCols * INK_STRIDE
@@ -178,18 +178,23 @@ export class Dye {
     let any = false
     let k = 0
     for (let j = 0; j < inkRows; j++) {
-      const cj = Math.min(this.rows - 2, (j / FINE) | 0)
-      const wy = j / FINE - cj
+      const c = Math.min(rows - 2, (j / FINE) | 0) * cols
+      const down = j / FINE - c / cols
+      let u0 = 0
+      let v0 = 0
+      let u1 = (u[c] + (u[c + cols] - u[c]) * down) * reach
+      let v1 = (v[c] + (v[c + cols] - v[c]) * down) * reach
       for (let i = 0; i < inkCols; i++, k += INK_STRIDE) {
-        const ci = Math.min(cols - 2, (i / FINE) | 0)
-        const wx = i / FINE - ci
-        const c = cj * cols + ci
-        const a = (1 - wx) * (1 - wy)
-        const b = wx * (1 - wy)
-        const d = (1 - wx) * wy
-        const e = wx * wy
-        let x = i - (u[c] * a + u[c + 1] * b + u[c + cols] * d + u[c + cols + 1] * e) * reach
-        let y = j - (v[c] * a + v[c + 1] * b + v[c + cols] * d + v[c + cols + 1] * e) * reach
+        const part = i % FINE
+        if (part === 0) {
+          const next = c + Math.min(cols - 1, i / FINE + 1)
+          u0 = u1
+          v0 = v1
+          u1 = (u[next] + (u[next + cols] - u[next]) * down) * reach
+          v1 = (v[next] + (v[next + cols] - v[next]) * down) * reach
+        }
+        let x = i - u0 - ((u1 - u0) * part) / FINE
+        let y = j - v0 - ((v1 - v0) * part) / FINE
         x = x < 0 ? 0 : x > maxX ? maxX : x
         y = y < 0 ? 0 : y > maxY ? maxY : y
         const xi = x | 0
