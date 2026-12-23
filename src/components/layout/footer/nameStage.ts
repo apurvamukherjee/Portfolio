@@ -227,7 +227,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     stirring = wet
     tell(now)
     const done = performance.now()
-    if (!calm) painting?.frameTook(done - began, done - stepped, gap)
+    if (!calm) painting?.frameTook({ script: done - began, picture: done - stepped, gap })
   }
 
   function draw() {
