@@ -1,0 +1,9 @@
+ok   firefox light-320: ink 13% at rest, 76% stirred, sharp
+ok   firefox light-390: ink 14% at rest, 63% stirred, sharp then soft
+ok   firefox light-430: ink 12% at rest, 71% stirred, sharp
+ok   firefox light-land-844: ink 11% at rest, 57% stirred, sharp then soft
+ok   firefox light-768: ink 22% at rest, 56% stirred, sharp then soft
+ok   firefox light-1024: ink 10% at rest, 57% stirred, sharp then soft
+ok   firefox light-1440: ink 10% at rest, 54% stirred, sharp then soft
+ok   firefox light-1920: ink 10% at rest, 60% stirred, sharp then soft
+ok   firefox light reduced motion
