@@ -1,12 +1,12 @@
-ok   chromium dark-320: ink 16% at rest, 70% stirred, sharp then soft
-ok   chromium dark-390: ink 13% at rest, 82% stirred, sharp then soft
-ok   chromium dark-430: ink 15% at rest, 66% stirred, sharp then soft
-ok   chromium dark-land-844: ink 11% at rest, 60% stirred, sharp then soft
-ok   chromium dark-768: ink 15% at rest, 66% stirred, sharp then soft
-ok   chromium dark-1024: ink 11% at rest, 62% stirred, sharp then soft
-ok   chromium dark-1440: ink 10% at rest, 60% stirred, sharp then soft
-ok   chromium dark-1920: ink 1% at rest, 64% stirred, sharp then soft
-ok   chromium keyboard and drips: arrow keys inked 78%
-ok   chromium webgl-none: ink 88%
-ok   chromium webgl-lost: ink 83%
+ok   chromium dark-320: ink 16% at rest, 79% stirred, sharp then soft
+ok   chromium dark-390: ink 14% at rest, 81% stirred, sharp then soft
+ok   chromium dark-430: ink 15% at rest, 73% stirred, sharp then soft
+ok   chromium dark-land-844: ink 11% at rest, 61% stirred, sharp then soft
+ok   chromium dark-768: ink 20% at rest, 64% stirred, sharp then soft
+ok   chromium dark-1024: ink 11% at rest, 61% stirred, sharp then soft
+ok   chromium dark-1440: ink 11% at rest, 59% stirred, sharp then soft
+ok   chromium dark-1920: ink 13% at rest, 71% stirred, sharp then soft
+ok   chromium keyboard and drips: arrow keys inked 77%
+ok   chromium webgl-none: ink 87%
+ok   chromium webgl-lost: ink 86%
 ok   chromium dark reduced motion
