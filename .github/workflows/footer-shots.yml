@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [look-firefox, firefox-dark, firefox-light]
+        run: [chromium-light, chromium-dark, perf-all]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
