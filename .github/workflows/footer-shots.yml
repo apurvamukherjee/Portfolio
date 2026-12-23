@@ -29,6 +29,19 @@ jobs:
           case $B in before|after|perf) E=chromium;; look) E=$T;; *) E=$B;; esac
           npm install --no-save playwright@1.66.1
           npx playwright install --with-deps $E
+          if [ $E = firefox ]; then
+            sudo apt-get install -y -qq libegl1 libegl-mesa0 libgl1 libglx-mesa0 libgl1-mesa-dri libgles2 xvfb > /dev/null
+            cat > /tmp/why.mjs <<'JS'
+          const { firefox } = await import(process.env.GITHUB_WORKSPACE + '/node_modules/playwright/index.mjs')
+          for (const headless of [true, false]) {
+            const b = await firefox.launch({ headless, firefoxUserPrefs: { 'webgl.force-enabled': true } })
+            const p = await b.newPage()
+            console.log('headless', headless, await p.evaluate(() => { const c = document.createElement('canvas'); let why = ''; c.addEventListener('webglcontextcreationerror', (e) => (why += e.statusMessage)); const g = c.getContext('webgl2'); return g ? g.getParameter(g.RENDERER) : why || 'none' }))
+            await b.close()
+          }
+          JS
+            xvfb-run -a node /tmp/why.mjs 2>&1 | tee out/why.txt || true
+          fi
           if [ $B = before ]; then git fetch -q --depth 1 origin main && git worktree add -q ../old FETCH_HEAD && (cd ../old && ln -s $PWD/../$(basename $GITHUB_WORKSPACE)/node_modules node_modules && npm run build) && rm -rf dist && cp -r ../old/dist dist; fi
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
