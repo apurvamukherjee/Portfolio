@@ -1,11 +1,12 @@
-ok   firefox dark-320: ink 16% at rest, 77% stirred, soft
-ok   firefox dark-390: ink 14% at rest, 71% stirred, soft
-ok   firefox dark-430: ink 15% at rest, 73% stirred, soft
-ok   firefox dark-land-844: ink 11% at rest, 57% stirred, soft
-ok   firefox dark-768: ink 21% at rest, 60% stirred, soft
-ok   firefox dark-1024: ink 11% at rest, 58% stirred, soft
-ok   firefox dark-1440: ink 10% at rest, 63% stirred, soft
-ok   firefox dark-1920: ink 20% at rest, 65% stirred, soft
-ok   firefox keyboard and drips: arrow keys inked 76%
-ok   firefox webgl-none: ink 82%
+ok   firefox dark-320: ink 16% at rest, 79% stirred, sharp
+ok   firefox dark-390: ink 14% at rest, 66% stirred, sharp then soft
+ok   firefox dark-430: ink 15% at rest, 75% stirred, sharp
+ok   firefox dark-land-844: ink 11% at rest, 57% stirred, sharp then soft
+ok   firefox dark-768: ink 21% at rest, 60% stirred, sharp then soft
+ok   firefox dark-1024: ink 10% at rest, 65% stirred, sharp then soft
+ok   firefox dark-1440: ink 17% at rest, 60% stirred, sharp then soft
+ok   firefox dark-1920: ink 36% at rest, 67% stirred, sharp then soft
+ok   firefox keyboard and drips: arrow keys inked 71%
+ok   firefox webgl-none: ink 81%
+ok   firefox webgl-lost: ink 80%
 ok   firefox dark reduced motion
