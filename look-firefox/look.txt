@@ -1,0 +1,4 @@
+firefox firefox dark painter soft
+firefox firefox light painter soft
+firefox firefox phone painter soft
+firefox firefox phone-light painter soft
