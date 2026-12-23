@@ -222,10 +222,12 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     })
 
     const wet = dye.step(dt, DRYING)
+    const stepped = performance.now()
     if (wet || moving || stirring) draw()
     stirring = wet
     tell(now)
-    if (!calm) painting?.frameTook(performance.now() - began, gap)
+    const done = performance.now()
+    if (!calm) painting?.frameTook(done - began, done - stepped, gap)
   }
 
   function draw() {
