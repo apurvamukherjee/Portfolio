@@ -1,64 +1,75 @@
+/** Ink cells to a water cell, each way. The ink needs a finer grid than the currents that carry it. */
+const FINE = 2
+/** Numbers kept for each ink cell. */
+export const INK_STRIDE = 4
+
 /**
  * Wet dye in shallow water, on a small grid: a cut-down fluid solver, so colour poured in one place
  * is carried on as one connected current instead of fading where it was dropped.
  *
- * Every cell holds how wet it is and which ink is there. Inks sit on a loop, and a cell stores its
- * place on it as a point on a circle, so where two inks meet they run through the ones between them
- * by the short way round and marble, rather than mixing to grey.
+ * Inks sit on a loop, and an ink cell stores its place on it as a point on a circle, so where two
+ * inks meet they run through the ones between them by the short way round and marble, rather than
+ * mixing to grey. That point is scaled by how wet the cell is, so a dry cell has no say in the
+ * colour of a wet neighbour.
  */
 export class Dye {
+  /** The water. */
   readonly cols: number
   readonly rows: number
-  wet: Float32Array
-  inkX: Float32Array
-  inkY: Float32Array
+  /** The ink: wetness (0 to 1), then x and y of its place on the loop times the wetness, then nothing. */
+  readonly inkCols: number
+  readonly inkRows: number
+  ink: Float32Array
   private u: Float32Array
   private v: Float32Array
   private p: Float32Array
   private div: Float32Array
   private curl: Float32Array
   private spare: [Float32Array, Float32Array]
+  private spareInk: Float32Array
 
   constructor(cols: number, rows: number) {
     this.cols = cols
     this.rows = rows
+    this.inkCols = (cols - 1) * FINE + 1
+    this.inkRows = (rows - 1) * FINE + 1
     const make = () => new Float32Array(cols * rows)
-    this.wet = make()
-    this.inkX = make()
-    this.inkY = make()
     this.u = make()
     this.v = make()
     this.p = make()
     this.div = make()
     this.curl = make()
     this.spare = [make(), make()]
+    this.ink = new Float32Array(this.inkCols * this.inkRows * INK_STRIDE)
+    this.spareInk = new Float32Array(this.ink.length)
   }
 
   /** Pushes the water at (x, y) by (dx, dy) cells a second and drops `amount` (0 to 1) of an ink there.
-      `ink` is a place on the loop, 0 to 1. */
-  pour(x: number, y: number, dx: number, dy: number, radius: number, amount: number, ink: number) {
-    const { cols, rows, wet, inkX, inkY, u, v } = this
-    const ix = Math.cos(ink * 2 * Math.PI)
-    const iy = Math.sin(ink * 2 * Math.PI)
+      `place` is a place on the loop, 0 to 1. */
+  pour(x: number, y: number, dx: number, dy: number, radius: number, amount: number, place: number) {
+    const { cols, rows, inkCols, inkRows, u, v, ink } = this
     const reach = radius * 2.4
-    const x0 = Math.max(1, Math.floor(x - reach))
-    const x1 = Math.min(cols - 2, Math.ceil(x + reach))
-    const y0 = Math.max(1, Math.floor(y - reach))
-    const y1 = Math.min(rows - 2, Math.ceil(y + reach))
-    for (let j = y0; j <= y1; j++) {
-      for (let i = x0; i <= x1; i++) {
-        const d = ((i - x) ** 2 + (j - y) ** 2) / (radius * radius)
-        const g = Math.exp(-d)
-        const k = j * cols + i
-        u[k] += dx * g
-        v[k] += dy * g
-        if (!amount) continue
-        const add = Math.min(1, amount * g * 1.6)
-        // A dry cell takes the new ink whole; a wet one is pushed toward it.
-        const take = wet[k] < 0.02 ? 1 : add
-        wet[k] += (1 - wet[k]) * add
-        inkX[k] += (ix - inkX[k]) * take
-        inkY[k] += (iy - inkY[k]) * take
+    for (let j = Math.max(1, Math.floor(y - reach)); j <= Math.min(rows - 2, y + reach); j++) {
+      for (let i = Math.max(1, Math.floor(x - reach)); i <= Math.min(cols - 2, x + reach); i++) {
+        const g = Math.exp(-((i - x) ** 2 + (j - y) ** 2) / (radius * radius))
+        u[j * cols + i] += dx * g
+        v[j * cols + i] += dy * g
+      }
+    }
+    if (!amount) return
+    const ix = Math.cos(place * 2 * Math.PI)
+    const iy = Math.sin(place * 2 * Math.PI)
+    const fx = x * FINE
+    const fy = y * FINE
+    const far = reach * FINE
+    const spread = (radius * FINE) ** 2
+    for (let j = Math.max(0, Math.floor(fy - far)); j <= Math.min(inkRows - 1, fy + far); j++) {
+      for (let i = Math.max(0, Math.floor(fx - far)); i <= Math.min(inkCols - 1, fx + far); i++) {
+        const add = Math.min(1, amount * Math.exp(-((i - fx) ** 2 + (j - fy) ** 2) / spread) * 1.6)
+        const k = (j * inkCols + i) * INK_STRIDE
+        ink[k] += (1 - ink[k]) * add
+        ink[k + 1] += (ix - ink[k + 1]) * add
+        ink[k + 2] += (iy - ink[k + 2]) * add
       }
     }
   }
@@ -86,17 +97,7 @@ export class Dye {
     this.swirl(dt)
     this.flow(dt)
     this.settle()
-    this.carry(dt)
-    const { wet } = this
-    const loss = dry * dt
-    let any = false
-    for (let k = 0; k < wet.length; k++) {
-      if (wet[k] > loss) {
-        wet[k] -= loss
-        any = true
-      } else wet[k] = 0
-    }
-    return any
+    return this.carry(dt, dry * dt)
   }
 
   /** Gives back the small curls that a grid this coarse smears away. */
@@ -167,16 +168,55 @@ export class Dye {
     }
   }
 
-  private carry(dt: number) {
-    const [a, b] = this.spare
-    this.trace(this.wet, a, dt, 1)
-    this.trace(this.inkX, b, dt, 1)
-    const c = this.wet
-    this.trace(this.inkY, c, dt, 1)
-    this.spare = [this.inkX, this.inkY]
-    this.wet = a
-    this.inkX = b
-    this.inkY = c
+  /** Moves the ink along the flow, which it reads between the water's cells, and dries it by `loss`. */
+  private carry(dt: number, loss: number): boolean {
+    const { cols, inkCols, inkRows, u, v, ink: from, spareInk: to } = this
+    const maxX = inkCols - 1.001
+    const maxY = inkRows - 1.001
+    const row = inkCols * INK_STRIDE
+    const reach = dt * FINE
+    let any = false
+    let k = 0
+    for (let j = 0; j < inkRows; j++) {
+      const cj = Math.min(this.rows - 2, (j / FINE) | 0)
+      const wy = j / FINE - cj
+      for (let i = 0; i < inkCols; i++, k += INK_STRIDE) {
+        const ci = Math.min(cols - 2, (i / FINE) | 0)
+        const wx = i / FINE - ci
+        const c = cj * cols + ci
+        const a = (1 - wx) * (1 - wy)
+        const b = wx * (1 - wy)
+        const d = (1 - wx) * wy
+        const e = wx * wy
+        let x = i - (u[c] * a + u[c + 1] * b + u[c + cols] * d + u[c + cols + 1] * e) * reach
+        let y = j - (v[c] * a + v[c + 1] * b + v[c + cols] * d + v[c + cols + 1] * e) * reach
+        x = x < 0 ? 0 : x > maxX ? maxX : x
+        y = y < 0 ? 0 : y > maxY ? maxY : y
+        const xi = x | 0
+        const yi = y | 0
+        const fx = x - xi
+        const fy = y - yi
+        const q = yi * row + xi * INK_STRIDE
+        const r = q + row
+        const tl = (1 - fx) * (1 - fy)
+        const tr = fx * (1 - fy)
+        const bl = (1 - fx) * fy
+        const br = fx * fy
+        const wet = from[q] * tl + from[q + 4] * tr + from[r] * bl + from[r + 4] * br
+        if (wet <= loss) {
+          to[k] = to[k + 1] = to[k + 2] = 0
+          continue
+        }
+        any = true
+        const left = (wet - loss) / wet
+        to[k] = wet - loss
+        to[k + 1] = (from[q + 1] * tl + from[q + 5] * tr + from[r + 1] * bl + from[r + 5] * br) * left
+        to[k + 2] = (from[q + 2] * tl + from[q + 6] * tr + from[r + 2] * bl + from[r + 6] * br) * left
+      }
+    }
+    this.spareInk = from
+    this.ink = to
+    return any
   }
 
   /** Moves a field along the flow by looking back to where each cell's water came from. */
