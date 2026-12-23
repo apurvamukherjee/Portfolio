@@ -25,7 +25,7 @@ const VIEWPORTS = [
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const lines = []
 let failed = false
-const browser = await ENGINES[NAME].launch()
+const browser = await ENGINES[NAME].launch(NAME === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true } } : {})
 
 async function open({ vp, theme, reduced = false, webgl = true }) {
   const opts = {
