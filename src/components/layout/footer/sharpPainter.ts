@@ -7,6 +7,13 @@ const SMALL = 0.6
 /** Graphics chips that are really the processor pretending, which is slower than the soft painter. */
 const PRETEND = /swiftshader|llvmpipe|softpipe|software|basic render/i
 
+/** Chrome and Safari answer with a stock name and keep the real one in an extension. */
+function rendererOf(gl: WebGL2RenderingContext) {
+  const name = String(gl.getParameter(gl.RENDERER))
+  const more = name === 'WebKit WebGL' && gl.getExtension('WEBGL_debug_renderer_info')
+  return more ? String(gl.getParameter(more.UNMASKED_RENDERER_WEBGL)) : name
+}
+
 const CORNERS = `#version 300 es
 void main() {
   gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0);
@@ -108,7 +115,7 @@ export function sharpPainter(onLost: () => void): InkPainter | null {
   })
   if (!gl) return null
   const giveUp = () => gl.getExtension('WEBGL_lose_context')?.loseContext()
-  if (PRETEND.test(String(gl.getParameter(gl.RENDERER)))) {
+  if (PRETEND.test(rendererOf(gl))) {
     giveUp()
     return null
   }
