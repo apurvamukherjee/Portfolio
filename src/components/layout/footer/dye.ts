@@ -1,5 +1,3 @@
-/** Ink cells to a water cell, each way. The ink needs a finer grid than the currents that carry it. */
-const FINE = 2
 /** Numbers kept for each ink cell. */
 export const INK_STRIDE = 4
 
@@ -17,9 +15,11 @@ export class Dye {
   readonly cols: number
   readonly rows: number
   /** The ink: wetness (0 to 1), then x and y of its place on the loop times the wetness, then nothing. */
-  readonly inkCols: number
-  readonly inkRows: number
+  inkCols: number
+  inkRows: number
   ink: Float32Array
+  /** Ink cells to a water cell, each way. The ink needs a finer grid than the currents that carry it. */
+  private fine = 2
   private u: Float32Array
   private v: Float32Array
   private p: Float32Array
@@ -31,8 +31,8 @@ export class Dye {
   constructor(cols: number, rows: number) {
     this.cols = cols
     this.rows = rows
-    this.inkCols = (cols - 1) * FINE + 1
-    this.inkRows = (rows - 1) * FINE + 1
+    this.inkCols = (cols - 1) * this.fine + 1
+    this.inkRows = (rows - 1) * this.fine + 1
     const make = () => new Float32Array(cols * rows)
     this.u = make()
     this.v = make()
@@ -44,10 +44,27 @@ export class Dye {
     this.spareInk = new Float32Array(this.ink.length)
   }
 
+  /** Keeps only the ink cells that sit on a water cell, for a machine that can't carry them all. */
+  coarsen() {
+    if (this.fine === 1) return
+    const { cols, rows, fine, inkCols, ink } = this
+    this.ink = new Float32Array(cols * rows * INK_STRIDE)
+    this.spareInk = new Float32Array(this.ink.length)
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const k = (j * inkCols + i) * fine * INK_STRIDE
+        this.ink.set(ink.subarray(k, k + INK_STRIDE), (j * cols + i) * INK_STRIDE)
+      }
+    }
+    this.fine = 1
+    this.inkCols = cols
+    this.inkRows = rows
+  }
+
   /** Pushes the water at (x, y) by (dx, dy) cells a second and drops `amount` (0 to 1) of an ink there.
       `place` is a place on the loop, 0 to 1. */
   pour(x: number, y: number, dx: number, dy: number, radius: number, amount: number, place: number) {
-    const { cols, rows, inkCols, inkRows, u, v, ink } = this
+    const { cols, rows, fine, inkCols, inkRows, u, v, ink } = this
     const reach = radius * 2.4
     for (let j = Math.max(1, Math.floor(y - reach)); j <= Math.min(rows - 2, y + reach); j++) {
       for (let i = Math.max(1, Math.floor(x - reach)); i <= Math.min(cols - 2, x + reach); i++) {
@@ -59,10 +76,10 @@ export class Dye {
     if (!amount) return
     const ix = Math.cos(place * 2 * Math.PI)
     const iy = Math.sin(place * 2 * Math.PI)
-    const fx = x * FINE
-    const fy = y * FINE
-    const far = reach * FINE
-    const spread = (radius * FINE) ** 2
+    const fx = x * fine
+    const fy = y * fine
+    const far = reach * fine
+    const spread = (radius * fine) ** 2
     for (let j = Math.max(0, Math.floor(fy - far)); j <= Math.min(inkRows - 1, fy + far); j++) {
       for (let i = Math.max(0, Math.floor(fx - far)); i <= Math.min(inkCols - 1, fx + far); i++) {
         const add = Math.min(1, amount * Math.exp(-((i - fx) ** 2 + (j - fy) ** 2) / spread) * 1.6)
@@ -170,31 +187,31 @@ export class Dye {
 
   /** Moves the ink along the flow, which it reads between the water's cells, and dries it by `loss`. */
   private carry(dt: number, loss: number): boolean {
-    const { cols, rows, inkCols, inkRows, u, v, ink: from, spareInk: to } = this
+    const { cols, rows, fine, inkCols, inkRows, u, v, ink: from, spareInk: to } = this
     const maxX = inkCols - 1.001
     const maxY = inkRows - 1.001
     const row = inkCols * INK_STRIDE
-    const reach = dt * FINE
+    const reach = dt * fine
     let any = false
     let k = 0
     for (let j = 0; j < inkRows; j++) {
-      const c = Math.min(rows - 2, (j / FINE) | 0) * cols
-      const down = j / FINE - c / cols
+      const c = Math.min(rows - 2, (j / fine) | 0) * cols
+      const down = j / fine - c / cols
       let u0 = 0
       let v0 = 0
       let u1 = (u[c] + (u[c + cols] - u[c]) * down) * reach
       let v1 = (v[c] + (v[c + cols] - v[c]) * down) * reach
       for (let i = 0; i < inkCols; i++, k += INK_STRIDE) {
-        const part = i % FINE
+        const part = i % fine
         if (part === 0) {
-          const next = c + Math.min(cols - 1, i / FINE + 1)
+          const next = c + Math.min(cols - 1, i / fine + 1)
           u0 = u1
           v0 = v1
           u1 = (u[next] + (u[next + cols] - u[next]) * down) * reach
           v1 = (v[next] + (v[next + cols] - v[next]) * down) * reach
         }
-        let x = i - u0 - ((u1 - u0) * part) / FINE
-        let y = j - v0 - ((v1 - v0) * part) / FINE
+        let x = i - u0 - ((u1 - u0) * part) / fine
+        let y = j - v0 - ((v1 - v0) * part) / fine
         x = x < 0 ? 0 : x > maxX ? maxX : x
         y = y < 0 ? 0 : y > maxY ? maxY : y
         const xi = x | 0

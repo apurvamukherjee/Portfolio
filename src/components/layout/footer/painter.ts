@@ -9,7 +9,7 @@ export interface InkPainter {
   /** The colours to use, from `inkLoop`. */
   setLoop: (loop: Uint8Array) => void
   /** `width` and `height` are the screen's own pixels under the picture, and `line` how many of them
-      half a vein takes. `small` asks for a quicker, coarser picture. */
+      half a vein takes. `small` asks a chip for a smaller picture. */
   paint: (dye: Dye, width: number, height: number, line: number, small: boolean) => void
   destroy: () => void
 }
@@ -62,6 +62,8 @@ export function startPainting(loop: Uint8Array) {
     },
     paint(dye: Dye, width: number, height: number, line: number) {
       const { painter, small } = steps[at]
+      // The processor has less to paint when there is less ink to carry.
+      if (painter === soft && small) dye.coarsen()
       painter.paint(dye, width, height, line, small)
       return painter.canvas
     },
