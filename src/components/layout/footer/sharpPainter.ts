@@ -2,7 +2,10 @@ import type { Dye } from './dye'
 import { DRY, JOINS, LOOP, WIDE } from './inks'
 import type { InkPainter } from './painter'
 
-const EASE = [1, 0.75, 0.5]
+/** The share of the screen's pixels each way that a quicker picture has. */
+const SMALL = 0.6
+/** Graphics chips that are really the processor pretending, which is slower than the soft painter. */
+const PRETEND = /swiftshader|llvmpipe|softpipe|software|basic render/i
 
 const CORNERS = `#version 300 es
 void main() {
@@ -28,20 +31,24 @@ out vec4 colour;
 const float TURN = 6.28318530718;
 const float DRY = ${DRY.toFixed(3)};
 
-// A cubic B-spline over 16 cells, from 4 reads that each blend 4.
-vec3 inkAt(vec2 p) {
+// The ink at a point between cells, and how it changes across and down: a cubic B-spline over the
+// 16 cells around it.
+void inkAt(vec2 p, out vec3 ink, out vec3 across, out vec3 down) {
   vec2 i = floor(p);
   vec2 f = p - i;
   vec2 g = 1.0 - f;
-  vec2 a = g * g * g / 6.0;
-  vec2 b = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0;
-  vec2 d = f * f * f / 6.0;
-  vec2 near = a + b;
-  vec2 far = 1.0 - near;
-  vec2 lo = (i - 0.5 + b / near) / cells;
-  vec2 hi = (i + 1.5 + d / far) / cells;
-  return near.y * (near.x * texture(dye, lo).xyz + far.x * texture(dye, vec2(hi.x, lo.y)).xyz)
-       + far.y * (near.x * texture(dye, vec2(lo.x, hi.y)).xyz + far.x * texture(dye, hi).xyz);
+  vec2 w[4] = vec2[4](g * g * g / 6.0, (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0, (4.0 - 6.0 * g * g + 3.0 * g * g * g) / 6.0, f * f * f / 6.0);
+  vec2 d[4] = vec2[4](-0.5 * g * g, 1.5 * f * f - 2.0 * f, 2.0 * g - 1.5 * g * g, 0.5 * f * f);
+  ivec2 last = ivec2(cells) - 1;
+  ink = across = down = vec3(0.0);
+  for (int y = 0; y < 4; y++) {
+    for (int x = 0; x < 4; x++) {
+      vec3 cell = texelFetch(dye, clamp(ivec2(i) + ivec2(x, y) - 1, ivec2(0), last), 0).xyz;
+      ink += cell * w[x].x * w[y].y;
+      across += cell * d[x].x * w[y].y;
+      down += cell * w[x].x * d[y].y;
+    }
+  }
 }
 
 float along(float edge, float d) {
@@ -50,9 +57,12 @@ float along(float edge, float d) {
 
 void main() {
   vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / size;
-  vec3 ink = inkAt(at * (cells - 1.0));
-  vec3 dx = dFdx(ink);
-  vec3 dy = dFdy(ink);
+  vec3 ink, dx, dy;
+  inkAt(at * (cells - 1.0), ink, dx, dy);
+  // From change a cell to change a pixel.
+  vec2 pixel = (cells - 1.0) / size;
+  dx *= pixel.x;
+  dy *= pixel.y;
   float wet = ink.x;
 
   // Pixels in from the edge of the wet patch.
@@ -71,8 +81,9 @@ void main() {
   for (int k = 0; k < ${JOINS.length}; k++) gap = min(gap, abs(fract(place - joins[k] + 0.5) - 0.5));
   float steep = max(pace, 1e-4);
 
-  // A dark vein along every join, thinning out where inks are packed closer than veins could be.
-  float vein = 0.84 * along(line, gap / steep) * smoothstep(1.1 * line, 4.5 * line, 0.12 / steep);
+  // A dark vein along every join, fading where inks are packed closer than veins could be, and where
+  // they drift apart so slowly that the join is nowhere in particular.
+  float vein = 0.84 * along(line, gap / steep) * smoothstep(1.1 * line, 4.5 * line, 0.12 / steep) * smoothstep(4e-4, 1.6e-3, pace * line);
   // Where opposite inks meet in a point, no ink wins.
   vein = max(vein, 0.8 * (1.0 - smoothstep(0.02, 0.1, sqrt(strength) / wet)));
   float rim = 0.72 * along(line * 0.8, shore);
@@ -93,10 +104,14 @@ export function sharpPainter(onLost: () => void): InkPainter | null {
   const gl = canvas.getContext('webgl2', {
     antialias: false,
     depth: false,
-    // A browser that would work the picture out on the processor is quicker with the soft painter.
     failIfMajorPerformanceCaveat: true,
   })
   if (!gl) return null
+  const giveUp = () => gl.getExtension('WEBGL_lose_context')?.loseContext()
+  if (PRETEND.test(String(gl.getParameter(gl.RENDERER)))) {
+    giveUp()
+    return null
+  }
   if (WIDE && 'drawingBufferColorSpace' in gl) gl.drawingBufferColorSpace = 'display-p3'
 
   const program = gl.createProgram()
@@ -126,7 +141,8 @@ export function sharpPainter(onLost: () => void): InkPainter | null {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, shrink)
   }
-  texture(0, gl.CLAMP_TO_EDGE, gl.LINEAR)
+  // The dye is only ever read cell by cell, the loop always blended.
+  texture(0, gl.CLAMP_TO_EDGE, gl.NEAREST)
   texture(1, gl.REPEAT, gl.LINEAR_MIPMAP_LINEAR)
 
   const lost = (e: Event) => {
@@ -143,9 +159,10 @@ export function sharpPainter(onLost: () => void): InkPainter | null {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LOOP, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, loop)
       gl.generateMipmap(gl.TEXTURE_2D)
     },
-    paint(dye: Dye, width, height, line, ease) {
-      const w = Math.round(width * EASE[ease])
-      const h = Math.round(height * EASE[ease])
+    paint(dye: Dye, width, height, line, small) {
+      const share = small ? SMALL : 1
+      const w = Math.round(width * share)
+      const h = Math.round(height * share)
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w
         canvas.height = h
@@ -153,14 +170,14 @@ export function sharpPainter(onLost: () => void): InkPainter | null {
         gl.uniform2f(size, w, h)
       }
       gl.uniform2f(cells, dye.inkCols, dye.inkRows)
-      gl.uniform1f(half, line * EASE[ease])
+      gl.uniform1f(half, line * share)
       gl.activeTexture(gl.TEXTURE0)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, dye.inkCols, dye.inkRows, 0, gl.RGBA, gl.FLOAT, dye.ink)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
     destroy() {
       canvas.removeEventListener('webglcontextlost', lost)
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
+      giveUp()
     },
   }
 }

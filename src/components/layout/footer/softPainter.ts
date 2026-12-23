@@ -21,8 +21,8 @@ export function softPainter(): InkPainter {
     setLoop(loop) {
       colours = veined(loop)
     },
-    paint(dye, _width, _height, _line, ease) {
-      const detail = ease ? 1 : 2
+    paint(dye, _width, _height, _line, small) {
+      const detail = small ? 1 : 2
       const w = (dye.inkCols - 1) * detail
       const h = (dye.inkRows - 1) * detail
       if (canvas.width !== w || canvas.height !== h) {

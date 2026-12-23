@@ -19,6 +19,8 @@ const INK: { share: number; night: Rgb; day: Rgb }[] = [
   { share: 0.13, night: [236, 12, 100], day: [214, 8, 92] },
 ]
 export const INK_COUNT = INK.length
+/** The paper. Anything that leans toward it turns to mud. */
+const PAPER = 3
 /** Where on the loop each ink gives way to the next. */
 export const JOINS = INK.map((_, k) => INK.slice(0, k).reduce((sum, i) => sum + i.share, 0))
 
@@ -53,8 +55,9 @@ export function inkLoop(theme: Theme): Uint8Array {
     while (k < INK_COUNT - 1 && at >= JOINS[k + 1]) k++
     const side = ((at - JOINS[k]) / INK[k].share) * 2 - 1
     const out = Math.abs(side)
-    const next = tone(side < 0 ? k - 1 : k + 1)
-    const lean = 0.4 * out ** 1.8
+    const neighbour = side < 0 ? k - 1 : k + 1
+    const next = tone(neighbour)
+    const lean = (k === PAPER || neighbour === PAPER ? 0.08 : 0.4) * out ** 1.8
     tone(k).forEach((c, n) => {
       // Mixed by squares, close to how light adds up, so the blend stays bright.
       const mixed = Math.sqrt(c * c + (next[n] ** 2 - c * c) * lean) / 255
