@@ -32,8 +32,9 @@ export function startPainting(loop: Uint8Array) {
   })
   let steps = [sharp, soft].flatMap((painter) => (painter ? [false, true].map((small) => ({ painter, small })) : []))
   let at = 0
-  // The first frames are slow while everything warms up, so the first look at them takes twice as long.
-  let watch = { frames: 0, script: 0, picture: 0, time: -WATCH_MS }
+  let watch = { frames: 0, script: 0, picture: 0, time: 0 }
+  /** The first frames are slow on any machine and say nothing. */
+  let warm = false
   let cost = 0
   /** Time between frames before the chip got a smaller picture to paint. */
   let paceBefore = 0
@@ -72,6 +73,10 @@ export function startPainting(loop: Uint8Array) {
       const drawing = watch.picture / watch.frames
       cost = watch.script / watch.frames
       watch = { frames: 0, script: 0, picture: 0, time: 0 }
+      if (!warm) {
+        warm = true
+        return
+      }
       if (steps[at].painter === soft) {
         if (cost > SLOW_MS && at < steps.length - 1) at++
       } else if (drawing > SLOW_MS) {
