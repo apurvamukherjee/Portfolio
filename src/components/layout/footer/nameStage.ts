@@ -1,7 +1,8 @@
 import type { Theme } from '../../../hooks/useTheme'
 import { Dye } from './dye'
-import { INK_COUNT, inkPlace, mixInks, paintDye, paintGlow } from './inks'
+import { INK_COUNT, inkLoop, inkPlace, paintGlow, WIDE } from './inks'
 import { layOut, outline, type Lettering } from './lettering'
+import { startPainting } from './painter'
 
 export const NAME = 'APURVA'
 const PAIR = NAME.indexOf('VA')
@@ -34,19 +35,17 @@ interface Script {
 
 /** Room above the letters for them to grow into, as a share of the stage. */
 const HEADROOM = 0.17
-/** Cells in the dye's grid, whatever the screen. Enough for good marbling, cheap on an old laptop. */
+/** Cells of water, whatever the screen. Enough for good marbling, cheap on an old laptop. */
 const CELLS = 13000
-const GLOW_STEP = 4
 /** Wetness lost a second: a full letter dries in about six. */
 const DRYING = 0.17
 const INKED_MS = 7000
 const IDLE_MS = 3200
 /** Inks poured in this order, so neighbours on the name are far apart on the loop and marble hard. */
 const STRIDE = 3
-const MAX_DPR = 2
-/** Work per frame, in ms, above which the painting gets coarser, and below which it may get finer. */
-const SLOW_MS = 7
-const FAST_MS = 2.6
+/** The name is painted in the screen's own pixels, up to this many of them. */
+const MAX_DPR = 3
+const MAX_PIXELS = 4.6e6
 
 const FACE: Record<Theme, [string, string]> = {
   dark: ['#8a0f15', '#360406'],
@@ -54,14 +53,13 @@ const FACE: Record<Theme, [string, string]> = {
 }
 
 export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glow: HTMLCanvasElement, options: Options): NameStage {
-  const ctx = canvas.getContext('2d')
+  const ctx = canvas.getContext('2d', WIDE ? { colorSpace: 'display-p3' } : undefined)
   const glowCtx = glow.getContext('2d')
-  const paper = document.createElement('canvas')
-  const paperCtx = paper.getContext('2d')
-  if (!ctx || !glowCtx || !paperCtx) return { setTheme() {}, drop() {}, surge() {}, destroy() {} }
+  if (!ctx || !glowCtx) return { setTheme() {}, drop() {}, surge() {}, destroy() {} }
 
   let theme = options.theme
-  let inks = mixInks(theme)
+  let loop = inkLoop(theme)
+  let painting: ReturnType<typeof startPainting> | null = null
   let width = 0
   let height = 0
   let dpr = 1
@@ -72,9 +70,6 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
   let dye = new Dye(8, 8)
   let lettering: Lettering = { letters: [], stem: 0 }
   let face: CanvasGradient | string = FACE[theme][0]
-  let paint = new ImageData(1, 1)
-  let light = new ImageData(1, 1)
-  let detail = 3
 
   const rise = NAME.split('').map(() => ({ at: 0, v: 0 }))
   const inkedAt = NAME.split('').map(() => -Infinity)
@@ -91,17 +86,18 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
 
   let raf = 0
   let then = 0
+  let tick = 0
   let visible = false
-  let cost = 4
 
   function measure() {
     const w = canvas.clientWidth
     const h = canvas.clientHeight
     if (!w || !h) return
-    if (w === width && h === height && dpr === Math.min(window.devicePixelRatio || 1, MAX_DPR)) return
+    const sharp = Math.min(window.devicePixelRatio || 1, MAX_DPR, Math.sqrt(MAX_PIXELS / (w * h)))
+    if (w === width && h === height && dpr === sharp) return
     width = w
     height = h
-    dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
+    dpr = sharp
     canvas.width = Math.round(w * dpr)
     canvas.height = Math.round(h * dpr)
     pad = Math.max(7, w * 0.011)
@@ -110,19 +106,8 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     lettering = layOut(NAME, w - pad * 2, base - capTop)
     cell = Math.sqrt((w * h) / CELLS)
     dye = new Dye(Math.round(w / cell), Math.round(h / cell))
-    glow.width = Math.floor(dye.cols / GLOW_STEP)
-    glow.height = Math.floor(dye.rows / GLOW_STEP)
-    light = new ImageData(glow.width, glow.height)
-    setDetail(detail)
     setFace()
     draw()
-  }
-
-  function setDetail(next: number) {
-    detail = next
-    paper.width = (dye.cols - 1) * detail
-    paper.height = (dye.rows - 1) * detail
-    paint = new ImageData(paper.width, paper.height)
   }
 
   function setFace() {
@@ -143,7 +128,8 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     const dy = y1 - y0
     const far = Math.hypot(dx, dy)
     travelled += far / width + dt * 0.03
-    const ink = inkPlace(s.ink ?? Math.floor(travelled * 7) * STRIDE)
+    const poured = travelled * 7
+    const ink = inkPlace(s.ink ?? Math.floor(poured) * STRIDE, Math.sin(poured * Math.PI * 2))
     let vx = (dx / cell / dt) * 0.35
     let vy = (dy / cell / dt) * 0.35
     const fast = Math.hypot(vx, vy)
@@ -198,9 +184,11 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
 
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
+    const gap = now - tick
+    tick = now
     const calm = !pointer && !scripts.some((s) => s.mine || s.radius > 0.1) && now - quietSince > 1500
-    // Sixty frames a second at most, thirty while it only drifts or on a machine that can't keep up.
-    if (now - then < (calm || cost > SLOW_MS * 1.5 ? 31 : 14)) return
+    // Seventy-five frames a second at most, thirty while it only drifts or on a machine that can't keep up.
+    if (now - then < (calm || painting?.late ? 31 : 12)) return
     const dt = Math.min((now - then) / 1000, 1 / 30)
     then = now
     const began = performance.now()
@@ -234,31 +222,15 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     })
 
     const wet = dye.step(dt, DRYING)
+    const stepped = performance.now()
     if (wet || moving || stirring) draw()
     stirring = wet
     tell(now)
-    adapt(performance.now() - began)
-  }
-
-  /** Coarser paint on a machine that struggles, finer on one with time to spare. */
-  let settledFrames = 0
-  let mayRefine = true
-  function adapt(ms: number) {
-    cost += (ms - cost) * 0.06
-    if (++settledFrames < 50) return
-    if (cost > SLOW_MS && detail > 2) {
-      setDetail(detail - 1)
-      mayRefine = false
-      settledFrames = 0
-    } else if (mayRefine && cost < FAST_MS && detail < 4) {
-      setDetail(detail + 1)
-      settledFrames = 0
-    }
+    const done = performance.now()
+    if (!calm) painting?.frameTook({ script: done - began, picture: done - stepped, gap })
   }
 
   function draw() {
-    paintDye(dye, inks, new Uint32Array(paint.data.buffer), detail)
-    paperCtx!.putImageData(paint, 0, 0)
     const c = ctx!
     c.setTransform(1, 0, 0, 1, 0, 0)
     c.globalCompositeOperation = 'source-over'
@@ -271,21 +243,29 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
       const top = Math.max(1, capTop - up * capTop * 0.94)
       c.fill(new Path2D(outline(l, top, base, lettering.stem)), 'evenodd')
     })
-    c.setTransform(dpr, 0, 0, dpr, 0, 0)
+    if (!painting) return
+    c.setTransform(1, 0, 0, 1, 0, 0)
+    const picture = painting.paint(dye, canvas.width, canvas.height, Math.min(1.35, Math.max(0.7, cell * 0.2)) * dpr)
+    if (canvas.dataset.painter !== painting.name) canvas.dataset.painter = painting.name
     // Only where a letter already is.
     c.globalCompositeOperation = 'source-atop'
-    c.imageSmoothingEnabled = true
     c.imageSmoothingQuality = 'medium'
-    c.drawImage(paper, 0, 0, width, height)
+    c.drawImage(picture, 0, 0, canvas.width, canvas.height)
     if (theme === 'dark') {
-      paintGlow(dye, inks, new Uint32Array(light.data.buffer), glow.width, glow.height, GLOW_STEP)
+      const light = paintGlow(dye, loop)
+      if (glow.width !== light.width || glow.height !== light.height) {
+        glow.width = light.width
+        glow.height = light.height
+      }
       glowCtx!.putImageData(light, 0, 0)
     }
   }
 
   function wake() {
     if (raf || !visible || document.hidden) return
-    then = performance.now()
+    // Not before now, so a visitor who never scrolls this far pays nothing for it.
+    painting ??= startPainting(loop)
+    then = tick = performance.now()
     raf = requestAnimationFrame(frame)
   }
   function sleep() {
@@ -386,7 +366,8 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     setTheme(next) {
       if (next === theme) return
       theme = next
-      inks = mixInks(theme)
+      loop = inkLoop(theme)
+      painting?.setLoop(loop)
       setFace()
       if (theme === 'light') glowCtx.clearRect(0, 0, glow.width, glow.height)
       draw()
@@ -412,6 +393,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     },
     destroy() {
       sleep()
+      painting?.destroy()
       timers.forEach(clearTimeout)
       resize.disconnect()
       seen.disconnect()

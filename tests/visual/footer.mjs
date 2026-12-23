@@ -1,6 +1,7 @@
 // Checks the footer in one browser: the name fills the width without being cut off or covered, ink
 // follows the mouse, a finger and the arrow keys, nothing animates off screen, and reduced motion
-// gets still letters. Pictures go to visual-out/footer-<browser>/.
+// gets still letters. The ink is painted by WebGL; that it carries on without is checked too.
+// Pictures go to visual-out/footer-<browser>/.
 import { chromium, firefox, webkit } from 'playwright'
 import fs from 'node:fs'
 
@@ -13,7 +14,7 @@ fs.mkdirSync(OUT, { recursive: true })
 
 const VIEWPORTS = [
   { id: '320', width: 320, height: 640, touch: true },
-  { id: '390', width: 390, height: 844, touch: true },
+  { id: '390', width: 390, height: 844, touch: true, dense: 3 },
   { id: '430', width: 430, height: 932, touch: true },
   { id: 'land-844', width: 844, height: 390, touch: true },
   { id: '768', width: 768, height: 1024, touch: true },
@@ -24,32 +25,55 @@ const VIEWPORTS = [
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const lines = []
 let failed = false
-const browser = await ENGINES[NAME].launch()
+const browser = await ENGINES[NAME].launch(NAME === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true } } : {})
 
-async function open({ vp, theme, reduced = false }) {
+// Some browsers have no WebGL at all on a machine without a graphics chip.
+const probe = await browser.newPage()
+const HAS_WEBGL = await probe.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))
+await probe.close()
+if (!HAS_WEBGL) console.log(`no WebGL in this ${NAME}, so only the soft painter gets checked`)
+
+async function open({ vp, theme, reduced = false, webgl = true }) {
   const opts = {
     viewport: { width: vp.width, height: vp.height },
     reducedMotion: reduced ? 'reduce' : 'no-preference',
     colorScheme: theme,
     hasTouch: !!vp.touch,
+    deviceScaleFactor: vp.dense ?? 1,
   }
   if (vp.touch && NAME !== 'firefox') opts.isMobile = true
   const ctx = await browser.newContext(opts)
-  await ctx.addInitScript((t) => {
+  await ctx.addInitScript(([t, webgl]) => {
     localStorage.setItem('portfolio-theme', t)
     sessionStorage.setItem('portfolio-intro-seen', '1')
     window.__draws = 0
-    const put = CanvasRenderingContext2D.prototype.putImageData
-    CanvasRenderingContext2D.prototype.putImageData = function (...a) {
-      window.__draws++
+    const put = CanvasRenderingContext2D.prototype.drawImage
+    CanvasRenderingContext2D.prototype.drawImage = function (...a) {
+      if (this.canvas.className === 'ft-name-ink') window.__draws++
       return put.apply(this, a)
     }
+    // Runners have no graphics chip, and the site won't use WebGL without one unless told it's fine.
+    const get = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (kind, opts) {
+      if (!kind.startsWith('webgl')) return get.call(this, kind, opts)
+      if (!webgl) return null
+      const gl = get.call(this, kind, { ...opts, failIfMajorPerformanceCaveat: false })
+      if (!gl || !opts?.failIfMajorPerformanceCaveat) return gl
+      const ask = gl.getParameter.bind(gl)
+      gl.getParameter = (what) => (what === gl.RENDERER ? 'test runner' : ask(what))
+      return (window.__inkGl = gl)
+    }
+    // A runner is slow enough at WebGL for the site to change painter midway, so note each one used.
+    window.__painters = []
+    new MutationObserver((list) => {
+      for (const m of list) window.__painters.push(m.target.dataset.painter)
+    }).observe(document, { subtree: true, attributeFilter: ['data-painter'] })
     // A drop lives for about a second, which a slow browser can miss, so count them as they are added.
     window.__drops = 0
     new MutationObserver((list) => {
       for (const m of list) for (const n of m.addedNodes) if (n.className === 'ft-drop') window.__drops++
     }).observe(document, { childList: true, subtree: true })
-  }, theme)
+  }, [theme, webgl])
   const page = await ctx.newPage()
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -108,6 +132,7 @@ const widest = () => {
   return out.slice(0, 6).join(' | ')
 }
 
+const paintersOf = (page) => page.evaluate(() => window.__painters)
 const nameBox = (page) => page.locator('.ft-name').boundingBox()
 const shot = (page, file) => page.screenshot({ path: `${OUT}/${file}.jpg`, type: 'jpeg', quality: 84 })
 /** The canvas pixels are read as soon as possible; the screenshot follows. */
@@ -181,7 +206,9 @@ for (const theme of THEMES) {
       const closed = await page.locator('.ft-stamp[data-closed]').count()
       if (!closed) bad.push('case not closed after all six letters')
       await shot(page, `${tag}-5-closed`)
-      note = `ink ${rest.ink}% at rest, ${stirred.ink}% stirred`
+      const painters = await paintersOf(page)
+      if (painters[0] !== (HAS_WEBGL ? 'sharp' : 'soft')) bad.push('WebGL never painted')
+      note = `ink ${rest.ink}% at rest, ${stirred.ink}% stirred, ${painters.join(' then ')}`
 
       // Off screen: no more painting.
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
@@ -230,6 +257,29 @@ if (THEMES.includes('dark')) {
   await shot(page, 'drip')
   if (!falling) bad.push('no drop falls from a hovered print')
   lines.push(`${bad.length ? 'FAIL' : 'ok  '} ${NAME} keyboard and drips: arrow keys inked ${keys.ink}%${bad.length ? ' | ' + bad.join('; ') : ''}`)
+  console.log(lines.at(-1))
+  if (bad.length) failed = true
+  await ctx.close()
+}
+// Without WebGL, and with WebGL taken away halfway, the ink still flows.
+for (const webgl of THEMES.includes('dark') ? [false, true].slice(0, HAS_WEBGL ? 2 : 1) : []) {
+  const bad = []
+  const { ctx, page, errors } = await open({ vp: VIEWPORTS[0], theme: 'dark', webgl })
+  await toEnd(page)
+  await wait(1500)
+  if (webgl) {
+    await page.evaluate(() => window.__inkGl?.getExtension('WEBGL_lose_context')?.loseContext())
+    await wait(300)
+  }
+  await sweep(page, await nameBox(page), true)
+  const { ink } = await readName(page)
+  const what = webgl ? 'webgl-lost' : 'webgl-none'
+  await shot(page, what)
+  if (ink < 25) bad.push(`only ${ink}% inked`)
+  const painters = await paintersOf(page)
+  if (painters[0] !== (webgl ? 'sharp' : 'soft') || painters.at(-1) !== 'soft') bad.push(`painted by ${painters.join(' then ')}`)
+  if (errors.length) bad.push(`page errors: ${errors.join(' / ')}`)
+  lines.push(`${bad.length ? 'FAIL' : 'ok  '} ${NAME} ${what}: ink ${ink}%${bad.length ? ' | ' + bad.join('; ') : ''}`)
   console.log(lines.at(-1))
   if (bad.length) failed = true
   await ctx.close()

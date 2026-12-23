@@ -376,7 +376,7 @@ a.ft-verdict-text:hover {
   width: 100%;
   height: 100%;
 }
-/* The light the ink throws on the wall. It is a tiny canvas stretched out, so it needs no blur. */
+/* The light the ink throws on the wall: a small, already soft picture stretched out, so it needs no blur. */
 .ft-name-glow {
   position: absolute;
   left: -2%;
@@ -390,7 +390,7 @@ a.ft-verdict-text:hover {
   display: none;
 }
 .ft-name-tint {
-  transition: opacity 0.4s, fill 0.4s;
+  transition: opacity 0.4s, stop-color 0.4s;
 }
 
 /* The floating résumé and back-to-top buttons step aside while the name is on screen: both have

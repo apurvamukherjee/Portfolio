@@ -139,8 +139,12 @@ function StillName({ theme, onInked, ref }: FooterNameProps) {
             const n = inks[i]
             return (
               <g key={i}>
+                <linearGradient id={`ft-ink-${i}`} x1="0" y1="0" x2="0.35" y2="1">
+                  <stop offset="0.3" className="ft-name-tint" stopColor={inkColour(n ?? 0, theme)} />
+                  <stop offset="1" className="ft-name-tint" stopColor={inkColour(n ?? 0, theme)} stopOpacity="0.72" />
+                </linearGradient>
                 <path d={d} fillRule="evenodd" fill="url(#ft-face)" />
-                <path d={d} fillRule="evenodd" className="ft-name-tint" fill={inkColour(n ?? 0, theme)} opacity={n === null ? 0 : 1} />
+                <path d={d} fillRule="evenodd" className="ft-name-tint" fill={`url(#ft-ink-${i})`} opacity={n === null ? 0 : 1} />
               </g>
             )
           })}
