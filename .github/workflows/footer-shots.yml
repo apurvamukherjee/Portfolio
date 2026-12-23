@@ -1,0 +1,51 @@
+name: Footer pictures (scratch)
+on:
+  push:
+    branches: [check/sharp-ink]
+concurrency:
+  group: sharp-shots
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [before-all, after-dark, after-light, after-phone, chromium-dark, firefox-dark, webkit-dark, perf-all]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: mkdir -p out && npm ci
+      - run: npm run lint 2>&1 | tee out/lint.txt
+      - run: npm run build 2>&1 | tee out/build.txt; test -d dist
+      - run: |
+          RUN=${{ matrix.run }}; B=${RUN%-*}; T=${RUN#*-}
+          case $B in before|after|perf) E=chromium;; *) E=$B;; esac
+          npm install --no-save playwright@1.66.1
+          npx playwright install --with-deps $E
+          if [ $B = before ]; then git fetch -q --depth 1 origin main && git worktree add -q ../old FETCH_HEAD && (cd ../old && ln -s $PWD/../$(basename $GITHUB_WORKSPACE)/node_modules node_modules && npm run build) && rm -rf dist && cp -r ../old/dist dist; fi
+          npx vite preview --port 4173 --strictPort &
+          npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
+          case $B in
+            before) EVERY=15 TAG=old node tests/scratch/clip.mjs;;
+            after) ONLY=$([ $T = phone ] && echo phone,phone-light || echo $T) TAG=new node tests/scratch/clip.mjs;;
+            perf) node tests/scratch/perf.mjs | tee out/perf.txt;;
+            *) BROWSER=$B THEME=$T node tests/visual/footer.mjs || true; cp -r visual-out/*/. out/;;
+          esac
+      - if: always()
+        env:
+          URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          git config --global user.name "Apurva Mukherjee" && git config --global user.email "apurvan.337@gmail.com"
+          for i in 1 2 3 4 5 6 7 8; do
+            rm -rf s && (git clone -q --depth 1 -b check/sharp-shots "$URL" s || (mkdir s && cd s && git init -q -b check/sharp-shots && git remote add origin "$URL"))
+            rm -rf s/${{ matrix.run }} && cp -r out s/${{ matrix.run }}
+            (cd s && git add -A && git commit -q -m "Footer check pictures" && git push -q origin check/sharp-shots) && break
+            sleep $((RANDOM % 5 + 1))
+          done
