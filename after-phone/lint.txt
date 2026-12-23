@@ -2,11 +2,10 @@
 > portfolio@0.0.0 lint
 > oxlint
 
-::warning file=tests/scratch/perf.mjs,line=30,endLine=30,col=11,endColumn=16,title=eslint(no-unused-vars)::Variable 'paper' is declared but never used. Unused variables should start with a '_'.
 ::warning file=tests/scratch/perf.mjs,line=25,endLine=25,col=9,endColumn=53,title=eslint(no-unused-expressions)::Expected expression to be used
-::warning file=tests/scratch/clip.mjs,line=52,endLine=52,col=42,endColumn=43,title=eslint(no-unused-vars)::Parameter 'i' is declared but never used. Unused parameters should start with a '_'.
-::warning file=src/main.tsx,line=8,endLine=8,col=10,endColumn=27,title=react(only-export-components)::Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+::warning file=tests/scratch/clip.mjs,line=57,endLine=57,col=42,endColumn=43,title=eslint(no-unused-vars)::Parameter 'i' is declared but never used. Unused parameters should start with a '_'.
 ::warning file=src/components/layout/visor-notch/Closed.tsx,line=10,endLine=10,col=17,endColumn=28,title=react(only-export-components)::Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+::warning file=src/main.tsx,line=8,endLine=8,col=10,endColumn=27,title=react(only-export-components)::Fast refresh only works when a file has exports. Move your component(s) to a separate file.
 
-Found 5 warnings and 0 errors.
-Finished in 21ms on 145 files with 103 rules using 4 threads.
+Found 4 warnings and 0 errors.
+Finished in 26ms on 145 files with 103 rules using 4 threads.
