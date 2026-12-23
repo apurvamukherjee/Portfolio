@@ -1,0 +1,2 @@
+headless true llvmpipe, or similar
+headless false llvmpipe, or similar
