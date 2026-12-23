@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [chromium-light, chromium-dark, perf-all]
+        run: [live-perf, live-look, live-chromium, live-webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,7 +26,7 @@ jobs:
       - run: npm run build 2>&1 | tee out/build.txt; test -d dist
       - run: |
           RUN=${{ matrix.run }}; B=${RUN%-*}; T=${RUN#*-}
-          case $B in before|after|perf) E=chromium;; look) E=$T;; *) E=$B;; esac
+          case $T in webkit) E=webkit;; *) E=chromium;; esac; case $B in live) ;; before|after|perf) E=chromium;; look) E=$T;; *) E=$B;; esac
           npm install --no-save playwright@1.66.1
           npx playwright install --with-deps $E
           if [ $E = firefox ]; then
@@ -46,7 +46,13 @@ jobs:
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
           X=; [ $E = firefox ] && X='xvfb-run -a'
+          case $T in
+            perf) BASE=https://apurva.space/ TAG=live node tests/scratch/perf.mjs | tee out/perf.txt;;
+            look) BASE=https://apurva.space/ TAG=live EVERY=15 node tests/scratch/clip.mjs 2>&1 | tee out/look.txt;;
+            chromium|webkit) BASE=https://apurva.space/ BROWSER=$T node tests/visual/footer.mjs || true; cp -r visual-out/*/. out/;;
+          esac
           case $B in
+            live) ;;
             before) EVERY=15 TAG=old node tests/scratch/clip.mjs;;
             after) ONLY=$([ $T = phone ] && echo phone,phone-light || echo $T) TAG=new node tests/scratch/clip.mjs;;
             look) BROWSER=$T EVERY=15 TAG=$T $X node tests/scratch/clip.mjs 2>&1 | tee out/look.txt;;
