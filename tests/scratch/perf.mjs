@@ -27,10 +27,10 @@ for (const [w, h, rate, mode] of [[1440, 900, 1, 'none'], [1440, 900, 1, 'stir']
       requestAnimationFrame(tick)
     })
     const s = gaps.slice(12).sort((a, b) => a - b)
-    const paper = document.querySelector('canvas.ft-name-ink')
-    return { fps: Math.round(1000 / (s.reduce((a, b) => a + b, 0) / s.length)), p95: Math.round(s[Math.floor(s.length * 0.95)]), js: +((window.__js - js) / gaps.length).toFixed(1) }
+    const painter = document.querySelector('canvas.ft-name-ink').dataset.painter
+    return { fps: Math.round(1000 / (s.reduce((a, b) => a + b, 0) / s.length)), p95: Math.round(s[Math.floor(s.length * 0.95)]), js: +((window.__js - js) / gaps.length).toFixed(1), painter }
   })
-  console.log(`perf ${w}x${h} cpu/${rate} ${mode}: ${out.fps} fps, slowest 5% over ${out.p95} ms, script ${out.js} ms a frame`)
+  console.log(`perf ${w}x${h} cpu/${rate} ${mode}: ${out.fps} fps, slowest 5% over ${out.p95} ms, script ${out.js} ms a frame, ${out.painter}`)
   await ctx.close()
 }
 await b.close()

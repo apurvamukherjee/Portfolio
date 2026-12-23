@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [before-all, after-dark, after-light, after-phone, chromium-dark, firefox-dark, webkit-dark, perf-all]
+        run: [after-dark, after-light, after-phone, look-firefox, look-webkit, chromium-dark, firefox-dark, webkit-dark, perf-all]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,7 +26,7 @@ jobs:
       - run: npm run build 2>&1 | tee out/build.txt; test -d dist
       - run: |
           RUN=${{ matrix.run }}; B=${RUN%-*}; T=${RUN#*-}
-          case $B in before|after|perf) E=chromium;; *) E=$B;; esac
+          case $B in before|after|perf) E=chromium;; look) E=$T;; *) E=$B;; esac
           npm install --no-save playwright@1.66.1
           npx playwright install --with-deps $E
           if [ $B = before ]; then git fetch -q --depth 1 origin main && git worktree add -q ../old FETCH_HEAD && (cd ../old && ln -s $PWD/../$(basename $GITHUB_WORKSPACE)/node_modules node_modules && npm run build) && rm -rf dist && cp -r ../old/dist dist; fi
@@ -35,6 +35,7 @@ jobs:
           case $B in
             before) EVERY=15 TAG=old node tests/scratch/clip.mjs;;
             after) ONLY=$([ $T = phone ] && echo phone,phone-light || echo $T) TAG=new node tests/scratch/clip.mjs;;
+            look) BROWSER=$T EVERY=15 TAG=$T node tests/scratch/clip.mjs 2>&1 | tee out/look.txt;;
             perf) node tests/scratch/perf.mjs | tee out/perf.txt;;
             *) BROWSER=$B THEME=$T node tests/visual/footer.mjs || true; cp -r visual-out/*/. out/;;
           esac

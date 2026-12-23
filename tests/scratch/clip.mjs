@@ -1,7 +1,8 @@
 // Steps the page's clock by hand and photographs every frame, so the clip is smooth however slow the runner is.
-import { chromium } from 'playwright'
+import { chromium, firefox, webkit } from 'playwright'
 import fs from 'node:fs'
-const b = await chromium.launch()
+const ENGINE = process.env.BROWSER || 'chromium'
+const b = await { chromium, firefox, webkit }[ENGINE].launch()
 const FPS = 30
 const BASE = process.env.BASE || 'http://localhost:4173/'
 const TAG = process.env.TAG || 'new'
@@ -10,13 +11,17 @@ async function clip({ id, w, h, theme, touch, from, drive, seconds, dense, every
   if (ONLY.length && !ONLY.includes(id)) return
   const dir = `out/${TAG}-${id}`
   fs.mkdirSync(dir, { recursive: true })
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: theme, hasTouch: touch, isMobile: touch, deviceScaleFactor: dense })
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: theme, hasTouch: !!touch, ...(ENGINE === 'firefox' ? {} : { isMobile: !!touch }), deviceScaleFactor: dense })
   await ctx.addInitScript((t) => {
     localStorage.setItem('portfolio-theme', t)
     sessionStorage.setItem('portfolio-intro-seen', '1')
     const get = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (kind, opts) {
-      return get.call(this, kind, kind === 'webgl2' ? { ...opts, failIfMajorPerformanceCaveat: false } : opts)
+      if (kind !== 'webgl2') return get.call(this, kind, opts)
+      const gl = get.call(this, kind, { ...opts, failIfMajorPerformanceCaveat: false })
+      const ask = gl?.getParameter.bind(gl)
+      if (gl) gl.getParameter = (what) => (what === gl.RENDERER ? 'test runner' : ask(what))
+      return gl
     }
     const real = performance.now.bind(performance)
     const raf = window.requestAnimationFrame.bind(window)
@@ -61,6 +66,7 @@ async function clip({ id, w, h, theme, touch, from, drive, seconds, dense, every
     await page.evaluate((ms) => { window.__step(ms / 2); window.__step(ms / 2) }, 1000 / FPS)
     if (i % every === 0) await page.screenshot({ path: `${dir}/${String(i).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 92, clip: { x: 0, y: Math.max(0, box.y - 60), width: w, height: h - Math.max(0, box.y - 60) } })
   }
+  console.log(ENGINE, TAG, id, 'painter', await page.evaluate(() => document.querySelector('.ft-name-ink').dataset.painter))
   await ctx.close()
 }
 const stir = (t, b) => {
