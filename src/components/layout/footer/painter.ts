@@ -18,6 +18,14 @@ export interface InkPainter {
 const SLOW_MS = 7
 const SLOW_FRAME_MS = 22
 const WATCH_MS = 800
+const WATCH_FRAMES = 5
+
+/** What one frame took: all its work, the painting's part of that, and the time since the frame before. */
+interface Took {
+  script: number
+  picture: number
+  gap: number
+}
 
 /**
  * Picks how the ink gets painted on this machine: at the screen's own sharpness by the graphics chip,
@@ -32,9 +40,7 @@ export function startPainting(loop: Uint8Array) {
   })
   let steps = [sharp, soft].flatMap((painter) => (painter ? [false, true].map((small) => ({ painter, small })) : []))
   let at = 0
-  let watch = { frames: 0, script: 0, picture: 0, time: 0 }
-  /** The first frames are slow on any machine and say nothing. */
-  let warm = false
+  let watched: Took[] = []
   let cost = 0
   /** Time between frames before the chip got a smaller picture to paint. */
   let paceBefore = 0
@@ -59,24 +65,15 @@ export function startPainting(loop: Uint8Array) {
       painter.paint(dye, width, height, line, small)
       return painter.canvas
     },
-    /** `script` is what the last frame's work took, `picture` the painting's part of it, and `gap` how
-        long after the one before it came. */
-    frameTook(script: number, picture: number, gap: number) {
-      // A long gap is the tab coming back or something else loading, not a slow picture.
-      if (gap > 250) return
-      watch.frames++
-      watch.script += script
-      watch.picture += picture
-      watch.time += gap
-      if (watch.time < WATCH_MS || watch.frames < 6) return
-      const pace = watch.time / watch.frames
-      const drawing = watch.picture / watch.frames
-      cost = watch.script / watch.frames
-      watch = { frames: 0, script: 0, picture: 0, time: 0 }
-      if (!warm) {
-        warm = true
-        return
-      }
+    frameTook(took: Took) {
+      watched.push(took)
+      if (watched.length < WATCH_FRAMES || watched.reduce((sum, f) => sum + f.gap, 0) < WATCH_MS) return
+      // The middle one, so a hiccup somewhere else on the page doesn't count.
+      const usual = (part: keyof Took) => watched.map((f) => f[part]).sort((a, b) => a - b)[watched.length >> 1]
+      const drawing = usual('picture')
+      const pace = usual('gap')
+      cost = usual('script')
+      watched = []
       if (steps[at].painter === soft) {
         if (cost > SLOW_MS && at < steps.length - 1) at++
       } else if (drawing > SLOW_MS) {

@@ -31,12 +31,15 @@ jobs:
         run: |
           npm install --no-save playwright@1.66.1
           npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Give Firefox something to draw WebGL with
+        if: matrix.browser == 'firefox'
+        run: sudo apt-get install -y -qq libegl1 libegl-mesa0 libgl1 libglx-mesa0 libgl1-mesa-dri libgles2 xvfb
       - name: Serve the build
         run: |
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
       - name: Check the footer
-        run: node tests/visual/footer.mjs
+        run: xvfb-run -a node tests/visual/footer.mjs
         env:
           BROWSER: ${{ matrix.browser }}
           THEME: ${{ matrix.theme }}
