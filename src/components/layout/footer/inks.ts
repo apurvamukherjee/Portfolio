@@ -67,7 +67,7 @@ export function inkLoop(theme: Theme): Uint8Array {
 
 /** Ink cells averaged into one patch of light, each way, and pixels painted for each patch. */
 const PATCH = 8
-const FINER = 4
+const FINER = 3
 
 /** The light the ink throws on the wall behind the letters: a small, soft picture made to be stretched. */
 export function paintGlow(dye: Dye, loop: Uint8Array): ImageData {
@@ -96,32 +96,42 @@ export function paintGlow(dye: Dye, loop: Uint8Array): ImageData {
       patches[p + 3] = 255 * share
     }
   }
-  const wide = soften(patches, w, h, 4)
-  const tall = soften(wide, h, w * FINER, 4)
+  const wide = soften(patches, w, h)
+  const tall = soften(wide, h, w * FINER)
   const picture = new ImageData(w * FINER, h * FINER)
+  const { data } = picture
   for (let k = 0; k < tall.length; k += 4) {
     const alpha = tall[k + 3]
     if (alpha < 0.5) continue
-    for (let n = 0; n < 3; n++) picture.data[k + n] = (tall[k + n] / alpha) * 255
-    picture.data[k + 3] = alpha
+    const whole = 255 / alpha
+    data[k] = tall[k] * whole
+    data[k + 1] = tall[k + 1] * whole
+    data[k + 2] = tall[k + 2] * whole
+    data[k + 3] = alpha
   }
   return picture
 }
 
 /** Makes each row FINER times as long, blurring as it goes, and turns rows into columns, so that
     doing it twice does both ways. */
-function soften(from: Float32Array, across: number, down: number, parts: number) {
+function soften(from: Float32Array, across: number, down: number) {
   const long = across * FINER
-  const to = new Float32Array(long * down * parts)
+  const to = new Float32Array(long * down * 4)
   for (let i = 0; i < long; i++) {
     const at = (i + 0.5) / FINER - 0.5
-    const cell = Math.floor(at)
-    const f = at - cell
-    const weights = [-2, -1, 0, 1, 2, 3].map((o) => [Math.min(across - 1, Math.max(0, cell + o)), Math.exp(-((o - f) ** 2) / 1.8)])
-    const sum = weights.reduce((s, [, g]) => s + g, 0)
-    for (let j = 0; j < down; j++) {
-      const p = (i * down + j) * parts
-      for (const [c, g] of weights) for (let n = 0; n < parts; n++) to[p + n] += (from[(j * across + c) * parts + n] * g) / sum
+    const near = Math.floor(at)
+    let sum = 0
+    for (let o = -2; o <= 3; o++) sum += Math.exp(-((near + o - at) ** 2) / 1.8)
+    for (let o = -2; o <= 3; o++) {
+      const share = Math.exp(-((near + o - at) ** 2) / 1.8) / sum
+      let q = Math.min(across - 1, Math.max(0, near + o)) * 4
+      let p = i * down * 4
+      for (let j = 0; j < down; j++, p += 4, q += across * 4) {
+        to[p] += from[q] * share
+        to[p + 1] += from[q + 1] * share
+        to[p + 2] += from[q + 2] * share
+        to[p + 3] += from[q + 3] * share
+      }
     }
   }
   return to
