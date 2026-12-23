@@ -1,0 +1,7 @@
+live 1440x900 cpu/1 none: 60 fps, slowest 5% over 17 ms, script 2 ms a frame, soft
+live 1440x900 cpu/1 stir: 59 fps, slowest 5% over 17 ms, script 5.8 ms a frame, soft
+live 1440x900 cpu/4 none: 36 fps, slowest 5% over 33 ms, script 8.1 ms a frame, soft
+live 1440x900 cpu/4 stir: 16 fps, slowest 5% over 67 ms, script 23.5 ms a frame, soft
+live 390x844 cpu/1 none: 60 fps, slowest 5% over 17 ms, script 1.7 ms a frame, soft
+live 390x844 cpu/1 stir: 56 fps, slowest 5% over 33 ms, script 8.3 ms a frame, soft
+live 390x844 cpu/4 stir: 16 fps, slowest 5% over 67 ms, script 22.6 ms a frame, soft
