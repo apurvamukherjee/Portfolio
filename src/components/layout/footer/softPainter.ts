@@ -5,11 +5,12 @@ import type { InkPainter } from './painter'
 /** How fast the ink changes from one painted pixel to the next, in steps of STEEP of the loop. */
 const LEVELS = 16
 const STEEP = 0.005
+const DETAIL = 2
 /** From DAMP a cell is all ink; under WET it still has a dark rim. */
 const DAMP = 0.11
 const WET = 0.17
 
-/** The picture worked out by the processor, a pixel or two to an ink cell, for the canvas to stretch. */
+/** The picture worked out by the processor, DETAIL pixels to an ink cell each way, for the canvas to stretch. */
 export function softPainter(): InkPainter {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
@@ -21,16 +22,15 @@ export function softPainter(): InkPainter {
     setLoop(loop) {
       colours = veined(loop)
     },
-    paint(dye, _width, _height, _line, small) {
-      const detail = small ? 1 : 2
-      const w = (dye.inkCols - 1) * detail
-      const h = (dye.inkRows - 1) * detail
+    paint(dye) {
+      const w = (dye.inkCols - 1) * DETAIL
+      const h = (dye.inkRows - 1) * DETAIL
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w
         canvas.height = h
         picture = new ImageData(w, h)
       }
-      paintDye(dye, colours, new Uint32Array(picture.data.buffer), detail)
+      paintDye(dye, colours, new Uint32Array(picture.data.buffer))
       ctx?.putImageData(picture, 0, 0)
     },
     destroy() {},
@@ -65,15 +65,15 @@ function veined(loop: Uint8Array): Uint32Array<ArrayBuffer> {
   return colours
 }
 
-/** Paints the dye into `out` (RGBA), `detail` pixels to a cell each way, blending between cells. */
-function paintDye(dye: Dye, colours: Uint32Array, out: Uint32Array, detail: number) {
+/** Paints the dye into `out` (RGBA), blending between cells. */
+function paintDye(dye: Dye, colours: Uint32Array, out: Uint32Array) {
   const { inkCols, inkRows, ink } = dye
-  const above = new Float32Array((inkCols - 1) * detail)
+  const above = new Float32Array((inkCols - 1) * DETAIL)
   const row = inkCols * INK_STRIDE
   let at = 0
   for (let j = 0; j < inkRows - 1; j++) {
-    for (let v = 0; v < detail; v++) {
-      const fy = (v + 0.5) / detail
+    for (let v = 0; v < DETAIL; v++) {
+      const fy = (v + 0.5) / DETAIL
       let left = 0
       let x = 0
       for (let i = 0; i < inkCols - 1; i++) {
@@ -82,16 +82,16 @@ function paintDye(dye: Dye, colours: Uint32Array, out: Uint32Array, detail: numb
         const w0 = ink[k] + (ink[m] - ink[k]) * fy
         const w1 = ink[k + 4] + (ink[m + 4] - ink[k + 4]) * fy
         if (w0 < DRY && w1 < DRY) {
-          for (let u = 0; u < detail; u++) out[at++] = 0
-          x += detail
+          for (let u = 0; u < DETAIL; u++) out[at++] = 0
+          x += DETAIL
           continue
         }
         const x0 = ink[k + 1] + (ink[m + 1] - ink[k + 1]) * fy
         const x1 = ink[k + 5] + (ink[m + 5] - ink[k + 5]) * fy
         const y0 = ink[k + 2] + (ink[m + 2] - ink[k + 2]) * fy
         const y1 = ink[k + 6] + (ink[m + 6] - ink[k + 6]) * fy
-        for (let u = 0; u < detail; u++, at++, x++) {
-          const fx = (u + 0.5) / detail
+        for (let u = 0; u < DETAIL; u++, at++, x++) {
+          const fx = (u + 0.5) / DETAIL
           const w = w0 + (w1 - w0) * fx
           if (w < DRY) {
             out[at] = 0
