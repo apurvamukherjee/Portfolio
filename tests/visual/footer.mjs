@@ -52,9 +52,16 @@ async function open({ vp, theme, reduced = false, webgl = true }) {
       if (!kind.startsWith('webgl')) return get.call(this, kind, opts)
       if (!webgl) return null
       const gl = get.call(this, kind, { ...opts, failIfMajorPerformanceCaveat: false })
-      if (gl && opts?.failIfMajorPerformanceCaveat) window.__inkGl = gl
-      return gl
+      if (!gl || !opts?.failIfMajorPerformanceCaveat) return gl
+      const ask = gl.getParameter.bind(gl)
+      gl.getParameter = (what) => (what === gl.RENDERER ? 'test runner' : ask(what))
+      return (window.__inkGl = gl)
     }
+    // A runner is slow enough at WebGL for the site to change painter midway, so note each one used.
+    window.__painters = []
+    new MutationObserver((list) => {
+      for (const m of list) window.__painters.push(m.target.dataset.painter)
+    }).observe(document, { subtree: true, attributeFilter: ['data-painter'] })
     // A drop lives for about a second, which a slow browser can miss, so count them as they are added.
     window.__drops = 0
     new MutationObserver((list) => {
@@ -119,7 +126,7 @@ const widest = () => {
   return out.slice(0, 6).join(' | ')
 }
 
-const painterOf = (page) => page.evaluate(() => document.querySelector('.ft-name-ink').dataset.painter)
+const paintersOf = (page) => page.evaluate(() => window.__painters)
 const nameBox = (page) => page.locator('.ft-name').boundingBox()
 const shot = (page, file) => page.screenshot({ path: `${OUT}/${file}.jpg`, type: 'jpeg', quality: 84 })
 /** The canvas pixels are read as soon as possible; the screenshot follows. */
@@ -193,9 +200,9 @@ for (const theme of THEMES) {
       const closed = await page.locator('.ft-stamp[data-closed]').count()
       if (!closed) bad.push('case not closed after all six letters')
       await shot(page, `${tag}-5-closed`)
-      const painter = await painterOf(page)
-      if (painter !== 'sharp') bad.push(`painted by the ${painter} painter`)
-      note = `ink ${rest.ink}% at rest, ${stirred.ink}% stirred`
+      const painters = await paintersOf(page)
+      if (painters[0] !== 'sharp') bad.push('WebGL never painted')
+      note = `ink ${rest.ink}% at rest, ${stirred.ink}% stirred, ${painters.join(' then ')}`
 
       // Off screen: no more painting.
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
@@ -251,19 +258,20 @@ if (THEMES.includes('dark')) {
 // Without WebGL, and with WebGL taken away halfway, the ink still flows.
 for (const webgl of THEMES.includes('dark') ? [false, true] : []) {
   const bad = []
-  const { ctx, page, errors } = await open({ vp: VIEWPORTS[5], theme: 'dark', webgl })
+  const { ctx, page, errors } = await open({ vp: VIEWPORTS[0], theme: 'dark', webgl })
   await toEnd(page)
   await wait(1500)
   if (webgl) {
     await page.evaluate(() => window.__inkGl?.getExtension('WEBGL_lose_context')?.loseContext())
     await wait(300)
   }
-  await sweep(page, await nameBox(page), false)
+  await sweep(page, await nameBox(page), true)
   const { ink } = await readName(page)
   const what = webgl ? 'webgl-lost' : 'webgl-none'
   await shot(page, what)
   if (ink < 25) bad.push(`only ${ink}% inked`)
-  if ((await painterOf(page)) !== 'soft') bad.push('the soft painter did not take over')
+  const painters = (await paintersOf(page)).join(' then ')
+  if (painters !== (webgl ? 'sharp then soft' : 'soft')) bad.push(`painted by ${painters}`)
   if (errors.length) bad.push(`page errors: ${errors.join(' / ')}`)
   lines.push(`${bad.length ? 'FAIL' : 'ok  '} ${NAME} ${what}: ink ${ink}%${bad.length ? ' | ' + bad.join('; ') : ''}`)
   console.log(lines.at(-1))

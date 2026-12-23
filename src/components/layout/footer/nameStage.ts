@@ -2,7 +2,7 @@ import type { Theme } from '../../../hooks/useTheme'
 import { Dye } from './dye'
 import { INK_COUNT, inkLoop, inkPlace, paintGlow, WIDE } from './inks'
 import { layOut, outline, type Lettering } from './lettering'
-import { createPainter, type InkPainter } from './painter'
+import { startPainting } from './painter'
 
 export const NAME = 'APURVA'
 const PAIR = NAME.indexOf('VA')
@@ -46,10 +46,6 @@ const STRIDE = 3
 /** The name is painted in the screen's own pixels, up to this many of them. */
 const MAX_DPR = 3
 const MAX_PIXELS = 4.6e6
-/** Script a frame, and time between frames, in ms, above which the painting gets easier. */
-const SLOW_MS = 7
-const SLOW_FRAME_MS = 22
-const EASIEST = 2
 
 const FACE: Record<Theme, [string, string]> = {
   dark: ['#8a0f15', '#360406'],
@@ -63,7 +59,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
 
   let theme = options.theme
   let loop = inkLoop(theme)
-  let painter: InkPainter | null = null
+  let painting: ReturnType<typeof startPainting> | null = null
   let width = 0
   let height = 0
   let dpr = 1
@@ -90,6 +86,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
 
   let raf = 0
   let then = 0
+  let tick = 0
   let visible = false
 
   function measure() {
@@ -111,12 +108,6 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     dye = new Dye(Math.round(w / cell), Math.round(h / cell))
     setFace()
     draw()
-  }
-
-  function paintWith(next: InkPainter) {
-    painter = next
-    painter.setLoop(loop)
-    canvas.dataset.painter = painter.name
   }
 
   function setFace() {
@@ -197,7 +188,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     tick = now
     const calm = !pointer && !scripts.some((s) => s.mine || s.radius > 0.1) && now - quietSince > 1500
     // Seventy-five frames a second at most, thirty while it only drifts or on a machine that can't keep up.
-    if (now - then < (calm || cost > SLOW_MS * 1.5 ? 31 : 12)) return
+    if (now - then < (calm || painting?.late ? 31 : 12)) return
     const dt = Math.min((now - then) / 1000, 1 / 30)
     then = now
     const began = performance.now()
@@ -234,32 +225,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     if (wet || moving || stirring) draw()
     stirring = wet
     tell(now)
-    if (!calm) adapt(performance.now() - began, gap)
-  }
-
-  /** Easier painting on a machine that can't keep up, a second or so of trouble at a time. If a step
-      down doesn't help, the painting wasn't what held things up, so the good picture comes back. */
-  let tick = 0
-  let cost = 0
-  let pace = 0
-  let watched = 0
-  let ease = 0
-  let before: { cost: number; pace: number } | null = null
-  let settled = false
-  function adapt(ms: number, gap: number) {
-    // A long gap is the tab coming back or something else loading, not a slow picture.
-    if (settled || gap > 120) return
-    cost += (ms - cost) / Math.min(++watched, 40)
-    pace += (gap - pace) / Math.min(watched, 40)
-    if (watched < 80) return
-    watched = 0
-    if (before && cost > before.cost * 0.92 && pace > before.pace * 0.92) {
-      ease--
-      settled = true
-    } else if (ease < EASIEST && (cost > SLOW_MS || pace > SLOW_FRAME_MS)) {
-      before = { cost, pace }
-      ease++
-    } else settled = ease > 0
+    if (!calm) painting?.frameTook(performance.now() - began, gap)
   }
 
   function draw() {
@@ -275,13 +241,14 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
       const top = Math.max(1, capTop - up * capTop * 0.94)
       c.fill(new Path2D(outline(l, top, base, lettering.stem)), 'evenodd')
     })
-    if (!painter) return
+    if (!painting) return
     c.setTransform(1, 0, 0, 1, 0, 0)
-    painter.paint(dye, canvas.width, canvas.height, Math.min(1.35, Math.max(0.7, cell * 0.2)) * dpr, ease)
+    const picture = painting.paint(dye, canvas.width, canvas.height, Math.min(1.35, Math.max(0.7, cell * 0.2)) * dpr)
+    if (canvas.dataset.painter !== painting.name) canvas.dataset.painter = painting.name
     // Only where a letter already is.
     c.globalCompositeOperation = 'source-atop'
     c.imageSmoothingQuality = 'medium'
-    c.drawImage(painter.canvas, 0, 0, canvas.width, canvas.height)
+    c.drawImage(picture, 0, 0, canvas.width, canvas.height)
     if (theme === 'dark') {
       const light = paintGlow(dye, loop)
       if (glow.width !== light.width || glow.height !== light.height) {
@@ -295,7 +262,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
   function wake() {
     if (raf || !visible || document.hidden) return
     // Not before now, so a visitor who never scrolls this far pays nothing for it.
-    if (!painter) paintWith(createPainter(paintWith))
+    painting ??= startPainting(loop)
     then = tick = performance.now()
     raf = requestAnimationFrame(frame)
   }
@@ -378,10 +345,6 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
         scripts = []
         leave()
         arrived = false
-        // Whatever slowed it down may have passed by the next visit.
-        watched = ease = 0
-        before = null
-        settled = false
       }
       if (entry.intersectionRatio >= 0.45 && !arrived) {
         arrived = true
@@ -402,7 +365,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
       if (next === theme) return
       theme = next
       loop = inkLoop(theme)
-      painter?.setLoop(loop)
+      painting?.setLoop(loop)
       setFace()
       if (theme === 'light') glowCtx.clearRect(0, 0, glow.width, glow.height)
       draw()
@@ -428,7 +391,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     },
     destroy() {
       sleep()
-      painter?.destroy()
+      painting?.destroy()
       timers.forEach(clearTimeout)
       resize.disconnect()
       seen.disconnect()
