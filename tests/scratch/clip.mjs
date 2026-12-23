@@ -2,7 +2,7 @@
 import { chromium, firefox, webkit } from 'playwright'
 import fs from 'node:fs'
 const ENGINE = process.env.BROWSER || 'chromium'
-const b = await { chromium, firefox, webkit }[ENGINE].launch()
+const b = await { chromium, firefox, webkit }[ENGINE].launch(ENGINE === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true } } : {})
 const FPS = 30
 const BASE = process.env.BASE || 'http://localhost:4173/'
 const TAG = process.env.TAG || 'new'
@@ -23,6 +23,8 @@ async function clip({ id, w, h, theme, touch, from, drive, seconds, dense, every
       if (gl) gl.getParameter = (what) => (what === gl.RENDERER ? 'test runner' : ask(what))
       return gl
     }
+    let seed = 7
+    Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
     const real = performance.now.bind(performance)
     const raf = window.requestAnimationFrame.bind(window)
     const caf = window.cancelAnimationFrame.bind(window)
@@ -47,9 +49,10 @@ async function clip({ id, w, h, theme, touch, from, drive, seconds, dense, every
   const page = await ctx.newPage()
   await page.goto(BASE, { waitUntil: 'load' })
   await page.waitForTimeout(1200)
-  for (let i = 0; i < 6; i++) { await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' })); await page.waitForTimeout(250) }
-  await page.waitForTimeout(from)
   await page.evaluate(() => window.__hold())
+  const pass = (ms) => page.evaluate(() => { window.__step(1000 / 60); window.__step(1000 / 60) }).then(() => page.waitForTimeout(ms))
+  for (let i = 0; i < 24; i++) { if (i % 4 === 0) await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' })); await pass(60) }
+  for (let i = 0; i < from / 1000 * FPS; i++) await pass(5)
   const box = await page.locator('.ft-name').boundingBox()
   for (let i = 0; i < seconds * FPS; i++) {
     const at = drive(i / FPS, box)

@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [after-dark, after-light, after-phone, look-firefox, look-webkit, chromium-dark, firefox-dark, webkit-dark, perf-all]
+        run: [before-all, after-dark, after-light, after-phone, look-firefox, look-webkit, chromium-dark, firefox-dark, webkit-dark, perf-all]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,7 +36,12 @@ jobs:
             before) EVERY=15 TAG=old node tests/scratch/clip.mjs;;
             after) ONLY=$([ $T = phone ] && echo phone,phone-light || echo $T) TAG=new node tests/scratch/clip.mjs;;
             look) BROWSER=$T EVERY=15 TAG=$T node tests/scratch/clip.mjs 2>&1 | tee out/look.txt;;
-            perf) node tests/scratch/perf.mjs | tee out/perf.txt;;
+            perf)
+              node tests/scratch/perf.mjs | tee out/perf.txt
+              git fetch -q --depth 1 origin main && git worktree add -q ../old FETCH_HEAD && ln -s $PWD/node_modules ../old/node_modules && (cd ../old && npm run build)
+              (cd ../old && npx vite preview --port 4174 --strictPort) &
+              npx --yes wait-on@8 http://localhost:4174/ --timeout 60000
+              TAG=old BASE=http://localhost:4174/ node tests/scratch/perf.mjs | tee -a out/perf.txt;;
             *) BROWSER=$B THEME=$T node tests/visual/footer.mjs || true; cp -r visual-out/*/. out/;;
           esac
       - if: always()
