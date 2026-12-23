@@ -1,0 +1,21 @@
+ok   webkit dark-320: ink 13% at rest, 76% stirred, sharp
+ok   webkit dark-390: ink 10% at rest, 64% stirred, sharp then soft
+ok   webkit dark-430: ink 12% at rest, 71% stirred, sharp
+ok   webkit dark-land-844: ink 10% at rest, 64% stirred, sharp
+ok   webkit dark-768: ink 18% at rest, 64% stirred, sharp then soft
+ok   webkit dark-1024: ink 11% at rest, 66% stirred, sharp then soft
+ok   webkit dark-1440: ink 25% at rest, 63% stirred, sharp then soft
+ok   webkit dark-1920: ink 45% at rest, 81% stirred, sharp then soft
+ok   webkit light-320: ink 13% at rest, 71% stirred, sharp
+ok   webkit light-390: ink 41% at rest, 74% stirred, sharp then soft
+ok   webkit light-430: ink 11% at rest, 68% stirred, sharp
+ok   webkit light-land-844: ink 8% at rest, 60% stirred, sharp
+ok   webkit light-768: ink 20% at rest, 66% stirred, sharp then soft
+ok   webkit light-1024: ink 9% at rest, 77% stirred, sharp then soft
+ok   webkit light-1440: ink 27% at rest, 73% stirred, sharp then soft
+ok   webkit light-1920: ink 43% at rest, 79% stirred, sharp then soft
+ok   webkit keyboard and drips: arrow keys inked 74%
+ok   webkit webgl-none: ink 84%
+ok   webkit webgl-lost: ink 82%
+ok   webkit dark reduced motion
+ok   webkit light reduced motion
