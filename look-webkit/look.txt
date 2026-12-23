@@ -1,0 +1,4 @@
+webkit webkit dark painter sharp
+webkit webkit light painter soft
+webkit webkit phone painter soft
+webkit webkit phone-light painter sharp
