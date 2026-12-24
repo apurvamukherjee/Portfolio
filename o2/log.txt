@@ -1,0 +1,20 @@
+webkit ok  phone dark #projects: shelf title at 155px, header ends 56px, scrolled 852px
+webkit ok  phone dark #projects reduced: shelf title at 155px, header ends 72px, scrolled 852px
+webkit ok  phone dark /library/: shelf title at 155px, header ends 72px, scrolled 852px
+webkit ok  phone dark /library/ reduced: shelf title at 155px, header ends 72px, scrolled 852px
+webkit phone dark: sections home > projects > intro > about > skills > experience > leadership; layout shift n/a; shelf images lazy 24, eager 0
+webkit ok  phone light #projects: shelf title at 155px, header ends 72px, scrolled 852px
+webkit ok  phone light #projects reduced: shelf title at 155px, header ends 72px, scrolled 852px
+webkit ok  phone light /library/: shelf title at 155px, header ends 72px, scrolled 852px
+webkit ok  phone light /library/ reduced: shelf title at 155px, header ends 72px, scrolled 852px
+webkit phone light: sections home > projects > intro > about > skills > experience > leadership; layout shift n/a; shelf images lazy 24, eager 0
+webkit ok  desktop dark #projects: shelf title at 154px, header ends 105px, scrolled 948px
+webkit ok  desktop dark #projects reduced: shelf title at 161px, header ends 108px, scrolled 948px
+webkit ok  desktop dark /library/: shelf title at 160px, header ends 108px, scrolled 948px
+webkit ok  desktop dark /library/ reduced: shelf title at 161px, header ends 108px, scrolled 948px
+webkit desktop dark: sections home > projects > intro > about > skills > experience > leadership; layout shift n/a; shelf images lazy 24, eager 0
+webkit ok  desktop light #projects: shelf title at 160px, header ends 108px, scrolled 948px
+webkit ok  desktop light #projects reduced: shelf title at 161px, header ends 108px, scrolled 948px
+webkit ok  desktop light /library/: shelf title at 160px, header ends 108px, scrolled 948px
+webkit ok  desktop light /library/ reduced: shelf title at 161px, header ends 108px, scrolled 948px
+webkit desktop light: sections home > projects > intro > about > skills > experience > leadership; layout shift n/a; shelf images lazy 24, eager 0
