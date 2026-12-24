@@ -1,25 +1,16 @@
-== chromium 1440-dark
-ok   he says hello 
-ok   and stops 
-ok   the photo swings 20.8 deg
-ok   and settles 
-ok   the eyes follow matrix(1, 0, 0, 1, 22, 12)
-ok   no bar on the old screen 
-ok   but it still scrolls 
-ok   the lamp is at the front of the beam 
-ok   the headlight goes out 
-ok   no sideways scroll 
-ok   no errors 
-== chromium 1440-light
-ok   he says hello 
-ok   and stops 
-ok   the photo swings 19.8 deg
-ok   and settles 
-ok   the eyes follow matrix(1, 0, 0, 1, 22, 12)
-ok   no bar on the old screen 
-ok   but it still scrolls 
-ok   the lamp is at the front of the beam 
-ok   the headlight goes out 
-ok   no sideways scroll 
-ok   no errors 
-all good
+1440 900 dark radio 104 x 80 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+1440 900 light radio 104 x 80 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+1180 820 dark radio 95 x 73 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"OVERLAPS",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+1180 820 light radio 95 x 73 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"OVERLAPS",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+1024 768 dark radio 89 x 68 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"OVERLAPS",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+1024 768 light radio 89 x 68 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"OVERLAPS",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+1920 1080 dark radio 125 x 96 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+1920 1080 light radio 125 x 96 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+844 390 dark radio 70 x 53 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+844 390 light radio 70 x 53 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+1366 768 dark radio 89 x 68 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+1366 768 light radio 89 x 68 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+820 1180 dark no radio; header speaker {"x":535.4375,"y":56,"width":40,"height":40}
+820 1180 light no radio; header speaker {"x":535.4375,"y":56,"width":40,"height":40}
+390 844 dark no radio; header speaker {"x":133.4375,"y":20,"width":40,"height":40}
+390 844 light no radio; header speaker {"x":133.4375,"y":20,"width":40,"height":40}
