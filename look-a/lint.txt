@@ -8,4 +8,4 @@
 ::warning file=src/components/layout/visor-notch/Closed.tsx,line=10,endLine=10,col=17,endColumn=28,title=react(only-export-components)::Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
 
 Found 4 warnings and 0 errors.
-Finished in 29ms on 170 files with 103 rules using 4 threads.
+Finished in 26ms on 170 files with 103 rules using 4 threads.
