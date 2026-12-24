@@ -1,0 +1,33 @@
+== chromium 1440x900
+ok   a card drawer filters the shelves games 06
+ok   the cat answers 
+ok   a book opens 
+ok   and closes 
+ok   the folder is open 
+ok   and can be read 
+ok   the duck is behind the mirror 
+ok   the terminal answers 
+ok   and folds to its bar 
+ok   nothing pokes out of the monitor 
+ok   the visor lifts 
+ok   the tags count up 29 550+ 200+ 11
+ok   the marker is drawn 
+ok   all four drawers are open 
+ok   44 tools 
+ok   the red button answers 
+ok   a tool filters the archive #projects
+ok   knocking gets a note 
+ok   four posters, all stamped 
+ok   the headlight goes out 
+ok   a note leads to the next floor heading at 160
+ok   the dial follows 5 4 3 2 1 G
+ok   the cab is on screen 300 514
+ok   and he has got out at the bottom 
+ok   a floor button goes there 
+ok   the code makes it rain in front 
+ok   no errors 
+ok   no sideways scroll 
+ok   link to #experience heading at 161
+ok   link to #leadership heading at 161
+ok   link to library/ heading at 161
+all good
