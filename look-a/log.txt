@@ -1,0 +1,14 @@
+shot 1024
+shot desk
+shot desk-floor-left
+shot desk-floor-right
+shot desk-light
+shot phone
+shot phone-left
+shot phone-right
+shot call
+shot box
+shot phone-box
+shot flash
+errors: 0 
+
