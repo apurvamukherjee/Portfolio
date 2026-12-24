@@ -4,6 +4,7 @@ import type { Project } from '../../../data/projects'
 import { SHELF_BOARDS } from '../../../data/projects'
 import { usesTech } from '../../../lib/tech'
 import { Boxes, Cornice } from './ArchiveArt'
+import { ArchiveCat } from './Keepsakes'
 import { OpenBook } from './OpenBook'
 import { Reader } from './Reader'
 import { Shelf } from './Shelf'
@@ -68,6 +69,7 @@ export function Bookshelf({ projects, tech }: BookshelfProps) {
       </div>
 
       <div className="bc">
+        <ArchiveCat />
         <Cornice />
         <div className="bc-case">
           {boards.map((groups, row) => (

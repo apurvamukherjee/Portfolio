@@ -54,12 +54,9 @@
     display: none;
   }
 }
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .ar-pendant.is-b {
-    left: auto;
-    right: 1rem;
-    top: 0.4rem;
-    width: 76px;
+    display: none;
   }
 }
 /* The lamps' light on the wall: two warm cones, painted once. */
@@ -172,7 +169,7 @@
   position: relative;
   display: block;
   min-width: 0;
-  height: 76px;
+  height: 86px;
   border-radius: 4px;
   background: #120a05;
 }
@@ -183,7 +180,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
   border: 2.5px solid var(--ink);
   border-radius: 4px;
   background:
@@ -192,18 +189,31 @@
   transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.28s;
 }
 .ct-label {
-  max-width: calc(100% - 10px);
-  padding: 4px 7px 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 56%;
+  max-width: calc(100% - 6px);
+  padding: 4px 6px 4px;
   border: 2.5px solid #7c5c1e;
   border-radius: 2px;
   outline: 1.5px solid var(--ink);
   background: #f5ecd6;
   color: #231c14;
   font: 700 0.75rem/1.1 var(--type);
+  letter-spacing: -0.02em;
+  text-align: center;
   white-space: nowrap;
 }
 .ct-label b {
+  font-size: 0.95rem;
   color: #9b1a14;
+}
+@media (max-width: 480px) {
+  .ct-label {
+    font-size: 0.66rem;
+    letter-spacing: -0.05em;
+  }
 }
 .ct-pull {
   width: 26px;
@@ -247,8 +257,8 @@
 /* ── The reader and the bookcase, side by side where there is room ── */
 .ar-hall {
   display: grid;
-  gap: 2rem;
-  margin-top: 2.6rem;
+  gap: 5rem;
+  margin-top: 2.2rem;
 }
 .ar-side {
   position: relative;
@@ -259,8 +269,12 @@
 }
 @media (min-width: 1200px) {
   .ar-hall {
-    grid-template-columns: 21.5rem minmax(0, 1fr);
-    gap: 2.1rem;
+    grid-template-columns: 20rem minmax(0, 1fr);
+    gap: 1.9rem;
+    margin-top: 5.6rem;
+  }
+  .ar-side {
+    margin-top: -3.2rem;
   }
   .ar-side {
     display: flex;
@@ -531,6 +545,14 @@
 .bc {
   position: relative;
   min-width: 0;
+  container-type: inline-size;
+}
+/* The cat has the top of the bookcase. */
+.bc-cat {
+  position: absolute;
+  right: 9%;
+  bottom: calc(100% - 6px);
+  z-index: 4;
 }
 .bc-cornice {
   position: relative;
@@ -733,9 +755,10 @@
   display: flex;
   flex: 1;
   align-items: center;
+  justify-content: center;
   min-height: 0;
-  padding-block: 0.4rem;
-  font: 700 0.95rem/1 var(--slab);
+  padding: 0.5rem 0;
+  font: 700 0.98rem/1 var(--slab);
   letter-spacing: 0.02em;
   writing-mode: vertical-rl;
   white-space: nowrap;
@@ -796,8 +819,9 @@
 /* A paper label pasted on, typed. */
 [data-binding="label"] .bk-title {
   flex: 0 1 auto;
-  margin-block: 11px auto;
-  padding: 0.7rem 0.38rem;
+  margin-top: 12px;
+  margin-bottom: auto;
+  padding: 0.75rem 0.4rem;
   border: 1.5px solid var(--ink);
   outline: 1px solid rgb(155 26 20 / 0.65);
   outline-offset: -5px;
@@ -913,6 +937,12 @@
   font: 400 1rem/1.25 var(--hand);
   text-align: left;
   box-shadow: 3px 3px 0 var(--ink);
+}
+/* What only fits when the shelf has room for it. */
+@container (max-width: 860px) {
+  .ks[data-full] [data-spare] {
+    display: none;
+  }
 }
 /* The place kept for the next file, number 25, which is the visitor's. */
 .ks-gap {

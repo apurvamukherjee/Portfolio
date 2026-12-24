@@ -157,19 +157,23 @@ interface Keepsake {
 
 /** What he keeps at the end of each shelf. Poke one and it has something to say. */
 const KEEPSAKES: Record<ShelfCategory, Keepsake> = {
-  mac: { id: 'cat', art: <Cat />, w: 112, label: 'a sleeping cat', quip: 'sat on the trackpad. changed the volume.' },
+  mac: { id: 'mug-mac', art: <Mug />, w: 58, label: 'a coffee mug', quip: 'compiled in 26 hours. caffeine did the rest.' },
   web: { id: 'radio', art: <Radio />, w: 98, label: 'an old radio', quip: 'now playing: nothing. still listening.' },
   games: { id: 'joystick', art: <Joystick />, w: 82, label: 'an old joystick', quip: 'insert coin to continue.' },
-  native: { id: 'mug', art: <Mug />, w: 58, label: 'a coffee mug', quip: "still warm. don't tell React Native." },
+  native: { id: 'mug', art: <Mug />, w: 58, label: 'a second mug', quip: "still warm. don't tell React Native." },
   apps: { id: 'cactus', art: <Cactus />, w: 66, label: 'a small cactus', quip: 'works offline. like everything on this shelf.' },
   exp: { id: 'flask', art: <Flask />, w: 74, label: 'a bubbling flask', quip: 'do not shake. (already shaken.)' },
 }
 const DIE: Keepsake = { id: 'die', art: <Die />, w: 48, label: 'a lucky die', quip: "rolled a 1. rent's due anyway." }
 
+const CAT: Keepsake = { id: 'cat', art: <Cat />, w: 116, label: 'the archive cat', quip: 'sat on the trackpad. changed the volume.' }
+
+/** Things on the first group's behalf always stand there; the second group's only when there is room. */
 export function Keepsakes({ categories }: { categories: ShelfCategory[] }) {
-  const things = categories.flatMap((c) => (c === 'games' ? [KEEPSAKES.games, DIE] : [KEEPSAKES[c]]))
+  const full = categories.length > 1
+  const spare = (c: ShelfCategory) => full && (c === 'mac' || c === 'web' || c === 'native' || c === 'exp')
   return (
-    <div className="ks">
+    <div className="ks" data-full={full || undefined}>
       {categories.includes('exp') && (
         <a href="#contact" className="ks-gap" aria-label={`File ${projects.length + 1} is not taken. Get in touch to start it.`}>
           <span>
@@ -179,14 +183,24 @@ export function Keepsakes({ categories }: { categories: ShelfCategory[] }) {
           </span>
         </a>
       )}
-      {things.map((thing) => (
-        <Piece key={thing.id} thing={thing} />
+      {categories.map((c) => (
+        <Piece key={KEEPSAKES[c].id} thing={KEEPSAKES[c]} spare={spare(c)} />
       ))}
+      {categories.includes('games') && <Piece thing={DIE} />}
     </div>
   )
 }
 
-function Piece({ thing }: { thing: Keepsake }) {
+/** Asleep on top of the bookcase, where it is warm. */
+export function ArchiveCat() {
+  return (
+    <div className="bc-cat">
+      <Piece thing={CAT} />
+    </div>
+  )
+}
+
+function Piece({ thing, spare }: { thing: Keepsake; spare?: boolean }) {
   const reduced = useReducedMotion()
   const [poked, setPoked] = useState(0)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -195,7 +209,7 @@ function Piece({ thing }: { thing: Keepsake }) {
   return (
     <button
       type="button"
-      data-thing={thing.id}
+      data-spare={spare || undefined}
       data-cursor="poke"
       aria-label={`Poke ${thing.label}`}
       className={`ks-thing ${poked ? 'is-poked' : ''}`}

@@ -1,35 +1,25 @@
 import { memo } from 'react'
-import { floorOf } from './floors'
-
-interface SlabProps {
-  /** The floor below this slab. */
-  to: string
-  /** Where the red string comes in from the room above, and where it leaves, across the width. */
-  from?: number
-  out?: number
-}
 
 /**
  * What is between two rooms, seen where the building is cut: boards on top, joists, pipes and
- * wiring in the gap, a plaster ceiling below. The red string finds its way through.
+ * wiring in the gap, a plaster ceiling below. The red string comes down through the middle, off the
+ * note above, and finds its way over to the hole the next sign hangs from.
  */
-export const Slab = memo(function Slab({ to, from = 50, out = 14 }: SlabProps) {
-  const floor = floorOf(to)
-  const mid = (from + out) / 2
+export const Slab = memo(function Slab({ to }: { /** The floor below this slab. */ to: string }) {
   return (
     <div aria-hidden className={`sb sb-${to}`}>
       <span className="sb-joists" />
       <span className="sb-pipe is-a" />
       <span className="sb-pipe is-b" />
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sb-string">
-        <path className="sb-string-shade" d={`M${from} 0C${from} 62 ${mid} 78 ${mid} 60S${out} 34 ${out} 100`} vectorEffect="non-scaling-stroke" />
-        <path d={`M${from} 0C${from} 58 ${mid} 74 ${mid} 56S${out} 30 ${out} 100`} vectorEffect="non-scaling-stroke" />
-      </svg>
-      <span className="sb-stencil">
-        {floor.no === 'B' ? 'basement' : floor.no === 'G' ? 'ground' : `floor ${floor.no}`}
-      </span>
       <span className="sb-boards" />
       <span className="sb-ceiling" />
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="sb-string">
+        <path className="sb-string-shade" d={STRING} transform="translate(0 5)" vectorEffect="non-scaling-stroke" />
+        <path d={STRING} vectorEffect="non-scaling-stroke" />
+      </svg>
     </div>
   )
 })
+
+/** From the middle of the slab (right) to the sign's hole (left), once round a pipe on the way. */
+const STRING = 'M100 0C100 58 62 74 58 56S0 30 0 100'

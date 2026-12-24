@@ -102,7 +102,7 @@ function App() {
         {/* The rest of the building, one floor down at a time. */}
         <div className="bld">
           <Lift />
-          <Slab to="projects" from={50} out={16} />
+          <Slab to="projects" />
           <ErrorBoundary>
             <Projects />
           </ErrorBoundary>

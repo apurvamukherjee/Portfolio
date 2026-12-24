@@ -15,9 +15,28 @@
   --hand: "Bradley Hand", "Segoe Print", "Marker Felt", "Comic Neue", cursive;
   --type: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --sheet: 0 1px 1px rgb(0 0 0 / 0.35), 0 16px 26px -14px rgb(0 0 0 / 0.8);
+  /* The sign's width and where its string comes through the ceiling, from the left edge. */
+  --sign: 34rem;
+  --side: 1.15rem;
+  --hole: 50vw;
   --shaft-w: 126px;
   --shaft-x: max(26px, calc(50% - 724px));
   position: relative;
+}
+@media (min-width: 640px) {
+  .bld {
+    --hole: calc(var(--side) + var(--sign) / 2);
+  }
+}
+@media (min-width: 768px) {
+  .bld {
+    --side: 2.5rem;
+  }
+}
+@media (min-width: 1400px) {
+  .bld {
+    --side: calc(max(0px, 50% - 750px) + 6.4rem);
+  }
 }
 [data-theme="light"] .bld {
   --paper: #fbf5e6;
@@ -44,26 +63,19 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 1500px;
-  margin-inline: auto;
-  padding: 0 1.15rem;
-}
-@media (min-width: 768px) {
-  .rm-in {
-    padding-inline: 2.5rem;
-  }
+  padding-inline: var(--side);
 }
 @media (min-width: 1400px) {
   .rm-in {
-    padding-inline: 3.25rem 12.25rem;
+    padding-right: calc(max(0px, 50% - 750px) + 12rem);
   }
 }
 
 /* ── The sign over each door ── */
 .sg {
   position: relative;
-  width: fit-content;
-  max-width: 100%;
+  width: 100%;
+  max-width: var(--sign);
   padding-top: 3.4rem;
   transform-origin: 50% 0;
 }
@@ -290,10 +302,22 @@
 }
 .sb-string {
   position: absolute;
-  inset: 0;
-  z-index: 2;
-  width: 100%;
+  top: 0;
+  left: var(--hole);
+  width: calc(50% - var(--hole));
   height: 100%;
+  overflow: visible;
+}
+/* Where the sign hangs in the middle, and over the darkroom, the string has only a pipe to go round. */
+.sb-contact .sb-string {
+  left: 50%;
+  width: 1px;
+}
+@media (max-width: 639px) {
+  .sb-string {
+    left: 50%;
+    width: 1px;
+  }
 }
 .sb-string path {
   fill: none;
@@ -304,18 +328,6 @@
   stroke: rgb(0 0 0 / 0.5);
   stroke-width: 4;
 }
-.sb-stencil {
-  position: absolute;
-  left: clamp(1.15rem, 4vw, 3.25rem);
-  bottom: 26px;
-  z-index: 1;
-  display: none;
-  font: 700 0.72rem/1 var(--type);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #f0c04a;
-}
-
 /* ── The lift ── */
 .lf {
   display: none;
@@ -439,4 +451,54 @@
   100% {
     transform: none;
   }
+}
+
+/* ── Things every room uses ── */
+/* Paper keeps its own ink, whatever the theme of the page round it. */
+.on-paper {
+  --color-ink: var(--on-paper);
+  --color-muted: var(--on-paper-2);
+  --color-border: rgb(35 28 20 / 0.24);
+  --color-accent: var(--red-pen);
+  --color-surface: var(--paper);
+  --color-surface-raised: #fffaf0;
+  background-color: var(--paper);
+  color: var(--on-paper);
+}
+/* A fat key off an old keyboard: it goes down when it is pressed. */
+.key {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0.5rem 1.15rem 0.6rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fbf3de 0 62%, #ebdfc0 62.5%);
+  color: #1c1610;
+  font: 700 0.95rem/1.1 var(--type);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  box-shadow: 0 5px 0 var(--ink);
+  transition: translate 0.1s, box-shadow 0.1s;
+}
+.key.is-red {
+  background: linear-gradient(180deg, #cf2a20 0 62%, #a91b13 62.5%);
+  color: #fff6e6;
+}
+@media (hover: hover) {
+  .key:hover {
+    translate: 0 2px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+}
+.key:active {
+  translate: 0 5px;
+  box-shadow: 0 0 0 var(--ink);
+}
+.key:focus-visible {
+  outline: 3px solid var(--string);
+  outline-offset: 3px;
 }
