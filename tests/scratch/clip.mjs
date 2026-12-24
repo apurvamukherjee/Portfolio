@@ -37,7 +37,7 @@ await ctx.addInitScript(() => {
   const mine = new WeakSet()
   window.__hold = () => {
     fake = real()
-    for (const a of document.getAnimations()) { a.pause(); mine.add(a) }
+    for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); mine.add(a) }
   }
   window.__step = (ms) => {
     fake += ms
@@ -46,7 +46,8 @@ await ctx.addInitScript(() => {
     q = new Map()
     run.forEach((f) => { try { f(fake) } catch (e) { console.error(e) } })
     for (const a of document.getAnimations()) {
-      if (a.playState === 'finished' || a.playState === 'idle') continue
+      if (a.playState === 'finished' || a.playState === 'idle' || a.timeline !== document.timeline) continue
+      if (a.currentTime !== null && typeof a.currentTime !== 'number') continue
       const back = a.playbackRate < 0
       if (!mine.has(a) || a.playState === 'running') {
         mine.add(a)
