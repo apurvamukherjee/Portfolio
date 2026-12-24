@@ -1,0 +1,17 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: TypeError: Failed to set the 'currentTime' property on 'Animation': The provided double value is non-finite.
+    at window.__step (<anonymous>:52:26)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:18)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at frame (/home/runner/work/Portfolio/Portfolio/tests/scratch/clip.mjs:85:14)
+    at go (/home/runner/work/Portfolio/Portfolio/tests/scratch/clip.mjs:97:11)
+    at async Object.torch (/home/runner/work/Portfolio/Portfolio/tests/scratch/clip.mjs:129:5)
+    at async file:///home/runner/work/Portfolio/Portfolio/tests/scratch/clip.mjs:157:1 {
+  log: []
+}
+
+Node.js v20.20.2
