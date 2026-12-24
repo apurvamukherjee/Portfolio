@@ -311,10 +311,11 @@
   height: 100%;
   overflow: visible;
 }
-/* Where the sign hangs in the middle, and over the darkroom, the string has only a pipe to go round. */
+/* The darkroom's pin is in the middle of the page, so the last stretch runs the other way. */
 .sb-contact .sb-string {
-  left: 50%;
-  width: 1px;
+  left: var(--mid);
+  width: max(1px, calc(50% - var(--mid)));
+  transform: scaleX(-1);
 }
 @media (max-width: 639px) {
   .sb-string {
