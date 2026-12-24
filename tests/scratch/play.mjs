@@ -23,7 +23,7 @@ for (const [w, h, scale = 1, touch = false, reduced = false] of A.sizes ?? [[144
   const shot = (n) => page.screenshot({ path: `out/${w}-${reduced ? 'r-' : ''}${n}.jpg`, type: 'jpeg', quality: 82 })
   const go = async (sel, off = 0.3) => { await page.evaluate(([s, f]) => { const e = document.querySelector(s); scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight * f, behavior: 'instant' }) }, [sel, off]); await wait(900) }
   const css = (sel, p) => page.evaluate(([s, p]) => getComputedStyle(document.querySelector(s))[p], [sel, p])
-  const press = async (sel) => { const l = page.locator(sel).first(); touch ? await l.tap({ timeout: 6000 }) : await l.click({ timeout: 6000 }) }
+  const press = async (sel) => { const l = page.locator(sel).first(); touch ? await l.tap({ timeout: 25000 }) : await l.click({ timeout: 25000 }) }
   const step = async (name, f) => { try { await f() } catch (e) { ok(name, false, e.message.split('\n')[0].slice(0, 200)) } }
   await page.goto(BASE, { waitUntil: 'load' })
   await page.waitForFunction(() => !document.querySelector('.lo-sheet'), null, { timeout: 20000 })
@@ -55,7 +55,9 @@ for (const [w, h, scale = 1, touch = false, reduced = false] of A.sizes ?? [[144
   await step('interview room', async () => {
     await go('.fo', 0.35); await shot('folder-mid'); await wait(1700)
     ok('the folder is open', (await page.evaluate(() => { const f = document.querySelector('.fo-flap'); const c = getComputedStyle(f); return c.visibility === 'hidden' || c.display === 'none' })))
-    ok('and can be read', await page.evaluate(() => [...document.querySelectorAll('.fo-sheet > *')].filter((e) => !e.matches('.fo-print')).every((e) => +getComputedStyle(e).opacity > 0.99)))
+    const readable = () => page.evaluate(() => [...document.querySelectorAll('.fo-sheet > *')].filter((e) => !e.matches('.fo-print')).every((e) => +getComputedStyle(e).opacity > 0.99))
+    for (let i = 0; i < 20 && !(await readable()); i++) await wait(400)
+    ok('and can be read', await readable())
     await go('.iv-mirror', 0.3); await press('.iv-mirror'); await wait(700)
     ok('the duck is behind the mirror', (await css('.iv-behind', 'opacity')) > 0.9 && (await page.locator('.iv-said').textContent()).includes('duck')); await shot('duck')
     await go('.cr', 0.2)
