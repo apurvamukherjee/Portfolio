@@ -118,10 +118,10 @@ export const Keys = memo(function Keys() {
       <g stroke={INK} strokeWidth="3" strokeLinejoin="round">
         <path d="M24 34L40 40L30 66L33 72L26 78L28 84L20 98L12 90Z" fill="#b9c2c4" />
         <path d="M22 32C10 34 6 50 16 56C28 60 42 48 38 40Z" fill="#26231f" />
-        <path d="M44 38L52 34L104 72L94 90L42 52Z" fill="#c4281d" />
+        <path d="M44 38L52 34L104 72L94 90L42 52Z" fill="#1d1d25" stroke="#8f9dba" />
       </g>
       <text x="0" y="0" transform="translate(53 48) rotate(36)" fontSize="11.500" fontWeight="700" fill="#fff6e6" fontFamily="'JetBrains Mono', ui-monospace, monospace">
-        CBR250R
+        CBR250<tspan fill="#ff4a35">R</tspan>
       </text>
     </svg>
   )
