@@ -55,6 +55,8 @@ await ctx.addInitScript((theme) => {
     const start = K.prototype.start
     K.prototype.start = function (at = clock(), ...a) { return start.call(this, at, ...a) }
   }
+  // Unplugging something must not take it out of the recording, which is only drawn at the end.
+  AudioNode.prototype.disconnect = () => {}
   window.__record = async (seconds) => {
     const n = Math.round(seconds * 48000)
     const mix = [new Float32Array(n), new Float32Array(n)]
