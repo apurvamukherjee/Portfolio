@@ -1,0 +1,29 @@
+ok   firefox 1440x900: the floors run 5 to G projects 5, intro 4, about 3, skills 2, experience 1, leadership G
+ok   firefox 1440x900: the file on the table is open 
+ok   firefox 1440x900: the mirror answers 
+ok   firefox 1440x900: the visor lifts 
+ok   firefox 1440x900: all four drawers are open 
+ok   firefox 1440x900: with every tool in them 
+ok   firefox 1440x900: knocking gets a note 
+ok   firefox 1440x900: the headlight goes out 
+ok   firefox 1440x900: nothing moves in an empty room 
+ok   firefox 1440x900: no sideways scroll 
+ok   firefox 390x844: the floors run 5 to G projects 5, intro 4, about 3, skills 2, experience 1, leadership G
+ok   firefox 390x844: the file on the table is open 
+ok   firefox 390x844: the mirror answers 
+ok   firefox 390x844: the visor lifts 
+ok   firefox 390x844: all four drawers are open 
+ok   firefox 390x844: with every tool in them 
+ok   firefox 390x844: knocking gets a note 
+ok   firefox 390x844: the headlight goes out 
+ok   firefox 390x844: nothing moves in an empty room 
+ok   firefox 390x844: no sideways scroll 
+ok   firefox 1440x900 reduced motion: the floors run 5 to G projects 5, intro 4, about 3, skills 2, experience 1, leadership G
+ok   firefox 1440x900 reduced motion: the file on the table is open 
+ok   firefox 1440x900 reduced motion: the mirror answers 
+ok   firefox 1440x900 reduced motion: the visor lifts 
+ok   firefox 1440x900 reduced motion: all four drawers are open 
+ok   firefox 1440x900 reduced motion: with every tool in them 
+ok   firefox 1440x900 reduced motion: knocking gets a note 
+ok   firefox 1440x900 reduced motion: the headlight goes out 
+ok   firefox 1440x900 reduced motion: no sideways scroll 
