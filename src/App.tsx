@@ -22,6 +22,8 @@ import { About } from './components/sections/About'
 import { Skills } from './components/sections/Skills'
 import { Experience } from './components/sections/Experience'
 import { Projects } from './components/sections/Projects'
+import { Lift } from './components/story/Lift'
+import { Slab } from './components/story/Slab'
 import { Leadership } from './components/sections/Leadership'
 import { Preloader } from './components/layout/Preloader'
 import { INTRO_SLOW } from './lib/introSpeed'
@@ -97,26 +99,37 @@ function App() {
         <ErrorBoundary>
           <HeroBoard />
         </ErrorBoundary>
-        <ErrorBoundary>
-          <Projects />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <CommandsContext.Provider value={commands}>
-            <Hero />
-          </CommandsContext.Provider>
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <About />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <Skills />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <Experience />
-        </ErrorBoundary>
-        <ErrorBoundary>
-          <Leadership />
-        </ErrorBoundary>
+        {/* The rest of the building, one floor down at a time. */}
+        <div className="bld">
+          <Lift />
+          <Slab to="projects" />
+          <ErrorBoundary>
+            <Projects />
+          </ErrorBoundary>
+          <Slab to="intro" />
+          <ErrorBoundary>
+            <CommandsContext.Provider value={commands}>
+              <Hero />
+            </CommandsContext.Provider>
+          </ErrorBoundary>
+          <Slab to="about" />
+          <ErrorBoundary>
+            <About />
+          </ErrorBoundary>
+          <Slab to="skills" />
+          <ErrorBoundary>
+            <Skills />
+          </ErrorBoundary>
+          <Slab to="experience" />
+          <ErrorBoundary>
+            <Experience />
+          </ErrorBoundary>
+          <Slab to="leadership" />
+          <ErrorBoundary>
+            <Leadership />
+          </ErrorBoundary>
+          <Slab to="contact" />
+        </div>
       </main>
 
       <Footer theme={theme} onOpenTerminal={() => setOverlay('terminal')} />

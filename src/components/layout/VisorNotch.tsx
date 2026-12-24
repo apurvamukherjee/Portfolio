@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { useIntro } from '../../hooks/useIntro'
+import { useScrolled } from '../../hooks/useScrolled'
 import { Island } from './visor-notch/Island'
 import { useNotch } from './visor-notch/store'
 
@@ -31,11 +32,13 @@ export function VisorNotch() {
   const introDone = useIntro()
   const open = useNotch((s) => s.open)
   const tried = open || readTried()
+  // The hint is for the dark wall at the top. Further down it would lie across the rooms.
+  const away = useScrolled(240)
 
   return (
     <div style={{ opacity: introDone ? 1 : 0, transition: reduced ? 'none' : 'opacity 0.4s' }}>
       <Island />
-      {introDone && !tried && (
+      {introDone && !tried && !away && (
         <div className="pointer-events-none fixed left-1/2 top-0 z-[60] hidden h-8 w-[300px] -translate-x-1/2 notch:block">
           <span
             aria-hidden

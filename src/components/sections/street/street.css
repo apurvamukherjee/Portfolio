@@ -1,0 +1,298 @@
+/* ── Ground floor: the street ─────────────────────────────────────────────────────────────────
+   Out of the front door. Wet brick, one sodium lamp, posters from the days he turned up in person. */
+#leadership {
+  --wall: #372736;
+  --wall-ink: #f4e4e6;
+  --st-road: #1b1a26;
+  --st-road-2: #14131d;
+  --st-kerb: #6f6b7e;
+  --st-eye: #fff3c4;
+  --st-lamp: #ffd27a;
+  background-image: radial-gradient(46rem 40rem at 9% 26%, rgb(255 176 74 / 0.4), transparent 72%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='216' height='64'%3E%3Cpath fill='%23261a28' d='M0 0h216v64H0z'/%3E%3Cpath fill='%23433040' d='M2 2h68v28H2zM146 2h68v28h-68zM38 34h68v28H38z'/%3E%3Cpath fill='%234b3541' d='M74 2h68v28H74zM110 34h68v28h-68z'/%3E%3Cpath fill='%233c2a3a' d='M0 34h34v28H0zM182 34h34v28h-34z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, repeat;
+}
+[data-theme="light"] #leadership {
+  --wall: #c98a6a;
+  --wall-ink: #2e140c;
+  --st-road: #8d8f98;
+  --st-road-2: #7b7d87;
+  --st-kerb: #d9d6cd;
+  --st-lamp: #f4efdf;
+  background-image: radial-gradient(60rem 40rem at 70% 0, rgb(255 244 214 / 0.5), transparent 72%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='216' height='64'%3E%3Cpath fill='%23d9ad90' d='M0 0h216v64H0z'/%3E%3Cpath fill='%23c58462' d='M2 2h68v28H2zM146 2h68v28h-68zM38 34h68v28H38z'/%3E%3Cpath fill='%23bd7855' d='M74 2h68v28H74zM110 34h68v28h-68z'/%3E%3Cpath fill='%23cc8e6b' d='M0 34h34v28H0zM182 34h34v28h-34z'/%3E%3C/svg%3E");
+}
+/* The kerb and the road, measured from the wheels. */
+.st-kerb::before {
+  content: "";
+  position: absolute;
+  top: calc(100% - 2.3rem);
+  left: -100vw;
+  z-index: -1;
+  width: 300vw;
+  height: 60rem;
+  border-top: 4px solid var(--ink);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 156px, var(--ink) 156px 159px) 0 0 / 100% 24px no-repeat,
+    linear-gradient(180deg, var(--st-kerb) 0 24px, rgb(0 0 0 / 0.35) 24px 31px, var(--ink) 31px 35px, transparent 35px),
+    linear-gradient(180deg, var(--st-road), var(--st-road-2) 20rem);
+}
+/* A lamp at the corner, and what it leaves on the wet road. */
+.st-lamp {
+  position: absolute;
+  bottom: 1.4rem;
+  left: -5.9rem;
+  z-index: 1;
+  width: 5rem;
+  height: 58rem;
+}
+.st-lamp svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+}
+.st-pool {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: -11rem;
+  width: 24rem;
+  height: 8rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 184 84 / 0.42), transparent);
+}
+[data-theme="light"] .st-halo,
+[data-theme="light"] .st-pool {
+  display: none;
+}
+@media (max-width: 1399px) {
+  .st-lamp,
+  .st-pool {
+    display: none;
+  }
+}
+
+/* ── The posters ── */
+.st-wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.2rem;
+  margin: 3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .st-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.4rem 2rem;
+  }
+}
+@media (min-width: 1180px) {
+  .st-wall {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+.po {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #f3e8cf;
+  color: #211912;
+  box-shadow: 0 10px 14px -8px rgb(0 0 0 / 0.8);
+  /* Pasted up in a hurry: the edges are not straight. */
+  clip-path: polygon(0.8% 0.6%, 34% 0, 71% 0.7%, 99.4% 0.1%, 100% 38%, 99.1% 72%, 99.8% 99.2%, 66% 100%, 31% 99.2%, 0.3% 100%, 0 61%, 1% 27%);
+}
+.po:nth-child(4n + 1) { rotate: -1deg; }
+.po:nth-child(4n + 2) { rotate: 0.8deg; translate: 0 0.6rem; }
+.po:nth-child(4n + 3) { rotate: -0.5deg; translate: 0 -0.2rem; }
+.po:nth-child(4n) { rotate: 1.2deg; translate: 0 0.5rem; }
+.po-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 320 / 190;
+  border-bottom: 5px solid #1c1610;
+}
+/* Creases from being folded into a pocket, and the paste showing through. */
+.po::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 49.7%, rgb(255 255 255 / 0.28) 49.9%, rgb(0 0 0 / 0.14) 50.2%, transparent 50.6%),
+    linear-gradient(178deg, transparent 57%, rgb(255 255 255 / 0.3) 57.2%, rgb(0 0 0 / 0.12) 57.6%, transparent 58.1%),
+    radial-gradient(12rem 9rem at 88% 96%, rgb(120 84 40 / 0.2), transparent);
+  pointer-events: none;
+}
+.po-words {
+  position: relative;
+  flex: 1;
+  padding: 1.15rem 1.15rem 1.4rem;
+}
+.po-words h3 {
+  margin: 0.6rem 0 0;
+  font: 800 1.42rem/1.08 var(--slab);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.po-words p {
+  margin: 0.65rem 0 0;
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+.po-words .po-role {
+  display: inline-block;
+  margin: 0;
+  padding: 0.24rem 0.65rem 0.3rem;
+  background: #1c1610;
+  color: #f8efda;
+  font: 700 0.86rem/1.2 var(--type);
+}
+.po-words .po-org {
+  color: #8f150d;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.po-seal {
+  position: absolute;
+  top: calc(100cqi * 0.5);
+  right: 1rem;
+  z-index: 1;
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  margin-top: -2.6rem;
+  border: 3.5px solid #b01d17;
+  border-radius: 7px;
+  outline: 1.5px solid #b01d17;
+  outline-offset: 2.5px;
+  rotate: -8deg;
+  background: rgb(243 232 207 / 0.93);
+  color: #b01d17;
+  font: 700 2rem/1 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Serif JP", serif;
+}
+.po {
+  container-type: inline-size;
+}
+
+/* ── The kerb ── */
+.st-kerb {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: clamp(3rem, 8vw, 3.8rem);
+}
+.st-ride {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 27rem;
+  min-width: 0;
+}
+.st-bike {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.st-bike:focus-visible,
+.st-steps:focus-visible {
+  outline: 3px solid #ffd27a;
+  outline-offset: 5px;
+}
+.st-steps {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 17.5rem;
+  min-width: 0;
+  margin-bottom: -1.2rem;
+}
+@media (min-width: 900px) {
+  .st-ride {
+    margin-left: 21%;
+  }
+}
+/* The headlight, along the wet road. */
+.st-beam {
+  position: absolute;
+  top: 6%;
+  right: 80%;
+  width: max(24rem, 62vw);
+  height: 96%;
+  background: linear-gradient(270deg, rgb(255 240 186 / 0.75), rgb(255 226 140 / 0.24) 46%, transparent 92%);
+  clip-path: polygon(100% 31%, 100% 38%, 0 100%, 0 0);
+  transition: opacity 0.25s;
+}
+[data-theme="light"] .st-beam {
+  opacity: 0.55;
+}
+.st-kerb[data-dark] {
+  --st-eye: #6c6a58;
+}
+.st-kerb[data-dark] .st-beam {
+  opacity: 0;
+}
+.st-rain {
+  position: absolute;
+  inset: -20rem -20vw -14rem;
+  z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='140' stroke='%23c8d7ff' stroke-width='1.500' stroke-linecap='round'%3E%3Cpath d='M20 6l-5 30M66 40l-6 36M104 82l-5 28M38 96l-6 34' opacity='.4'/%3E%3Cpath d='M88 10l-3 18M48 64l-3 18M8 74l-3 18M112 30l-3 16' opacity='.22'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+[data-theme="light"] .st-rain {
+  display: none;
+}
+
+/* ── Under the pavement: earth, and the last few feet of string ── */
+.sb-contact {
+  background:
+    radial-gradient(circle at 24px 30px, #4e4038 0 7px, transparent 7.8px) 0 0 / 190px 74px,
+    radial-gradient(ellipse at 120px 56px, #574840 0 10px, transparent 10.8px) 0 0 / 270px 86px,
+    radial-gradient(circle at 60px 18px, #42362f 0 4px, transparent 4.8px) 0 0 / 96px 52px,
+    linear-gradient(180deg, #2a201b, #17100e) !important;
+}
+.sb-contact .sb-joists {
+  display: none;
+}
+.sb-contact .sb-boards {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 156px, var(--ink) 156px 159px),
+    linear-gradient(180deg, #8b8799 0 38%, #615d6e 38.5%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rm[data-on] .st-rain {
+    animation: st-rain 0.95s linear infinite;
+  }
+  .rm[data-seen] .po-seal {
+    animation: po-stamp 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+  .po:nth-child(1) .po-seal { animation-delay: 0.5s; }
+  .po:nth-child(2) .po-seal { animation-delay: 0.72s; }
+  .po:nth-child(3) .po-seal { animation-delay: 0.94s; }
+  .po:nth-child(4) .po-seal { animation-delay: 1.16s; }
+  .st-kerb:not([data-dark]) .st-bike svg {
+    animation: st-idle 0.7s ease-out;
+  }
+}
+@keyframes st-rain {
+  to { transform: translate3d(-24px, 140px, 0); }
+}
+@keyframes po-stamp {
+  from { opacity: 0; transform: scale(2.2) rotate(-16deg); }
+}
+/* It catches, shakes, and settles. */
+@keyframes st-idle {
+  15% { transform: translate(-2px, -2px) rotate(-0.5deg); }
+  30% { transform: translate(2px, 0) rotate(0.4deg); }
+  45% { transform: translate(-1.5px, -1px); }
+  60% { transform: translate(1.5px, 0); }
+  80% { transform: translate(-0.5px, 0); }
+}

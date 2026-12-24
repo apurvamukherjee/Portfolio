@@ -1,0 +1,418 @@
+/* ── Floor 2: the workshop ────────────────────────────────────────────────────────────────────
+   Pegboard walls, a red tool chest with its drawers out, a banner off a festival, a concrete floor. */
+#skills {
+  --wall: #15273d;
+  --wall-ink: #e4edf6;
+  --ws-hole: rgb(2 7 15 / 0.75);
+  --ws-paint: rgb(226 236 246 / 0.62);
+  --ws-red: #b9261c;
+  --ws-red-2: #93190f;
+  background-image:
+    radial-gradient(58rem 36rem at 30% 26%, rgb(var(--lamp) / 0.2), transparent 70%),
+    radial-gradient(circle at 50% 50%, var(--ws-hole) 0 2.6px, transparent 3.2px);
+  background-size: 100% 100%, 26px 26px;
+  background-repeat: no-repeat, repeat;
+}
+[data-theme="light"] #skills {
+  --wall: #dcbf90;
+  --wall-ink: #2a1c0c;
+  --ws-hole: rgb(96 62 24 / 0.55);
+  --ws-paint: rgb(255 252 240 / 0.95);
+}
+/* The floor starts where the chest stands on it, however long the drawers are. */
+.ws-grid::before {
+  content: "";
+  position: absolute;
+  top: calc(100% + 27px);
+  left: -100vw;
+  z-index: -1;
+  width: 300vw;
+  height: 60rem;
+  border-top: 4px solid var(--ink);
+  background:
+    linear-gradient(180deg, transparent 0 1.5rem, #d9a520 1.5rem 2.1rem, transparent 2.1rem),
+    linear-gradient(180deg, #4d565c, #353d42 13rem);
+}
+[data-theme="light"] .ws-grid::before {
+  background:
+    linear-gradient(180deg, transparent 0 1.5rem, #e8b62c 1.5rem 2.1rem, transparent 2.1rem),
+    linear-gradient(180deg, #a9b1b3, #8b9497 13rem);
+}
+
+.ws-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.4rem;
+  margin-top: 2.8rem;
+}
+@media (min-width: 1024px) {
+  .ws-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20.5rem);
+    gap: clamp(2.4rem, 4.4vw, 4rem);
+  }
+}
+
+/* ── The chest ── */
+.ws-chest {
+  position: relative;
+  container-type: inline-size;
+  align-self: start;
+  padding: 0 clamp(8px, 1.6vw, 16px) 14px;
+  border: 5px solid var(--ink);
+  border-radius: 12px 12px 6px 6px;
+  background: linear-gradient(90deg, var(--ws-red-2) 0 9px, var(--ws-red) 9px calc(100% - 13px), #7c130b calc(100% - 13px));
+  box-shadow: 0 30px 30px -18px rgb(0 0 0 / 0.8);
+}
+.ws-lid {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.2rem;
+  margin: 0 calc(-1 * clamp(8px, 1.6vw, 16px)) 12px;
+  padding: 1.05rem clamp(1rem, 2.4vw, 1.6rem) 1.1rem;
+  border-bottom: 5px solid var(--ink);
+  border-radius: 7px 7px 0 0;
+  background: linear-gradient(180deg, #d8392d 0 30%, #bf281d 30.5%);
+}
+.ws-grip {
+  position: absolute;
+  bottom: calc(100% + 1px);
+  left: 50%;
+  width: 8.5rem;
+  height: 1.5rem;
+  margin-left: -4.25rem;
+  border: 5px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(180deg, #c9d3d6, #8a979b);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 88% 100%, 88% 62%, 12% 62%, 12% 100%, 0 100%);
+}
+.ws-tape {
+  margin: 0;
+  padding: 0.5rem 1rem 0.55rem;
+  rotate: -0.8deg;
+  background: #efe1b8;
+  color: #231c14;
+  font: 400 clamp(1.02rem, 2.8vw, 1.16rem)/1.3 var(--hand);
+  box-shadow: 0 3px 5px -1px rgb(0 0 0 / 0.5);
+}
+.ws-tape b {
+  color: #a8170f;
+  font-weight: 700;
+}
+.ws-sticker {
+  margin-left: auto;
+  padding: 0.45rem 0.8rem 0.5rem;
+  border: 3px solid #fff;
+  border-radius: 10px;
+  rotate: 4deg;
+  background: #1e6b63;
+  color: #f7f2e2;
+  font: 700 0.84rem/1.15 var(--type);
+  text-align: center;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.45);
+}
+@media (max-width: 639px) {
+  .ws-sticker {
+    display: none;
+  }
+}
+.ws-wheels {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 6%;
+  left: 6%;
+  height: 34px;
+  background:
+    radial-gradient(circle at 19px 17px, #cfd8da 0 5px, var(--ink) 5.5px 17px, transparent 17.5px) left / 40px 34px no-repeat,
+    radial-gradient(circle at 19px 17px, #cfd8da 0 5px, var(--ink) 5.5px 17px, transparent 17.5px) right / 40px 34px no-repeat;
+}
+
+/* ── A drawer ── */
+.dr {
+  position: relative;
+}
+.dr + .dr {
+  margin-top: 12px;
+}
+.dr-tray {
+  position: relative;
+  overflow: hidden;
+  border: 4px solid var(--ink);
+  border-bottom: 0;
+  background: #15171b;
+  box-shadow: inset 0 16px 18px -8px #000;
+}
+.dr-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.15rem, 1fr));
+  gap: 7px;
+  margin: 0;
+  padding: 13px 10px 12px;
+  list-style: none;
+}
+.dr-slots li {
+  display: flex;
+}
+.dr-slot {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px 4px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: #0a0b0d;
+  box-shadow: inset 0 3px 5px #000, 0 1px 0 rgb(255 255 255 / 0.09);
+  color: #e9e4d6;
+}
+button.dr-slot {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button.dr-slot:focus-visible {
+  outline: 3px solid #ffd27a;
+  outline-offset: 1px;
+}
+.dr-tool {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  color: var(--brand);
+  transition: transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.dr-tool svg {
+  width: 36px;
+  height: 36px;
+}
+@media (hover: hover) {
+  button.dr-slot:hover .dr-tool {
+    transform: translateY(-7px) rotate(-6deg) scale(1.16);
+  }
+  button.dr-slot:hover {
+    background: #22262d;
+  }
+}
+.dr-name {
+  font: 600 0.75rem/1.2 var(--type);
+  letter-spacing: -0.045em;
+  text-align: center;
+  text-wrap: balance;
+}
+.dr-count {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  color: #ffce6b;
+  font: 700 0.72rem/1 var(--type);
+}
+/* The closed face of the drawer. It slides down towards you and the tools are there. */
+.dr-lid {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #cf3328 0 20%, var(--ws-red) 20.5%);
+  pointer-events: none;
+}
+.dr[data-open] .dr-lid {
+  visibility: hidden;
+  transform: translateY(101%);
+  transition: transform 0.75s cubic-bezier(0.3, 0.9, 0.3, 1), visibility 0s 0.75s;
+}
+.dr-front {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 74px;
+  padding: 0.5rem clamp(0.7rem, 2vw, 1.1rem);
+  border: 4px solid var(--ink);
+  background: linear-gradient(180deg, #e0463a 0 9px, #cb3125 9px 58%, #ad2117 58.5%);
+  box-shadow: 0 9px 10px -5px rgb(0 0 0 / 0.75);
+}
+.dr-kanji {
+  display: grid;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  background: #efe4cb;
+  color: #a8170f;
+  font: 700 1.9rem/1 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Serif JP", serif;
+}
+.dr-words {
+  min-width: 0;
+  color: #fff6e6;
+}
+.dr-words h3 {
+  margin: 0;
+  font: 800 clamp(1.18rem, 4cqi, 1.6rem)/1.05 var(--slab);
+}
+.dr-words p {
+  margin: 0.28rem 0 0;
+  color: #ffe1cf;
+  font: 500 0.84rem/1.2 var(--type);
+}
+.dr-handle {
+  flex: 1;
+  max-width: 13rem;
+  height: 20px;
+  margin-left: auto;
+  border: 4px solid var(--ink);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f4f8f9 0 30%, #a9b6ba 30.5% 70%, #76858a 70.5%);
+  box-shadow: 0 6px 4px -2px rgb(0 0 0 / 0.45);
+}
+@container (max-width: 470px) {
+  .dr-handle {
+    display: none;
+  }
+}
+.dr-tool.is-jumping {
+  animation: ws-jump 0.75s calc(var(--i) * 0.035s) cubic-bezier(0.3, 0, 0.4, 1) both;
+}
+@keyframes ws-jump {
+  25% { transform: translateY(-17px) rotate(-14deg); }
+  50% { transform: translateY(0) rotate(5deg) scaleY(0.86); }
+  70% { transform: translateY(-6px); }
+  100% { transform: none; }
+}
+
+/* ── The wall next to it ── */
+.ws-side {
+  display: grid;
+  gap: 2.6rem;
+  align-content: start;
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .ws-side {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .ws-banner {
+    grid-row: span 2;
+  }
+}
+@media (min-width: 1024px) {
+  .ws-side {
+    align-content: space-between;
+    margin-top: -11.4rem;
+  }
+}
+/* On a phone the chest is not the last thing before the floor. */
+@media (max-width: 1023px) {
+  .ws-grid::before {
+    top: calc(100% + 1.4rem);
+  }
+}
+.ws-banner {
+  position: relative;
+  width: 100%;
+  max-width: 19rem;
+  margin-inline: auto;
+  padding-top: 10px;
+  transform-origin: 50% 0;
+}
+.ws-rod {
+  position: absolute;
+  top: 0;
+  right: -14px;
+  left: -14px;
+  z-index: 1;
+  height: 14px;
+  border: 4px solid var(--ink);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #d79a5c 0 45%, #a26a38 46%);
+}
+.ws-cloth {
+  position: relative;
+  display: block;
+  padding: 1.7rem 1.2rem 1.4rem;
+  border: 4px solid var(--ink);
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.16) 0 2px, transparent 2px 25%),
+    linear-gradient(174deg, #8f1a14 0 52%, #7a130e 52.4%);
+  box-shadow: 0 18px 20px -12px rgb(0 0 0 / 0.7);
+  clip-path: polygon(-10% -10%, 110% -10%, 110% 100%, 87.5% 100%, 75% 97.4%, 62.5% 100%, 50% 97.4%, 37.5% 100%, 25% 97.4%, 12.5% 100%, 0 97.4%, -10% 100%);
+}
+.ws-cloth img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ws-cloth i {
+  position: absolute;
+  top: 2.1rem;
+  right: 1.2rem;
+  width: 1.2em;
+  color: #ffe3a8;
+  font: 700 1.6rem/1.1 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Serif JP", serif;
+}
+.ws-peg {
+  width: 100%;
+  max-width: 22rem;
+  margin-inline: auto;
+}
+.ws-stop {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 20rem;
+  margin-inline: auto;
+}
+.ws-stop button {
+  flex: none;
+  width: 7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ws-stop button:focus-visible {
+  outline: 3px solid #ffd27a;
+  outline-offset: 5px;
+}
+.ws-cap {
+  transition: transform 0.09s;
+}
+.ws-stop button:active .ws-cap {
+  transform: translateY(9px);
+}
+.ws-stop p {
+  margin: 0;
+  padding: 0.5rem 0.85rem 0.6rem;
+  rotate: 1.6deg;
+  background: var(--paper);
+  color: var(--on-paper);
+  font: 400 1.12rem/1.2 var(--hand);
+  box-shadow: var(--sheet);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rm[data-seen] .ws-banner {
+    animation: sg-settle 3s 0.2s cubic-bezier(0.3, 0, 0.2, 1) both;
+  }
+  .rm[data-seen] .ws-cloth img {
+    animation: ws-paint 2.2s 0.4s cubic-bezier(0.4, 0, 0.3, 1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dr-lid {
+    display: none;
+  }
+  .dr-tool.is-jumping {
+    animation: none;
+  }
+}
+@keyframes ws-paint {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}

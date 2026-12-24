@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { skipOffscreen } from './lib/skipOffscreen'
 import { ErrorBoundary } from './components/shared/ErrorBoundary.tsx'
 
 /** Last-resort net: if something outside <main>'s per-section boundaries crashes, show a recoverable message instead of a blank page. */
@@ -19,6 +20,8 @@ function RootCrashFallback() {
     </div>
   )
 }
+
+skipOffscreen()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

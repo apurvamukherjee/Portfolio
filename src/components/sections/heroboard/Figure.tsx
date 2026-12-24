@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { BODY_SHAPES, HOOD } from './figureShapes'
 
 /**
  * Me, from behind, standing at the board: hood up, headphones over it, hands in the hoodie's
@@ -6,19 +7,6 @@ import { useId } from 'react'
  * The body breathes and the head drifts between the poster and the shelves; CSS does the motion
  * (see .hb-fig-* in index.css), so it costs nothing on the main thread.
  */
-/** The outline of me, for the red lamp's shadow on the board and for clipping its light to my shape. */
-const BODY_SHAPES = [
-  'M104 352 L 100 520 L 140 522 L 146 360 Z',
-  'M196 352 L 200 520 L 160 522 L 154 360 Z',
-  'M92 520 C 92 508 146 508 146 520 L 146 538 L 90 538 Z',
-  'M154 520 C 154 508 208 508 208 520 L 210 538 L 154 538 Z',
-  'M70 176 C 82 160 110 150 150 150 C 190 150 218 160 230 176 L 222 344 C 190 356 110 356 78 344 Z',
-  'M78 344 C 110 356 190 356 222 344 L 220 368 C 190 380 110 380 80 368 Z',
-  'M72 178 C 56 210 50 262 58 304 C 62 322 74 334 92 336 L 100 318 C 88 312 84 300 84 284 C 84 250 90 214 98 192 Z',
-  'M228 178 C 244 210 250 262 242 304 C 238 322 226 334 208 336 L 200 318 C 212 312 216 300 216 284 C 216 250 210 214 202 192 Z',
-]
-const HOOD = 'M150 34 C 104 34 86 70 86 108 C 86 140 100 164 118 172 C 132 178 168 178 182 172 C 200 164 214 140 214 108 C 214 70 196 34 150 34 Z'
-
 /** Me as one flat shape: what the red lamp throws onto the board behind me. */
 export function FigureSilhouette() {
   return (
