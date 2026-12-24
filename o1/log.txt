@@ -1,0 +1,20 @@
+chromium ok  phone dark #projects: shelf title at 155px, header ends 72px, scrolled 852px
+chromium ok  phone dark #projects reduced: shelf title at 155px, header ends 72px, scrolled 852px
+chromium ok  phone dark /library/: shelf title at 155px, header ends 72px, scrolled 852px
+chromium ok  phone dark /library/ reduced: shelf title at 155px, header ends 72px, scrolled 852px
+chromium phone dark: sections home > projects > intro > about > skills > experience > leadership; layout shift 0; shelf images lazy 24, eager 0
+chromium ok  phone light #projects: shelf title at 155px, header ends 72px, scrolled 852px
+chromium ok  phone light #projects reduced: shelf title at 155px, header ends 72px, scrolled 852px
+chromium ok  phone light /library/: shelf title at 155px, header ends 72px, scrolled 852px
+chromium ok  phone light /library/ reduced: shelf title at 155px, header ends 72px, scrolled 852px
+chromium phone light: sections home > projects > intro > about > skills > experience > leadership; layout shift 0; shelf images lazy 24, eager 0
+chromium ok  desktop dark #projects: shelf title at 161px, header ends 108px, scrolled 948px
+chromium ok  desktop dark #projects reduced: shelf title at 161px, header ends 108px, scrolled 948px
+chromium ok  desktop dark /library/: shelf title at 161px, header ends 108px, scrolled 948px
+chromium ok  desktop dark /library/ reduced: shelf title at 161px, header ends 108px, scrolled 948px
+chromium desktop dark: sections home > projects > intro > about > skills > experience > leadership; layout shift 0; shelf images lazy 24, eager 0
+chromium ok  desktop light #projects: shelf title at 161px, header ends 108px, scrolled 948px
+chromium ok  desktop light #projects reduced: shelf title at 161px, header ends 108px, scrolled 948px
+chromium ok  desktop light /library/: shelf title at 161px, header ends 108px, scrolled 948px
+chromium ok  desktop light /library/ reduced: shelf title at 161px, header ends 108px, scrolled 948px
+chromium desktop light: sections home > projects > intro > about > skills > experience > leadership; layout shift 0; shelf images lazy 24, eager 0
