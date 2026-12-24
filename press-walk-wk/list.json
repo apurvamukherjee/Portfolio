@@ -1,0 +1,1562 @@
+[
+ {
+  "where": "over the page",
+  "what": "Skip to content",
+  "cls": "sr-only.rounded-full",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "Apurva's avatar — click and it talks",
+  "cls": "logo-badge.group",
+  "sound": "camera"
+ },
+ {
+  "where": "over the page",
+  "what": "</Home>",
+  "cls": "site-nav-link.relative",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "</Projects>",
+  "cls": "site-nav-link.relative",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "</AboutMe>",
+  "cls": "site-nav-link.relative",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "</Skills>",
+  "cls": "site-nav-link.relative",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "</Experience>",
+  "cls": "site-nav-link.relative",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "</Leadership>",
+  "cls": "site-nav-link.relative",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "Open the command palette",
+  "cls": "site-chip.hidden",
+  "sound": "key"
+ },
+ {
+  "where": "over the page",
+  "what": "Switch to light mode",
+  "cls": "relative.flex",
+  "sound": "light"
+ },
+ {
+  "where": "over the page",
+  "what": "Turn the sound off",
+  "cls": "snd-switch.flex",
+  "sound": "its own"
+ },
+ {
+  "where": "over the page",
+  "what": "getInTouch()",
+  "cls": "case-tag.group",
+  "sound": "pin"
+ },
+ {
+  "where": "over the page",
+  "what": "Open menu",
+  "cls": "site-menu-btn.flex",
+  "sound": "drawer",
+  "tune": 1.25
+ },
+ {
+  "where": "overlay",
+  "what": "Apurva's avatar — click and it talks",
+  "cls": "logo-badge.group",
+  "sound": "camera"
+ },
+ {
+  "where": "overlay",
+  "what": "Close menu",
+  "cls": "flex.h-11",
+  "sound": "drawer",
+  "tune": 0.95
+ },
+ {
+  "where": "overlay",
+  "what": "</Home>",
+  "cls": "flex.h-14",
+  "sound": "lift"
+ },
+ {
+  "where": "overlay",
+  "what": "</Projects>",
+  "cls": "flex.h-14",
+  "sound": "lift"
+ },
+ {
+  "where": "overlay",
+  "what": "</AboutMe>",
+  "cls": "flex.h-14",
+  "sound": "lift"
+ },
+ {
+  "where": "overlay",
+  "what": "</Skills>",
+  "cls": "flex.h-14",
+  "sound": "lift"
+ },
+ {
+  "where": "overlay",
+  "what": "</Experience>",
+  "cls": "flex.h-14",
+  "sound": "lift"
+ },
+ {
+  "where": "overlay",
+  "what": "</Leadership>",
+  "cls": "flex.h-14",
+  "sound": "lift"
+ },
+ {
+  "where": "overlay",
+  "what": "> commands",
+  "cls": "flex.h-14",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "> sound",
+  "cls": "snd-switch.flex",
+  "sound": "its own"
+ },
+ {
+  "where": "overlay",
+  "what": "getInTouch()",
+  "cls": "case-tag.group",
+  "sound": "pin"
+ },
+ {
+  "where": "overlay",
+  "what": "</Resume>",
+  "cls": "inline-flex.min-h-11",
+  "sound": "stamp"
+ },
+ {
+  "where": "over the page",
+  "what": "Play music in the notch",
+  "cls": "island-hit",
+  "sound": "relay",
+  "tune": 1.2
+ },
+ {
+  "where": "home",
+  "what": "Skip the board",
+  "cls": "sr-only.z-50",
+  "sound": "paper"
+ },
+ {
+  "where": "home",
+  "what": "Turn the light off",
+  "cls": "hb-bulb",
+  "sound": "light",
+  "tune": 0.9
+ },
+ {
+  "where": "home",
+  "what": "Open Visor",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open SuperDock",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Bezel",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Komodo",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Redora",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Frost",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Replica",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Parley",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Kettle UI",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Last District",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Voidline",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open AimForge",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Monopolis",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Pixelpanic",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open KeyStrike",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Spency",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Zenith",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Kiwami",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open LifeOS",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open LearnMo",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open FitCart",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Code Synth",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Kimu",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "Open Gemini Clone",
+  "cls": "absolute.block",
+  "sound": "pin"
+ },
+ {
+  "where": "home",
+  "what": "The MacBook: go to the library of everything built on it",
+  "cls": "absolute.block",
+  "sound": "paper"
+ },
+ {
+  "where": "home",
+  "what": "Play square 1",
+  "cls": "flex.aspect-square",
+  "sound": "pencil"
+ },
+ {
+  "where": "home",
+  "what": "Play square 2",
+  "cls": "flex.aspect-square",
+  "sound": "pencil"
+ },
+ {
+  "where": "home",
+  "what": "Play square 3",
+  "cls": "flex.aspect-square",
+  "sound": "pencil"
+ },
+ {
+  "where": "home",
+  "what": "Play square 4",
+  "cls": "flex.aspect-square",
+  "sound": "pencil"
+ },
+ {
+  "where": "home",
+  "what": "Play square 5",
+  "cls": "flex.aspect-square",
+  "sound": "pencil"
+ },
+ {
+  "where": "home",
+  "what": "Play square 6",
+  "cls": "flex.aspect-square",
+  "sound": "pencil"
+ },
+ {
+  "where": "home",
+  "what": "Play square 7",
+  "cls": "flex.aspect-square",
+  "sound": "pencil"
+ },
+ {
+  "where": "home",
+  "what": "Play square 8",
+  "cls": "flex.aspect-square",
+  "sound": "pencil"
+ },
+ {
+  "where": "home",
+  "what": "Play square 9",
+  "cls": "flex.aspect-square",
+  "sound": "pencil"
+ },
+ {
+  "where": "home",
+  "what": "Open the command palette",
+  "cls": "absolute.block",
+  "sound": "paper"
+ },
+ {
+  "where": "home",
+  "what": "Open the terminal",
+  "cls": "absolute.block",
+  "sound": "paper"
+ },
+ {
+  "where": "home",
+  "what": "Open the music notch",
+  "cls": "absolute.block",
+  "sound": "paper"
+ },
+ {
+  "where": "home",
+  "what": "Swing the mask",
+  "cls": "absolute.block",
+  "sound": "cloth"
+ },
+ {
+  "where": "home",
+  "what": "Wake the moths",
+  "cls": "absolute.block",
+  "sound": "wings"
+ },
+ {
+  "where": "home",
+  "what": "Squash this bug",
+  "cls": "hb-bug.absolute",
+  "sound": "squash"
+ },
+ {
+  "where": "home",
+  "what": "Pick up the magnifying glass",
+  "cls": "hb-glass-btn",
+  "sound": "its own"
+ },
+ {
+  "where": "home",
+  "what": "Take the purple torch: it shows hidden ink",
+  "cls": "hb-torch",
+  "sound": "its own"
+ },
+ {
+  "where": "home",
+  "what": "Play the tape: rain and a slow bass",
+  "cls": "hb-thing.hb-recorder",
+  "sound": "its own"
+ },
+ {
+  "where": "home",
+  "what": "Radio. Turn the sound off",
+  "cls": "hb-thing.hb-radio",
+  "sound": "its own"
+ },
+ {
+  "where": "home",
+  "what": "Pick up the phone",
+  "cls": "block.w-full",
+  "sound": "its own"
+ },
+ {
+  "where": "home",
+  "what": "Look at the locked evidence box",
+  "cls": "hb-thing.hb-box",
+  "sound": "strongbox"
+ },
+ {
+  "where": "home",
+  "what": "Say hi to me",
+  "cls": "hb-figure-btn",
+  "sound": "tapOnShoulder"
+ },
+ {
+  "where": "home",
+  "what": "More below",
+  "cls": "ws-cue.hb-cue",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "The evidence room (Home)",
+  "cls": "lf-btn",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "The archive (Projects)",
+  "cls": "lf-btn",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "The interview room (WhoAmI)",
+  "cls": "lf-btn",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "His room (AboutMe)",
+  "cls": "lf-btn",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "The workshop (Skills)",
+  "cls": "lf-btn",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "The office (Experience)",
+  "cls": "lf-btn",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "The street (Leadership)",
+  "cls": "lf-btn",
+  "sound": "lift"
+ },
+ {
+  "where": "over the page",
+  "what": "The darkroom (Contact)",
+  "cls": "lf-btn",
+  "sound": "lift"
+ },
+ {
+  "where": "projects",
+  "what": "all 24",
+  "cls": "ct-drawer",
+  "sound": "drawer"
+ },
+ {
+  "where": "projects",
+  "what": "mac 05",
+  "cls": "ct-drawer",
+  "sound": "drawer"
+ },
+ {
+  "where": "projects",
+  "what": "web 04",
+  "cls": "ct-drawer",
+  "sound": "drawer"
+ },
+ {
+  "where": "projects",
+  "what": "games 06",
+  "cls": "ct-drawer",
+  "sound": "drawer"
+ },
+ {
+  "where": "projects",
+  "what": "mobile 01",
+  "cls": "ct-drawer",
+  "sound": "drawer"
+ },
+ {
+  "where": "projects",
+  "what": "offline-first 05",
+  "cls": "ct-drawer",
+  "sound": "drawer"
+ },
+ {
+  "where": "projects",
+  "what": "lab 03",
+  "cls": "ct-drawer",
+  "sound": "drawer"
+ },
+ {
+  "where": "projects",
+  "what": "Previous file",
+  "cls": "rd-knob",
+  "sound": "film"
+ },
+ {
+  "where": "projects",
+  "what": "Next file",
+  "cls": "rd-knob",
+  "sound": "film"
+ },
+ {
+  "where": "projects",
+  "what": "Read the file on Visor",
+  "cls": "rd-read",
+  "sound": "bookOpen"
+ },
+ {
+  "where": "projects",
+  "what": "Visor, live",
+  "cls": "rd-live",
+  "sound": "relay"
+ },
+ {
+  "where": "projects",
+  "what": "Poke the archive cat",
+  "cls": "ks-thing.",
+  "sound": "purr"
+ },
+ {
+  "where": "projects",
+  "what": "Open Visor",
+  "cls": "group.absolute",
+  "sound": "bookOpen"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of SuperDock",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Bezel",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Komodo",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Redora",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Frost",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Replica",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Parley",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Kettle UI",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Poke a coffee mug",
+  "cls": "ks-thing.",
+  "sound": "knick",
+  "tune": 1.5
+ },
+ {
+  "where": "projects",
+  "what": "Poke an old radio",
+  "cls": "ks-thing.",
+  "sound": "relay",
+  "tune": 0.8
+ },
+ {
+  "where": "projects",
+  "what": "Open Last District",
+  "cls": "group.absolute",
+  "sound": "bookOpen"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Voidline",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of AimForge",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Monopolis",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Pixelpanic",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of KeyStrike",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of FitCart",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Poke an old joystick",
+  "cls": "ks-thing.",
+  "sound": "arcade"
+ },
+ {
+  "where": "projects",
+  "what": "Poke a second mug",
+  "cls": "ks-thing.",
+  "sound": "knick",
+  "tune": 1.5
+ },
+ {
+  "where": "projects",
+  "what": "Poke a lucky die",
+  "cls": "ks-thing.",
+  "sound": "knick"
+ },
+ {
+  "where": "projects",
+  "what": "Open Spency",
+  "cls": "group.absolute",
+  "sound": "bookOpen"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Zenith",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Kiwami",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of LifeOS",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of LearnMo",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Code Synth",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Kimu",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Gemini Clone",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "File 25 is not taken. Get in touch to start it.",
+  "cls": "ks-gap",
+  "sound": "card"
+ },
+ {
+  "where": "projects",
+  "what": "Poke a small cactus",
+  "cls": "ks-thing.",
+  "sound": "paper",
+  "tune": 0.7
+ },
+ {
+  "where": "projects",
+  "what": "Poke a bubbling flask",
+  "cls": "ks-thing.",
+  "sound": "drip"
+ },
+ {
+  "where": "projects",
+  "what": "24 files, all by the same hand. Time to meet him.floor 4: th",
+  "cls": "cn-card",
+  "sound": "pin",
+  "tune": 0.9
+ },
+ {
+  "where": "intro",
+  "what": "One-way mirror. See who is behind it",
+  "cls": "iv-mirror",
+  "sound": "glass"
+ },
+ {
+  "where": "intro",
+  "what": "Software Engineer at Mind Webs Venture",
+  "cls": "fo-role.group",
+  "sound": "paper"
+ },
+ {
+  "where": "intro",
+  "what": "View my work",
+  "cls": "key.is-red",
+  "sound": "key"
+ },
+ {
+  "where": "intro",
+  "what": "Get in touch",
+  "cls": "key",
+  "sound": "key"
+ },
+ {
+  "where": "intro",
+  "what": "GitHub",
+  "cls": "",
+  "sound": "key"
+ },
+ {
+  "where": "intro",
+  "what": "LinkedIn",
+  "cls": "",
+  "sound": "key"
+ },
+ {
+  "where": "intro",
+  "what": "Close window",
+  "cls": "flex.h-3",
+  "sound": "typing"
+ },
+ {
+  "where": "intro",
+  "what": "Minimize window",
+  "cls": "flex.h-3",
+  "sound": "typing"
+ },
+ {
+  "where": "intro",
+  "what": "Maximize window",
+  "cls": "flex.h-3",
+  "sound": "typing"
+ },
+ {
+  "where": "intro",
+  "what": "Restore window",
+  "cls": "absolute.inset-0",
+  "sound": "typing"
+ },
+ {
+  "where": "intro",
+  "what": "❯whoami",
+  "cls": "relative.flex",
+  "sound": "typing"
+ },
+ {
+  "where": "intro",
+  "what": "❯skills",
+  "cls": "relative.flex",
+  "sound": "typing"
+ },
+ {
+  "where": "intro",
+  "what": "❯projects",
+  "cls": "relative.flex",
+  "sound": "typing"
+ },
+ {
+  "where": "intro",
+  "what": "❯experience",
+  "cls": "relative.flex",
+  "sound": "typing"
+ },
+ {
+  "where": "intro",
+  "what": "❯sudo hire-me",
+  "cls": "relative.flex",
+  "sound": "typing"
+ },
+ {
+  "where": "intro",
+  "what": "Open the command palette",
+  "cls": "sticky.right-0",
+  "sound": "typing"
+ },
+ {
+  "where": "intro",
+  "what": "He answers everything. Look round his room anyway.floor 3: h",
+  "cls": "cn-card",
+  "sound": "pin",
+  "tune": 0.9
+ },
+ {
+  "where": "about",
+  "what": "Software engineer",
+  "cls": "",
+  "sound": "pencil",
+  "tune": 0.85
+ },
+ {
+  "where": "about",
+  "what": "clean architecture",
+  "cls": "",
+  "sound": "pencil",
+  "tune": 0.85
+ },
+ {
+  "where": "about",
+  "what": "50+ reusable React components",
+  "cls": "",
+  "sound": "pencil",
+  "tune": 0.85
+ },
+ {
+  "where": "about",
+  "what": "India Mobile Congress 2025",
+  "cls": "",
+  "sound": "pencil",
+  "tune": 0.85
+ },
+ {
+  "where": "about",
+  "what": "DriveBlaze Hackathon",
+  "cls": "",
+  "sound": "pencil",
+  "tune": 0.85
+ },
+ {
+  "where": "about",
+  "what": "MacBook notch",
+  "cls": "",
+  "sound": "pencil",
+  "tune": 0.85
+ },
+ {
+  "where": "about",
+  "what": "Helmet. Lift the visor",
+  "cls": "hr-thing",
+  "sound": "visor"
+ },
+ {
+  "where": "about",
+  "what": "Headphones. Open the music player at the top of the page",
+  "cls": "hr-thing.is-phones",
+  "sound": "headphones"
+ },
+ {
+  "where": "about",
+  "what": "Graduation portrait — activate to ring the lanterns",
+  "cls": "relative.w-full",
+  "sound": "lanterns"
+ },
+ {
+  "where": "about",
+  "what": "Nobody ships this much without a workshop. Listen: it is rig",
+  "cls": "cn-card",
+  "sound": "pin",
+  "tune": 0.9
+ },
+ {
+  "where": "skills",
+  "what": "JavaScript: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "TypeScript: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "React.js: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Next.js: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Ant Design: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Framer Motion: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Tailwind CSS: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Svelte: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Three.js: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Zustand: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "PWA: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "React Native: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Node.js: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "SwiftUI: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "AppKit: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Capacitor: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Fastify: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Socket.IO: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Zod: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Vite: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Web Audio API: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Gemini API: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Supabase: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "SQLite: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Dexie / IndexedDB: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Swift: show projects built with it",
+  "cls": "dr-slot",
+  "sound": "tool"
+ },
+ {
+  "where": "skills",
+  "what": "Do not press",
+  "cls": "",
+  "sound": "crash"
+ },
+ {
+  "where": "skills",
+  "what": "These tools are still warm. So where does he use them all da",
+  "cls": "cn-card",
+  "sound": "pin",
+  "tune": 0.9
+ },
+ {
+  "where": "experience",
+  "what": "mindwebs.org",
+  "cls": "",
+  "sound": "stamp"
+ },
+ {
+  "where": "experience",
+  "what": "React: show projects built with it",
+  "cls": "",
+  "sound": "typebar"
+ },
+ {
+  "where": "experience",
+  "what": "Node.js: show projects built with it",
+  "cls": "",
+  "sound": "typebar"
+ },
+ {
+  "where": "experience",
+  "what": "React Native: show projects built with it",
+  "cls": "",
+  "sound": "typebar"
+ },
+ {
+  "where": "experience",
+  "what": "Knock on the door",
+  "cls": "of-knob",
+  "sound": "knock"
+ },
+ {
+  "where": "experience",
+  "what": "The light behind the third door is still on. But people have",
+  "cls": "cn-card",
+  "sound": "pin",
+  "tune": 0.9
+ },
+ {
+  "where": "leadership",
+  "what": "Start my bike, a black Honda CBR250R",
+  "cls": "st-bike",
+  "sound": "its own"
+ },
+ {
+  "where": "leadership",
+  "what": "Headlight",
+  "cls": "st-light",
+  "sound": "relay"
+ },
+ {
+  "where": "leadership",
+  "what": "Down the steps to the darkroom",
+  "cls": "st-steps",
+  "sound": "steps"
+ },
+ {
+  "where": "leadership",
+  "what": "One door left, down the steps. It has a red light over it.ba",
+  "cls": "cn-card",
+  "sound": "pin",
+  "tune": 0.9
+ },
+ {
+  "where": "footer",
+  "what": "to: Apurva, Kolkataapurvan.337@gmail.comCopy my email",
+  "cls": "ft-print.ft-postcard",
+  "sound": "drip"
+ },
+ {
+  "where": "footer",
+  "what": "Resume",
+  "cls": "ft-print",
+  "sound": "drip"
+ },
+ {
+  "where": "footer",
+  "what": "LinkedIn",
+  "cls": "ft-print",
+  "sound": "drip"
+ },
+ {
+  "where": "footer",
+  "what": "GitHub",
+  "cls": "ft-print",
+  "sound": "drip"
+ },
+ {
+  "where": "footer",
+  "what": "Instagram",
+  "cls": "ft-print",
+  "sound": "drip"
+ },
+ {
+  "where": "footer",
+  "what": "LeetCode",
+  "cls": "ft-print",
+  "sound": "drip"
+ },
+ {
+  "where": "footer",
+  "what": "›Home",
+  "cls": "foot-link.group",
+  "sound": "drip",
+  "tune": 1.25
+ },
+ {
+  "where": "footer",
+  "what": "›Projects",
+  "cls": "foot-link.group",
+  "sound": "drip",
+  "tune": 1.25
+ },
+ {
+  "where": "footer",
+  "what": "›AboutMe",
+  "cls": "foot-link.group",
+  "sound": "drip",
+  "tune": 1.25
+ },
+ {
+  "where": "footer",
+  "what": "›Skills",
+  "cls": "foot-link.group",
+  "sound": "drip",
+  "tune": 1.25
+ },
+ {
+  "where": "footer",
+  "what": "›Experience",
+  "cls": "foot-link.group",
+  "sound": "drip",
+  "tune": 1.25
+ },
+ {
+  "where": "footer",
+  "what": "›Leadership",
+  "cls": "foot-link.group",
+  "sound": "drip",
+  "tune": 1.25
+ },
+ {
+  "where": "footer",
+  "what": "›Instagram",
+  "cls": "foot-link.group",
+  "sound": "drip",
+  "tune": 1.25
+ },
+ {
+  "where": "footer",
+  "what": "›LinkedIn",
+  "cls": "foot-link.group",
+  "sound": "drip",
+  "tune": 1.25
+ },
+ {
+  "where": "footer",
+  "what": "›GitHub",
+  "cls": "foot-link.group",
+  "sound": "drip",
+  "tune": 1.25
+ },
+ {
+  "where": "footer",
+  "what": "›LeetCode",
+  "cls": "foot-link.group",
+  "sound": "drip",
+  "tune": 1.25
+ },
+ {
+  "where": "footer",
+  "what": "›Gmail",
+  "cls": "foot-link.group",
+  "sound": "drip",
+  "tune": 1.25
+ },
+ {
+  "where": "footer",
+  "what": "⌘K opens everything",
+  "cls": "foot-secret",
+  "sound": "key"
+ },
+ {
+  "where": "footer",
+  "what": "sudo opens a terminal",
+  "cls": "foot-secret",
+  "sound": "key"
+ },
+ {
+  "where": "footer",
+  "what": "back to top",
+  "cls": "group.inline-flex",
+  "sound": "lift"
+ },
+ {
+  "where": "footer",
+  "what": "Open hidden terminal easter egg",
+  "cls": "ft-sudo",
+  "sound": "key"
+ },
+ {
+  "where": "footer",
+  "what": "Apurva, in big letters. Press to pour ink into a letter, lef",
+  "cls": "ft-name",
+  "sound": "splash"
+ },
+ {
+  "where": "over the page",
+  "what": "Open resume PDF",
+  "cls": "corner-float.fixed",
+  "sound": "stamp"
+ },
+ {
+  "where": "home",
+  "what": "X in square 1",
+  "cls": "flex.aspect-square",
+  "sound": "pencil"
+ },
+ {
+  "where": "home",
+  "what": "O in square 5",
+  "cls": "flex.aspect-square",
+  "sound": "pencil"
+ },
+ {
+  "where": "home",
+  "what": "reset",
+  "cls": "underline.decoration-dotted",
+  "sound": "paper"
+ },
+ {
+  "where": "overlay",
+  "what": "Visit Visor on GitHub",
+  "cls": "flex.h-10",
+  "sound": "stamp"
+ },
+ {
+  "where": "overlay",
+  "what": "Live view",
+  "cls": "group.inline-flex",
+  "sound": "stamp"
+ },
+ {
+  "where": "overlay",
+  "what": "View Visor preview — screen 1 of 4 full size",
+  "cls": "absolute.inset-0",
+  "sound": "glass",
+  "tune": 1.2
+ },
+ {
+  "where": "overlay",
+  "what": "Previous image",
+  "cls": "absolute.left-2",
+  "sound": "slide"
+ },
+ {
+  "where": "overlay",
+  "what": "Next image",
+  "cls": "absolute.right-2",
+  "sound": "slide"
+ },
+ {
+  "where": "overlay",
+  "what": "Show screen 1",
+  "cls": "shrink-0.overflow-hidden",
+  "sound": "slide",
+  "tune": 1.15
+ },
+ {
+  "where": "overlay",
+  "what": "Show screen 2",
+  "cls": "shrink-0.overflow-hidden",
+  "sound": "slide",
+  "tune": 1.15
+ },
+ {
+  "where": "overlay",
+  "what": "Show screen 3",
+  "cls": "shrink-0.overflow-hidden",
+  "sound": "slide",
+  "tune": 1.15
+ },
+ {
+  "where": "overlay",
+  "what": "Show screen 4",
+  "cls": "shrink-0.overflow-hidden",
+  "sound": "slide",
+  "tune": 1.15
+ },
+ {
+  "where": "overlay",
+  "what": "Close book",
+  "cls": "ob-close.flex",
+  "sound": "bookShut"
+ },
+ {
+  "where": "over the page",
+  "what": "Back to top",
+  "cls": "corner-float.fixed",
+  "sound": "up"
+ },
+ {
+  "where": "projects",
+  "what": "Read the file on SuperDock",
+  "cls": "rd-read",
+  "sound": "bookOpen"
+ },
+ {
+  "where": "projects",
+  "what": "Show the cover of Visor",
+  "cls": "group.absolute",
+  "sound": "bookOut"
+ },
+ {
+  "where": "projects",
+  "what": "Open SuperDock",
+  "cls": "group.absolute",
+  "sound": "bookOpen"
+ },
+ {
+  "where": "experience",
+  "what": "leave a note in the basement",
+  "cls": "",
+  "sound": "stamp"
+ },
+ {
+  "where": "overlay",
+  "what": "Go to Homecd home",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Go to Projectscd projects",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Go to AboutMecd about",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Go to Skillscd skills",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Go to Experiencecd experience",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Go to Leadershipcd leadership",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Switch to light modetheme",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Copy email addressemail",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Open resumeresume",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Open GitHubgithub",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Open LinkedInlinkedin",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Open LeetCodeleetcode",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Open Instagraminstagram",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Open the music playerplay",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Open the terminalterminal",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Enter the Matrixmatrix",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ },
+ {
+  "where": "overlay",
+  "what": "Close terminal",
+  "cls": "flex.h-3",
+  "sound": "key"
+ },
+ {
+  "where": "over the page",
+  "what": "Switch to dark mode",
+  "cls": "relative.flex",
+  "sound": "light"
+ },
+ {
+  "where": "overlay",
+  "what": "Switch to dark modetheme",
+  "cls": "flex.cursor-pointer",
+  "sound": "key"
+ }
+]
