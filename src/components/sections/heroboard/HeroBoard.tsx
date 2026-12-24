@@ -26,7 +26,7 @@ import { isLoose, pinDelay, pinPoint } from './geometry'
 import { CASE_AUTO, LOOK_AUTO, LOOK_K, LOOK_MS, MOTHS_AUTO } from './mothParams'
 import { MothScene } from './MothScene'
 import { HAND, u } from './paper'
-import { BoxOnFloor, Clock, Mug, Phone, Recorder } from './room/Floor'
+import { BoxOnFloor, Clock, Mug, Phone, RadioSet, Recorder } from './room/Floor'
 import { TorchArt } from './room/Props'
 import { Outside, Panes } from './room/Room'
 import { useCalm } from './room/useCalm'
@@ -752,6 +752,7 @@ export function HeroBoard() {
             <Recorder playing={tape} onToggle={() => setTape((v) => !v)} onScreen={onScreen} />
             <Clock onScreen={onScreen} />
             <Mug />
+            <RadioSet />
             <Phone ringing={ringing} onAnswer={() => setRinging(false)} closed={closed} />
             <BoxOnFloor open={closed} onLook={lookInBox} />
           </div>
