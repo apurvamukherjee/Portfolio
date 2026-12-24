@@ -1,0 +1,117 @@
+== chromium 1440-dark
+ok   no sound was made before a press 
+ok   starts 
+ok   engine is heard context running, level 0.181
+ok   it pops 5 pops
+ok   it smokes 6 puffs
+ok   mute is in the header 
+ok   mute silences a running engine level 0.0000
+ok   and is remembered 
+ok   and gives it back level 0.122
+ok   headlight goes out with the engine on 
+ok   engine stops level 0.0000
+ok   scrolling away stops it level 0.0000
+ok   starts by keyboard 
+ok   no sideways scroll 
+ok   still muted after coming back 
+ok   no errors 
+== chromium 1440-light
+ok   no sound was made before a press 
+ok   starts 
+ok   engine is heard context running, level 0.174
+ok   no flames 0 pops
+ok   no smoke by day 0 puffs
+ok   mute is in the header 
+ok   mute silences a running engine level 0.0000
+ok   and is remembered 
+ok   and gives it back level 0.124
+ok   headlight goes out with the engine on 
+ok   engine stops level 0.0000
+ok   scrolling away stops it level 0.0000
+ok   starts by keyboard 
+ok   no sideways scroll 
+ok   still muted after coming back 
+ok   no errors 
+== chromium 820-dark
+ok   no sound was made before a press 
+ok   starts 
+ok   engine is heard context running, level 0.167
+ok   it pops 7 pops
+ok   it smokes 6 puffs
+ok   mute is in the header 
+ok   mute silences a running engine level 0.0000
+ok   and is remembered 
+ok   and gives it back level 0.132
+ok   headlight goes out with the engine on 
+ok   engine stops level 0.0000
+ok   scrolling away stops it level 0.0000
+ok   starts by keyboard 
+ok   no sideways scroll 
+ok   still muted after coming back 
+ok   no errors 
+== chromium 820-light
+ok   no sound was made before a press 
+ok   starts 
+ok   engine is heard context running, level 0.162
+ok   no flames 0 pops
+ok   no smoke by day 0 puffs
+ok   mute is in the header 
+ok   mute silences a running engine level 0.0000
+ok   and is remembered 
+ok   and gives it back level 0.121
+ok   headlight goes out with the engine on 
+ok   engine stops level 0.0000
+ok   scrolling away stops it level 0.0000
+ok   starts by keyboard 
+ok   no sideways scroll 
+ok   still muted after coming back 
+ok   no errors 
+== chromium 390-dark
+ok   no sound was made before a press 
+ok   starts 
+ok   engine is heard context running, level 0.174
+ok   it pops 6 pops
+ok   it smokes 5 puffs
+ok   mute is in the header 
+ok   mute silences a running engine level 0.0000
+ok   and is remembered 
+ok   and gives it back level 0.117
+ok   headlight goes out with the engine on 
+ok   engine stops level 0.0000
+ok   scrolling away stops it level 0.0000
+ok   starts by keyboard 
+ok   no sideways scroll 
+ok   still muted after coming back 
+ok   no errors 
+== chromium 390-light
+ok   no sound was made before a press 
+ok   starts 
+ok   engine is heard context running, level 0.171
+ok   no flames 0 pops
+ok   no smoke by day 0 puffs
+ok   mute is in the header 
+ok   mute silences a running engine level 0.0000
+ok   and is remembered 
+ok   and gives it back level 0.126
+ok   headlight goes out with the engine on 
+ok   engine stops level 0.0000
+ok   scrolling away stops it level 0.0000
+ok   starts by keyboard 
+ok   no sideways scroll 
+ok   still muted after coming back 
+ok   no errors 
+ok   header fits at 320 {"spare":13,"gap":132,"speaker":false}
+ok   header fits at 360 {"spare":13,"gap":30,"speaker":false}
+ok   header fits at 385 {"spare":10,"gap":12,"speaker":true}
+ok   header fits at 390 {"spare":13,"gap":14,"speaker":true}
+ok   header fits at 412 {"spare":13,"gap":36,"speaker":true}
+ok   header fits at 430 {"spare":13,"gap":40,"speaker":true}
+ok   header fits at 499 {"spare":13,"gap":109,"speaker":true}
+ok   header fits at 500 {"spare":13,"gap":19,"speaker":true}
+ok   header fits at 768 {"spare":21,"gap":263,"speaker":true}
+FAIL header fits at 998 {"spare":-19,"gap":12,"speaker":true}
+FAIL header fits at 1024 {"spare":7,"gap":12,"speaker":true}
+ok   header fits at 1199 {"spare":21,"gap":93,"speaker":true}
+ok   header fits at 1200 {"spare":21,"gap":54,"speaker":true}
+ok   header fits at 1440 {"spare":21,"gap":106,"speaker":true}
+2 BAD
