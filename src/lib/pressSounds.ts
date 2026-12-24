@@ -6,7 +6,7 @@ import { play, type Sound } from './foley'
  */
 const TABLE: [selector: string, sound: Sound | null, tune?: number][] = [
   // These speak for themselves.
-  ['.snd-switch, .hb-recorder, .hb-phone button, .hb-torch, .hb-wheels button, .hb-lens, .st-bike', null],
+  ['.snd-switch, .hb-recorder, .hb-phone button, .hb-torch, .hb-wheels button, .hb-glass-btn, .st-bike', null],
 
   // The front desk: header, menu, lift, and what floats over every floor
   ['.logo-badge', 'camera'],
@@ -14,13 +14,14 @@ const TABLE: [selector: string, sound: Sound | null, tune?: number][] = [
   ['.site-chip, .foot-secret, .ft-sudo', 'key'],
   ['.site-menu-btn', 'drawer', 1.25],
   ['[aria-label="Close menu"]', 'drawer', 0.95],
+  ['.site-sheet button', 'key'],
+  ['.site-sheet a[target]', 'stamp'],
   ['.case-tag', 'pin'],
   ['.lf-btn, .site-nav-link, .site-sheet nav a, .hb-cue, a[href="#main"]', 'lift'],
   ['.cn-card', 'pin', 0.9],
   ['[aria-label="Back to top"]', 'up'],
   ['[aria-label="Open resume PDF"]', 'stamp'],
-  ['.island-tab, .calendar-days button', 'relay', 1.3],
-  ['.notch-host button, .notch-host a, .player-btn', 'relay', 1.15],
+  ['.island button, .island a', 'relay', 1.2],
 
   // The board
   ['.hb-bulb', 'light', 0.9],
@@ -66,6 +67,7 @@ const TABLE: [selector: string, sound: Sound | null, tune?: number][] = [
   ['.hr-thing[aria-pressed]', 'visor'],
   ['.hr-thing', 'headphones'],
   ['#about a, #about button', 'pencil', 0.85],
+  ['[aria-label^="Graduation portrait"]', 'lanterns'],
 
   // Second: the workshop
   ['.ws-stop button', 'crash'],

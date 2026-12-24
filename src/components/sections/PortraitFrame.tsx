@@ -159,7 +159,8 @@ export function PortraitFrame({ src, alt }: { src: string; alt: string }) {
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Enter' && e.key !== ' ') return
     e.preventDefault()
-    ring()
+    // As a click, so the lanterns are heard from the keyboard too.
+    e.currentTarget.click()
   }
 
   return (
