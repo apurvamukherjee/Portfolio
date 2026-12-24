@@ -1,4 +1,4 @@
-import { memo, useId } from 'react'
+import { memo } from 'react'
 import { HB_H, HB_W } from '../../../data/heroBoard'
 
 /** Small deterministic generator, so the map is the same on every visit and every render. */
@@ -42,26 +42,14 @@ const BLOCKS = (() => {
  * the names are where they ought to be; the streets are made up.
  */
 export const CityMap = memo(function CityMap() {
-  const paper = `map-paper-${useId().replace(/:/g, '')}`
   const name = (x: number, y: number, text: string, size = 19, rot = 0, gap = 7) => (
     <text key={text} x={x} y={y} fontSize={size} letterSpacing={gap} transform={rot ? `rotate(${rot} ${x} ${y})` : undefined}>
       {text}
     </text>
   )
   return (
-    <svg aria-hidden viewBox={`0 0 ${HB_W} ${HB_H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-      <defs>
-        <filter id={paper} x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="11" result="noise" />
-          <feColorMatrix in="noise" type="saturate" values="0" />
-          <feComponentTransfer>
-            <feFuncA type="table" tableValues="0 0.16" />
-          </feComponentTransfer>
-          <feComposite in2="SourceGraphic" operator="in" />
-          <feBlend in="SourceGraphic" mode="multiply" />
-        </filter>
-      </defs>
-      <g filter={`url(#${paper})`}>
+    <>
+      <svg aria-hidden viewBox={`0 0 ${HB_W} ${HB_H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
         <rect width={HB_W} height={HB_H} fill="#d8c7a0" />
         <path d={BLOCKS.paper} fill="#cbb78c" opacity="0.8" />
         <path d={BLOCKS.warm} fill="#cfa671" opacity="0.7" />
@@ -118,7 +106,10 @@ export const CityMap = memo(function CityMap() {
           <circle cx="634" cy="892" r="43" stroke="#6b4423" strokeOpacity="0.14" strokeWidth="3" />
         </g>
         <path d="M 1500 0 H 1600 V 130 C 1560 120 1530 80 1500 0 Z M 0 860 C 60 880 90 940 96 1000 H 0 Z" fill="#7a4a1e" fillOpacity="0.18" />
-      </g>
-    </svg>
+      </svg>
+      {/* The tooth of the paper, as a small repeating picture: made with a filter, it was worked out
+          again on every frame, and halved the speed of the whole page on a weak laptop. */}
+      <span aria-hidden className="absolute inset-0" style={{ background: 'url(/assets/board/paper-grain.webp) 0 0 / 8cqw' }} />
+    </>
   )
 })
