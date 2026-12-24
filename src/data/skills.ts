@@ -137,7 +137,7 @@ export const skillCategories: SkillCategory[] = [
   },
 ]
 
-/** Brand hues for the light tint on each marquee tile. Near-black/white brands are omitted and fall back to the theme ink. */
+/** Brand hues for each tool in the workshop drawers. Near-black/white brands are omitted and fall back to a pale ink. */
 export const brandColors: Record<string, string> = {
   'HTML / CSS': '#e34f26', JavaScript: '#f7df1e', TypeScript: '#3178c6', 'React.js': '#61dafb',
   'Ant Design': '#1677ff', 'Framer Motion': '#0055ff', 'Tailwind CSS': '#38bdf8', Svelte: '#ff3e00',

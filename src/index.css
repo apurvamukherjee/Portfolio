@@ -49,7 +49,6 @@
   --color-kpi-repos: #0a84ff;
   --color-kpi-solved: #30d158;
   --color-kpi-days: #ff9f0a;
-  --color-kpi-langs: #bf5af2;
 
   /* Single source of truth for the shelf label column. Every shelf's board starts at the
      same x only because the label never sizes to its own text — widen this if a future
@@ -88,7 +87,6 @@
   --color-kpi-repos: #0071e3;
   --color-kpi-solved: #248a3d;
   --color-kpi-days: #c93400;
-  --color-kpi-langs: #8944ab;
 }
 
 @keyframes headshake {
@@ -226,19 +224,8 @@
   animation-name: vt-wipe-down;
 }
 
-/* Hero laptop tilts back and shrinks as it scrolls away. Compositor-only; browsers without
-   scroll-driven animations just see the static illustration. */
 /* Hero terminal window. --mx/--my are the pointer's position inside the window, written straight
    to the element on pointermove, so the lit edge and the glare track it without a React render. */
-.hero-window {
-  box-shadow:
-    calc(var(--dx, 0) * -28px) calc(30px + var(--dy, 0) * -28px) 80px -20px rgba(0, 0, 0, 0.7),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-}
-/* --depth is how far in front of the glass a layer sits, in px of travel at full tilt. */
-.hero-depth {
-  transform: translate3d(calc(var(--dx, 0) * var(--depth, 4px)), calc(var(--dy, 0) * var(--depth, 4px)), 0);
-}
 .hero-window-edge {
   position: absolute;
   inset: 0;
@@ -267,67 +254,6 @@
   .hero-window:hover .hero-window-edge,
   .hero-window:hover .hero-window-glare {
     opacity: 1;
-  }
-}
-
-@keyframes hero-recede {
-  to {
-    transform: perspective(1200px) rotateX(14deg) scale(0.88);
-    opacity: 0.35;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .hero-recede {
-      animation: hero-recede linear both;
-      animation-timeline: view();
-      animation-range: cover 50% cover 100%;
-    }
-  }
-}
-
-/* About highlights. The underline is a background on the outer span (so it draws across wrapped
-   lines in order); the inner span clips an accent gradient to the text and slides a light band
-   through it. Staggered animation-delays make the band flow from phrase to phrase. */
-.highlight-underline {
-  background-image: linear-gradient(90deg, var(--color-accent), var(--color-accent-deep));
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  padding-bottom: 2px;
-}
-
-.highlight-flow {
-  --hl-base: color-mix(in srgb, var(--color-accent) 72%, var(--color-ink));
-  background-image: linear-gradient(110deg, var(--hl-base) 40%, var(--color-ink) 50%, var(--hl-base) 60%);
-  background-size: 250% 100%;
-  background-position: 0% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  font-weight: 600;
-  transition: filter 0.3s ease;
-}
-
-@media (hover: hover) {
-  .highlight-underline:hover .highlight-flow {
-    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-accent) 60%, transparent));
-  }
-}
-
-@keyframes highlight-flow {
-  0% {
-    background-position: 100% 0;
-  }
-  15%,
-  100% {
-    background-position: 0% 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .highlight-flow {
-    animation: highlight-flow 6s cubic-bezier(0.4, 0, 0.2, 1) infinite both;
   }
 }
 
@@ -467,148 +393,9 @@
   background-size: 25% 20%;
 }
 
-.lantern-glow {
-  animation: lantern-glow 2.4s ease-in-out infinite;
-}
-@keyframes lantern-glow {
-  0%, 100% { box-shadow: 0 0 6px 1px rgba(255, 120, 60, 0.35); }
-  50% { box-shadow: 0 0 18px 6px rgba(255, 150, 70, 0.65); }
-}
-
-
-
-
-/* Skill marquees: the track holds two identical halves, so -50% loops seamlessly. JS (SkillMarquee)
-   eases playbackRate down on hover; reduced-motion falls back to a plain scrollable row. */
-.marquee-track {
-  animation: marquee var(--dur) linear infinite;
-  animation-direction: var(--dir, normal);
-  will-change: transform;
-}
-@keyframes marquee {
-  to { transform: translateX(-50%); }
-}
-.marquee-mask {
-  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-}
-
-/* Skill tiles: brand hue is only a whisper — a bottom glow and a tinted icon that saturates on hover. */
-.skill-tile {
-  --brand: var(--color-ink);
-  background:
-    radial-gradient(120% 90% at 50% 120%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 65%),
-    var(--color-surface-raised);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-.skill-tile:hover {
-  border-color: color-mix(in srgb, var(--brand) 55%, var(--color-accent));
-  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--brand) 55%, transparent);
-}
-.skill-tile-icon {
-  color: color-mix(in srgb, var(--brand) 55%, var(--color-muted));
-}
-.skill-tile:hover .skill-tile-icon {
-  color: var(--brand);
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--brand) 60%, transparent));
-}
-[data-theme="light"] .skill-tile {
-  background:
-    radial-gradient(120% 90% at 50% 120%, color-mix(in srgb, var(--brand) 32%, transparent), transparent 65%),
-    rgba(255, 250, 240, 0.72);
-}
-[data-theme="light"] .skill-tile-icon {
-  color: color-mix(in srgb, var(--brand) 85%, var(--color-ink));
-}
-.skill-tile-corner {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-color: var(--color-accent);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.skill-tile:hover .skill-tile-corner {
-  opacity: 0.9;
-}
-
-.dragon-art {
-  --o: 0.3;
-  opacity: var(--o);
-  animation: dragon-breathe 7s ease-in-out infinite;
-}
-[data-theme="light"] .dragon-art {
-  --o: 0.4;
-}
-@keyframes dragon-breathe {
-  50% { opacity: calc(var(--o) * 0.7); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dragon-art { animation: none; }
-}
-
 /* ── Hero hover effects ─────────────────────────────────────────────────────────────────────
    Pointer position arrives as --x / --y (set from JS without re-rendering). Everything is gated
    on (hover: hover) so touch devices never get stuck in a hovered state. */
-
-/* Name: an accent copy of the text, visible only in a soft circle around the cursor. */
-.name-spotlight {
-  -webkit-mask-image: radial-gradient(160px circle at var(--x, 50%) var(--y, 50%), #000 0%, rgba(0, 0, 0, 0.6) 35%, transparent 70%);
-  mask-image: radial-gradient(160px circle at var(--x, 50%) var(--y, 50%), #000 0%, rgba(0, 0, 0, 0.6) 35%, transparent 70%);
-}
-@media (hover: none) {
-  .name-spotlight { display: none; }
-}
-
-@keyframes dot-hop {
-  0%, 100% { transform: translateY(0) scale(1); }
-  30% { transform: translateY(-0.32em) scale(1.15, 0.9); }
-  55% { transform: translateY(0) scale(0.9, 1.12); }
-  75% { transform: translateY(-0.08em) scale(1); }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .group\/name:hover .name-dot {
-    animation: dot-hop 0.7s cubic-bezier(0.32, 0.72, 0, 1);
-    text-shadow: 0 0 18px color-mix(in srgb, var(--color-accent) 70%, transparent);
-  }
-}
-
-/* A band of light that sweeps across once on hover. */
-.hover-shine {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-.hover-shine::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, var(--shine, 0.35)) 50%, transparent 75%);
-  transform: translateX(-130%);
-  pointer-events: none;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .hover-shine::after { transition: transform 0.9s cubic-bezier(0.32, 0.72, 0, 1); }
-  .hover-shine:hover::after { transform: translateX(130%); }
-}
-
-/* A soft accent glow that follows the cursor inside the element. */
-.cursor-glow::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: radial-gradient(120px circle at var(--x, 50%) var(--y, 50%), color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-.cursor-glow { isolation: isolate; }
-@media (hover: hover) {
-  .cursor-glow:hover::before { opacity: 1; }
-}
 
 /* Tech names in the hero lead: brand colour + an underline that draws in from the left. */
 .tech-word {
@@ -623,23 +410,6 @@
     color: var(--brand);
     background-size: 100% 1.5px;
   }
-}
-
-/* Meta row: a red line runs along the top of a cell while it's hovered. */
-.meta-cell::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: -1px;
-  height: 1px;
-  width: 100%;
-  background: linear-gradient(90deg, var(--color-accent), transparent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
-}
-@media (hover: hover) {
-  .meta-cell:hover::before { transform: scaleX(1); }
 }
 
 /* ── Light-mode backdrop ─────────────────────────────────────────────────────────────────────
@@ -1083,59 +853,6 @@
 
 /* ── Site restyle: one cinematic language carried down from the hero ──────────────────────── */
 
-/* Chapter titles: a huge outlined kanji numeral behind the `</Tag>` title. */
-.section-kanji {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  translate: 0 -55%;
-  font-size: clamp(6rem, 16vw, 12rem);
-  font-weight: 900;
-  line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-accent) 40%, transparent);
-  opacity: 0.3;
-  pointer-events: none;
-  user-select: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 95%);
-  mask-image: linear-gradient(to bottom, #000 30%, transparent 95%);
-}
-@media (max-width: 767px) {
-  .section-kanji {
-    font-size: 6.5rem;
-    opacity: 0.4;
-  }
-}
-
-/* Glass cards: a bright top edge and depth below. The hover shadow picks up the accent. No
-   backdrop blur: the page behind them is plain, so it showed little, and re-blurring every card
-   on each scrolled frame is what made weaker laptops and phones stutter. */
-.glass-card {
-  border: 1px solid var(--color-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012) 40%),
-    color-mix(in srgb, var(--color-surface) 88%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
-  transition: border-color 0.4s ease, box-shadow 0.4s ease;
-}
-.glass-card:hover {
-  border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 30px 60px -30px color-mix(in srgb, var(--color-accent) 45%, rgba(0, 0, 0, 0.7));
-}
-/* By day a card is a sheet of warm paper only a shade lighter than the wall, not a white panel. */
-[data-theme="light"] .glass-card {
-  background:
-    linear-gradient(180deg, rgba(255, 250, 240, 0.42), rgba(255, 250, 240, 0.16)),
-    color-mix(in srgb, var(--color-surface) 80%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 252, 245, 0.55),
-    0 18px 36px -26px rgba(60, 40, 20, 0.3);
-}
-
 /* Film grain and a soft vignette over the whole page, under every overlay and never in the way. */
 .film-grain {
   position: fixed;
@@ -1160,24 +877,6 @@
 /* Chapters: the big kanji numerals drift a little slower than the page as each section passes,
    so one section hands over to the next with a sense of depth. Browsers without scroll-driven
    animations simply keep them still. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .section-kanji {
-      animation: kanji-drift linear both;
-      animation-timeline: view();
-      animation-range: cover;
-    }
-  }
-}
-@keyframes kanji-drift {
-  from {
-    transform: translateY(2.75rem);
-  }
-  to {
-    transform: translateY(-2.75rem);
-  }
-}
-
 
 /* ── Hero: the evidence board in a dark room ─────────────────────────────────────────────────
    One bulb on a cord lights a cork board; my name is set huge on the wall behind it; I stand in
@@ -1185,6 +884,12 @@
 .hb-section {
   position: relative;
   isolation: isolate;
+}
+/* The stage has a set height, so the browser can leave the whole board out once it is well above
+   the screen without anything on the page moving. */
+[data-skips] .hb-section {
+  content-visibility: auto;
+  contain-intrinsic-height: auto max(100svh, 600px);
 }
 .hb-stage {
   position: relative;
@@ -1847,7 +1552,7 @@
 }
 .site-header[data-scrolled="true"] {
   max-width: 64rem;
-  background-color: color-mix(in srgb, var(--color-surface) 75%, transparent);
+  background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
   border-color: var(--color-border);
   box-shadow:
     0 18px 50px -18px rgb(0 0 0 / 0.8),
@@ -2685,15 +2390,8 @@
   color: #1e1a15;
   border-color: rgba(30, 26, 21, 0.24);
 }
-[data-theme="light"] .dragon-art {
-  --o: 0.24;
-}
 [data-theme="light"] .film-grain {
   background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 65%, rgba(60, 40, 20, 0.08));
-}
-/* The shelf's red backlight reads as a pink stain on the daylit page; keep only a trace. */
-[data-theme="light"] .shelf-backlight {
-  opacity: 0.35;
 }
 
 /* ── The look back: every third poke, the bulb dies, I look back over my shoulder with two white
