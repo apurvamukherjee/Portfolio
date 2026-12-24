@@ -1,5 +1,5 @@
 == webkit 390x844
-ok   a card drawer filters the shelves games 06
+FAIL a card drawer filters the shelves all 24
 ok   the cat answers 
 ok   a book opens 
 ok   and closes 
@@ -10,8 +10,9 @@ ok   the terminal answers
 ok   and folds to its bar 
 ok   nothing pokes out of the monitor 
 ok   the visor lifts 
-FAIL his room page.evaluate: TypeError: null is not an object (evaluating 'e.getBoundingClientRect')
-ok   all four drawers are open 
+ok   the tags count up 29 550+ 200+ 11
+ok   the marker is drawn 
+FAIL all four drawers are open 
 ok   44 tools 
 ok   the red button answers 
 ok   a tool filters the archive #projects
@@ -24,4 +25,4 @@ ok   no sideways scroll
 ok   link to #experience heading at 155
 ok   link to #leadership heading at 155
 ok   link to library/ heading at 155
-1 FAILED
+2 FAILED
