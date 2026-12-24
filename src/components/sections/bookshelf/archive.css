@@ -1,0 +1,1037 @@
+/* ── Floor 5: the archive ────────────────────────────────────────────────────────────────────
+   Bottle green walls, a walnut bookcase under brass lamps, and a film reader humming in the corner. */
+[data-room="projects"] {
+  --wall: #152420;
+  --wall-ink: #e9e0c9;
+  --wood: #5b3820;
+  --wood-lit: #7d5130;
+  --wood-dark: #38210f;
+  --back: #21140b;
+  --plank: rgb(0 0 0 / 0.3);
+}
+[data-theme="light"] [data-room="projects"] {
+  --wall: #b9c1a6;
+  --wall-ink: #221c14;
+  --wood: #a5713f;
+  --wood-lit: #c48f58;
+  --wood-dark: #7c5029;
+  --back: #6b4729;
+  --plank: rgb(50 28 10 / 0.24);
+}
+/* Striped wallpaper over a panelled dado. */
+[data-room="projects"] > .rm-scene {
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.022) 0 34px, transparent 34px 68px),
+    linear-gradient(180deg, rgb(0 0 0 / 0.42), transparent 22rem);
+}
+[data-theme="light"] [data-room="projects"] > .rm-scene {
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.16) 0 34px, transparent 34px 68px), linear-gradient(180deg, rgb(70 60 30 / 0.2), transparent 18rem);
+}
+.ar-pendant {
+  position: absolute;
+  top: 0;
+  width: clamp(92px, 10vw, 148px);
+  transform-origin: 50% -100%;
+}
+.ar-pendant.is-a {
+  left: 47%;
+  top: clamp(1rem, 3vw, 2.4rem);
+}
+.ar-pendant.is-b {
+  left: 74%;
+  top: clamp(2rem, 5.5vw, 5rem);
+}
+@media (min-width: 1400px) {
+  .ar-pendant.is-a {
+    left: 45%;
+  }
+  .ar-pendant.is-b {
+    left: 70%;
+  }
+}
+@media (max-width: 997px) {
+  .ar-pendant.is-a {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .ar-pendant.is-b {
+    left: auto;
+    right: 1rem;
+    top: 0.4rem;
+    width: 76px;
+  }
+}
+/* The lamps' light on the wall: two warm cones, painted once. */
+.ar-light {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 62rem;
+  background:
+    radial-gradient(46rem 34rem at 52% 9rem, rgb(var(--lamp) / 0.2), transparent 70%),
+    radial-gradient(40rem 34rem at 77% 12rem, rgb(var(--lamp) / 0.2), transparent 70%);
+}
+.ar-stack {
+  position: absolute;
+  inset-block: 17rem 6rem;
+  width: max(0px, calc(50% - 680px));
+  border: 3px solid var(--ink);
+  border-inline-width: 0;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 128px, var(--ink) 128px 131px, var(--wood-dark) 131px 143px, var(--ink) 143px 146px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.55) 0 2px, #2e3a34 2px 26px, rgb(0 0 0 / 0.55) 26px 28px, #3c2a20 28px 61px, rgb(0 0 0 / 0.55) 61px 63px, #28333c 63px 84px);
+  opacity: 0.6;
+}
+.ar-stack.is-left {
+  left: 0;
+}
+.ar-stack.is-right {
+  right: 0;
+}
+.ar-floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 9.5rem;
+  border-top: 3px solid var(--ink);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 150px, rgb(0 0 0 / 0.5) 150px 152px),
+    linear-gradient(180deg, #4a2f1c, #2a190e);
+}
+[data-theme="light"] .ar-floor {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 150px, rgb(60 34 10 / 0.5) 150px 152px),
+    linear-gradient(180deg, #a87c50, #8a6038);
+}
+
+/* ── The slip and the card catalogue ── */
+.ar-desk {
+  display: grid;
+  gap: 1.15rem;
+  align-items: end;
+  margin-top: 1.5rem;
+}
+@media (min-width: 998px) {
+  .ar-desk {
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+}
+.ar-slip {
+  position: relative;
+  padding: 0.85rem 1rem 0.9rem;
+  rotate: -0.8deg;
+  background: linear-gradient(var(--red-pen) 0 4px, transparent 4px), var(--paper);
+  color: var(--on-paper);
+  box-shadow: var(--sheet);
+  font: 500 0.92rem/1.5 var(--font-sans);
+}
+.ar-slip p {
+  margin: 0;
+}
+.ar-slip b {
+  font: 800 1.3rem/1 var(--slab);
+  color: var(--red-pen);
+}
+.ar-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.2rem;
+  margin-top: 0.5rem;
+  padding: 0 0.8rem;
+  border: 2px solid var(--on-paper);
+  border-radius: 4px;
+  font: 700 0.8rem/1 var(--type);
+}
+.ar-clear:hover {
+  background: var(--on-paper);
+  color: var(--paper);
+}
+.ct {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 7px;
+  border: 3px solid var(--ink);
+  border-radius: 7px;
+  background: linear-gradient(180deg, var(--wood-lit) 0 5px, var(--wood) 5px);
+  box-shadow: var(--sheet);
+}
+.ct-drawer:first-child {
+  grid-column: span 2;
+}
+@media (min-width: 768px) {
+  .ct {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .ct-drawer:first-child {
+    grid-column: auto;
+  }
+}
+.ct-drawer {
+  position: relative;
+  display: block;
+  min-width: 0;
+  height: 76px;
+  border-radius: 4px;
+  background: #120a05;
+}
+.ct-front {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2.5px solid var(--ink);
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(2deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 7px),
+    linear-gradient(170deg, #b27a44 0 46%, #96622f 46.5%);
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.28s;
+}
+.ct-label {
+  max-width: calc(100% - 10px);
+  padding: 4px 7px 5px;
+  border: 2.5px solid #7c5c1e;
+  border-radius: 2px;
+  outline: 1.5px solid var(--ink);
+  background: #f5ecd6;
+  color: #231c14;
+  font: 700 0.75rem/1.1 var(--type);
+  white-space: nowrap;
+}
+.ct-label b {
+  color: #9b1a14;
+}
+.ct-pull {
+  width: 26px;
+  height: 11px;
+  border: 2.5px solid var(--ink);
+  border-radius: 3px 3px 11px 11px;
+  background: linear-gradient(180deg, #f0d48c 0 45%, #b38a3c 46%);
+}
+/* The tops of the cards, seen once a drawer is out. */
+.ct-cards {
+  position: absolute;
+  inset: 5px 9px 40%;
+  border-radius: 3px 3px 0 0;
+  background: repeating-linear-gradient(180deg, #f3e9d2 0 4px, #b7a684 4px 5px);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.ct-drawer[aria-pressed="true"] .ct-front {
+  transform: translateY(13px) scale(1.035);
+  background:
+    repeating-linear-gradient(2deg, rgb(0 0 0 / 0.08) 0 1px, transparent 1px 7px),
+    linear-gradient(170deg, #cf9557 0 46%, #b0763d 46.5%);
+  box-shadow: 0 13px 14px -7px rgb(0 0 0 / 0.75);
+}
+.ct-drawer[aria-pressed="true"] {
+  z-index: 1;
+}
+.ct-drawer[aria-pressed="true"] .ct-cards {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .ct-drawer:not([aria-pressed="true"]):hover .ct-front {
+    transform: translateY(4px) scale(1.012);
+  }
+}
+.ct-drawer:focus-visible {
+  outline: 3px solid #ffd27a;
+  outline-offset: 3px;
+}
+
+/* ── The reader and the bookcase, side by side where there is room ── */
+.ar-hall {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2.6rem;
+}
+.ar-side {
+  position: relative;
+  min-width: 0;
+}
+.ar-boxes {
+  display: none;
+}
+@media (min-width: 1200px) {
+  .ar-hall {
+    grid-template-columns: 21.5rem minmax(0, 1fr);
+    gap: 2.1rem;
+  }
+  .ar-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .rd {
+    position: sticky;
+    top: 7.4rem;
+  }
+  /* With one shelf pulled the case is as short as the reader, and the boxes would sit on it. */
+  .ar-hall:has(.bc-row + .bc-row + .bc-row) .ar-boxes {
+    display: block;
+    width: 94%;
+    margin: 2rem auto 0.4rem;
+  }
+}
+
+/* ── The film reader ── */
+.rd {
+  z-index: 1;
+  padding: 0.7rem;
+  border: 3px solid var(--ink);
+  border-radius: 16px 16px 9px 9px;
+  background: linear-gradient(168deg, #6f8a7b 0 30%, #577062 30.3%);
+  box-shadow: var(--sheet), inset 0 3px 0 rgb(255 255 255 / 0.28);
+}
+.rd-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 1.5rem;
+  margin: 0 0.3rem 0.45rem;
+}
+.rd-vents {
+  flex: 1;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, #1b2621 0 5px, transparent 5px 11px);
+  border-radius: 3px;
+}
+.rd-badge {
+  padding: 3px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: linear-gradient(172deg, #e2c67d 0 45%, #bd9a4b 45.5%);
+  color: #221a10;
+  font: 700 0.68rem/1 var(--type);
+}
+.rd-lamp {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #ff5a3c;
+  box-shadow: 0 0 9px 2px rgb(255 90 50 / 0.6);
+}
+.rd-glass {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 9px;
+  background: #0b0d0c;
+  box-shadow: 0 0 0 4px #33463c, 0 0 0 7px var(--ink);
+  margin: 7px;
+}
+.rd-frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  /* The sprocket holes run past with the picture. */
+  border-inline: 15px solid transparent;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 9px, #cfc7b4 9px 19px, transparent 19px 28px) 3px 0 / 8px 100% no-repeat border-box,
+    repeating-linear-gradient(180deg, transparent 0 9px, #cfc7b4 9px 19px, transparent 19px 28px) calc(100% - 3px) 0 / 8px 100% no-repeat border-box,
+    #0d0f0e;
+}
+.rd-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.rd-frame.is-phones {
+  padding: 4% 3%;
+}
+.rd-frame.is-phones img {
+  width: auto;
+  max-width: 31%;
+  border-radius: 7px;
+  object-fit: contain;
+}
+.rd-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgb(255 255 255 / 0.13) 0 17%, transparent 17.5% 24%, rgb(255 255 255 / 0.07) 24.5% 30%, transparent 30.5%);
+  pointer-events: none;
+}
+.rd-deck {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.85rem 0.5rem 0.75rem;
+}
+.rd-reel {
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--ink) 0 4px, #d9cfba 4.5px 9px, transparent 9.5px),
+    conic-gradient(#d9cfba 0 24deg, #2a211a 24deg 96deg, #d9cfba 96deg 144deg, #2a211a 144deg 216deg, #d9cfba 216deg 264deg, #2a211a 264deg 336deg, #d9cfba 336deg);
+  transform: rotate(calc(var(--wound) * 120deg));
+  transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.rd-knobs {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.rd-count {
+  min-width: 3.4rem;
+  padding: 0.35rem 0.4rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 4px;
+  background: #15100c;
+  color: #ffb454;
+  font: 700 0.82rem/1 var(--type);
+  text-align: center;
+}
+.rd-knob {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: linear-gradient(160deg, #f3ead5 0 48%, #cdbf9e 48.5%);
+  color: #1c1610;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: translate 0.1s, box-shadow 0.1s;
+}
+.rd-knob:active {
+  translate: 0 3px;
+  box-shadow: 0 0 0 var(--ink);
+}
+.rd-knob:focus-visible,
+.rd-read:focus-visible,
+.rd-live:focus-visible {
+  outline: 3px solid #ffd27a;
+  outline-offset: 3px;
+}
+.rd-card {
+  position: relative;
+  min-height: 15.6rem;
+  padding: 0.95rem 1rem 1rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--cloth) 0 9px, transparent 9px), var(--paper);
+  color: var(--on-paper);
+}
+.rd-card > * {
+  padding-left: 0.65rem;
+}
+.rd-mark {
+  position: absolute;
+  right: 0.7rem;
+  top: 0.75rem;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  color: var(--cloth);
+  opacity: 0.85;
+}
+.rd-call {
+  margin: 0;
+  padding-right: 3rem;
+  font: 700 0.72rem/1.4 var(--type);
+  color: var(--on-paper-2);
+}
+.rd-status {
+  margin-left: 0.5em;
+  color: var(--red-pen);
+}
+.rd-name {
+  margin: 0.2rem 0 0;
+  padding-right: 3.2rem;
+  font: 800 1.85rem/1.05 var(--slab);
+}
+.rd-blurb {
+  display: -webkit-box;
+  margin: 0.45rem 0 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.rd-tech {
+  margin: 0.55rem 0 0;
+  font: 500 0.72rem/1.5 var(--type);
+  color: var(--on-paper-2);
+}
+.rd-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 0.8rem;
+}
+.rd-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 1.05rem;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: #b8261c;
+  color: #fff6e6;
+  font-weight: 700;
+  font-size: 0.92rem;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: translate 0.1s, box-shadow 0.1s, background-color 0.2s;
+}
+.rd-read:hover {
+  background: #cf3125;
+}
+.rd-read:active {
+  translate: 0 3px;
+  box-shadow: 0 0 0 var(--ink);
+}
+.rd-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--on-paper);
+  text-decoration: underline;
+  text-decoration-color: var(--red-pen);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+/* Between a phone and a laptop the machine lies down: picture on the left, card on the right. */
+@media (min-width: 700px) and (max-width: 1199px) {
+  .rd {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: 0.8rem;
+  }
+  .rd-head {
+    grid-column: 1 / -1;
+  }
+  .rd-card {
+    grid-row: 2 / span 2;
+    grid-column: 2;
+    margin: 4px 4px 4px 0;
+  }
+}
+
+/* ── The bookcase ── */
+.bc {
+  position: relative;
+  min-width: 0;
+}
+.bc-cornice {
+  position: relative;
+  z-index: 3;
+  height: 46px;
+  margin-inline: -9px;
+  border: 3px solid var(--ink);
+  border-radius: 7px 7px 2px 2px;
+  background: linear-gradient(180deg, var(--wood-lit) 0 15px, var(--ink) 15px 17px, var(--wood) 17px 35px, var(--ink) 35px 37px, var(--wood-dark) 37px);
+  box-shadow: 0 9px 12px -4px rgb(0 0 0 / 0.6);
+}
+.bc-teeth {
+  position: absolute;
+  inset: 20px 10px auto;
+  height: 11px;
+  background: repeating-linear-gradient(90deg, var(--wood-lit) 0 10px, transparent 10px 20px);
+}
+.bc-brass {
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  padding: 4px 14px 5px;
+  translate: -50% 0;
+  border: 2.5px solid var(--ink);
+  border-radius: 3px;
+  background: linear-gradient(172deg, #ecd28f 0 45%, #c39c4a 45.5%);
+  color: #231a0d;
+  font: 800 0.95rem/1 var(--slab);
+}
+.bc-case {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-top: 0;
+  border-inline-width: 3px;
+  background: var(--back);
+  box-shadow: 0 26px 34px -20px rgb(0 0 0 / 0.9);
+}
+/* The case's side boards, in front of the shelves' ends. */
+.bc-case::before,
+.bc-case::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  z-index: 4;
+  width: 11px;
+  background: linear-gradient(90deg, var(--wood-lit) 0 4px, var(--wood) 4px);
+  pointer-events: none;
+}
+.bc-case::before {
+  left: 0;
+  border-right: 3px solid var(--ink);
+}
+.bc-case::after {
+  right: 0;
+  border-left: 3px solid var(--ink);
+}
+.bc-row {
+  position: relative;
+  background: repeating-linear-gradient(90deg, transparent 0 74px, var(--plank) 74px 76.5px);
+}
+/* Shadow under the shelf above, hard-edged like the rest of the drawing. */
+.bc-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 17px;
+  background: rgb(0 0 0 / 0.42);
+}
+/* The lamp's light down the back of the case. */
+.bc-wash {
+  position: absolute;
+  inset: 0 0 34px;
+  opacity: 0;
+  background:
+    radial-gradient(56% 78% at 50% 6%, rgb(var(--lamp) / 0.5), rgb(var(--lamp) / 0.15) 58%, transparent 84%);
+  transition: opacity 0.7s;
+}
+[data-theme="light"] .bc-wash {
+  background: radial-gradient(60% 84% at 50% 0%, rgb(var(--lamp) / 0.55), rgb(var(--lamp) / 0.16) 60%, transparent 88%);
+}
+.bc-lamp {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 3;
+  width: 124px;
+  height: 35px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.bc-tube {
+  opacity: 0.25;
+  transition: opacity 0.4s;
+}
+.rm[data-seen] .bc-row:not([data-unlit]) .bc-wash,
+.rm[data-seen] .bc-row:not([data-unlit]) .bc-tube {
+  opacity: 1;
+}
+.bc-scroll {
+  position: relative;
+}
+.bc-books {
+  position: relative;
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  align-items: flex-end;
+  gap: 1.4rem;
+  padding: 0.6rem 1.55rem 0;
+}
+@media (max-width: 1199px) {
+  .bc-scroll {
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+  }
+}
+.bc-board {
+  position: absolute;
+  inset: auto 0 0;
+  height: 34px;
+  border-block: 3px solid var(--ink);
+  background: linear-gradient(180deg, var(--wood-lit) 0 7px, var(--wood) 7px 21px, var(--wood-dark) 21px);
+}
+.bc-plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  margin: 0;
+}
+.bc-label {
+  padding: 3px 9px 4px;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  background: linear-gradient(172deg, #ecd28f 0 45%, #cda857 45.5%);
+  color: #231a0d;
+  font: 700 0.72rem/1.1 var(--type);
+  white-space: nowrap;
+}
+.bc-label b {
+  color: #8d1710;
+}
+.bc-plinth {
+  display: block;
+  height: 30px;
+  margin-inline: -9px;
+  border: 3px solid var(--ink);
+  border-radius: 2px 2px 5px 5px;
+  background: linear-gradient(180deg, var(--wood-lit) 0 6px, var(--ink) 6px 8px, var(--wood) 8px);
+}
+.bc-scroll.thin-scrollbar {
+  scrollbar-color: #e0b765 rgb(0 0 0 / 0.35);
+}
+
+/* ── Spines ── */
+.bk-spine {
+  --foil: #f0d795;
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  overflow: hidden;
+  border: 2.5px solid var(--ink);
+  border-radius: 4px 4px 2px 2px;
+  color: var(--foil);
+}
+.bk-spine > * {
+  position: relative;
+}
+.bk-spine > .bk-cloth,
+.bk-spine > .bk-build,
+.bk-spine > .bk-light,
+.bk-spine > .bk-away {
+  position: absolute;
+  inset: 0;
+}
+/* One lit stripe, one shaded edge: a rounded back in two flat tones. */
+.bk-light {
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.28) 0 9%, transparent 9% 17%, rgb(255 255 255 / 0.17) 17% 27%, transparent 27% 72%, rgb(0 0 0 / 0.27) 72%);
+  pointer-events: none;
+}
+.bk-away {
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.bk-away.is-away {
+  opacity: 0.45;
+}
+.bk-foil {
+  flex: none;
+  width: 29px;
+  height: 29px;
+  margin-top: 19px;
+}
+.bk-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-height: 0;
+  padding-block: 0.4rem;
+  font: 700 0.95rem/1 var(--slab);
+  letter-spacing: 0.02em;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+.bk-logo {
+  flex: none;
+  width: 25px;
+  height: 25px;
+  margin-bottom: 7px;
+  border: 1.5px solid var(--foil);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.35);
+  object-fit: contain;
+}
+.bk-call {
+  flex: none;
+  width: calc(100% - 10px);
+  max-width: 40px;
+  margin-bottom: 9px;
+  padding: 2px 0 3px;
+  border: 1.5px solid var(--ink);
+  background: #f4ebd6;
+  color: #231c14;
+  font: 700 0.56rem/1.15 var(--type);
+  text-align: center;
+}
+.bk-call b {
+  display: block;
+  font-size: 0.72rem;
+}
+/* Leather: raised bands, foil between them. */
+[data-binding="leather"] .bk-build {
+  --band: rgb(0 0 0 / 0.5) 0 2px, rgb(255 255 255 / 0.2) 2px 5px, rgb(0 0 0 / 0.16) 5px 9px, rgb(0 0 0 / 0.5) 9px 11px;
+  background:
+    linear-gradient(180deg, var(--band), transparent 11px) 0 8px / 100% 11px no-repeat,
+    linear-gradient(180deg, var(--band), transparent 11px) 0 56px / 100% 11px no-repeat,
+    linear-gradient(180deg, var(--band), transparent 11px) 0 calc(100% - 78px) / 100% 11px no-repeat;
+}
+[data-binding="leather"] .bk-foil {
+  margin-top: 23px;
+}
+[data-binding="leather"] .bk-title {
+  margin-top: 13px;
+}
+/* Cloth: a weave and three foil rules. */
+[data-binding="cloth"] .bk-build {
+  background:
+    linear-gradient(var(--foil), var(--foil)) 50% 9px / calc(100% - 14px) 1.5px no-repeat,
+    linear-gradient(var(--foil), var(--foil)) 50% 13px / calc(100% - 14px) 3px no-repeat,
+    linear-gradient(var(--foil), var(--foil)) 50% 53px / calc(100% - 14px) 1.5px no-repeat,
+    repeating-linear-gradient(45deg, rgb(0 0 0 / 0.13) 0 1.5px, transparent 1.5px 4px);
+}
+[data-binding="cloth"] .bk-title {
+  font: 700 0.8rem/1 var(--font-sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+/* A paper label pasted on, typed. */
+[data-binding="label"] .bk-title {
+  flex: 0 1 auto;
+  margin-block: 11px auto;
+  padding: 0.7rem 0.38rem;
+  border: 1.5px solid var(--ink);
+  outline: 1px solid rgb(155 26 20 / 0.65);
+  outline-offset: -5px;
+  background: #f4ebd6;
+  color: #231c14;
+  font: 700 0.82rem/1 var(--type);
+  letter-spacing: 0;
+}
+[data-binding="label"] .bk-foil {
+  margin-top: 13px;
+}
+/* An archive box: a metal frame for the card, and a finger hole. */
+[data-binding="box"] {
+  border-radius: 2px;
+}
+[data-binding="box"] .bk-build {
+  background:
+    radial-gradient(circle at 50% 27px, #0b0a0d 0 9.5px, #d6c9a6 10px 12.500px, #0b0a0d 13px 14.500px, transparent 15px),
+    linear-gradient(90deg, rgb(0 0 0 / 0.35) 0 2px, transparent 2px calc(100% - 2px), rgb(0 0 0 / 0.35) calc(100% - 2px));
+}
+[data-binding="box"] .bk-foil {
+  order: 2;
+  margin: 0 0 9px;
+}
+[data-binding="box"] .bk-title {
+  order: 1;
+  margin-top: 46px;
+  color: #f7efdc;
+  font: 800 0.9rem/1 var(--type);
+  letter-spacing: 0.04em;
+}
+[data-binding="box"] .bk-logo {
+  order: 3;
+}
+[data-binding="box"] .bk-call {
+  order: 4;
+}
+[data-binding="box"] .bk-light {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.15) 0 7%, transparent 7% 80%, rgb(0 0 0 / 0.25) 80%);
+}
+/* A paperback: two blocks of colour and a loud title. */
+[data-binding="paper"] {
+  border-radius: 1px;
+}
+[data-binding="paper"] .bk-build {
+  background: linear-gradient(180deg, #f4ebd6 0 57px, var(--ink) 57px 59.5px, transparent 59.5px);
+}
+[data-binding="paper"] .bk-foil {
+  color: #231c14;
+  margin-top: 14px;
+}
+[data-binding="paper"] .bk-title {
+  margin-top: 16px;
+  color: #fff7e6;
+  font: 800 1.02rem/1 var(--font-sans);
+}
+[data-binding="paper"] .bk-light {
+  background: linear-gradient(90deg, transparent 0 22%, rgb(0 0 0 / 0.16) 22% 24%, transparent 24% 84%, rgb(0 0 0 / 0.24) 84%);
+}
+@media (hover: hover) {
+  li:hover .bk-spine:not(:has(.is-away)) {
+    translate: 0 -5px;
+  }
+}
+.bk-spine {
+  transition: translate 0.2s;
+}
+.bk-cover {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 2.5px solid var(--ink);
+  border-left-width: 1px;
+  border-radius: 0 5px 5px 0;
+  box-shadow: 9px 9px 0 -2px rgb(0 0 0 / 0.38);
+}
+
+/* ── Keepsakes ── */
+.ks {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 0.7rem;
+  margin-left: auto;
+  padding-bottom: 32px;
+}
+.ks-thing {
+  position: relative;
+  flex: none;
+  cursor: pointer;
+}
+.ks-thing:focus-visible,
+.ks-gap:focus-visible {
+  outline: 3px solid #ffd27a;
+  outline-offset: 4px;
+}
+.ks-quip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  z-index: 6;
+  width: max-content;
+  max-width: 11.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px 14px 3px 14px;
+  background: #fffdf6;
+  color: #17161a;
+  font: 400 1rem/1.25 var(--hand);
+  text-align: left;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+/* The place kept for the next file, number 25, which is the visitor's. */
+.ks-gap {
+  display: grid;
+  width: 74px;
+  height: 196px;
+  place-items: center;
+  border: 2.5px dashed rgb(240 215 149 / 0.6);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  text-decoration: none;
+}
+.ks-gap span {
+  padding: 0.55rem 0.35rem 0.6rem;
+  rotate: -4deg;
+  background: var(--paper);
+  color: var(--on-paper);
+  font: 400 0.92rem/1.2 var(--hand);
+  text-align: center;
+  box-shadow: 0 3px 5px rgb(0 0 0 / 0.5);
+  transition: rotate 0.3s cubic-bezier(0.3, 1.5, 0.5, 1), scale 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.ks-gap:hover span {
+  rotate: 2deg;
+  scale: 1.07;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Each lamp catches in turn as the room is entered. */
+  .rm[data-seen] .bc-row:not([data-unlit]) .bc-wash {
+    animation: bc-catch 0.8s linear both;
+    animation-delay: calc(var(--row) * 0.28s + 0.15s);
+  }
+  .rm[data-seen] .ar-pendant {
+    animation: ar-sway 6.5s ease-in-out infinite alternate;
+  }
+  .rm[data-seen] .ar-pendant.is-b {
+    animation-duration: 7.6s;
+    animation-delay: -3s;
+  }
+  .rm:not([data-on]) .ar-pendant {
+    animation-play-state: paused;
+  }
+  .ks-hop {
+    animation: ks-hop 0.55s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  .is-poked .ks-eyes {
+    animation: ks-peek 1.8s steps(1, end);
+  }
+  .rm[data-on] .ks-bubbles circle {
+    animation: ks-rise 2.6s ease-in infinite;
+  }
+  .ks-bubbles circle:nth-child(2) {
+    animation-delay: -0.9s;
+  }
+  .ks-bubbles circle:nth-child(3) {
+    animation-delay: -1.7s;
+  }
+  .ks-stick {
+    transform-origin: 47px 60px;
+    transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .ks-thing:hover .ks-stick {
+    transform: rotate(13deg);
+  }
+}
+@keyframes bc-catch {
+  0%,
+  22% {
+    opacity: 0;
+  }
+  26% {
+    opacity: 0.75;
+  }
+  40% {
+    opacity: 0.2;
+  }
+  62%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ar-sway {
+  from {
+    transform: rotate(-0.9deg);
+  }
+  to {
+    transform: rotate(0.9deg);
+  }
+}
+@keyframes ks-hop {
+  35% {
+    transform: translateY(-13px) rotate(-3deg);
+  }
+  70% {
+    transform: translateY(0) scaleY(0.93);
+  }
+}
+@keyframes ks-peek {
+  0%,
+  100% {
+    transform: none;
+  }
+  10%,
+  70% {
+    transform: translateY(2px) scaleY(-1);
+    transform-origin: 90px 51px;
+  }
+}
+@keyframes ks-rise {
+  0% {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-17px);
+    opacity: 0;
+  }
+}
