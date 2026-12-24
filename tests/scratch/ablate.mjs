@@ -10,6 +10,7 @@ await ctx.addInitScript(() => {
   localStorage.setItem('portfolio-theme', 'dark')
   sessionStorage.setItem('portfolio-intro-seen', '1')
   sessionStorage.setItem('board-rang', '1')
+  sessionStorage.setItem('board-calm', '1')
 })
 const page = await ctx.newPage()
 await page.goto('http://localhost:4173/', { waitUntil: 'load' })
@@ -18,28 +19,24 @@ if (w < 500) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottl
 const none = '{display:none!important}'
 const V = {
   everything: '',
-  rain: '.hb-rain' + none,
-  lightning: '.hb-flash,.hb-bolt,.hb-roof-figure,.hb-board-flash' + none,
-  'board flash only': '.hb-board-flash' + none,
-  train: '.hb-train' + none,
-  shade: '.hb-fig-shade' + none,
-  'shade still': '.hb-fig-shade{animation:none!important}',
-  bars: '.hb-bars,.hb-sill' + none,
-  caution: '.hb-caution' + none,
-  torch: '.hb-torch' + none,
-  floor: '.hb-thing,.hb-phone' + none,
-  clock: '.hb-clock' + none,
-  steam: '.hb-steam' + none,
-  halftone: '.hb-board-light::after' + none,
+  lamp: '.hb-lamp' + none,
+  'lamp still': '.hb-lamp{animation:none!important}',
   cone: '.hb-cone' + none,
-  'dust, moth, lamp': '.hb-dust,.hb-lamp' + none,
-  strings: '.hb-strings' + none,
-  sway: '.hb-sway{animation:none!important}',
   figure: '.hb-figure' + none,
-  'city svg': '.hb-city-svg' + none,
+  strings: '.hb-strings' + none,
+  rain: '.hb-rain' + none,
+  bars: '.hb-bars,.hb-sill' + none,
   'all of outside': '.hb-outside,.hb-panes' + none,
   name: '.hb-name' + none,
-  'still room': '.hb-stage *,.hb-stage *::before,.hb-stage *::after{animation:none!important}.hb-rain{display:none!important}',
+  'dark sheet': '.hb-dark' + none,
+  'look dim': '.hb-look-dim' + none,
+  'fig cast and shade': '.hb-fig-cast,.hb-fig-shade' + none,
+  'board light': '.hb-board-light' + none,
+  room: '.hb-room' + none,
+  header: '.site-header-wrap' + none,
+  'header still': '.site-header-wrap *,.site-header-wrap *::before,.site-header-wrap *::after{animation:none!important}',
+  'stage gone': '.hb-stage>*' + none,
+  'nothing moves': '*,*::before,*::after{animation:none!important}',
   'everything again': '',
 }
 for (const [name, css] of Object.entries(V)) {
