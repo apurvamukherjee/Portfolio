@@ -199,7 +199,7 @@ PARTS.tour = async () => {
   await to('.ct', 0.35, 0.6); await hit('.ct-drawer >> nth=1', 0.9)
   await to('.rd-knob', 0.5, 0.8); await hit('.rd-knob >> nth=1', 0.6); await hit('.rd-knob >> nth=1', 0.7)
   if (!TOUCH) { await to('[aria-label^="Show the cover"], [aria-label^="Open "]', 0.4, 0.8) }
-  await hit('#projects [data-spine-w] >> nth=2', 1); await hit('#projects [data-spine-w] >> nth=2', 2.4); await hit('[aria-label="Close book"]', 1.9)
+  if (!TOUCH) await hit('#projects [data-spine-w] >> nth=2', 1); await hit('#projects [data-spine-w] >> nth=2', 2.4); await hit('[aria-label="Close book"]', 1.9)
   await to('.iv-mirror', 0.35, 1.8); await hold(0.3); await hit('.iv-mirror', 1)
   await to('.hr-shelf', 0.45, 1.6); await hit('.hr-thing[aria-pressed]', 0.7); await hit('.hr-thing[aria-pressed]', 0.7)
   await to('.ws-stop', 0.5, 1.8); await hold(0.5); await hit('.ws-stop button', 1.5)
