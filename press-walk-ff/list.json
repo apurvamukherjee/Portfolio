@@ -1353,12 +1353,14 @@
  {
   "where": "overlay",
   "what": "Visit Visor on GitHub",
-  "cls": "flex.h-10"
+  "cls": "flex.h-10",
+  "sound": "stamp"
  },
  {
   "where": "overlay",
   "what": "Live view",
-  "cls": "group.inline-flex"
+  "cls": "group.inline-flex",
+  "sound": "stamp"
  },
  {
   "where": "overlay",
@@ -1382,22 +1384,30 @@
  {
   "where": "overlay",
   "what": "Show screen 1",
-  "cls": "shrink-0.overflow-hidden"
+  "cls": "shrink-0.overflow-hidden",
+  "sound": "slide",
+  "tune": 1.15
  },
  {
   "where": "overlay",
   "what": "Show screen 2",
-  "cls": "shrink-0.overflow-hidden"
+  "cls": "shrink-0.overflow-hidden",
+  "sound": "slide",
+  "tune": 1.15
  },
  {
   "where": "overlay",
   "what": "Show screen 3",
-  "cls": "shrink-0.overflow-hidden"
+  "cls": "shrink-0.overflow-hidden",
+  "sound": "slide",
+  "tune": 1.15
  },
  {
   "where": "overlay",
   "what": "Show screen 4",
-  "cls": "shrink-0.overflow-hidden"
+  "cls": "shrink-0.overflow-hidden",
+  "sound": "slide",
+  "tune": 1.15
  },
  {
   "where": "overlay",

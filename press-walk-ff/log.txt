@@ -27,9 +27,6 @@ ok   silent until a press
 ok   the bulb is heard 4 grains
 ok   the bulb again is heard 4 grains
 ok   poking me is heard 4 grains
-ok   muted from the radio, nothing is played 
-ok   and the header agrees 
-ok   the radio coming back is heard 6 grains
 ok   noughts and crosses 
 ok   closing a book is heard 3 grains
 ok   the badge is heard 5 grains
@@ -53,9 +50,6 @@ ok   silent until a press
 ok   the bulb is heard 4 grains
 ok   the bulb again is heard 4 grains
 ok   poking me is heard 4 grains
-ok   muted from the radio, nothing is played 
-ok   and the header agrees 
-ok   the radio coming back is heard 6 grains
 ok   noughts and crosses 
 ok   closing a book is heard 3 grains
 ok   the badge is heard 5 grains
@@ -74,7 +68,7 @@ ok   the menu is heard 4 grains
 ok   closing it is heard 4 grains
      a press takes 0.00 ms usual, 1.00 ms worst
 ok   no errors 
-FAIL nothing that can be pressed is left without a sound overlay: Visit Visor on GitHub (flex.h-10) ; overlay: Live view (group.inline-flex) ; overlay: Show screen 1 (shrink-0.overflow-hidden) ; overlay: Show screen 2 (shrink-0.overflow-hidden) ; overlay: Show screen 3 (shrink-0.overflow-hidden) ; overlay: Show screen 4 (shrink-0.overflow-hidden)
+ok   nothing that can be pressed is left without a sound 
 254 things to press
 ## over the page
    lift: Skip to content | </Home> | </Projects> | </AboutMe> | </Skills> | </Experience> | </Leadership> and 8 more
@@ -94,10 +88,9 @@ FAIL nothing that can be pressed is left without a sound overlay: Visit Visor on
    key: > commands | Go to Homecd home | Go to Projectscd projects | Go to AboutMecd about | Go to Skillscd skills | Go to Experiencecd experience | Go to Leadershipcd leadership and 12 more
    its own: > sound
    pin: getInTouch()
-   stamp: </Resume>
-   undefined: Visit Visor on GitHub | Live view | Show screen 1 | Show screen 2 | Show screen 3 | Show screen 4
+   stamp: </Resume> | Visit Visor on GitHub | Live view
    glass: View Visor preview — screen 1 of 4 full size
-   slide: Previous image | Next image
+   slide: Previous image | Next image | Show screen 1 | Show screen 2 | Show screen 3 | Show screen 4
    bookShut: Close book
 ## home
    paper: Skip the board | The MacBook: go to the library of everything built on it | Open the command palette | Open the terminal | Open the music notch | reset
@@ -155,4 +148,4 @@ FAIL nothing that can be pressed is left without a sound overlay: Visit Visor on
    key: ⌘K opens everything | sudo opens a terminal | Open hidden terminal easter egg
    lift: back to top
    splash: Apurva, in big letters. Press to pour ink into a letter, lef
-1 BAD
+ALL GOOD
