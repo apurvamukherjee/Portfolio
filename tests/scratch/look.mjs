@@ -18,6 +18,8 @@ for (const [w, h, s] of [[1440, 900, 2], [1180, 820, 1], [1024, 768, 1], [1920, 
     const r = await page.locator('.hb-radio').boundingBox()
     const near = await page.evaluate(() => { const q = (s) => document.querySelector(s)?.getBoundingClientRect(); const a = q('.hb-radio'); return Object.fromEntries(['.hb-recorder', '.hb-mug', '.hb-clock', '.hb-figure-btn', '.hb-cue', '[aria-label="Open resume PDF"]'].map((s) => { const c = q(s); return [s, c && c.width && a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom ? 'OVERLAPS' : 'clear'] })) })
     console.log(w, h, theme, 'radio', Math.round(r.width), 'x', Math.round(r.height), JSON.stringify(near))
+    const hits = await page.evaluate(() => { const r = document.querySelector('.hb-radio').getBoundingClientRect(); return [[.5,.6],[.08,.6],[.92,.6],[.5,.92],[.5,.12]].map(([x,y]) => { const e = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); return e?.closest('.hb-radio') ? 'radio' : (e?.closest('button,a')?.className || 'nothing') }) })
+    console.log('   pressing it at the middle, left, right, foot, handle hits', hits.join(', '))
     await page.mouse.move(w / 2, 5)
     if (w === 1440) for (const on of ['on', 'off']) {
       if (on === 'off') { await page.locator('.hb-radio').click(); await page.mouse.move(w / 2, h * 0.3); await wait(1200) }
