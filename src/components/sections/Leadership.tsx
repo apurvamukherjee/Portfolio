@@ -1,30 +1,60 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import { useState } from 'react'
 import { leadershipEvents } from '../../data/leadership'
-import { SectionHeading } from '../shared/SectionHeading'
-import { LeadershipCard } from './LeadershipCard'
-import { fadeUp, staggerContainer, viewportOnce, withMotionPreference } from '../../lib/motion'
+import { Room } from '../story/Room'
+import { Bike, PosterArt, Steps, StreetLamp } from './street/StreetArt'
+import './street/street.css'
+
+/** Ground floor: out on the street. Four posters on the wall, the bike, and the steps to the darkroom. */
 export function Leadership() {
-  const reduced = useReducedMotion()
+  const [dark, setDark] = useState(false)
 
   return (
-    <section id="leadership" className="w-full px-6 py-24 md:px-16">
-      <div className="mx-auto flex max-w-5xl flex-col items-center gap-4">
-        <SectionHeading tag="Leadership" index={5} kicker="// where I showed up in person" />
+    <Room
+      id="leadership"
+      scene={
+        <>
+          <span className="st-road" />
+          <span className="st-lamp">
+            <StreetLamp />
+          </span>
+          <span className="st-pool" />
+        </>
+      }
+    >
+      <ul className="st-wall">
+        {leadershipEvents.map(({ title, rolePill, seal, org, description }) => (
+          <li key={title} className="po">
+            <PosterArt seal={seal} />
+            <span aria-hidden className="po-seal">
+              {seal}
+            </span>
+            <div className="po-words">
+              <p className="po-role">{rolePill}</p>
+              <h3>{title}</h3>
+              <p className="po-org">{org}</p>
+              <p>{description}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
 
-        <motion.div
-          className="mt-8 grid w-full grid-cols-1 gap-6 md:grid-cols-2"
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          variants={staggerContainer(0.1)}
+      <div className="st-kerb" data-dark={dark || undefined}>
+        <span aria-hidden className="st-beam" />
+        <button
+          type="button"
+          className="st-bike"
+          aria-label="Motorcycle. Switch the headlight"
+          aria-pressed={!dark}
+          data-cursor={dark ? 'start it' : 'lights off'}
+          onClick={() => setDark((d) => !d)}
         >
-          {leadershipEvents.map((event) => (
-            <motion.div key={event.title} variants={withMotionPreference(fadeUp, reduced)}>
-              <LeadershipCard {...event} />
-            </motion.div>
-          ))}
-        </motion.div>
+          <Bike />
+        </button>
+        <a href="#contact" className="st-steps" aria-label="Down the steps to the darkroom">
+          <Steps />
+        </a>
+        <span aria-hidden className="st-rain" />
       </div>
-    </section>
+    </Room>
   )
 }
