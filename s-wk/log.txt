@@ -6,7 +6,7 @@ ok   webkit 1440x900: all four drawers are open
 ok   webkit 1440x900: with every tool in them 
 ok   webkit 1440x900: knocking gets a note 
 ok   webkit 1440x900: the headlight goes out 
-FAIL webkit 1440x900: nothing moves in an empty room absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1f9d3a] opacity-60 motion-reduce:hidden animate-pulse-dot motion-reduce:animate-none
+ok   webkit 1440x900: nothing moves in an empty room 
 ok   webkit 1440x900: no sideways scroll 
 ok   webkit 390x844: the floors run 5 to G projects 5, intro 4, about 3, skills 2, experience 1, leadership G
 ok   webkit 390x844: the file on the table is open 
@@ -16,7 +16,7 @@ ok   webkit 390x844: all four drawers are open
 ok   webkit 390x844: with every tool in them 
 ok   webkit 390x844: knocking gets a note 
 ok   webkit 390x844: the headlight goes out 
-FAIL webkit 390x844: nothing moves in an empty room absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1f9d3a] opacity-60 motion-reduce:hidden animate-pulse-dot motion-reduce:animate-none
+ok   webkit 390x844: nothing moves in an empty room 
 ok   webkit 390x844: no sideways scroll 
 ok   webkit 1440x900 reduced motion: the floors run 5 to G projects 5, intro 4, about 3, skills 2, experience 1, leadership G
 ok   webkit 1440x900 reduced motion: the file on the table is open 
@@ -27,5 +27,3 @@ ok   webkit 1440x900 reduced motion: with every tool in them
 ok   webkit 1440x900 reduced motion: knocking gets a note 
 ok   webkit 1440x900 reduced motion: the headlight goes out 
 ok   webkit 1440x900 reduced motion: no sideways scroll 
-
-2 problem(s)
