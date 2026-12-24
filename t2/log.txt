@@ -1,14 +1,16 @@
-node:internal/modules/cjs/loader:1210
-  throw err;
-  ^
-
-Error: Cannot find module '/home/runner/work/Portfolio/Portfolio/tests/scratch/trace.mjs'
-    at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
-    at Module._load (node:internal/modules/cjs/loader:1038:27)
-    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
-    at node:internal/main/run_main_module:28:49 {
-  code: 'MODULE_NOT_FOUND',
-  requireStack: []
-}
-
-Node.js v20.20.2
+== .rm *{box-shadow:none!important}
+projects: 16 fps, worst 150, 1467 ms | ProxyMain::BeginMainFrame 1268, Layerize 563, RasterizerTaskImpl::RunOnWorkerThread 449, RasterTask 446, ZeroCopyRasterBuffer::Playback 444, DisplayItemList::Raster 406, FunctionCall 319, UpdateLayoutTree 192, Paint 184, EventDispatch 127, FireAnimationFrame 122, ProxyImpl::ScheduledActionDraw 121
+intro: 21 fps, worst 67, 1058 ms | ProxyMain::BeginMainFrame 1014, Layerize 610, FunctionCall 219, RasterizerTaskImpl::RunOnWorkerThread 128, RasterTask 127, ZeroCopyRasterBuffer::Playback 126, DisplayItemList::Raster 113, EventDispatch 108, UpdateLayoutTree 96, FireAnimationFrame 82, Paint 65, ProxyImpl::ScheduledActionDraw 62
+about: 22 fps, worst 67, 1381 ms | ProxyMain::BeginMainFrame 1321, Layerize 746, FunctionCall 292, RasterizerTaskImpl::RunOnWorkerThread 211, RasterTask 210, ZeroCopyRasterBuffer::Playback 209, DisplayItemList::Raster 183, EventDispatch 157, Paint 120, FireAnimationFrame 109, UpdateLayoutTree 97, Layout 78
+== .bld *{filter:none!important}
+projects: 16 fps, worst 183, 1453 ms | ProxyMain::BeginMainFrame 1293, Layerize 602, RasterizerTaskImpl::RunOnWorkerThread 345, RasterTask 343, ZeroCopyRasterBuffer::Playback 341, DisplayItemList::Raster 317, FunctionCall 304, UpdateLayoutTree 202, Paint 161, FireAnimationFrame 124, EventDispatch 117, ProxyImpl::ScheduledActionDraw 99
+intro: 16 fps, worst 100, 1081 ms | ProxyMain::BeginMainFrame 1013, Layerize 713, FunctionCall 153, RasterizerTaskImpl::RunOnWorkerThread 102, RasterTask 101, ZeroCopyRasterBuffer::Playback 100, DisplayItemList::Raster 91, EventDispatch 75, UpdateLayoutTree 69, Paint 64, ProxyImpl::ScheduledActionDraw 50, MainFrame.Draw 49
+about: 17 fps, worst 83, 1366 ms | ProxyMain::BeginMainFrame 1317, Layerize 869, FunctionCall 222, RasterizerTaskImpl::RunOnWorkerThread 180, RasterTask 179, ZeroCopyRasterBuffer::Playback 178, DisplayItemList::Raster 163, EventDispatch 114, Paint 101, FireAnimationFrame 72, Layout 58, UpdateLayoutTree 55
+== .rm *,.rm *::before,.rm *::after{animation:none!important}
+projects: 16 fps, worst 183, 1450 ms | ProxyMain::BeginMainFrame 1261, Layerize 569, RasterizerTaskImpl::RunOnWorkerThread 343, RasterTask 341, ZeroCopyRasterBuffer::Playback 339, DisplayItemList::Raster 321, FunctionCall 293, Paint 193, UpdateLayoutTree 177, FireAnimationFrame 121, EventDispatch 119, ProxyImpl::ScheduledActionDraw 92
+intro: 21 fps, worst 83, 1023 ms | ProxyMain::BeginMainFrame 1013, Layerize 676, FunctionCall 166, RasterizerTaskImpl::RunOnWorkerThread 100, RasterTask 99, ZeroCopyRasterBuffer::Playback 98, DisplayItemList::Raster 94, UpdateLayoutTree 79, Paint 73, FireAnimationFrame 67, EventDispatch 61, ProxyImpl::ScheduledActionDraw 43
+about: 19 fps, worst 67, 1399 ms | ProxyMain::BeginMainFrame 1337, Layerize 914, FunctionCall 219, RasterizerTaskImpl::RunOnWorkerThread 213, RasterTask 212, ZeroCopyRasterBuffer::Playback 211, DisplayItemList::Raster 202, Paint 116, EventDispatch 93, FireAnimationFrame 87, Layout 56, UpdateLayoutTree 56
+== .film-grain{display:none!important}
+projects: 15 fps, worst 167, 1437 ms | ProxyMain::BeginMainFrame 1185, Layerize 488, RasterizerTaskImpl::RunOnWorkerThread 344, RasterTask 342, ZeroCopyRasterBuffer::Playback 340, DisplayItemList::Raster 326, FunctionCall 316, UpdateLayoutTree 204, Paint 156, EventDispatch 136, FireAnimationFrame 123, ProxyImpl::ScheduledActionDraw 88
+intro: 17 fps, worst 100, 1062 ms | ProxyMain::BeginMainFrame 1000, Layerize 642, FunctionCall 195, RasterizerTaskImpl::RunOnWorkerThread 122, RasterTask 121, ZeroCopyRasterBuffer::Playback 120, DisplayItemList::Raster 113, UpdateLayoutTree 94, EventDispatch 85, Paint 79, FireAnimationFrame 71, ProxyImpl::ScheduledActionDraw 53
+about: 17 fps, worst 67, 1395 ms | ProxyMain::BeginMainFrame 1336, Layerize 865, FunctionCall 225, RasterizerTaskImpl::RunOnWorkerThread 170, RasterTask 169, ZeroCopyRasterBuffer::Playback 168, DisplayItemList::Raster 159, Paint 111, EventDispatch 101, FireAnimationFrame 81, Layout 55, UpdateLayoutTree 53
