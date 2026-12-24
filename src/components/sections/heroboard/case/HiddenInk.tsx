@@ -68,7 +68,7 @@ export const HiddenInk = memo(function HiddenInk() {
         <text x="1296" y="986" fontSize="25" transform="rotate(-3 1296 986)" stroke="#1c0b3a" strokeWidth="5" paintOrder="stroke">
           then the box ↓
         </text>
-        <text x="800" y="584" fontSize="25" textAnchor="middle" stroke="#1c0b3a" strokeWidth="5" paintOrder="stroke">
+        <text x="842" y="676" fontSize="25" textAnchor="middle" transform="rotate(-2 842 676)" stroke="#1c0b3a" strokeWidth="5" paintOrder="stroke">
           he&apos;s right in front of you ↓
         </text>
       </g>

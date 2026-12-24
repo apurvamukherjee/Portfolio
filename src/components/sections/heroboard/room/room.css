@@ -465,7 +465,8 @@ button.hb-thing,
 @media (max-aspect-ratio: 1/1) {
   .hb-torch {
     left: calc(50% - 14svh);
-    top: calc(var(--frame-top) + var(--frame-h) - 1.4svh);
+    top: auto;
+    bottom: 0.8svh;
     width: 3.7svh;
   }
 }
@@ -510,10 +511,20 @@ button.hb-thing,
   .hb-dark {
     --edge: calc(var(--frame) / 2);
     -webkit-mask:
-      linear-gradient(90deg, rgba(0, 0, 0, 0.36) calc(50% - var(--edge)), #000 0 calc(50% + var(--edge)), rgba(0, 0, 0, 0.36) 0),
+      linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.36) calc(50% - var(--edge) - 7svh),
+        #000 calc(50% - var(--edge)) calc(50% + var(--edge)),
+        rgba(0, 0, 0, 0.36) calc(50% + var(--edge) + 7svh)
+      ),
       linear-gradient(to bottom, #000 calc(var(--hdr) - 0.35rem), transparent 0 calc(var(--floor-top) - 2svh), #000 0);
     mask:
-      linear-gradient(90deg, rgba(0, 0, 0, 0.36) calc(50% - var(--edge)), #000 0 calc(50% + var(--edge)), rgba(0, 0, 0, 0.36) 0),
+      linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.36) calc(50% - var(--edge) - 7svh),
+        #000 calc(50% - var(--edge)) calc(50% + var(--edge)),
+        rgba(0, 0, 0, 0.36) calc(50% + var(--edge) + 7svh)
+      ),
       linear-gradient(to bottom, #000 calc(var(--hdr) - 0.35rem), transparent 0 calc(var(--floor-top) - 2svh), #000 0);
   }
 }
