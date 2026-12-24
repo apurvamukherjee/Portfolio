@@ -1,1 +1,1 @@
-[{"name": "start-webkit", "browser": "webkit", "scenes": "", "script": "tests/scratch/start.mjs"}, {"name": "start-chromium", "browser": "chromium", "scenes": "", "script": "tests/scratch/start.mjs"}, {"name": "start-firefox", "browser": "firefox", "scenes": "", "script": "tests/scratch/start.mjs"}]
+[{"name": "start-webkit", "browser": "webkit", "scenes": "", "script": "tests/scratch/wkperf.mjs"}, {"name": "start-firefox", "browser": "firefox", "scenes": "", "script": "tests/scratch/wkperf.mjs"}]
