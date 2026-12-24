@@ -88,11 +88,13 @@ export function Hero() {
               rel="noopener noreferrer"
               className="fo-role group"
             >
-              <span aria-hidden className="relative flex h-2.5 w-2.5">
+              <span aria-hidden className="relative flex h-2.5 w-2.5 flex-none">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1f9d3a] opacity-60 motion-reduce:hidden" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#1f9d3a]" />
               </span>
-              {currentRole} at <b>{experience.name}</b>
+              <span>
+                {currentRole} at <b>{experience.name}</b>
+              </span>
               <TbArrowRight aria-hidden className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-45" />
             </motion.a>
 

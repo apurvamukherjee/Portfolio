@@ -86,19 +86,22 @@ export function GithubStats() {
   const stats = useGithubStats()
   const leetcode = useLeetCodeStats()
 
-  if (!stats) return null
-
-  const languages = mergeLanguages(knownLanguages, stats.allLanguages)
+  const languages = mergeLanguages(knownLanguages, stats?.allLanguages ?? [])
 
   const tags: Stat[] = [
-    {
-      value: stats.publicRepos,
-      label: 'Public repositories',
-      detail:
-        stats.totalContributions != null
-          ? `${stats.totalContributions.toLocaleString('en-US')} all-time contributions`
-          : undefined,
-    },
+    // GitHub's own numbers, so this tag is left off the string until GitHub answers.
+    ...(stats
+      ? [
+          {
+            value: stats.publicRepos,
+            label: 'Public repositories',
+            detail:
+              stats.totalContributions != null
+                ? `${stats.totalContributions.toLocaleString('en-US')} all-time contributions`
+                : undefined,
+          },
+        ]
+      : []),
     {
       value: DISPLAY_SOLVED,
       suffix: '+',
