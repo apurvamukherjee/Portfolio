@@ -10,6 +10,7 @@ import type { Theme } from '../../hooks/useTheme'
 import { Logo } from './Logo'
 import { MobileMenu } from './MobileMenu'
 import { ContactCta } from './ContactCta'
+import { SoundToggle } from '../shared/SoundToggle'
 import { ThemeToggle } from '../shared/ThemeToggle'
 import { jumpToSection } from '../../lib/sectionTransition'
 import { useUi } from '../../lib/ui'
@@ -93,7 +94,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             </ul>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 min-[430px]:gap-2 sm:gap-3">
             {/* The one visible door to everything hidden: sections, music, terminal, the Matrix. */}
             <button
               type="button"
@@ -107,6 +108,10 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             </button>
             <span className="site-toggle">
               <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            </span>
+            {/* Below this width it is in the menu. */}
+            <span className="site-toggle hidden min-[385px]:block">
+              <SoundToggle />
             </span>
             {!atContact && <ContactCta className="hidden min-[360px]:inline-flex" />}
             <button

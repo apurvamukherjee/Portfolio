@@ -1,3 +1,4 @@
+import { isMuted, onMuted } from '../../../lib/sound';
 import { useNotch } from './store';
 import { trackAt } from './tracks';
 
@@ -29,6 +30,8 @@ function play() {
 }
 
 audio.volume = 0.6;
+audio.muted = isMuted();
+onMuted(() => { audio.muted = isMuted(); });
 
 audio.addEventListener('timeupdate', () => {
   if (!seeking) useNotch.getState().setPosition(audio.currentTime);

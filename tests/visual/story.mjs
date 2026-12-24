@@ -77,8 +77,29 @@ for (const { w, h, touch, reduced } of SCREENS) {
   check('knocking gets a note', (await page.locator('.of-slip').textContent()).length > 0)
 
   await goTo('.st-kerb', 0.4)
-  await press('.st-bike')
+  await press('.st-light')
   check('the headlight goes out', await until(() => getComputedStyle(document.querySelector('.st-beam')).opacity === '0'))
+  await press('.st-bike')
+  check('the bike starts', (await page.locator('.st-ride[data-running]').count()) === 1)
+  const smoking = () => [...document.querySelectorAll('.st-puff')].some((p) => +getComputedStyle(p).opacity > 0.05)
+  check('and smokes', await until(smoking))
+  if (!reduced) {
+    // Three cels to a pop. A slow runner can miss drawing one, so they are counted as they are set off.
+    await page.evaluate(() => {
+      window.__pops = []
+      const animate = Element.prototype.animate
+      Element.prototype.animate = function (...a) {
+        if (this.hasAttribute('data-cel')) window.__pops.push(performance.now())
+        return animate.apply(this, a)
+      }
+    })
+    check('it pops', await until(() => window.__pops.length >= 6))
+  }
+  await press('.st-bike')
+  check('the bike stops', (await page.locator('.st-ride[data-running]').count()) === 0)
+  await press('.st-bike')
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+  check('and does not run where nobody sees it', await until(() => !document.querySelector('.st-ride[data-running]')))
 
   if (!reduced) {
     const moving = await page.evaluate(() =>

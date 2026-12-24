@@ -1609,6 +1609,26 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+/* The speaker. Muted, its waves are gone and a strip of red tape is slapped across it. */
+.snd {
+  overflow: visible;
+}
+.snd-wave {
+  transition: opacity 0.15s;
+}
+.snd[data-muted] .snd-wave {
+  opacity: 0;
+}
+.snd-tape {
+  transform: rotate(-38deg) scale(1.7);
+  transform-origin: 12px 12px;
+  opacity: 0;
+  transition: transform 0.16s cubic-bezier(0.4, 0, 0.7, 1), opacity 0.1s;
+}
+.snd[data-muted] .snd-tape {
+  transform: rotate(-38deg);
+  opacity: 1;
+}
 @media (prefers-reduced-motion: reduce) {
   .site-header {
     transition: none;
@@ -2267,6 +2287,11 @@
   -webkit-mask: radial-gradient(circle at 13px 50%, transparent 3.6px, #000 4.1px);
   mask: radial-gradient(circle at 13px 50%, transparent 3.6px, #000 4.1px);
   transition: background-color 0.2s, filter 0.2s;
+}
+@media (max-width: 429px) {
+  .site-header .case-tag-paper {
+    padding: 0 11px 0 27px;
+  }
 }
 .case-tag-label {
   position: relative;
