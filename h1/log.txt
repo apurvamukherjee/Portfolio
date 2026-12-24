@@ -1,0 +1,3 @@
+1440x900-dark [{"id":"home","y":0,"h":900},{"id":"projects","y":1036,"h":1791},{"id":"intro","y":2963,"h":1172},{"id":"about","y":4271,"h":1662},{"id":"skills","y":6069,"h":1809},{"id":"experience","y":8014,"h":1395},{"id":"leadership","y":9545,"h":1285},{"id":"contact","y":10966,"h":1362}] page 12329
+errors: 0 
+
