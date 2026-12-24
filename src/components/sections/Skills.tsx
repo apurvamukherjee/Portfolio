@@ -12,7 +12,7 @@ export function Skills() {
   const [jumped, setJumped] = useState(0)
 
   return (
-    <Room id="skills" scene={<span className="ws-floor" />}>
+    <Room id="skills">
       <div className="ws-grid">
         <div className="ws-chest">
           <div className="ws-lid">

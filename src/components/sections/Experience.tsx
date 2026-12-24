@@ -8,7 +8,7 @@ import './office/office.css'
 /** Floor 1: the office. One company, three doors along the same corridor, and a light on behind the last. */
 export function Experience() {
   return (
-    <Room id="experience" scene={<span className="of-floor" />}>
+    <Room id="experience">
       <div className="of-head">
         <div className="of-plate">
           <h3>{experience.name}</h3>

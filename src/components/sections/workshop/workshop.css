@@ -19,22 +19,28 @@
   --ws-hole: rgb(96 62 24 / 0.55);
   --ws-paint: rgb(255 252 240 / 0.95);
 }
-.ws-floor {
+/* The floor starts where the chest stands on it, however long the drawers are. */
+.ws-grid::before {
+  content: "";
   position: absolute;
-  inset: auto 0 0;
-  height: 13rem;
+  top: calc(100% + 27px);
+  left: -100vw;
+  z-index: -1;
+  width: 300vw;
+  height: 60rem;
   border-top: 4px solid var(--ink);
   background:
     linear-gradient(180deg, transparent 0 1.5rem, #d9a520 1.5rem 2.1rem, transparent 2.1rem),
-    linear-gradient(180deg, #4d565c, #353d42);
+    linear-gradient(180deg, #4d565c, #353d42 13rem);
 }
-[data-theme="light"] .ws-floor {
+[data-theme="light"] .ws-grid::before {
   background:
     linear-gradient(180deg, transparent 0 1.5rem, #e8b62c 1.5rem 2.1rem, transparent 2.1rem),
-    linear-gradient(180deg, #a9b1b3, #8b9497);
+    linear-gradient(180deg, #a9b1b3, #8b9497 13rem);
 }
 
 .ws-grid {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 3.4rem;
@@ -295,7 +301,14 @@ button.dr-slot:focus-visible {
 }
 @media (min-width: 1024px) {
   .ws-side {
+    align-content: space-between;
     margin-top: -11.4rem;
+  }
+}
+/* On a phone the chest is not the last thing before the floor. */
+@media (max-width: 1023px) {
+  .ws-grid::before {
+    top: calc(100% + 1.4rem);
   }
 }
 .ws-banner {

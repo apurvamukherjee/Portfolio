@@ -12,14 +12,7 @@
   --of-letter: #f1ead6;
   --of-tile: #1f211c;
   --of-tile-2: #8d9080;
-  background-image:
-    radial-gradient(50rem 30rem at 80% 34%, rgb(var(--lamp) / 0.2), transparent 70%),
-    linear-gradient(180deg, transparent 0 calc(100% - 40rem), var(--ink) calc(100% - 40rem) calc(100% - 40rem + 4px), #94754a calc(100% - 40rem + 4px) calc(100% - 40rem + 15px), var(--ink) calc(100% - 40rem + 15px) calc(100% - 40rem + 19px), transparent calc(100% - 40rem + 19px)),
-    linear-gradient(180deg, transparent 0 calc(100% - 40rem), rgb(0 0 0 / 0.0) calc(100% - 40rem)),
-    repeating-linear-gradient(90deg, var(--of-dado) 0 58px, var(--of-dado-2) 58px 62px, var(--of-dado) 62px 120px);
-  background-position: 0 0, 0 0, 0 0, 0 calc(100%);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 40rem;
-  background-repeat: no-repeat;
+  background-image: radial-gradient(50rem 30rem at 80% 34%, rgb(var(--lamp) / 0.2), transparent 70%);
 }
 [data-theme="light"] #experience {
   --wall: #d3d8ba;
@@ -34,13 +27,28 @@
   --of-tile: #6f7666;
   --of-tile-2: #eef0e2;
 }
-/* The floor, tiled, running away from you. */
-.of-floor {
+/* The floor, tiled, and dark wood to the waist, both measured from the foot of the doors. */
+.of-hall::before,
+.of-hall::after {
+  content: "";
   position: absolute;
-  inset: auto 0 0;
-  height: 19rem;
+  left: -100vw;
+  z-index: -1;
+  width: 300vw;
   border-top: 4px solid var(--ink);
-  background: linear-gradient(180deg, rgb(0 0 0 / 0.5), transparent 34%), repeating-conic-gradient(var(--of-tile) 0 25%, var(--of-tile-2) 0 50%) 50% 0 / 118px 70px;
+}
+.of-hall::before {
+  top: calc(100% - 5rem);
+  height: 60rem;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.5), transparent 7rem), repeating-conic-gradient(var(--of-tile) 0 25%, var(--of-tile-2) 0 50%) 50% 0 / 118px 70px;
+}
+.of-hall::after {
+  bottom: 5rem;
+  height: min(21rem, 70%);
+  background:
+    linear-gradient(180deg, #94754a 0 11px, var(--ink) 11px 15px, transparent 15px),
+    linear-gradient(0deg, #94754a 0 17px, var(--ink) 17px 21px, transparent 21px),
+    repeating-linear-gradient(90deg, var(--of-dado) 0 58px, var(--of-dado-2) 58px 62px, var(--of-dado) 62px 120px);
 }
 
 .of-head {
@@ -391,7 +399,7 @@ button.of-knob:focus-visible {
 }
 .of-plant {
   position: absolute;
-  bottom: 3.4rem;
+  bottom: 4.2rem;
   left: -5.6rem;
   width: 5.2rem;
 }
@@ -402,10 +410,10 @@ button.of-knob:focus-visible {
 }
 .of-prints {
   position: absolute;
-  bottom: 0.6rem;
+  bottom: 0.4rem;
   left: 0;
-  width: 88%;
-  height: 3.6rem;
+  width: 86%;
+  height: 3.4rem;
 }
 .of-print {
   fill: rgb(8 10 8 / 0.62);
