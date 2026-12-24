@@ -71,7 +71,7 @@ const SETS = {
       const { ctx, page, to, shot } = await open(1440, 900, 1, theme)
       for (const s of ['#projects', '.bc', '#intro', '.iv-table', '#about', '.hr-shelf', '.tg-line', '#skills', '.dr:nth-of-type(3)', '.dr:nth-of-type(4)', '.dr:nth-of-type(5)', '#experience', '.of-hall', '#leadership', '.st-kerb', 'footer']) await to(s, 0.3, 700)
       await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })); await wait(2500)
-      await page.addStyleTag({ content: '.rm,.hb-section{content-visibility:visible!important}.site-header-wrap,header,[class*=notch],.corner-float,.film-grain{display:none!important}' })
+      await page.addStyleTag({ content: '.rm,.hb-section{content-visibility:visible!important}header.site-header,[class*=notch],.corner-float,.film-grain{display:none!important}' })
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await wait(3000)
       await shot(`whole-${theme}`, { fullPage: true })
       await ctx.close()

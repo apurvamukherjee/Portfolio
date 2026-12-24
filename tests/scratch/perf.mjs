@@ -1,12 +1,13 @@
 // Scrolls the whole page like a thumb would and times every frame: main (4174) and this branch (4173).
-import { chromium } from 'playwright'
+import * as pw from 'playwright'
+const ENGINE = process.env.BROWSER || 'chromium'
 import fs from 'node:fs'
 fs.mkdirSync('out', { recursive: true })
 const A = JSON.parse(process.env.ARGS || '{}')
 const [w, h, scale, touch] = A.size ?? [1440, 900, 1, false]
-const b = await chromium.launch()
+const b = await pw[ENGINE].launch()
 for (const round of [1, 2]) for (const [tag, base] of [['before', 'http://localhost:4174/'], ['after', 'http://localhost:4173/']]) for (const rate of A.rates ?? [1, 4]) {
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: 'dark', deviceScaleFactor: scale, hasTouch: touch, isMobile: touch })
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: 'dark', deviceScaleFactor: scale, hasTouch: touch, ...(ENGINE === 'firefox' ? {} : { isMobile: touch }) })
   await ctx.addInitScript((theme) => {
     localStorage.setItem('portfolio-theme', theme)
     sessionStorage.setItem('portfolio-intro-seen', '1')
@@ -15,15 +16,14 @@ for (const round of [1, 2]) for (const [tag, base] of [['before', 'http://localh
     const raf = window.requestAnimationFrame.bind(window)
     window.requestAnimationFrame = (f) => raf((t) => { const a = performance.now(); f(t); window.__js += performance.now() - a })
     window.__cls = 0
-    new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__cls += e.value })).observe({ type: 'layout-shift', buffered: true })
+    try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__cls += e.value })).observe({ type: 'layout-shift', buffered: true }) } catch {}
     window.__long = 0
     try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__long += e.duration })).observe({ type: 'longtask' }) } catch {}
   }, A.theme ?? 'dark')
   const page = await ctx.newPage()
   await page.goto(base, { waitUntil: 'load' })
   await page.waitForTimeout(3500)
-  const cdp = await ctx.newCDPSession(page)
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate })
+  if (ENGINE === 'chromium') await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate })
   const out = await page.evaluate(async (speed) => {
     const spots = [...document.querySelectorAll('main section[id], footer')].filter((e) => !e.parentElement.closest('section[id]')).map((e) => ({ id: e.id || 'contact', y: e.getBoundingClientRect().top + scrollY }))
     const max = document.documentElement.scrollHeight - innerHeight

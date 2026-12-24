@@ -110,6 +110,9 @@ for (const [w, h, scale = 1, touch = false, reduced = false] of A.sizes ?? [[144
     ok('and he has got out at the bottom', (await css('.lf-me', 'opacity')) == 0); await shot('lift-empty')
     await press('.lf-btn[href="#skills"]'); await wait(2600)
     ok('a floor button goes there', await page.evaluate(() => Math.abs(document.querySelector('#skills').getBoundingClientRect().top) < innerHeight * 0.4))
+    await go('footer', 0.42); await wait(500)
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await wait(900)
+    ok('and he is back in it after a jump to the top', (await css('.lf-me', 'opacity')) == 1 && (await page.locator('.lf-cab text').last().textContent()) === '6', await page.locator('.lf-cab text').last().textContent())
   })
   await step('konami', async () => {
     if (touch) return
