@@ -82,6 +82,11 @@
     display: none;
   }
 }
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .iv-pend {
+    left: calc(var(--side) + var(--sign) + 6rem);
+  }
+}
 @media (min-width: 1400px) {
   .iv-pend {
     left: calc(max(0px, 50% - 750px) + 44.5rem);
@@ -115,8 +120,12 @@
 }
 .iv-behind {
   opacity: 0.2;
-  filter: brightness(0);
   transition: opacity 0.35s;
+}
+/* In the dark they are only shapes. Set on the shapes, because Safari has no filters inside an SVG. */
+.iv-mirror[aria-pressed="false"] .iv-behind * {
+  fill: var(--ink);
+  stroke: var(--ink);
 }
 .iv-duck {
   transform-origin: 303px 128px;
@@ -126,7 +135,6 @@
 }
 .iv-mirror[aria-pressed="true"] .iv-behind {
   opacity: 1;
-  filter: none;
 }
 .iv-mirror[aria-pressed="true"] .iv-duck {
   animation: iv-duck 0.7s 0.15s cubic-bezier(0.3, 1.6, 0.5, 1);
