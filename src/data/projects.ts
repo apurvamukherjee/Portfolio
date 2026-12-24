@@ -222,7 +222,7 @@ export const projects: Project[] = [
     category: "web",
     spineLogo: "/assets/projects/logos/frost.webp",
     description:
-      "A Chrome extension that makes <strong>YouTube Music</strong> feel like a native macOS music app. The page takes its colours from the song that's playing, panels turn to frosted glass, the player bar becomes a <strong>floating dock</strong>, and album covers tilt in <strong>3D</strong> toward your pointer. Six themes, a full-screen player and a distraction-free Listening Room with the queue as a cover flow.",
+      "A Chrome extension that makes <strong>YouTube Music</strong> feel like a native macOS music app. The page takes its colours from the song that's playing, panels turn to frosted glass, the player bar becomes a <strong>floating dock</strong>, and album covers tilt in <strong>3D</strong> toward your pointer. <strong>Lyrics light up word by word</strong> in time with the song, in English letters: Hindi songs read as Hinglish. Eight themes in dark and light, a command bar on ⌘K, a mini player and a Listening Room with the queue as a cover flow.",
     descriptionIsHtml: true,
     tech: ["TypeScript", "Chrome Extensions (MV3)", "CSS", "esbuild"],
     openSource: true,
@@ -231,16 +231,39 @@ export const projects: Project[] = [
       problem:
         "YouTube Music is a great library wrapped in a flat black web page that looks nothing like the rest of a Mac.",
       approach:
-        "Frost restyles the page rather than replacing it: play, pause, seek, like and volume stay YouTube Music's own buttons, so they behave exactly as before. A background worker reads the album art to pick the Cover theme's colours, and settings for theme, glass, covers, type and motion are saved with Chrome sync so they follow you to other computers.",
+        "Frost restyles the page rather than replacing it: play, pause, seek, like and volume stay YouTube Music's own buttons, so they behave exactly as before. A background worker reads the album art to pick the Cover theme's colours. For lyrics it searches LRCLIB, a free community library, for a timed version that somebody has typed in English letters. When there are only words in Hindi, Punjabi or Urdu script, Frost spells the words out by sound, the way people type them. Every word is lit from the player's own clock, so the lyrics keep up when you skip or change the speed. Settings are saved with Chrome sync, so they follow you to other computers.",
       impact:
-        "Six themes with eight macOS accent colours, a floating glass dock, 3D, flat or vinyl covers and a keyboard-driven Listening Room. It runs only on music.youtube.com and collects nothing.",
+        "Tried on 202 Hindi songs, it showed timed lyrics in English letters for 194. Eight themes, a keyboard-driven Listening Room and Replay charts that stay on your computer. It runs only on music.youtube.com and collects nothing: all it sends out is song titles, artists and albums, to find lyrics.",
     },
     images: [
       "/assets/projects/frost/player.webp",
       "/assets/projects/frost/listening-room.webp",
+      "/assets/projects/frost/lyrics.webp",
       "/assets/projects/frost/themes.webp",
       "/assets/projects/frost/covers.webp",
     ],
+    captions: {
+      "/assets/projects/frost/player.webp": {
+        text: "the page wears the album.",
+        alt: "YouTube Music in Frost's Cover theme: the album cover beside the Lyrics tab, with placeholder lyrics lighting up word by word",
+      },
+      "/assets/projects/frost/listening-room.webp": {
+        text: "Listening Room: just the music.",
+        alt: "The Listening Room: the queue as a cover flow, a placeholder line lit halfway, and the controls on a glass panel",
+      },
+      "/assets/projects/frost/lyrics.webp": {
+        text: "Hindi songs, in Hinglish.",
+        alt: "Lyrics mode in the Listening Room: placeholder lines in Hinglish beside the cover, with the words lit as they are sung",
+      },
+      "/assets/projects/frost/themes.webp": {
+        text: "eight themes, one is yours.",
+        alt: "The queue in Frost's eight themes: Cover, macOS, Nocturne, Ember, Tidepool, Aurora, Onyx and Yours",
+      },
+      "/assets/projects/frost/covers.webp": {
+        text: "covers lean toward you.",
+        alt: "A row of new albums, with the cover under the pointer tilting in 3D",
+      },
+    },
   },
   {
     variant: "web",
