@@ -518,3 +518,9 @@
   outline: 3px solid var(--string);
   outline-offset: 3px;
 }
+/* A room with nobody looking at it holds still, whatever is in it. */
+.rm:not([data-on]) *,
+.rm:not([data-on]) *::before,
+.rm:not([data-on]) *::after {
+  animation-play-state: paused !important;
+}
