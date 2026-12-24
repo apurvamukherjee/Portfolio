@@ -1,24 +1,93 @@
-without everything           22.4 fps
-without rain                 23.1 fps
-without lightning            21.2 fps
-without board flash only     21.4 fps
-without train                21.2 fps
-without shade                21.3 fps
-without shade still          22.2 fps
-without bars                 22.7 fps
-without caution              21.7 fps
-without torch                21.5 fps
-without floor                21.2 fps
-without clock                22.0 fps
-without steam                22.0 fps
-without halftone             22.3 fps
-without cone                 23.9 fps
-without dust, moth, lamp     21.4 fps
-without strings              23.0 fps
-without sway                 26.8 fps
-without figure               23.1 fps
-without city svg             22.7 fps
-without all of outside       24.2 fps
-without name                 21.6 fps
-without still room           55.7 fps
-without everything again     22.0 fps
+1 av-turn  span.av-turn av-turn-a av-halo 52,-1 154x154
+1 av-turn  span.av-turn av-turn-a av-glow 52,-1 154x154
+1 av-turn  span.av-turn av-turn-a 52,-1 154x154
+1 av-turn  span.av-turn av-turn-b av-second 57,4 143x143
+1 pulse-dot  span.absolute inset-x-6 -bottom-3 top-1 animate-p 594,4 252x40
+1 hb-swing  div.hb-lamp  704,108 31x66
+1 hb-orbit  span.hb-moth 708,220 14x10
+1 hb-flap  path.hb-moth-wing 712,222 3x5
+1 hb-flap  path.hb-moth-wing is-right 715,222 3x5
+1 hb-flicker ::before button.hb-bulb 704,125 31x49
+1 hb-flicker  div.hb-cone  -432,0 2304x900
+1 hb-drift  span. 554,99 2x2
+1 hb-drift  span. 743,584 3x3
+1 hb-drift  span. 586,545 4x4
+1 hb-drift  span. 775,503 2x2
+1 hb-drift  span. 617,461 3x3
+1 hb-drift  span. 797,390 4x4
+1 hb-drift  span. 641,354 2x2
+1 hb-drift  span. 830,315 3x3
+1 hb-drift  span. 673,275 4x4
+1 hb-drift  span. 861,233 2x2
+1 hb-drift  span. 695,160 3x3
+1 hb-drift  span. 885,124 4x4
+1 hb-drift  span. 728,608 2x2
+1 hb-drift  span. 571,568 3x3
+1 hb-drift  span. 759,527 4x4
+1 hb-drift  span. 593,452 2x2
+1 hb-drift  span. 783,416 3x3
+1 hb-drift  span. 626,378 4x4
+1 hb-sway  div.hb-sway 254,188 71x26
+1 hb-sway  div.hb-sway 869,188 92x30
+1 hb-sway  div.hb-sway 976,394 61x26
+1 hb-sway  div.hb-sway 262,553 86x28
+1 hb-sway  div.hb-sway 960,633 86x26
+1 hb-sway  div.hb-sway 785,610 83x107
+1 hb-notes  g.hb-notes 817,632 13x11
+1 hb-sway  div.hb-sway 806,325 79x55
+1 hb-sway  div.hb-sway 861,399 72x50
+1 hb-sway  div.hb-sway 546,211 77x64
+1 hb-sway  div.hb-sway 1117,314 78x54
+1 hb-sway  div.hb-sway 1131,611 75x64
+1 hb-sway  div.hb-sway 885,597 89x121
+1 hb-sway  div.hb-sway 445,671 85x95
+1 hb-sway  div.hb-sway 429,473 73x102
+1 hb-sway  div.hb-sway 1154,361 46x66
+1 hb-sway  div.hb-sway 455,276 32x32
+1 hb-sway  div.hb-sway 232,284 33x33
+1 hb-sway  div.hb-sway 990,277 30x30
+1 hb-sway  div.hb-sway 1094,388 33x33
+1 hb-sway  div.hb-sway 922,605 30x30
+1 hb-sway  div.hb-sway 388,557 30x30
+1 hb-sway  div.hb-sway 1105,186 99x119
+1 hb-mm-beat  g.hb-mm-wings 235,716 46x26
+1 hb-sway  div.hb-sway 814,395 43x60
+1 hb-sway  div.hb-sway 585,542 70x80
+1 hb-sway  div.hb-sway 575,278 51x56
+1 hb-crawl  button.hb-bug absolute z-[45] focus-visible:outline 327,286 15x15
+1 hb-crawl  button.hb-bug absolute z-[45] focus-visible:outline 504,527 15x15
+1 hb-crawl  button.hb-bug absolute z-[45] focus-visible:outline 1022,381 15x15
+1 hb-crawl  button.hb-bug absolute z-[45] focus-visible:outline 929,778 15x15
+1 hb-crawl  button.hb-bug absolute z-[45] focus-visible:outline 1193,482 15x15
+1 hb-sway  button.hb-torch 184,439 39x106
+1 hb-steam  span.hb-steam 331,804 12x37
+1 hb-steam  span.hb-steam is-second 342,820 7x37
+1 hb-shade  div.hb-fig-shade 617,546 213x397
+1 hb-breathe  button.hb-figure-btn 619,536 203x379
+1 hb-look  g.hb-fig-head  633,530 160x148
+1 ws-nudge  svg.ws-cue-arrow h-4 w-4 945,860 16x16
+2 below: ping
+3 below: pulse-dot
+6 below: highlight-flow
+9 below: sakura-fall
+1 below: dragon-breathe
+4 below: marquee
+8 below: gradient-shift
+2 below: waapi
+without everything           16.9 fps
+without cue arrow            16.8 fps
+without cue and lamp         15.6 fps
+without cue, lamp, header    17.8 fps
+without all but the header and lamp 20.9 fps
+without all in the stage but lamp 22.1 fps
+without all in the stage     21.3 fps
+without all outside the stage 18.7 fps
+without nothing moves        23.1 fps
+without no filters           35.6 fps
+without no masks             17.1 fps
+without no blends            17.9 fps
+without no shadows           17.9 fps
+without no sway              19.9 fps
+without no rain, no sway     23.2 fps
+without no rain, no dust, no sway 23.8 fps
+without everything again     18.6 fps
