@@ -2100,80 +2100,124 @@
   }
 }
 
-/* ── Navbar avatar: the bitmoji inside one uneven band of purple light. ── */
-.logo-disc {
-  background:
-    radial-gradient(circle at 50% 34%, #3a2018 0%, #1a1012 52%, #0b0a0d 100%);
-}
-/* A fine inner ring, like the edge of a printed photo. */
-.logo-ring {
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 220, 180, 0.14),
-    inset 0 -10px 14px -8px rgba(0, 0, 0, 0.55);
-}
-[data-theme="light"] .logo-disc {
-  background: radial-gradient(circle at 50% 34%, #fff1e6 0%, #f3e2d6 55%, #e7d3c5 100%);
-}
-.av-frame {
-  --av-hot: #d9c2ff;
-  --av-mid: #9a5cf0;
-  --av-cool: #4a1d8c;
-  --av-glow: #8d4bff;
-}
-[data-theme="light"] .av-frame {
-  --av-hot: #b78cf5;
-  --av-mid: #7434d6;
-  --av-cool: #3d1478;
-  --av-glow: #8a4be8;
-}
-.av-hot { stop-color: var(--av-hot); }
-.av-mid { stop-color: var(--av-mid); }
-.av-cool { stop-color: var(--av-cool); }
-/* Each layer is painted once and only turned, so the browser just rotates a finished picture. */
-.av-turn {
+/* ── Navbar avatar: the first photo of the case, pinned up by the red string. ── */
+.lg-layer {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* A lamp left on behind it. Only the dark rooms need one. */
+.lg-lamp {
+  pointer-events: none;
+  position: absolute;
+  inset: -42%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 176 84 / 0.5), rgb(255 140 50 / 0.16) 58%, transparent);
+  opacity: 0.8;
+  transition: opacity 0.35s ease-out;
+}
+[data-theme="light"] .lg-lamp {
+  display: none;
+}
+/* The print turns round its pin: it swings with the scroll, and hangs a little crooked at rest. */
+.lg-hang,
+.lg-tilt {
+  position: absolute;
+  inset: 0;
+  transform-origin: 15.6% 17.2%;
+}
+.lg-hang {
   will-change: transform;
-  animation: av-turn 46s linear infinite;
 }
-.av-turn-b {
-  animation-duration: 71s;
-  animation-direction: reverse;
+.lg-tilt {
+  rotate: 5deg;
+  transition: rotate 0.6s cubic-bezier(0.3, 1.9, 0.5, 1);
 }
-.av-glow {
-  color: var(--av-glow);
-  opacity: 0.6;
-  transition: opacity 0.35s ease-out;
+.lg-shade {
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.45));
 }
-[data-theme="light"] .av-glow {
-  opacity: 0.42;
+/* His head is cut off by the print at the sides and the bottom, and by nothing at the top. */
+.lg-window {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(-30% -50%, 130% -50%, 130% 34%, 82% 34%, 82% 78.900%, 17.600% 78.900%, 17.600% 34%, -30% 34%);
 }
-/* A wide, faint light thrown off the band onto the dark header. Kept very low by day. */
-.av-halo {
-  color: var(--av-glow);
-  opacity: 0.6;
-  transition: opacity 0.35s ease-out;
+.lg-head {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 80%;
 }
-[data-theme="light"] .av-halo {
-  opacity: 0.14;
+.lg-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 55%;
 }
-.logo-badge:hover .av-halo,
-.logo-badge:focus-visible .av-halo {
-  opacity: 0.85;
+.logo-badge[data-blink] .lg-eyes {
+  transform: scaleY(0.12);
 }
-.av-second {
-  opacity: 0.82;
-  mix-blend-mode: normal;
+/* The flash of the camera, once for every click. */
+.lg-flash {
+  position: absolute;
+  inset: 20.300% 17.200% 20.300%;
+  background: #fff;
+  opacity: 0;
+  animation: lg-flash 0.42s ease-out;
 }
-.logo-badge:hover .av-glow,
-.logo-badge:focus-visible .av-glow {
-  opacity: 0.9;
+@keyframes lg-flash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
 }
-@keyframes av-turn {
-  to { transform: rotate(360deg); }
+/* Red marker, drawn round the photo when it has your attention. */
+.lg-marker,
+.lg-pin {
+  pointer-events: none;
+}
+.lg-marker path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 0.5s ease-out, opacity 0.01s 0.5s;
+}
+.logo-badge:is(:focus-visible, [data-talking]) .lg-marker path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 0.5s ease-out;
+}
+.logo-badge:is(:focus-visible, [data-talking]) .lg-tilt {
+  rotate: 0deg;
+}
+@media (hover: hover) {
+  .logo-badge:hover .lg-marker path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition: stroke-dashoffset 0.5s ease-out;
+  }
+  .logo-badge:hover .lg-tilt {
+    rotate: 0deg;
+  }
+  .logo-badge:hover .lg-lamp {
+    opacity: 1;
+  }
+}
+/* What he says goes on a note, like the ones on the board. */
+.lg-note {
+  display: block;
+  padding: 5px 12px 6px;
+  background: linear-gradient(176deg, #ffe27a, #f5cc4f);
+  color: #1f1a12;
+  font: 700 15px/1.25 "Comic Neue", cursive;
+  rotate: -2deg;
+  box-shadow: 0 5px 10px rgb(0 0 0 / 0.4);
 }
 @media (prefers-reduced-motion: reduce) {
-  .av-turn { animation: none; }
+  .lg-tilt,
+  .lg-marker path {
+    transition: none;
+  }
+  .lg-flash {
+    animation: none;
+  }
 }
 
 @layer components {
