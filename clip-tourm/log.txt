@@ -1,0 +1,47 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.tap: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#projects [data-spine-w]').nth(2).first()
+    - locator resolved to <button type="button" data-spine-w="61" data-cursor="open" aria-label="Open Bezel" class="group absolute inset-0 flex touch-manipulation text-left transition-[opacity,filter] duration-300 [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ffd27a] focus-visible:outline-offset-4 ">…</button>
+  - attempting tap action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying tap action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying tap action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying tap action
+       - waiting 500ms
+
+    at tapAt (/home/runner/work/Portfolio/Portfolio/tests/scratch/film.mjs:167:126)
+    at hit (/home/runner/work/Portfolio/Portfolio/tests/scratch/film.mjs:191:51)
+    at PARTS.tour (/home/runner/work/Portfolio/Portfolio/tests/scratch/film.mjs:202:60)
+    at async file:///home/runner/work/Portfolio/Portfolio/tests/scratch/film.mjs:212:1 {
+  log: [
+    "  - waiting for locator('#projects [data-spine-w]').nth(2).first()",
+    '    - locator resolved to <button type="button" data-spine-w="61" data-cursor="open" aria-label="Open Bezel" class="group absolute inset-0 flex touch-manipulation text-left transition-[opacity,filter] duration-300 [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ffd27a] focus-visible:outline-offset-4 ">…</button>',
+    '  - attempting tap action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying tap action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying tap action',
+    '      - waiting 100ms',
+    '    58 × waiting for element to be visible, enabled and stable',
+    '       - element is not visible',
+    '     - retrying tap action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v20.20.2
