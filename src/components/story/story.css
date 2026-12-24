@@ -519,8 +519,9 @@
   outline-offset: 3px;
 }
 /* Once a room has been measured (see useRoom), the browser skips it entirely while it is far off
-   screen: not drawn, not animated, and still found by the tab key and by a search in the page. */
-.rm[data-measured] {
+   screen: not drawn, not animated, and still found by the tab key and by a search in the page.
+   Only where `data-skips` is set, see lib/skipOffscreen.ts. */
+[data-skips] .rm[data-measured] {
   content-visibility: auto;
   contain-intrinsic-height: auto var(--tall);
 }
