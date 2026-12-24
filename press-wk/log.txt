@@ -2,12 +2,12 @@
 ok   no sound was made before a press 
 ok   starts 
 ok   engine is heard context running, level 0.081
-ok   it pops 6 pops
-ok   it smokes 6 puffs
+ok   it pops 7 pops
+ok   it smokes 5 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
-ok   and gives it back level 0.071
+ok   and gives it back level 0.054
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
@@ -18,13 +18,13 @@ ok   no errors
 == webkit 1440-light
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.058
+ok   engine is heard context running, level 0.057
 ok   no flames 0 pops
 ok   no smoke by day 0 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
-ok   and gives it back level 0.052
+ok   and gives it back level 0.050
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
@@ -35,42 +35,8 @@ ok   no errors
 == webkit 820-dark
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.080
-ok   it pops 7 pops
-ok   it smokes 6 puffs
-ok   mute is in the header 
-ok   mute silences a running engine level 0.0000
-ok   and is remembered 
-ok   and gives it back level 0.053
-ok   headlight goes out with the engine on 
-ok   engine stops level 0.0000
-ok   scrolling away stops it level 0.0000
-ok   starts by keyboard 
-ok   no sideways scroll 
-ok   still muted after coming back 
-ok   no errors 
-== webkit 820-light
-ok   no sound was made before a press 
-ok   starts 
-ok   engine is heard context running, level 0.084
-ok   no flames 0 pops
-ok   no smoke by day 0 puffs
-ok   mute is in the header 
-ok   mute silences a running engine level 0.0000
-ok   and is remembered 
-ok   and gives it back level 0.051
-ok   headlight goes out with the engine on 
-ok   engine stops level 0.0000
-ok   scrolling away stops it level 0.0000
-ok   starts by keyboard 
-ok   no sideways scroll 
-ok   still muted after coming back 
-ok   no errors 
-== webkit 390-dark
-ok   no sound was made before a press 
-ok   starts 
 ok   engine is heard context running, level 0.079
-ok   it pops 7 pops
+ok   it pops 6 pops
 ok   it smokes 5 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
@@ -83,7 +49,7 @@ ok   starts by keyboard
 ok   no sideways scroll 
 ok   still muted after coming back 
 ok   no errors 
-== webkit 390-light
+== webkit 820-light
 ok   no sound was made before a press 
 ok   starts 
 ok   engine is heard context running, level 0.083
@@ -92,7 +58,41 @@ ok   no smoke by day 0 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
+ok   and gives it back level 0.050
+ok   headlight goes out with the engine on 
+ok   engine stops level 0.0000
+ok   scrolling away stops it level 0.0000
+ok   starts by keyboard 
+ok   no sideways scroll 
+ok   still muted after coming back 
+ok   no errors 
+== webkit 390-dark
+ok   no sound was made before a press 
+ok   starts 
+ok   engine is heard context running, level 0.084
+ok   it pops 9 pops
+ok   it smokes 5 puffs
+ok   mute is in the header 
+ok   mute silences a running engine level 0.0000
+ok   and is remembered 
 ok   and gives it back level 0.054
+ok   headlight goes out with the engine on 
+ok   engine stops level 0.0000
+ok   scrolling away stops it level 0.0000
+ok   starts by keyboard 
+ok   no sideways scroll 
+ok   still muted after coming back 
+ok   no errors 
+== webkit 390-light
+ok   no sound was made before a press 
+ok   starts 
+ok   engine is heard context running, level 0.076
+ok   no flames 0 pops
+ok   no smoke by day 0 puffs
+ok   mute is in the header 
+ok   mute silences a running engine level 0.0000
+ok   and is remembered 
+ok   and gives it back level 0.051
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
