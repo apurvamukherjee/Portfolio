@@ -1,4 +1,5 @@
 == chromium 390x844
+    drawer: games 06 at 28,411 80x86, on top: B.
 ok   a card drawer filters the shelves games 06
 ok   the cat answers 
 ok   a book opens 
