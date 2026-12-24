@@ -1,0 +1,97 @@
+== webkit 1440 dark
+ok   silent until a press 
+FAIL the bulb locator.click: Timeout 6000ms exceeded.
+FAIL the bulb again locator.click: Timeout 6000ms exceeded.
+ok   poking me is heard 4 grains
+FAIL walked locator.click: Timeout 6000ms exceeded.
+ok   no errors 
+== webkit 820 light
+ok   silent until a press 
+FAIL the bulb locator.tap: Timeout 6000ms exceeded.
+FAIL the bulb again locator.tap: Timeout 6000ms exceeded.
+ok   poking me is heard 4 grains
+FAIL walked locator.tap: Timeout 6000ms exceeded.
+ok   no errors 
+== webkit 390 dark
+ok   silent until a press 
+FAIL the bulb locator.tap: Timeout 6000ms exceeded.
+FAIL the bulb again locator.tap: Timeout 6000ms exceeded.
+ok   poking me is heard 4 grains
+FAIL walked locator.tap: Timeout 6000ms exceeded.
+ok   no errors 
+FAIL nothing that can be pressed is left without a sound overlay: > commands (flex.h-14) ; overlay: </Resume> (inline-flex.min-h-11) ; over the page: Play music in the notch (island-hit) ; about: Graduation portrait — activate to ring the lanterns (relative.w-full)
+218 things to press
+## over the page
+   lift: Skip to content | </Home> | </Projects> | </AboutMe> | </Skills> | </Experience> | </Leadership> and 8 more
+   camera: Apurva's avatar — click and it talks
+   key: Open the command palette
+   light: Switch to light mode | Switch to dark mode
+   its own: Turn the sound off
+   pin: getInTouch()
+   drawer: Open menu
+   undefined: Play music in the notch
+   stamp: Open resume PDF
+## overlay
+   camera: Apurva's avatar — click and it talks
+   drawer: Close menu
+   lift: </Home> | </Projects> | </AboutMe> | </Skills> | </Experience> | </Leadership>
+   undefined: > commands | </Resume>
+   its own: > sound
+   pin: getInTouch()
+## home
+   paper: Skip the board | The MacBook: go to the library of everything built on it | Open the command palette | Open the terminal | Open the music notch | Pick up the magnifying glass
+   light: Turn the light off
+   pin: Open Visor | Open SuperDock | Open Bezel | Open Komodo | Open Redora | Open Frost | Open Replica and 17 more
+   pencil: Play square 1 | Play square 2 | Play square 3 | Play square 4 | Play square 5 | Play square 6 | Play square 7 and 2 more
+   cloth: Swing the mask
+   wings: Wake the moths
+   squash: Squash this bug
+   its own: Take the purple torch: it shows hidden ink | Play the tape: rain and a slow bass | Radio. Turn the sound off | Pick up the phone
+   strongbox: Look at the locked evidence box
+   tapOnShoulder: Say hi to me
+   lift: More below
+## projects
+   drawer: all 24 | mac 05 | web 04 | games 06 | mobile 01 | offline-first 05 | lab 03
+   film: Previous file | Next file
+   bookOpen: Read the file on Visor | Open Visor | Open Last District | Open Spency
+   relay: Visor, live | Poke an old radio
+   purr: Poke the archive cat
+   bookOut: Show the cover of SuperDock | Show the cover of Bezel | Show the cover of Komodo | Show the cover of Redora | Show the cover of Frost | Show the cover of Replica | Show the cover of Parley and 14 more
+   knick: Poke a coffee mug | Poke a second mug | Poke a lucky die
+   arcade: Poke an old joystick
+   card: File 25 is not taken. Get in touch to start it.
+   paper: Poke a small cactus
+   drip: Poke a bubbling flask
+   pin: 24 files, all by the same hand. Time to meet him.floor 4: th
+## intro
+   glass: One-way mirror. See who is behind it
+   paper: Software Engineer at Mind Webs Venture
+   key: View my work | Get in touch | GitHub | LinkedIn
+   typing: Close window | Minimize window | Maximize window | Restore window | ❯whoami | ❯skills | ❯projects and 3 more
+   pin: He answers everything. Look round his room anyway.floor 3: h
+## about
+   pencil: Software engineer | clean architecture | 50+ reusable React components | India Mobile Congress 2025 | DriveBlaze Hackathon | MacBook notch
+   visor: Helmet. Lift the visor
+   headphones: Headphones. Open the music player at the top of the page
+   undefined: Graduation portrait — activate to ring the lanterns
+   pin: Nobody ships this much without a workshop. Listen: it is rig
+## skills
+   tool: JavaScript: show projects built with it | TypeScript: show projects built with it | React.js: show projects built with it | Next.js: show projects built with it | Ant Design: show projects built with it | Framer Motion: show projects built with it | Tailwind CSS: show projects built with it and 19 more
+   crash: Do not press
+   pin: These tools are still warm. So where does he use them all da
+## experience
+   stamp: mindwebs.org
+   typebar: React: show projects built with it | Node.js: show projects built with it | React Native: show projects built with it
+   knock: Knock on the door
+   pin: The light behind the third door is still on. But people have
+## leadership
+   its own: Start my bike, a black Honda CBR250R
+   relay: Headlight
+   steps: Down the steps to the darkroom
+   pin: One door left, down the steps. It has a red light over it.ba
+## footer
+   drip: to: Apurva, Kolkataapurvan.337@gmail.comCopy my email | Resume | LinkedIn | GitHub | Instagram | LeetCode | ›Home and 10 more
+   key: ⌘K opens everything | sudo opens a terminal | Open hidden terminal easter egg
+   lift: back to top
+   splash: Apurva, in big letters. Press to pour ink into a letter, lef
+10 BAD
