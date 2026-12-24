@@ -1066,6 +1066,8 @@
     purr: repeat(13, 0.043, (at, i) => [rub(at, 0.035, 260, 0.75 * Math.sin(Math.PI * (i + 1) / 14), { swell: 0.012, q: 1.2 }), ring(at, 0.03, 74, 0.4 * Math.sin(Math.PI * (i + 1) / 14))]),
     arcade: [ring(0, 0.07, 523, 0.13, { shape: "square" }), ring(0.075, 0.14, 784, 0.13, { shape: "square" })],
     knick: [ring(0, 0.1, 620, 0.35), ring(0, 0.05, 1480, 0.15), rub(0, 0.012, 1700, 0.45)],
+    /** The paper lanterns by the graduation picture */
+    lanterns: [...BELL(0, 988, 0.13), ...BELL(0.16, 1319, 0.11), ...BELL(0.34, 1760, 0.08)],
     // The interview room
     glass: [ring(0, 0.4, 1720, 0.16), ring(0, 0.26, 3090, 0.09), ring(0, 0.07, 290, 0.35), rub(0, 8e-3, 4200, 0.4), ring(0.12, 0.7, 100, 0.12), ring(0.12, 0.7, 200, 0.05)],
     typing: [...repeat(6, 0.055, (at, i) => [rub(at, 0.012, 2400 + i * 7 % 5 * 260, 0.42, { q: 1.2 }), ring(at, 0.022, 230 + i * 3 % 4 * 22, 0.2)]), rub(0.4, 0.018, 1700, 0.6), ring(0.4, 0.05, 150, 0.4)],
@@ -1092,20 +1094,21 @@
   // ../portfolio/src/lib/pressSounds.ts
   var TABLE = [
     // These speak for themselves.
-    [".snd-switch, .hb-recorder, .hb-phone button, .hb-torch, .hb-wheels button, .hb-lens, .st-bike", null],
+    [".snd-switch, .hb-recorder, .hb-phone button, .hb-torch, .hb-wheels button, .hb-glass-btn, .st-bike", null],
     // The front desk: header, menu, lift, and what floats over every floor
     [".logo-badge", "camera"],
     [".site-toggle button", "light"],
     [".site-chip, .foot-secret, .ft-sudo", "key"],
     [".site-menu-btn", "drawer", 1.25],
     ['[aria-label="Close menu"]', "drawer", 0.95],
+    [".site-sheet button", "key"],
+    [".site-sheet a[target]", "stamp"],
     [".case-tag", "pin"],
     ['.lf-btn, .site-nav-link, .site-sheet nav a, .hb-cue, a[href="#main"]', "lift"],
     [".cn-card", "pin", 0.9],
     ['[aria-label="Back to top"]', "up"],
     ['[aria-label="Open resume PDF"]', "stamp"],
-    [".island-tab, .calendar-days button", "relay", 1.3],
-    [".notch-host button, .notch-host a, .player-btn", "relay", 1.15],
+    [".island button, .island a", "relay", 1.2],
     // The board
     [".hb-bulb", "light", 0.9],
     [".hb-figure-btn", "tapOnShoulder"],
@@ -1146,6 +1149,7 @@
     [".hr-thing[aria-pressed]", "visor"],
     [".hr-thing", "headphones"],
     ["#about a, #about button", "pencil", 0.85],
+    ['[aria-label^="Graduation portrait"]', "lanterns"],
     // Second: the workshop
     [".ws-stop button", "crash"],
     ["#skills button, #skills a", "tool"],

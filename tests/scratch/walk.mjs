@@ -38,10 +38,12 @@ for (const [w, h, scale = 1, touch = false, theme = 'dark'] of A.sizes ?? [[1440
   }), where).then((l) => l.forEach((x) => all.set(`${x.where}|${x.what}`, x)))
   const press = (s) => (touch ? page.locator(s).first().tap({ timeout: 6000 }) : page.locator(s).first().click({ timeout: 6000 }))
   const go = async (s, f = 0.4) => { await page.evaluate(([s, f]) => { const e = document.querySelector(s); scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight * f, behavior: 'instant' }) }, [s, f]); await wait(1300) }
-  const heard = async (what, s, settle = 700) => {
+  // What sways never holds still long enough for a careful press, so those are pressed from inside.
+  const poke = (s) => page.evaluate((s) => document.querySelector(s).click(), s)
+  const heard = async (what, s, settle = 700, by = press) => {
     try {
       const was = await page.evaluate(() => window.__played)
-      await press(s)
+      await by(s)
       const n = (await page.evaluate(() => window.__played)) - was
       ok(`${what} is heard`, n > 0, `${n} grains`)
       await wait(settle)
@@ -55,13 +57,13 @@ for (const [w, h, scale = 1, touch = false, theme = 'dark'] of A.sizes ?? [[1440
     await page.screenshot({ path: `out/${w}-${theme}-hero.png` })
     await list()
     // The board
-    await heard('the bulb', '.hb-bulb'); await heard('the bulb again', '.hb-bulb')
+    await heard('the bulb', '.hb-bulb', 700, poke); await heard('the bulb again', '.hb-bulb', 700, poke)
     await heard('poking me', '.hb-figure-btn', 4200)
     if (await page.locator('.hb-radio').first().isVisible().catch(() => false)) {
       await press('.hb-radio'); await wait(500)
       await page.screenshot({ path: `out/${w}-${theme}-hero-muted.png` })
       const was = await page.evaluate(() => window.__played)
-      await press('.hb-bulb'); await press('.hb-bulb')
+      await poke('.hb-bulb'); await poke('.hb-bulb')
       ok('muted from the radio, nothing is played', (await page.evaluate(() => window.__played)) === was)
       ok('and the header agrees', (await page.locator('.site-toggle .snd[data-muted]').count()) === 1)
       await heard('the radio coming back', '.hb-radio')
@@ -80,6 +82,7 @@ for (const [w, h, scale = 1, touch = false, theme = 'dark'] of A.sizes ?? [[1440
     // Interview room, his room, workshop, office
     await go('.iv-mirror', 0.4); await heard('the mirror', '.iv-mirror'); await list()
     await go('.hr-shelf', 0.5); await heard('the helmet', '.hr-thing[aria-pressed]')
+    await heard('the lanterns', '[aria-label^="Graduation portrait"]', 900)
     await go('.dr', 0.4); await page.evaluate(() => document.querySelector('.dr-slots button')?.scrollIntoView({ block: 'center' })); await wait(1500)
     await go('.ws-stop', 0.5); await heard('do not press', '.ws-stop button', 1600)
     await go('.of-bay[data-now]', 0.2); await heard('knocking', 'button.of-knob'); await list()

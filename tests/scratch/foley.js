@@ -1097,6 +1097,8 @@
     purr: repeat(13, 0.043, (at, i) => [rub(at, 0.035, 260, 0.75 * Math.sin(Math.PI * (i + 1) / 14), { swell: 0.012, q: 1.2 }), ring(at, 0.03, 74, 0.4 * Math.sin(Math.PI * (i + 1) / 14))]),
     arcade: [ring(0, 0.07, 523, 0.13, { shape: "square" }), ring(0.075, 0.14, 784, 0.13, { shape: "square" })],
     knick: [ring(0, 0.1, 620, 0.35), ring(0, 0.05, 1480, 0.15), rub(0, 0.012, 1700, 0.45)],
+    /** The paper lanterns by the graduation picture */
+    lanterns: [...BELL(0, 988, 0.13), ...BELL(0.16, 1319, 0.11), ...BELL(0.34, 1760, 0.08)],
     // The interview room
     glass: [ring(0, 0.4, 1720, 0.16), ring(0, 0.26, 3090, 0.09), ring(0, 0.07, 290, 0.35), rub(0, 8e-3, 4200, 0.4), ring(0.12, 0.7, 100, 0.12), ring(0.12, 0.7, 200, 0.05)],
     typing: [...repeat(6, 0.055, (at, i) => [rub(at, 0.012, 2400 + i * 7 % 5 * 260, 0.42, { q: 1.2 }), ring(at, 0.022, 230 + i * 3 % 4 * 22, 0.2)]), rub(0.4, 0.018, 1700, 0.6), ring(0.4, 0.05, 150, 0.4)],
@@ -1120,6 +1122,39 @@
     up: [rub(0, 0.34, 500, 0.4, { to: 2400, swell: 0.2, q: 0.8 }), ...BELL(0.3, 1410, 0.1)]
   };
   var QUIET = 0.4;
+  var EVEN = {
+    tap: 2,
+    light: 1.4,
+    lift: 0.8,
+    tuneIn: 1.8,
+    key: 1.9,
+    paper: 1.4,
+    pin: 1.3,
+    camera: 1.3,
+    cloth: 0.8,
+    tapOnShoulder: 1.7,
+    pencil: 1.8,
+    wings: 2.3,
+    strongbox: 0.8,
+    bookOut: 0.7,
+    bookOpen: 1.5,
+    film: 2,
+    slide: 1.8,
+    card: 1.7,
+    purr: 2.6,
+    arcade: 1.5,
+    typing: 1.8,
+    visor: 1.2,
+    headphones: 2.6,
+    crash: 0.7,
+    typebar: 1.4,
+    knock: 1.4,
+    relay: 1.5,
+    steps: 2,
+    splash: 0.5,
+    up: 0.8
+  };
+  var RUB = 2.6;
   var hiss = null;
   var about = (value, by) => value * (1 + (Math.random() - 0.5) * 2 * by);
   function play(name, tune = 1) {
@@ -1131,7 +1166,7 @@
     const now = c.currentTime;
     const pitch = about(tune, 0.05);
     const out2 = c.createGain();
-    out2.gain.value = about(QUIET, 0.12);
+    out2.gain.value = about(QUIET * (EVEN[name] ?? 1), 0.12);
     out2.connect(a.out);
     for (const g of SOUNDS[name]) {
       const at = now + (g.at ?? 0) * about(1, 0.06);
@@ -1139,7 +1174,7 @@
       const end = at + g.long;
       const swell = "hz" in g ? g.swell ?? 0 : 0;
       env.gain.setValueAtTime(1e-4, at);
-      env.gain.exponentialRampToValueAtTime(about(g.level, 0.1), at + Math.max(15e-4, swell));
+      env.gain.exponentialRampToValueAtTime(about(g.level * ("hz" in g ? RUB : 1), 0.1), at + Math.max(15e-4, swell));
       env.gain.exponentialRampToValueAtTime(1e-4, end + 4e-3);
       env.connect(out2);
       if ("hz" in g) {
