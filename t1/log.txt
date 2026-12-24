@@ -1,15 +1,21 @@
 == as built
-intro: 5 fps, worst 267, 1148 ms | RasterTask 505/526, FunctionCall 455/289, UpdateLayoutTree 398/23, Layerize 396/8, Paint 130/178, PrePaint 40/14, Layout 18/14
-about: 10 fps, worst 150, 1482 ms | Layerize 942/15, FunctionCall 265/353, RasterTask 229/274, UpdateLayoutTree 112/36, Paint 95/36, Layout 60/30, PrePaint 24/18
-== *,*::before,*::after{animation:none!important}
-intro: 5 fps, worst 283, 1111 ms | RasterTask 391/354, FunctionCall 384/243, Layerize 379/6, UpdateLayoutTree 342/16, Paint 107/112, PrePaint 29/11, Layout 20/10
-about: 10 fps, worst 150, 1425 ms | Layerize 956/14, RasterTask 302/283, FunctionCall 257/312, UpdateLayoutTree 94/30, Paint 89/57, Layout 60/24, PrePaint 17/18
-== .site-header-wrap,header{display:none!important}
-intro: 6 fps, worst 333, 881 ms | FunctionCall 329/132, Layerize 317/5, RasterTask 312/323, UpdateLayoutTree 280/13, Paint 76/71, PrePaint 21/11, Layout 10/9
-about: 9 fps, worst 133, 1280 ms | Layerize 869/12, RasterTask 210/243, FunctionCall 207/315, Paint 102/76, UpdateLayoutTree 81/32, Layout 36/23, PrePaint 18/15
-== #home *{animation:none!important}
-intro: 5 fps, worst 300, 1049 ms | FunctionCall 384/230, RasterTask 362/451, UpdateLayoutTree 353/15, Layerize 336/5, Paint 92/80, PrePaint 31/11, Layout 20/10
-about: 10 fps, worst 133, 1445 ms | Layerize 984/15, FunctionCall 284/387, RasterTask 276/360, UpdateLayoutTree 108/37, Paint 101/49, Layout 72/26, PrePaint 29/19
+projects: 11 fps, worst 217, 1496 ms | RasterTask 624/677, Layerize 384/19, FunctionCall 352/447, UpdateLayoutTree 230/50, Paint 176/201, PrePaint 60/29, Layout 23/13
+intro: 16 fps, worst 133, 1081 ms | Layerize 553/17, RasterTask 349/348, FunctionCall 217/310, UpdateLayoutTree 96/44, Paint 71/55, PrePaint 42/25, Layout 35/19
+about: 20 fps, worst 150, 1377 ms | Layerize 659/28, FunctionCall 368/555, RasterTask 233/306, UpdateLayoutTree 135/67, Paint 87/45, Layout 83/49, PrePaint 59/33
+skills: 40 fps, worst 33, 1465 ms | FunctionCall 570/893, Layerize 390/60, RasterTask 377/553, UpdateLayoutTree 211/128, Layout 186/101, Paint 140/206, PrePaint 80/66
+experience: 48 fps, worst 50, 1176 ms | Layerize 439/57, FunctionCall 281/823, RasterTask 255/406, UpdateLayoutTree 131/122, Paint 54/83, PrePaint 42/64, Layout 21/60
+leadership: 52 fps, worst 33, 1108 ms | FunctionCall 291/864, Layerize 289/58, RasterTask 148/428, UpdateLayoutTree 132/123, PrePaint 48/60, Paint 48/111, Layout 19/37
+== #home,.rm{content-visibility:visible!important}
+projects: 10 fps, worst 217, 1444 ms | Layerize 511/15, RasterTask 497/652, FunctionCall 302/419, UpdateLayoutTree 206/42, Paint 174/187, PrePaint 44/21, Layout 21/11
+intro: 12 fps, worst 117, 1078 ms | Layerize 750/14, FunctionCall 162/253, RasterTask 150/215, UpdateLayoutTree 77/33, Paint 73/58, PrePaint 32/15, Layout 14/9
+about: 11 fps, worst 117, 1395 ms | Layerize 936/16, RasterTask 198/284, FunctionCall 198/364, Paint 97/37, Layout 63/27, UpdateLayoutTree 47/39, PrePaint 29/20
+skills: 16 fps, worst 150, 1465 ms | Layerize 682/24, RasterTask 382/484, FunctionCall 338/407, Paint 126/203, Layout 118/42, UpdateLayoutTree 105/50, PrePaint 44/24
+experience: 29 fps, worst 67, 1175 ms | Layerize 488/35, FunctionCall 252/542, RasterTask 227/365, UpdateLayoutTree 113/73, Paint 55/70, PrePaint 45/37, Layout 19/41
+leadership: 42 fps, worst 50, 1125 ms | Layerize 369/47, FunctionCall 258/725, RasterTask 136/369, UpdateLayoutTree 111/98, Paint 56/86, PrePaint 47/48, Layout 17/29
 == as built
-intro: 6 fps, worst 367, 1049 ms | Layerize 394/8, FunctionCall 378/246, RasterTask 377/455, UpdateLayoutTree 336/19, Paint 106/124, PrePaint 32/14, Layout 18/9
-about: 11 fps, worst 133, 1418 ms | Layerize 874/15, RasterTask 313/361, FunctionCall 261/403, Paint 103/92, UpdateLayoutTree 100/41, Layout 58/27, PrePaint 32/18
+projects: 15 fps, worst 217, 1497 ms | RasterTask 512/733, Layerize 403/23, FunctionCall 358/514, UpdateLayoutTree 259/62, Paint 166/197, PrePaint 54/35, Layout 31/11
+intro: 22 fps, worst 117, 1057 ms | Layerize 490/23, RasterTask 259/359, FunctionCall 233/398, UpdateLayoutTree 110/56, Paint 75/71, PrePaint 61/30, Layout 32/22
+about: 25 fps, worst 117, 1384 ms | Layerize 649/34, FunctionCall 390/664, RasterTask 214/356, UpdateLayoutTree 128/78, Layout 97/57, Paint 96/56, PrePaint 53/39
+skills: 44 fps, worst 50, 1467 ms | FunctionCall 554/969, Layerize 395/65, RasterTask 384/575, Layout 191/105, UpdateLayoutTree 176/139, Paint 134/239, PrePaint 78/74
+experience: 49 fps, worst 50, 1177 ms | Layerize 498/58, FunctionCall 278/833, RasterTask 220/410, UpdateLayoutTree 126/124, PrePaint 58/66, Paint 56/84, Layout 11/61
+leadership: 45 fps, worst 50, 1113 ms | FunctionCall 288/761, Layerize 282/50, RasterTask 134/377, UpdateLayoutTree 133/107, Paint 55/101, PrePaint 47/52, Layout 18/33
