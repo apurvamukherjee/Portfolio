@@ -250,7 +250,7 @@ export function HeroShell({ tall }: HeroShellProps) {
         aria-label="Terminal output"
         onClick={focusPrompt}
         style={{ ['--depth' as string]: '6px' }}
-        className={`thin-scrollbar cursor-text overflow-y-auto px-4 py-4 font-mono text-[12px] leading-relaxed text-white/80 transition-[height] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none sm:px-5 sm:text-[13px] ${
+        className={`quiet-scrollbar cursor-text overflow-y-auto px-4 py-4 font-mono text-[12px] leading-relaxed text-white/80 transition-[height] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none sm:px-5 sm:text-[13px] ${
           tall ? 'h-[420px]' : 'h-[264px]'
         }`}
       >
@@ -317,7 +317,7 @@ export function HeroShell({ tall }: HeroShellProps) {
       <div
         role="toolbar"
         aria-label="Quick commands"
-        className="thin-scrollbar flex gap-1 overflow-x-auto border-t border-white/[0.06] bg-white/[0.02] px-2 py-2 font-mono text-xs"
+        className="quiet-scrollbar flex gap-1 overflow-x-auto border-t border-white/[0.06] bg-white/[0.02] px-2 py-2 font-mono text-xs"
       >
         {VIEWS.map((c) => {
           const active = entry.text === c

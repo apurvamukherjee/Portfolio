@@ -336,6 +336,15 @@
   }
 }
 
+/* Still scrolls, but shows no bar: for a screen inside the page, where a browser's bar gives it away. */
+@utility quiet-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /**
  * macOS "vibrancy": the saturate() is the part people miss — backdrop-blur alone looks like
  * frosted glass, but boosting saturation of what's behind is what makes it read as Apple.
