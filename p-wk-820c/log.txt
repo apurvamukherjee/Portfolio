@@ -11,7 +11,7 @@ ok   the terminal answers
 ok   and folds to its bar 
 ok   nothing pokes out of the monitor 
 ok   the visor lifts 
-ok   the tags count up 29 550+ 200+ 11
+ok   the tags count up 550+ 200+ 8
 ok   the marker is drawn 
 ok   all four drawers are open 
 ok   44 tools 
