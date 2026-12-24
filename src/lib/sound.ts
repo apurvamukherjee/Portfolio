@@ -81,12 +81,6 @@ export function setMuted(next: boolean) {
   listeners.forEach((l) => l())
 }
 
-export function toggleSound() {
-  setMuted(!muted)
-  // Coming back on is the one switch that can answer in kind.
-  if (!muted) tap()
-}
-
 export function onMuted(listener: () => void) {
   listeners.add(listener)
   return () => void listeners.delete(listener)
