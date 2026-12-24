@@ -46,7 +46,7 @@ await ctx.addInitScript((theme) => {
   const Off = window.OfflineAudioContext
   window.__tapes = []
   window.AudioContext = class extends Off {
-    constructor() { super(2, 48000 * 50, 48000); window.__tapes.push(this) }
+    constructor() { super(2, 48000 * 100, 48000); window.__tapes.push(this) }
     get currentTime() { return clock() }
     get state() { return 'running' }
     resume() { return Promise.resolve() }
@@ -72,6 +72,7 @@ await ctx.addInitScript((theme) => {
     return btoa(s)
   }
   window.__pops = []
+  document.addEventListener('click', (e) => { if (e.target.closest?.('a[target=_blank], a[href^=mailto]')) e.preventDefault() }, true)
   const animate = Element.prototype.animate
   Element.prototype.animate = function (...x) {
     if (this.hasAttribute?.('data-cel') && !this.previousElementSibling) window.__pops.push(+clock().toFixed(3))
@@ -184,6 +185,29 @@ const PARTS = {
     await tapAt('.st-bike')
     await hold(2.5)
   },
+}
+PARTS.tour = async () => {
+  const to = async (sel, at, s = 1.1) => scroll(await topOf(sel, at), s)
+  const hit = async (sel, after = 0.7) => { await tapAt(sel); await hold(after) }
+  await startAt(null)
+  await hold(0.6)
+  await hit('.hb-bulb', 0.7); await hit('.hb-bulb', 0.8)
+  if (!TOUCH) { await hit('.hb-radio', 0.8); await hit('.hb-radio', 1) }
+  await hit('.hb-figure-btn', 1)
+  await hit('.logo-badge', 1.2)
+  await to('#projects', 0.05, 1.4); await hold(0.3)
+  await to('.ct', 0.35, 0.6); await hit('.ct-drawer >> nth=1', 0.9)
+  await to('.rd-knob', 0.5, 0.8); await hit('.rd-knob >> nth=1', 0.6); await hit('.rd-knob >> nth=1', 0.7)
+  if (!TOUCH) { await to('[aria-label^="Show the cover"], [aria-label^="Open "]', 0.4, 0.8) }
+  await hit('#projects [data-spine-w] >> nth=2', 1); await hit('#projects [data-spine-w] >> nth=2', 2.4); await hit('[aria-label="Close book"]', 1.9)
+  await to('.iv-mirror', 0.35, 1.8); await hold(0.3); await hit('.iv-mirror', 1)
+  await to('.hr-shelf', 0.45, 1.6); await hit('.hr-thing[aria-pressed]', 0.7); await hit('.hr-thing[aria-pressed]', 0.7)
+  await to('.ws-stop', 0.5, 1.8); await hold(0.5); await hit('.ws-stop button', 1.5)
+  await to('.of-bay[data-now]', 0.2, 1.5); await hold(0.3); await hit('button.of-knob', 1.3)
+  await to('.st-kerb', 0.42, 1.8); await hit('.st-light', 0.6); await hit('.st-light', 0.6); await hit('.st-bike', 4); await hit('.st-bike', 1)
+  await scroll(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), 2); await hold(0.4)
+  await hit('.ft-name', 1.2)
+  await hit('[aria-label="Back to top"]', 1.6)
 }
 await PARTS[PART]()
 const seconds = n / FPS
