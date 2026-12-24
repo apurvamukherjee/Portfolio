@@ -26,23 +26,23 @@ for (const r of running) count[r] = (count[r] ?? 0) + 1
 console.log(Object.entries(count).map(([k, n]) => `${n} ${k}`).join('\n'))
 const still = (sel) => `${sel}{animation:none!important}`
 const flat = (sel) => `${sel}{filter:none!important}`
+const flat = (sel) => `${sel}{filter:none!important}`
 const V = {
   everything: '',
   'no filters': flat('.hb-stage *'),
-  'no filters on the papers': flat('.hb-items *'),
-  'none on the map': flat('.hb-board>svg *'),
-  'none on the name': flat('.hb-name *'),
-  'none on the figure': flat('.hb-figure *'),
-  'none on the floor': flat('.hb-room>:not(.hb-frame),.hb-room>:not(.hb-frame) *'),
-  'none in the glass': flat('.hb-over *'),
-  'none outside': flat('.hb-outside *,.hb-panes *'),
-  'none on photos': flat('.hb-items img'),
-  'none on drawings': flat('.hb-items svg'),
-  'none on divs': flat('.hb-items div'),
-  'none on the bulb': flat('.hb-lamp *,.hb-cone,.hb-dust *'),
-  'none in the header': flat('.site-header-wrap *'),
-  'cue arrow': still('.ws-cue-arrow'),
+  'no rain': '.hb-rain' + none,
   'no sway': still('.hb-sway'),
+  'no dust': '.hb-dust' + none,
+  'no shade': '.hb-fig-shade' + none,
+  'no bars': '.hb-bars' + none,
+  'no city': '.hb-city-svg' + none,
+  'no name': '.hb-name' + none,
+  'no grain': '.film-grain' + none,
+  'no cone': '.hb-cone' + none,
+  'no strings': '.hb-strings' + none,
+  'no light': '.hb-board-light' + none,
+  'no halftone': '.hb-board-light::after' + none,
+  'no figure': '.hb-figure' + none,
   'everything again': '',
 }
 for (const [name, css] of Object.entries(V)) {
