@@ -1,0 +1,35 @@
+shot pluck
+spot null
+grabbed at 700 250
+shot pulled
+shot dropped
+shot ringing
+shot moths-0
+shot moths-1
+shot moths-2
+shot moths-3
+shot moths-after
+shot look
+shot look-after
+shot intro-0
+shot intro-1
+shot intro-2
+shot intro-3
+shot intro-4
+shot intro-5
+shot intro-6
+shot intro-7
+shot intro-8
+shot reduced
+shot reduced-reveal
+focus Wheel 2
+focus Wheel 3
+focus Wheel 4
+focus Wheel 4
+after Start number 25 It was him all along. He was pulling the strings.
+
+Start number 25
+Put it all back
+back to null
+errors: 0 
+
