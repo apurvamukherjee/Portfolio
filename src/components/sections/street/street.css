@@ -219,15 +219,26 @@
     margin-left: 13%;
   }
 }
-/* A phone is too narrow for both side by side and the stickers matter, so the bike gets the kerb to itself. */
+/* A phone is too narrow for both side by side and the stickers matter, so the bike gets the kerb to
+   itself, and the steps come up through the road in front of it. */
 @media (max-width: 559px) {
   .st-kerb {
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .st-kerb::before {
+    position: relative;
+    top: 0;
+    grid-row: 2;
+    justify-self: start;
+    margin: -2.1rem 0 -57.900rem;
   }
   .st-steps {
-    display: block;
-    width: 54%;
-    margin: 1.4rem auto 0;
+    grid-row: 3;
+    justify-self: center;
+    width: 56%;
+    margin: 1.6rem 0 0;
   }
 }
 /* The headlight, along the wet road to the darkroom steps. */
