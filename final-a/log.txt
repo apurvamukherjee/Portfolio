@@ -1,0 +1,8 @@
+shot desk
+shot desk-floor-left
+shot desk-floor-right
+shot desk-light
+shot wide
+shot flash
+errors: 0 
+
