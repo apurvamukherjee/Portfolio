@@ -1,7 +1,7 @@
 == chromium 1440-dark
 ok   he says hello 
 ok   and stops 
-ok   the photo swings 19.8 deg
+ok   the photo swings 20.8 deg
 ok   and settles 
 ok   the eyes follow matrix(1, 0, 0, 1, 22, 12)
 ok   no bar on the old screen 
@@ -13,7 +13,7 @@ ok   no errors
 == chromium 1440-light
 ok   he says hello 
 ok   and stops 
-ok   the photo swings 19.7 deg
+ok   the photo swings 19.8 deg
 ok   and settles 
 ok   the eyes follow matrix(1, 0, 0, 1, 22, 12)
 ok   no bar on the old screen 
