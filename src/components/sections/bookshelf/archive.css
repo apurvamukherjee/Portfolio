@@ -213,6 +213,7 @@
   .ct-label {
     font-size: 0.66rem;
     letter-spacing: -0.05em;
+    white-space: normal;
   }
 }
 .ct-pull {

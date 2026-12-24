@@ -33,35 +33,18 @@ function Lantern({ x, delay, swing, ring, lit, reduced }: { x: number; delay: nu
       viewport={{ once: true }}
       transition={{ type: 'spring', stiffness: 110, damping: 10, delay }}
     >
-      <motion.g
-        animate={reduced ? undefined : { rotate: [0, 3 * swing, -3 * swing, 0] }}
-        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay }}
-        style={{ originX: 0.5, originY: 0 }}
-      >
-        <motion.g
-          key={ring}
-          animate={ring && !reduced ? { rotate: [0, 20 * swing, -15 * swing, 9 * swing, -4 * swing, 0] } : undefined}
-          transition={{ duration: 2.4, ease: 'easeOut' }}
-          style={{ originX: 0.5, originY: 0 }}
-        >
+      <g className="pf-sway" style={{ ['--swing' as string]: swing, animationDelay: `${delay}s` }}>
+        {/* Remounted on every ring, so a second press starts the swing again. */}
+        <g key={ring} className={`pf-ring ${ring ? 'is-rung' : ''}`}>
           <line x1={x} y1="192" x2={x} y2="206" stroke="#111" strokeWidth="1.5" />
-          <motion.ellipse
-            cx={x}
-            cy="226"
-            rx="30"
-            ry="30"
-            fill="#ffb347"
-            animate={reduced ? { opacity: lit ? 0.45 : 0.2 } : { opacity: lit ? [0.35, 0.65, 0.35] : [0.12, 0.28, 0.12] }}
-            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ filter: 'blur(9px)' }}
-          />
+          <ellipse cx={x} cy="226" rx="42" ry="42" fill="url(#pf-glow)" opacity={lit ? 1 : 0.5} style={{ transition: 'opacity 0.5s' }} />
           <rect x={x - 8} y="204" width="16" height="5" rx="1" fill="#111" />
           <ellipse cx={x} cy="226" rx="14" ry="18" className="fill-accent" stroke="#111" strokeWidth="1" />
           <path d={`M${x - 14} 226 H${x + 14} M${x - 12} 217 H${x + 12} M${x - 12} 235 H${x + 12}`} stroke="#111" strokeOpacity="0.35" strokeWidth="0.8" />
           <rect x={x - 8} y="241" width="16" height="5" rx="1" fill="#111" />
           <text x={x} y="230" textAnchor="middle" fontSize="12" fill="#fff" fontFamily="serif">祭</text>
-        </motion.g>
-      </motion.g>
+        </g>
+      </g>
     </motion.g>
   )
 }
@@ -92,6 +75,10 @@ function Gate({ reduced, ring, lit }: { reduced: boolean; ring: number; lit: boo
           <stop offset="0.45" stopColor="#fff" stopOpacity="0.12" />
           <stop offset="1" stopColor="#000" stopOpacity="0.4" />
         </linearGradient>
+        <radialGradient id="pf-glow">
+          <stop offset="0" stopColor="#ffb347" stopOpacity="0.75" />
+          <stop offset="1" stopColor="#ffb347" stopOpacity="0" />
+        </radialGradient>
       </defs>
       <ellipse cx="200" cy="600" rx="170" ry="9" fill="#000" opacity="0.22" />
 
