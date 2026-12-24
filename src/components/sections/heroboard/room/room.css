@@ -1141,7 +1141,8 @@ button.hb-thing,
 .hb-section.is-lite .hb-kite,
 .hb-section.is-lite .hb-torch,
 .hb-section.is-lite .hb-fig-shade,
-.hb-section.is-lite .hb-figure-btn {
+.hb-section.is-lite .hb-figure-btn,
+.hb-section.is-lite .ws-cue-arrow {
   animation: none;
 }
 .hb-section.is-lite .hb-fig-shade {
