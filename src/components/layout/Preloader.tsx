@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef } from 'react'
 import type React from 'react'
 import { INTRO_K } from '../../lib/introSpeed'
+import { isMuted } from '../../lib/sound'
 
 /** The whole first visit: the lights-on run (2.6 s), then the red lamp on me. */
 const FULL_MS = 5400
@@ -112,7 +113,7 @@ export function Preloader({ short, onLit, onComplete }: PreloaderProps) {
     // switch only clicks then.
     const activated = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive
     let audio: AudioContext | undefined
-    if (full && activated) {
+    if (full && activated && !isMuted()) {
       try {
         audio = new AudioContext()
         CLICKS_MS.forEach((ms, i) => click(audio!, (ms * INTRO_K) / 1000, i === 1 ? 0.32 : i > 2 ? 0.14 : 0.22))

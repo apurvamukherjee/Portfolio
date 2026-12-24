@@ -144,10 +144,21 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     }
     if (s.mine && y1 > capTop * 0.6) {
       const now = performance.now()
-      const a = letterAt(x0)
-      const b = letterAt(x1)
-      for (let i = Math.min(a, b); i <= Math.max(a, b); i++) if (i >= 0) inkedAt[i] = now
+      const from = Math.min(x0, x1) - pad
+      const to = Math.max(x0, x1) - pad
+      lettering.letters.forEach((l, i) => {
+        if (to >= l.x && from <= l.x + l.w) inkedAt[i] = now
+      })
     }
+  }
+
+  /** Lays the ink between where the pointer was last seen and where it is now. */
+  function follow(dt: number) {
+    if (!pointer) return
+    const from = last ?? pointer
+    stroke(from.x, from.y, pointer.x, pointer.y, dt, { radius: 0.145, amount: last ? 0.5 : 0.2, mine: true })
+    last = pointer
+    quietSince = performance.now()
   }
 
   function splash(x: number, y: number, ink: number, power: number) {
@@ -194,12 +205,7 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
     const began = performance.now()
 
     idle(now)
-    if (pointer) {
-      const from = last ?? pointer
-      stroke(from.x, from.y, pointer.x, pointer.y, dt, { radius: 0.145, amount: last ? 0.5 : 0.2, mine: true })
-      last = { ...pointer }
-      quietSince = now
-    }
+    follow(dt)
     scripts = scripts.filter((s) => {
       const [x0, y0] = s.at(s.p)
       s.p = Math.min(1, s.p + dt / s.seconds)
@@ -280,9 +286,12 @@ export function startNameStage(root: HTMLElement, canvas: HTMLCanvasElement, glo
   }
   const move = (e: PointerEvent) => {
     pointer = local(e)
+    last ??= pointer
     if (scripts.length) scripts = scripts.filter((s) => s.radius > 0.1)
   }
   const leave = () => {
+    // A quick swipe can end between two frames, and its last stretch still counts.
+    if (pointer !== last) follow(1 / 60)
     pointer = null
     last = null
     quietSince = performance.now()

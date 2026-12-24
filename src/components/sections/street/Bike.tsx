@@ -248,14 +248,15 @@ const Exhaust = () => (
   <g strokeLinejoin="round" strokeLinecap="round">
     <g stroke={INK} strokeWidth="8">
       <path d="M152 674L196 580L212 566L262 558Q278 560 290 576L346 620L412 650L506 726L560 750L604 772L640 800L728 866L728 882L700 888L604 852L470 838L402 836L298 772L196 728L178 712Z" fill="#26262d" />
-      <path d="M404 802L470 806L600 844L700 884L604 854L470 840L402 836Z" fill="#6f675f" strokeWidth="5" />
+      <path d="M404 802L470 806L600 844L700 884L604 854L470 840L402 836Z" fill="#4c4e58" strokeWidth="5" />
       <path d="M196 640L224 580L262 560Q278 562 290 576L346 620L412 650L506 726L524 746L606 802L592 818L480 792L400 762L340 736L232 726Q206 722 186 690Q182 668 196 640Z" fill="url(#bk-carbon)" />
     </g>
     <path d="M206 640L236 588L262 572" stroke={GLINT} strokeWidth="9" fill="none" />
     <path d="M282 580L344 632L408 662L500 736L598 802" stroke="#717a92" strokeWidth="6" fill="none" />
     <path d="M182 700L298 758L400 818" stroke="#4e5160" strokeWidth="5" fill="none" />
-    {/* A scuff it earned */}
-    <path d="M262 654L278 662M284 668L306 672L314 690M300 700L322 706M252 684L268 688" stroke="#a39c92" strokeWidth="5" fill="none" />
+    {/* The mouth, on the side that faces back */}
+    <ellipse cx="170" cy="630" rx="15" ry="43" transform="rotate(24 170 630)" fill={METAL_DARK} stroke={INK} strokeWidth="6" />
+    <ellipse cx="166" cy="629" rx="8" ry="31" transform="rotate(24 166 629)" fill="#07060a" />
     <Bolt x={536} y={796} />
     <Bolt x={668} y={856} r={8} />
   </g>

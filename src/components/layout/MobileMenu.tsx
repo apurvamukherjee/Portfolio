@@ -4,6 +4,8 @@ import { TbFileDescription, TbX } from 'react-icons/tb'
 import type { NavLink } from '../../data/nav'
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll'
 import { site } from '../../data/site'
+import { toggleSound, useMuted } from '../../lib/sound'
+import { Speaker } from '../shared/SoundToggle'
 import { Logo } from './Logo'
 import { ContactCta } from './ContactCta'
 
@@ -25,6 +27,7 @@ interface MobileMenuProps {
 export function MobileMenu({ open, onClose, links, activeId, onOpenPalette }: MobileMenuProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const reduced = useReducedMotion()
+  const muted = useMuted()
   useLockBodyScroll(open)
 
   useEffect(() => {
@@ -123,6 +126,17 @@ export function MobileMenu({ open, onClose, links, activeId, onOpenPalette }: Mo
                 className={`flex h-14 w-full items-center rounded-xl px-4 font-mono text-base text-muted transition-colors hover:bg-ink/5 hover:text-ink ${FOCUS}`}
               >
                 {'> commands'}
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                aria-pressed={!muted}
+                onClick={toggleSound}
+                className={`flex h-14 w-full items-center justify-between rounded-xl px-4 font-mono text-base text-muted transition-colors hover:bg-ink/5 hover:text-ink ${FOCUS}`}
+              >
+                {'> sound'}
+                <Speaker muted={muted} />
               </button>
             </li>
           </ul>

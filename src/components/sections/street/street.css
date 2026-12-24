@@ -202,8 +202,7 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.st-bike:focus-visible,
-.st-steps:focus-visible {
+:is(.st-bike, .st-light, .st-steps):focus-visible {
   outline: 3px solid #ffd27a;
   outline-offset: 5px;
 }
@@ -241,6 +240,124 @@
     margin: 1.6rem 0 0;
   }
 }
+/* The headlight has its own switch: the lamp itself. */
+.st-light {
+  position: absolute;
+  top: 26%;
+  left: 79%;
+  z-index: 4;
+  width: max(44px, 9%);
+  aspect-ratio: 1;
+  padding: 0;
+  translate: -50% -50%;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── The key on its nail: what tells you the bike starts ── */
+.st-key {
+  position: absolute;
+  top: -1.9rem;
+  left: 24%;
+  display: block;
+  transform-origin: 22px 7px;
+}
+@media (max-width: 559px) {
+  .st-key {
+    top: -2.4rem;
+  }
+}
+.st-key-art {
+  display: block;
+  width: 44px;
+  overflow: visible;
+}
+.st-key-tag {
+  position: absolute;
+  top: 27px;
+  left: 21px;
+  padding: 0.2rem 0.85rem 0.3rem 1.35rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px 5px 5px 3px;
+  rotate: 3deg;
+  transform-origin: 6px 50%;
+  background: radial-gradient(circle at 10px 50%, #2b2016 0 3px, #c9a86e 3.5px 5px, transparent 5.5px), linear-gradient(176deg, #f8efda, #e7d8ba);
+  color: #1c1712;
+  font: 400 1.12rem/1.15 var(--hand);
+  white-space: nowrap;
+  transition: rotate 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.st-key-blade {
+  transition: opacity 0.12s;
+}
+.st-ride[data-running] .st-key-blade {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .st-bike:hover .st-key-tag {
+    rotate: -4deg;
+  }
+}
+
+/* ── Warming up: the light of a pop on the wall and the road, the flame, the smoke (see warmUp.ts) ── */
+.st-flash {
+  position: absolute;
+  top: 2%;
+  left: -34%;
+  width: 88%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgb(255 166 64 / 0.62), rgb(255 120 40 / 0.2) 52%, transparent);
+}
+.st-fire,
+.st-smoke {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.st-smoke {
+  z-index: 3;
+}
+.st-puff {
+  position: absolute;
+  top: 63%;
+  left: 9%;
+  width: 22%;
+  aspect-ratio: 120 / 116;
+}
+.st-puff,
+[data-lit],
+[data-cel] {
+  opacity: 0;
+}
+.st-ride[data-running] :is(.st-puff, .st-flash) {
+  will-change: transform, opacity;
+}
+[data-theme="light"] :is(.st-flash, .st-fire, .st-smoke) {
+  display: none;
+}
+/* With motion turned down, a hot engine is one still wisp. */
+@media (prefers-reduced-motion: reduce) {
+  .st-ride[data-running] .st-puff:nth-child(1) {
+    opacity: 0.5;
+    transform: translate(-70%, -60%) scale(0.42);
+  }
+  .st-ride[data-running] .st-puff:nth-child(2) {
+    opacity: 0.4;
+    transform: translate(-96%, -128%) rotate(24deg) scale(0.75);
+  }
+  .st-ride[data-running] .st-puff:nth-child(3) {
+    opacity: 0.25;
+    transform: translate(-84%, -218%) rotate(-30deg) scale(1.1);
+  }
+}
+
 /* The headlight, along the wet road to the darkroom steps. */
 .st-beam {
   position: absolute;
@@ -324,8 +441,19 @@
   .po:nth-child(2) .po-seal { animation-delay: 0.72s; }
   .po:nth-child(3) .po-seal { animation-delay: 0.94s; }
   .po:nth-child(4) .po-seal { animation-delay: 1.16s; }
-  .st-kerb:not([data-dark]) .st-bike svg {
-    animation: st-idle 0.7s ease-out;
+  .rm[data-seen] .st-key {
+    animation: st-sway 1.9s 0.6s ease-in-out backwards;
+  }
+  .st-ride[data-running] .st-bike > svg {
+    transform-origin: 50% 97%;
+    animation:
+      st-idle 0.78s ease-out,
+      st-idle 0.7s 0.78s ease-out,
+      st-tremble 0.2s 1.48s step-end infinite;
+  }
+  /* The starter takes all the battery has. */
+  .st-kerb:not([data-dark]) .st-ride[data-running] .st-beam {
+    animation: st-dip 0.8s linear;
   }
 }
 @keyframes st-rain {
@@ -333,6 +461,21 @@
 }
 @keyframes po-stamp {
   from { opacity: 0; transform: scale(2.2) rotate(-16deg); }
+}
+@keyframes st-sway {
+  from { transform: rotate(-16deg); }
+  35% { transform: rotate(11deg); }
+  65% { transform: rotate(-6deg); }
+  85% { transform: rotate(3deg); }
+}
+@keyframes st-dip {
+  12%, 84% { opacity: 0.3; }
+}
+/* A few still places, not a glide: it reads as a shake, and moves the bike a third as often. */
+@keyframes st-tremble {
+  25% { transform: translate(0.5px, -1px); }
+  50% { transform: translate(-0.5px, 0); }
+  75% { transform: translate(0, -0.5px); }
 }
 /* It catches, shakes, and settles. */
 @keyframes st-idle {

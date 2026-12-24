@@ -261,6 +261,27 @@ if (THEMES.includes('dark')) {
   if (bad.length) failed = true
   await ctx.close()
 }
+// A swipe quicker than one drawn frame, right across the name and off its edge.
+if (THEMES.includes('dark')) {
+  const bad = []
+  const { ctx, page } = await open({ vp: VIEWPORTS[1], theme: 'dark' })
+  await toEnd(page)
+  await wait(2500)
+  await page.evaluate((box) => {
+    const el = document.querySelector('.ft-name')
+    const send = (type, p) =>
+      el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', pointerId: 5, isPrimary: true, clientX: box.x + box.width * p, clientY: box.y + box.height * 0.6 }))
+    send('pointerdown', 0.02)
+    for (const p of [0.3, 0.6, 0.85, 0.999]) send('pointermove', p)
+    send('pointerup', 0.999)
+  }, await nameBox(page))
+  await wait(700)
+  if (!(await page.locator('.ft-stamp[data-closed]').count())) bad.push('case not closed after all six letters')
+  lines.push(`${bad.length ? 'FAIL' : 'ok  '} ${NAME} quick swipe${bad.length ? ' | ' + bad.join('; ') : ''}`)
+  console.log(lines.at(-1))
+  if (bad.length) failed = true
+  await ctx.close()
+}
 // Without WebGL, and with WebGL taken away halfway, the ink still flows.
 for (const webgl of THEMES.includes('dark') ? [false, true].slice(0, HAS_WEBGL ? 2 : 1) : []) {
   const bad = []
