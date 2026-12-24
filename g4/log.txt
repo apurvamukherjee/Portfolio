@@ -1,0 +1,3 @@
+2560x1440-dark [{"id":"home","y":0,"h":1440},{"id":"projects","y":1576,"h":1791},{"id":"intro","y":3503,"h":1172},{"id":"about","y":4811,"h":1625},{"id":"skills","y":6572,"h":1823},{"id":"experience","y":8531,"h":1372},{"id":"leadership","y":10039,"h":1294},{"id":"contact","y":11469,"h":1581}] page 13049
+errors: 0 
+
