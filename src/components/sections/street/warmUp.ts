@@ -1,6 +1,6 @@
 import { CRANK_S, startEngine } from './engineSound'
 
-const PUFF_MS = 5200
+const PUFF_MS = 4400
 /** How long the light smoke of the first seconds takes to become the smoke of a hot engine. */
 const HOT_MS = 26000
 
@@ -62,22 +62,22 @@ export function warmUp(ride: HTMLElement): () => void {
     const turn = between(-50, 50)
     el.animate(
       [
-        { transform: 'translate(-50%, -50%) scale(0.12)', opacity: 0, easing: 'cubic-bezier(0.1, 0.7, 0.4, 1)' },
-        { transform: `translate(${-50 - 34 * drift}%, ${-50 - 22 * climb}%) rotate(${turn * 0.2}deg) scale(0.42)`, opacity: thick, offset: 0.14, easing: 'cubic-bezier(0.2, 0.2, 0.6, 0.9)' },
-        { transform: `translate(${-50 - 105 * drift}%, ${-50 - 190 * climb}%) rotate(${turn}deg) scale(${between(1.1, 1.5).toFixed(2)})`, opacity: 0 },
+        { transform: 'translate(-50%, -50%) scale(0.1)', opacity: 0, easing: 'cubic-bezier(0.1, 0.7, 0.4, 1)' },
+        { transform: `translate(${-50 - 28 * drift}%, ${-50 - 18 * climb}%) rotate(${turn * 0.2}deg) scale(0.4)`, opacity: thick, offset: 0.13, easing: 'cubic-bezier(0.2, 0.2, 0.6, 0.9)' },
+        { transform: `translate(${-50 - 95 * drift}%, ${-50 - 165 * climb}%) rotate(${turn}deg) scale(${between(1.2, 1.6).toFixed(2)})`, opacity: 0 },
       ],
       { duration: PUFF_MS * between(0.85, 1.1) },
     )
   }
   const smoking = () => {
     const heat = Math.min(1, (performance.now() - began) / HOT_MS)
-    puff(0.3 + 0.4 * heat)
-    after(between(0.8, 1.2) * (980 - 520 * heat), smoking)
+    puff(0.4 + 0.5 * heat)
+    after(between(0.8, 1.2) * (900 - 420 * heat), smoking)
   }
 
   after(CRANK_S * 1000, () => {
     pop(1.3)
-    for (const ms of [0, 90, 210]) after(ms, () => puff(0.6))
+    for (const ms of [0, 90, 210]) after(ms, () => puff(0.8))
     after(330, () => pop(0.8))
     after(1600, popping)
     after(700, smoking)

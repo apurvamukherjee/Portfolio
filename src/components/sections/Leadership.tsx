@@ -7,7 +7,7 @@ import { Fire, Puff } from './street/Warmup'
 import { warmUp } from './street/warmUp'
 import './street/street.css'
 
-const PUFFS = Array.from({ length: 12 }, (_, i) => i)
+const PUFFS = Array.from({ length: 10 }, (_, i) => i)
 
 /** My bike. A press starts it, another stops it; the headlight has a switch of its own. */
 function Ride({ dark, onLight }: { dark: boolean; onLight: () => void }) {
@@ -47,14 +47,14 @@ function Ride({ dark, onLight }: { dark: boolean; onLight: () => void }) {
       <button
         type="button"
         className="st-bike"
-        aria-label={running ? 'Switch my bike off' : 'Start my bike, a black Honda CBR250R'}
-        data-cursor={running ? 'switch it off' : 'start it'}
+        aria-label={running ? 'Stop my bike' : 'Start my bike, a black Honda CBR250R'}
+        data-cursor={running ? 'stop it' : 'start it'}
         onClick={press}
       >
         <Bike />
         <span aria-hidden className="st-key">
           <KeyOnNail />
-          <span className="st-key-tag">{running ? 'switch it off' : 'start it'}</span>
+          <span className="st-key-tag">{running ? 'stop it' : 'start it'}</span>
         </span>
       </button>
       <Fire />

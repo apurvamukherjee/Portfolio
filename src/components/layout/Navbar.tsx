@@ -82,7 +82,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
                       onClick={(e) => {
                         if (jumpToSection(link.id)) e.preventDefault()
                       }}
-                      className={`site-nav-link relative block whitespace-nowrap rounded-full px-2.5 py-2 font-mono text-[13px] transition-colors duration-200 ${FOCUS} ${
+                      className={`site-nav-link relative block whitespace-nowrap rounded-full px-1.5 py-2 min-[1060px]:px-2.5 font-mono text-[13px] transition-colors duration-200 ${FOCUS} ${
                         active ? 'is-active font-semibold' : ''
                       }`}
                     >
@@ -94,7 +94,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             </ul>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1.5 min-[430px]:gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 min-[430px]:gap-2 sm:gap-3 lg:gap-2 xl:gap-3">
             {/* The one visible door to everything hidden: sections, music, terminal, the Matrix. */}
             <button
               type="button"

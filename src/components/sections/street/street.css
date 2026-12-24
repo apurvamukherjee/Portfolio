@@ -265,6 +265,11 @@
   display: block;
   transform-origin: 22px 7px;
 }
+@media (max-width: 559px) {
+  .st-key {
+    top: -2.4rem;
+  }
+}
 .st-key-art {
   display: block;
   width: 44px;
@@ -322,8 +327,8 @@
 .st-puff {
   position: absolute;
   top: 63%;
-  left: 9.5%;
-  width: 17%;
+  left: 9%;
+  width: 22%;
   aspect-ratio: 120 / 116;
 }
 .st-puff,
