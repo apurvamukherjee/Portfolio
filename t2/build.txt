@@ -8,12 +8,12 @@ rendering chunks...
 computing gzip size...
 dist/index.html                           2.58 kB │ gzip:   1.15 kB
 dist/assets/music-D1v-zYwt.webp           6.23 kB
-dist/assets/index-DWlmH619.css          225.80 kB │ gzip:  52.42 kB
-dist/assets/CommandPalette-cqbxU9vb.js    3.92 kB │ gzip:   1.71 kB
-dist/assets/Terminal-DPEs-O8b.js          6.83 kB │ gzip:   2.86 kB
-dist/assets/index-BKSSYR3h.js           858.80 kB │ gzip: 285.03 kB
+dist/assets/index-eMbZsspp.css          225.92 kB │ gzip:  52.45 kB
+dist/assets/CommandPalette-BiiHnC8D.js    3.92 kB │ gzip:   1.71 kB
+dist/assets/Terminal-BwlLUnOs.js          6.83 kB │ gzip:   2.86 kB
+dist/assets/index-D8TUylbV.js           858.80 kB │ gzip: 285.03 kB
 
-[32m✓ built in 520ms[39m
+[32m✓ built in 717ms[39m
 [33m[plugin builtin:vite-reporter] 
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
