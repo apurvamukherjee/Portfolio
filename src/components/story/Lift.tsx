@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useScrollSpy } from '../../hooks/useScrollSpy'
 import { jumpToSection } from '../../lib/sectionTransition'
 import { FLOORS, floorOf } from './floors'
@@ -11,7 +12,10 @@ const IDS = FLOORS.map((f) => f.id)
  */
 export function Lift() {
   const active = useScrollSpy(IDS)
-  const here = floorOf(active || 'projects')
+  // Between two floors nothing is active, and the dial stays on the floor it just left.
+  const [last, setLast] = useState('projects')
+  if (active && active !== last) setLast(active)
+  const here = floorOf(last)
   return (
     <div className="lf">
       <div className="lf-car">

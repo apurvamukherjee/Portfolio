@@ -350,7 +350,7 @@
   }
   .fo-facts > div {
     display: grid;
-    grid-template-columns: 5.6rem 1fr;
+    grid-template-columns: 5.2rem 1fr;
     align-items: baseline;
     padding-block: 0.5rem;
   }

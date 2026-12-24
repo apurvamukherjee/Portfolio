@@ -121,8 +121,10 @@ export function GithubStats() {
   return (
     <div className="tg-line">
       <svg aria-hidden viewBox="0 0 100 40" preserveAspectRatio="none" className="tg-string">
-        <path d="M-30 -14C10 12 30 14 50 10S90 8 130 -14" vectorEffect="non-scaling-stroke" />
+        <path d="M0 -10C12 10 30 14 50 11S90 8 100 -10" vectorEffect="non-scaling-stroke" />
       </svg>
+      <span aria-hidden className="tg-nail" />
+      <span aria-hidden className="tg-nail is-r" />
       <div className="tg-row">
         {tags.map((tag) => (
           <StatTag key={tag.label} {...tag} reduced={reduced} />
