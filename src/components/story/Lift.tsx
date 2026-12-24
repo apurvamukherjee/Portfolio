@@ -11,7 +11,8 @@ const IDS = FLOORS.map((f) => f.id)
  * me in it. Sticky, so the browser moves it, not a script. The buttons go to every floor.
  */
 export function Lift() {
-  const active = useScrollSpy(IDS)
+  // The very top of the page counts as a floor too, so the dial does not stay at the bottom after a jump up.
+  const active = useScrollSpy(IDS, -1)
   // Between two floors nothing is active, and the dial stays on the floor it just left.
   const [last, setLast] = useState('projects')
   if (active && active !== last) setLast(active)
