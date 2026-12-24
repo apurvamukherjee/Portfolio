@@ -98,12 +98,12 @@ export const SOUNDS = {
 export type Sound = keyof typeof SOUNDS
 
 /** Kept under anything somebody is listening to. */
-const QUIET = 0.4
+const QUIET = 0.26
 /** Measured and evened out, so a tap on glass and a sheet of paper are about as loud, on a phone too. */
 const EVEN: Partial<Record<Sound, number>> = {
   tap: 2, light: 1.4, lift: 0.8, tuneIn: 1.8, key: 1.9, paper: 1.4, pin: 1.3, camera: 1.3, cloth: 0.8, tapOnShoulder: 1.7,
-  pencil: 1.8, wings: 2.3, strongbox: 0.8, bookOut: 0.7, bookOpen: 1.5, film: 2, slide: 1.8, card: 1.7, purr: 2.6, arcade: 1.5,
-  typing: 1.8, visor: 1.2, headphones: 2.6, crash: 0.7, typebar: 1.4, knock: 1.4, relay: 1.5, steps: 2, splash: 0.5, up: 0.8,
+  pencil: 1.8, wings: 2.3, strongbox: 0.8, bookOut: 0.7, bookOpen: 1.5, film: 2, slide: 1.8, card: 1.7, purr: 2, arcade: 1.5,
+  typing: 1.8, visor: 1.2, headphones: 1.8, crash: 0.7, typebar: 1.4, knock: 1.4, relay: 1.5, steps: 2, splash: 0.5, up: 0.8,
 }
 /** Noise through a narrow band loses most of itself, and this gives it back. */
 const RUB = 2.6
