@@ -1,0 +1,3 @@
+390x844-dark [{"id":"home","y":0,"h":844},{"id":"projects","y":844,"h":1442},{"id":"intro","y":2286,"h":1143},{"id":"about","y":3429,"h":1987},{"id":"skills","y":5416,"h":1212},{"id":"experience","y":6628,"h":2126},{"id":"leadership","y":8754,"h":1620},{"id":"contact","y":10374,"h":1722}] page 12096
+errors: 0 
+
