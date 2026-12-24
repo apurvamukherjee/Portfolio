@@ -4,7 +4,7 @@ import fs from 'node:fs'
 fs.mkdirSync('out', { recursive: true })
 const NAME = process.env.BROWSER || 'chromium'
 const A = JSON.parse(process.env.ARGS || '{}')
-const BASE = 'http://localhost:4173/'
+const BASE = JSON.parse(process.env.ARGS || '{}').base || 'http://localhost:4173/'
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const b = await { chromium, firefox, webkit }[NAME].launch()
 let bad = 0
