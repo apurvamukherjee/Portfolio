@@ -536,6 +536,9 @@ button.hb-thing,
   background: #d8c7a0;
   will-change: transform;
 }
+.hb-glass-view .hb-map {
+  will-change: auto;
+}
 .hb-items,
 .hb-over {
   position: absolute;
