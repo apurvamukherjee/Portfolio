@@ -2119,6 +2119,7 @@
 }
 /* A lamp left on behind it. Only the dark rooms need one. */
 .lg-lamp {
+  pointer-events: none;
   position: absolute;
   inset: -42%;
   border-radius: 50%;
@@ -2177,7 +2178,8 @@
   100% { opacity: 0; }
 }
 /* Red marker, drawn round the photo when it has your attention. */
-.lg-marker {
+.lg-marker,
+.lg-pin {
   pointer-events: none;
 }
 .lg-marker path {
