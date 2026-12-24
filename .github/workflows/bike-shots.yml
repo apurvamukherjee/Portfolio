@@ -44,6 +44,10 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright@1.66.1
           npx playwright install --with-deps $BROWSER
           if [[ "$RUN" = clip* ]]; then sudo apt-get install -y -qq ffmpeg > /dev/null || true; fi
+          if [[ "$RUN" = press* ]]; then
+            sudo apt-get install -y -qq pulseaudio pulseaudio-utils gstreamer1.0-pulseaudio > /dev/null || true
+            pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=ear && pactl set-default-sink ear || true
+          fi
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
           if [[ "$RUN" = perf* ]]; then
