@@ -903,10 +903,6 @@
   }
 }
 
-/* Chapters: the big kanji numerals drift a little slower than the page as each section passes,
-   so one section hands over to the next with a sense of depth. Browsers without scroll-driven
-   animations simply keep them still. */
-
 /* ── Hero: the evidence board in a dark room ─────────────────────────────────────────────────
    One bulb on a cord lights a cork board; my name is set huge on the wall behind it; I stand in
    front with my back to you. The room is dark in both themes, and fades into the page below. */
