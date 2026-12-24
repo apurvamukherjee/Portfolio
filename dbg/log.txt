@@ -1,20 +1,16 @@
-1440 before {"y":996,"box":"784 271 108 86","hit":"rm ","pressed":"all 24"}
-pressed after 6510
-6911 {"y":996,"box":"784 271 108 86","hit":"","pressed":"games 06"}
-7315 {"y":996,"box":"784 271 108 86","hit":"","pressed":"games 06"}
-7720 {"y":996,"box":"784 271 108 86","hit":"","pressed":"games 06"}
-8124 {"y":996,"box":"784 271 108 86","hit":"","pressed":"games 06"}
-8527 {"y":996,"box":"784 271 108 86","hit":"","pressed":"games 06"}
-8932 {"y":996,"box":"784 271 108 86","hit":"","pressed":"games 06"}
-9344 {"y":996,"box":"784 271 108 86","hit":"","pressed":"games 06"}
-9749 {"y":996,"box":"784 271 108 86","hit":"","pressed":"games 06"}
-390 before {"y":900,"box":"28 409 80 86","hit":"","pressed":"all 24"}
-pressed after 487
-888 {"y":900,"box":"28 409 80 86","hit":"","pressed":"games 06"}
-1291 {"y":900,"box":"28 409 80 86","hit":"","pressed":"games 06"}
-1695 {"y":900,"box":"28 409 80 86","hit":"","pressed":"games 06"}
-2100 {"y":900,"box":"28 409 80 86","hit":"","pressed":"games 06"}
-2504 {"y":900,"box":"28 409 80 86","hit":"","pressed":"games 06"}
-2908 {"y":900,"box":"28 409 80 86","hit":"","pressed":"games 06"}
-3311 {"y":900,"box":"28 409 80 86","hit":"","pressed":"games 06"}
-3715 {"y":900,"box":"28 409 80 86","hit":"","pressed":"games 06"}
+== as is
+45ms lo-sheet absolute inset-0 is-short<fixed inset-0 z-[999] cursor-pointer overflow-hidden is-lite | lo-sheet absolute inset-0 is-short<fixed inset-0 z-[999] cursor-pointer overflow-hidden is-lite | lo-sheet absolute inset-0 is-short<fixed inset-0 z-[999] cursor-pointer overflow-hidden is-lite
+683ms B<ct-label | P<ar-slip | bk-away <bk-title
+1568ms rm <bld | rm <bld | rm <bld
+== hidden clip
+148ms rm <bld | rm <bld | rm <bld
+== no cv
+25ms B<ct-label | P<ar-slip | bk-away <bk-title
+== no after
+71ms rm <bld | rm <bld | rm <bld
+== no lift
+63ms rm <bld | rm <bld | rm <bld
+== no scene
+84ms rm <bld | rm <bld | rm <bld
+== no anim
+205ms rm <bld | rm <bld | rm <bld
