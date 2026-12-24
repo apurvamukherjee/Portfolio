@@ -1,15 +1,27 @@
 1440 900 dark radio 104 x 80 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+   pressing it at the middle, left, right, foot, handle hits radio, radio, radio, radio, radio
 1440 900 light radio 104 x 80 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+   pressing it at the middle, left, right, foot, handle hits radio, radio, radio, radio, radio
 1180 820 dark radio 95 x 73 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"OVERLAPS",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+   pressing it at the middle, left, right, foot, handle hits radio, radio, radio, radio, radio
 1180 820 light radio 95 x 73 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"OVERLAPS",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+   pressing it at the middle, left, right, foot, handle hits radio, radio, radio, radio, radio
 1024 768 dark radio 89 x 68 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"OVERLAPS",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+   pressing it at the middle, left, right, foot, handle hits radio, radio, radio, radio, radio
 1024 768 light radio 89 x 68 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"OVERLAPS",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+   pressing it at the middle, left, right, foot, handle hits radio, radio, radio, radio, radio
 1920 1080 dark radio 125 x 96 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+   pressing it at the middle, left, right, foot, handle hits radio, radio, radio, radio, radio
 1920 1080 light radio 125 x 96 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+   pressing it at the middle, left, right, foot, handle hits radio, radio, radio, radio, radio
 844 390 dark radio 70 x 53 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+   pressing it at the middle, left, right, foot, handle hits nothing, nothing, nothing, nothing, nothing
 844 390 light radio 70 x 53 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+   pressing it at the middle, left, right, foot, handle hits nothing, nothing, nothing, nothing, nothing
 1366 768 dark radio 89 x 68 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+   pressing it at the middle, left, right, foot, handle hits radio, radio, radio, radio, radio
 1366 768 light radio 89 x 68 {".hb-recorder":"clear",".hb-mug":"clear",".hb-clock":"clear",".hb-figure-btn":"clear",".hb-cue":"clear","[aria-label=\"Open resume PDF\"]":"clear"}
+   pressing it at the middle, left, right, foot, handle hits radio, radio, radio, radio, radio
 820 1180 dark no radio; header speaker {"x":535.4375,"y":56,"width":40,"height":40}
 820 1180 light no radio; header speaker {"x":535.4375,"y":56,"width":40,"height":40}
 390 844 dark no radio; header speaker {"x":133.4375,"y":20,"width":40,"height":40}
