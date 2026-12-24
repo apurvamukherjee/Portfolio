@@ -1,0 +1,20 @@
+shot call
+shot box
+shot phone-box
+shot glass-clip
+shot glass-micro
+shot pluck
+spot null
+grabbed at 700 250
+shot pulled
+shot dropped
+shot reveal-672120
+shot reveal-673972
+shot reveal-675740
+shot reveal-677419
+shot reveal-680540
+shot reveal-end
+shot reveal-back-1
+shot reveal-back-2
+errors: 0 
+
