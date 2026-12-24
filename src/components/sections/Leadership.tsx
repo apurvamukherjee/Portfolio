@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { leadershipEvents } from '../../data/leadership'
 import { Room } from '../story/Room'
-import { Bike, PosterArt, Steps, StreetLamp } from './street/StreetArt'
+import { Bike } from './street/Bike'
+import { PosterArt, Steps, StreetLamp } from './street/StreetArt'
 import './street/street.css'
 
 /** Ground floor: out on the street. Four posters on the wall, the bike, and the steps to the darkroom. */
@@ -37,7 +38,7 @@ export function Leadership() {
           <button
             type="button"
             className="st-bike"
-            aria-label="Motorcycle. Switch the headlight"
+            aria-label="My black Honda CBR250R. Switch the headlight"
             aria-pressed={!dark}
             data-cursor={dark ? 'start it' : 'lights off'}
             onClick={() => setDark((d) => !d)}
