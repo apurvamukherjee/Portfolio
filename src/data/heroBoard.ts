@@ -4,6 +4,8 @@
  * to every shelf of projects. Positions are in board units on a 1600 × 1000 board.
  */
 
+import { projects } from './projects'
+
 export const HB_W = 1600
 export const HB_H = 1000
 
@@ -40,7 +42,16 @@ export type BoardItem =
   | (Base & { kind: 'photo'; src: string; caption: string; aspect: number })
   | (Base & { kind: 'sticker'; src: string; round?: boolean })
   | (Base & { kind: 'stamp'; text: string })
-  | (Base & { kind: 'clip'; headline: string; lines: number })
+  | (Base & { kind: 'clipping'; section: string; headline: string; body: string })
+  | (Base & { kind: 'blank'; caption: string })
+  | (Base & { kind: 'calendar' })
+
+/**
+ * The empty photo on the board: the next project, whoever's it turns out to be. Once number 25 is
+ * real, raise this and redraw public/assets/board/case-25.webp (its lettering is part of the picture;
+ * the drawing is docs/board-room/mural.svg).
+ */
+export const CASE_NO = 25
 
 const t = (name: string) => `/assets/board/${name.toLowerCase().replace(/ /g, '-')}.${name === 'Redora' ? 'svg' : 'webp'}`
 
@@ -100,9 +111,9 @@ const PINNED: BoardItem[] = [
 
   // ── Mobile and the lab, bottom right
   { id: 'tab-lab', kind: 'tab', label: 'LAB + MOBILE', x: 1186, y: 742, w: 138, rot: -5, pin: 'blue' },
-  project('FitCart', 1012, 808, 6, 'yellow'),
-  project('Code Synth', 1160, 780, -5, 'red'),
-  project('Kimu', 1306, 800, 7, 'green'),
+  project('FitCart', 1036, 812, 5, 'yellow'),
+  project('Code Synth', 1178, 782, -5, 'red'),
+  project('Kimu', 1318, 802, 6, 'green'),
   project('Gemini Clone', 1452, 836, -7, 'yellow'),
 
   // ── The story, down the middle
@@ -202,17 +213,60 @@ const PINNED: BoardItem[] = [
   { id: 'stamp-shipped', kind: 'stamp', x: 196, y: 128, w: 120, rot: -16, pin: 'red', text: 'SHIPPED' },
   { id: 'stamp-open', kind: 'stamp', x: 176, y: 548, w: 124, rot: 8, pin: 'red', text: 'CASE OPEN' },
   { id: 'stamp-wip', kind: 'stamp', x: 1340, y: 700, w: 116, rot: -12, pin: 'red', text: 'IN THE LAB' },
+
+  // ── The paper's been following the case. Every line in these is true; the headlines enjoy it a bit.
   {
-    id: 'clip',
-    kind: 'clip',
-    x: 1238,
-    y: 896,
-    w: 200,
-    rot: 3,
+    id: 'clip-count',
+    kind: 'clipping',
+    x: 1206,
+    y: 906,
+    w: 214,
+    rot: 2,
     pin: 'yellow',
-    headline: 'LOCAL DEV SHIPS 24 PROJECTS, STILL ASKS FOR ONE MORE',
-    lines: 3,
+    section: 'THE DAILY COMMIT',
+    headline: `"One small side project." There are ${projects.length}.`,
+    body: 'Mac apps, games, browser tools, phone apps and a lab out the back. The suspect has asked for one more.',
   },
+  {
+    id: 'clip-dock',
+    kind: 'clipping',
+    x: 396,
+    y: 112,
+    w: 122,
+    rot: -5,
+    pin: 'blue',
+    section: 'HOUSING',
+    headline: '57 widgets found living in one Dock',
+    body: 'SuperDock follows the Mac Dock as it grows and hides when it hides. No account, no analytics, no paid tier.',
+  },
+  {
+    id: 'clip-notch',
+    kind: 'clipping',
+    x: 960,
+    y: 82,
+    w: 108,
+    rot: -4,
+    pin: 'red',
+    section: 'JOBS',
+    headline: 'Notch gets a job',
+    body: 'Once a dead black bar, it now plays the music and keeps the calendar. Visor is on its 39th build.',
+  },
+  {
+    id: 'clip-calder',
+    kind: 'clipping',
+    x: 1296,
+    y: 466,
+    w: 168,
+    rot: 3,
+    pin: 'green',
+    section: 'PORT CALDER',
+    headline: 'Whole district loses power. Players thrilled.',
+    body: 'Winter 1994, nine city blocks, seven story missions. The entire place is made in code and opens in a browser tab.',
+  },
+  { id: 'calendar', kind: 'calendar', x: 566, y: 158, w: 78, rot: 4, pin: 'red' },
+
+  // ── The one that isn't there. Its string goes off the board and into my pocket.
+  { id: 'n25', kind: 'blank', x: 916, y: 858, w: 106, rot: -4, pin: 'red', caption: `no. ${CASE_NO}` },
 ]
 
 /** A small fixed jitter per item, from its id, so the board looks pinned up by hand. */
@@ -222,7 +276,7 @@ function wobble(id: string, salt: number) {
   return ((h >>> 0) % 2001) / 1000 - 1
 }
 
-const STEADY = new Set(['poster', 'macbook', 'headphones', 'mask', 'mothmask'])
+const STEADY = new Set(['poster', 'macbook', 'headphones', 'mask', 'mothmask', 'n25'])
 
 /** Every item, nudged a few units off its spot and tilt, and projects a little uneven in size. */
 export const BOARD_ITEMS: BoardItem[] = PINNED.map((item) => {
@@ -279,6 +333,79 @@ export const BOARD_STRINGS: [string, string][] = [
   ['tab-lab', 'Kimu'],
   ['tab-lab', 'Gemini Clone'],
   ['Voidline', 'AimForge'],
+]
+
+/** The loose string: from the empty photo to the pocket of whoever is standing in front of the board. */
+export const POCKET = 'n25~pocket'
+
+// ── The case ─────────────────────────────────────────────────────────────────────────────────
+// Under the purple torch the board asks four questions. Each answer is one number wheel on the
+// evidence box, and each can be counted off the board itself, so the code follows the projects.
+
+const onShelf = (category: string) => projects.filter((p) => p.category === category).length
+
+export interface Question {
+  mark: string
+  ask: string
+  answer: number
+  x: number
+  y: number
+  rot: number
+}
+
+export const QUESTIONS: Question[] = [
+  { mark: 'I', ask: 'count the games', answer: onShelf('games'), x: 1168, y: 520, rot: -4 },
+  { mark: 'II', ask: 'days he pitched in delhi', answer: 4, x: 330, y: 592, rot: 3 },
+  { mark: 'III', ask: 'count the mac apps', answer: onShelf('mac'), x: 74, y: 346, rot: -3 },
+  { mark: 'IIII', ask: 'bugs he let in', answer: 5, x: 1010, y: 336, rot: 5 },
+]
+
+export const CASE_CODE = QUESTIONS.map((q) => q.answer)
+
+/** Written on the photos in ink that only shows under the purple torch. All from the projects themselves. */
+export const HIDDEN_INK: Record<string, string> = {
+  Visor: '39 builds in',
+  SuperDock: '57 widgets',
+  Bezel: '0.0% cpu',
+  Komodo: 'the list is the timer',
+  Redora: 'still being written',
+  Frost: 'covers tilt in 3D',
+  Replica: 'no sign-in at all',
+  Parley: '100,000 messages',
+  'Kettle UI': '21 parts',
+  'Last District': 'nine blocks, no bought assets',
+  Voidline: 'all made in code',
+  AimForge: 'zero audio files',
+  Monopolis: '99 tests',
+  Pixelpanic: '7 chaos modes',
+  KeyStrike: 'the songs are synthesized',
+  Spency: 'one number a day',
+  Zenith: '84 badges',
+  Kiwami: 'works with the wifi off',
+  LifeOS: 'nine trackers in one',
+  LearnMo: 'draws its own map',
+  FitCart: '52 weeks of meals',
+  'Code Synth': 'code goes in, music comes out',
+  Kimu: 'an early one',
+  'Gemini Clone': 'an early one',
+}
+
+/** Print so small that only the magnifying glass can read it. */
+export const MICROPRINT: { x: number; y: number; rot?: number; text: string }[] = [
+  { x: 700, y: 560, rot: -1.5, text: 'reward: he will reply to your message' },
+  { x: 60, y: 548, rot: -4, text: 'file 1 of 1. there is only one of him' },
+  { x: 962, y: 640, rot: 5, text: 'yes, this board is on that screen. and on that one.' },
+  { x: 1440, y: 196, rot: 5, text: 'nobody you know' },
+  { x: 14, y: 938, rot: -7, text: 'do not wake them' },
+  { x: 604, y: 994, text: 'v1. we do not talk about v1' },
+  { x: 612, y: 752, rot: 7, text: 'paid in chai' },
+  { x: 500, y: 536, rot: 7, text: 'four days. remember that' },
+  { x: 1100, y: 316, rot: 6, text: 'one is by the games. one is hiding at the bottom' },
+  { x: 926, y: 984, rot: -4, text: 'this spot is taken. by you' },
+  { x: 508, y: 954, rot: -4, text: 'it can be beaten. start in a corner' },
+  { x: 1224, y: 1000, rot: 2, text: 'corrections: there may be more by the time you read this' },
+  { x: 1476, y: 806, rot: -6, text: 'go on, make a mess' },
+  { x: 570, y: 252, rot: 4, text: 'this is today, by the way' },
 ]
 
 /** Five bugs hide on the board, in board units. Squash them all for a surprise. */

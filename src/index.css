@@ -1199,8 +1199,14 @@
   --py: 0;
   /* How far down the bulb hangs, from the top of the room: just below the floating header. */
   --cord: clamp(124px, 14svh, 140px);
-  /* The header's own row. The cord and the name on the wall start below it, so nothing sits behind the nav. */
+  /* The header's own row. The cord and the window start below it, so nothing sits behind the nav. */
   --hdr: 4.5rem;
+  /* The board, and the floor that starts just under it. Everything in the room is placed from these. */
+  --stage-h: max(100svh, 600px);
+  --frame: min(94vw, 112svh);
+  --frame-top: calc(var(--cord) + 5svh);
+  --frame-h: calc(var(--frame) * 0.6333);
+  --floor-top: calc(var(--frame-top) + var(--frame-h) - 0.5svh);
 }
 @media (min-width: 744px) and (min-height: 600px) {
   .hb-stage {
@@ -1306,24 +1312,32 @@
 /* The board: a wooden frame round cork, with a made-up city map pinned under everything. */
 .hb-scroller {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--cord) + 5svh);
+  inset: 0;
   z-index: 3;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 0 3vw 10px;
+  overflow: hidden;
   overscroll-behavior-x: contain;
 }
+.hb-room {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
 .hb-frame {
-  margin: 0 auto;
-  width: min(94vw, 112svh);
-  padding: 1.1%;
+  position: absolute;
+  left: 50%;
+  top: var(--frame-top);
+  width: var(--frame);
+  translate: -50% 0;
+  padding: calc(var(--frame) * 0.011);
   border-radius: 8px;
-  background: linear-gradient(135deg, #5a3a22, #2f1c0f);
+  background:
+    repeating-linear-gradient(91deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(88deg, rgba(255, 220, 170, 0.05) 0 2px, transparent 2px 17px),
+    linear-gradient(135deg, #6a4427, #2f1c0f);
   box-shadow:
     0 40px 80px -30px rgba(0, 0, 0, 0.95),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 225, 180, 0.2),
     inset 0 -2px 0 rgba(0, 0, 0, 0.4);
 }
 .hb-board {
@@ -1344,10 +1358,16 @@
     radial-gradient(120% 100% at 50% 18%, transparent 45%, rgba(10, 5, 2, 0.72) 100%);
 }
 
-/* Portrait screens: the board keeps a readable size and scrolls sideways under the bulb. */
+/* Portrait screens: the board keeps a readable size, and you look round the room by swiping. */
 @media (max-aspect-ratio: 1/1) {
-  .hb-frame {
-    width: 112svh;
+  .hb-stage {
+    --frame: 112svh;
+  }
+  .hb-scroller {
+    overflow-x: auto;
+  }
+  .hb-room {
+    width: 160svh;
   }
   .hb-name {
     width: 100vw;
@@ -1427,7 +1447,7 @@
   z-index: 9;
   display: grid;
   place-items: center;
-  /* A torch: a soft hole round the pointer, set as --fx/--fy while the lights are out. */
+  /* A torch: a soft hole round the pointer, set here as --fx/--fy while the lights are out. */
   background: radial-gradient(
     circle clamp(90px, 15vmin, 170px) at var(--fx, 50%) var(--fy, 45%),
     rgba(0, 0, 0, 0.08) 0%,
