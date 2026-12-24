@@ -9,18 +9,7 @@ export function Leadership() {
   const [dark, setDark] = useState(false)
 
   return (
-    <Room
-      id="leadership"
-      scene={
-        <>
-          <span className="st-road" />
-          <span className="st-lamp">
-            <StreetLamp />
-          </span>
-          <span className="st-pool" />
-        </>
-      }
-    >
+    <Room id="leadership">
       <ul className="st-wall">
         {leadershipEvents.map(({ title, rolePill, seal, org, description }) => (
           <li key={title} className="po">
@@ -39,17 +28,23 @@ export function Leadership() {
       </ul>
 
       <div className="st-kerb" data-dark={dark || undefined}>
-        <span aria-hidden className="st-beam" />
-        <button
-          type="button"
-          className="st-bike"
-          aria-label="Motorcycle. Switch the headlight"
-          aria-pressed={!dark}
-          data-cursor={dark ? 'start it' : 'lights off'}
-          onClick={() => setDark((d) => !d)}
-        >
-          <Bike />
-        </button>
+        <span aria-hidden className="st-lamp">
+          <StreetLamp />
+        </span>
+        <span aria-hidden className="st-pool" />
+        <div className="st-ride">
+          <span aria-hidden className="st-beam" />
+          <button
+            type="button"
+            className="st-bike"
+            aria-label="Motorcycle. Switch the headlight"
+            aria-pressed={!dark}
+            data-cursor={dark ? 'start it' : 'lights off'}
+            onClick={() => setDark((d) => !d)}
+          >
+            <Bike />
+          </button>
+        </div>
         <a href="#contact" className="st-steps" aria-label="Down the steps to the darkroom">
           <Steps />
         </a>

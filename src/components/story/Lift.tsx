@@ -20,7 +20,7 @@ export function Lift() {
     <div className="lf">
       <div className="lf-car">
         <span aria-hidden className="lf-cable" />
-        <LiftCab floor={here.no} />
+        <LiftCab floor={here.no} empty={here.id === 'contact'} />
         <nav aria-label="Lift: floors" className="lf-panel">
           {FLOORS.map((f) => (
             <a

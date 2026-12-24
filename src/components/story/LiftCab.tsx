@@ -3,8 +3,8 @@ import { BODY_SHAPES, HOOD } from '../sections/heroboard/figureShapes'
 
 const INK = '#0b0a0d'
 
-/** An old cage lift, lit from inside, with me in it. My back to you, as ever. */
-export const LiftCab = memo(function LiftCab({ floor }: { floor: string }) {
+/** An old cage lift, lit from inside, with me in it. My back to you, as ever. At the bottom I have got out. */
+export const LiftCab = memo(function LiftCab({ floor, empty }: { floor: string; empty: boolean }) {
   return (
     <svg viewBox="0 0 126 214" className="lf-cab" aria-hidden>
       <defs>
@@ -32,17 +32,30 @@ export const LiftCab = memo(function LiftCab({ floor }: { floor: string }) {
       {/* Me, small. */}
       <g clipPath="url(#lf-door)">
         <path d="M20 180H106V190H20Z" fill="#3c2415" />
-        <ellipse cx="63" cy="184" rx="26" ry="3.500" fill="#000" opacity="0.45" />
-        <g transform="translate(27.500 71) scale(0.206)" stroke={INK} strokeWidth="9" strokeLinejoin="round">
-          {BODY_SHAPES.map((d, i) => (
-            <path key={d} d={d} fill={i < 2 ? '#1d2230' : i < 4 ? '#e9e6df' : i % 2 ? '#101015' : '#1b1b22'} />
-          ))}
-          <path d={HOOD} fill="#1b1b22" />
-          <path d="M88 104C84 56 114 26 150 26C186 26 216 56 212 104" fill="none" stroke={INK} strokeWidth="24" />
-          <path d="M88 104C84 56 114 26 150 26C186 26 216 56 212 104" fill="none" stroke="#5d6c63" strokeWidth="11" />
-          <rect x="70" y="92" width="28" height="48" rx="11" fill="#5d6c63" />
-          <rect x="202" y="92" width="28" height="48" rx="11" fill="#46524b" />
-          <path d="M78 172C94 158 120 152 150 152C182 152 206 158 222 172" fill="none" stroke="#ffd9a0" strokeWidth="9" strokeLinecap="round" />
+        <g className="lf-note" data-shown={empty || undefined}>
+          <path d="M46 96L88 92L91 128L49 132Z" fill="#efe4cb" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+          <g fontSize="11.500" fill="#231c14" style={{ fontFamily: 'var(--hand)' }} transform="rotate(-5 68 112)">
+            <text x="68" y="110" textAnchor="middle">
+              gone
+            </text>
+            <text x="68" y="123" textAnchor="middle">
+              down
+            </text>
+          </g>
+        </g>
+        <g className="lf-me" data-gone={empty || undefined}>
+          <ellipse cx="63" cy="184" rx="26" ry="3.500" fill="#000" opacity="0.45" />
+          <g transform="translate(27.500 71) scale(0.206)" stroke={INK} strokeWidth="9" strokeLinejoin="round">
+            {BODY_SHAPES.map((d, i) => (
+              <path key={d} d={d} fill={i < 2 ? '#1d2230' : i < 4 ? '#e9e6df' : i % 2 ? '#101015' : '#1b1b22'} />
+            ))}
+            <path d={HOOD} fill="#1b1b22" />
+            <path d="M88 104C84 56 114 26 150 26C186 26 216 56 212 104" fill="none" stroke={INK} strokeWidth="24" />
+            <path d="M88 104C84 56 114 26 150 26C186 26 216 56 212 104" fill="none" stroke="#5d6c63" strokeWidth="11" />
+            <rect x="70" y="92" width="28" height="48" rx="11" fill="#5d6c63" />
+            <rect x="202" y="92" width="28" height="48" rx="11" fill="#46524b" />
+            <path d="M78 172C94 158 120 152 150 152C182 152 206 158 222 172" fill="none" stroke="#ffd9a0" strokeWidth="9" strokeLinecap="round" />
+          </g>
         </g>
       </g>
       {/* The folding gate, half drawn across. */}

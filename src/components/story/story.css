@@ -389,6 +389,20 @@
   height: auto;
   filter: drop-shadow(0 10px 10px rgb(0 0 0 / 0.55));
 }
+.lf-me {
+  transition: opacity 0.3s, transform 0.5s ease-in;
+}
+.lf-me[data-gone] {
+  opacity: 0;
+  transform: translateX(-46px);
+}
+.lf-note {
+  opacity: 0;
+}
+.lf-note[data-shown] {
+  opacity: 1;
+  transition: opacity 0.3s 0.4s;
+}
 .lf-panel {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
