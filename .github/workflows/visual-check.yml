@@ -48,6 +48,11 @@ jobs:
         run: node tests/visual/case.mjs
         env:
           BROWSER: ${{ matrix.browser }}
+      - name: Walk down the building
+        if: always()
+        run: node tests/visual/story.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
