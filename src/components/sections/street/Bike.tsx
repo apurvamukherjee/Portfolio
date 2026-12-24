@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { FRONT_RIM, NEVER_GIVE_UP, REAR_RIM } from './bikeWriting'
+import { FRONT_RIM, HONDA, NEVER_GIVE_UP, REAR_RIM } from './bikeWriting'
 
 const INK = '#0b0a0d'
 // Gloss black, from the paint in shadow to a lamp caught in it.
@@ -186,9 +186,7 @@ const Engine = () => (
       <circle cx="853" cy="674" r="41" fill="#5e616b" />
     </g>
     <path d="M812 648A46 46 0 0 1 860 626" stroke="#b7bcc7" strokeWidth="6" fill="none" />
-    <text x="853" y="679" textAnchor="middle" fontSize="17" fontWeight="800" fill="#2a2b31" style={{ fontFamily: 'var(--slab)' }}>
-      HONDA
-    </text>
+    <path d={HONDA} transform="translate(819 667) scale(0.108)" fill="#2a2b31" />
     {/* Frame: the plate, and the tube with the sticker along it */}
     <g stroke={INK} strokeWidth="6.500">
       <path d="M602 520L640 530L706 568L742 562L800 574L782 600L768 664L742 742L758 778L716 778L678 700L652 610Z" fill="#383a42" />
@@ -312,9 +310,7 @@ const Tank = () => (
       <path d="M0 -12Q-3 -12 -3 -6Q-18 -24 -36 -20Q-34 -4 -18 0Q-26 4 -22 14Q-12 16 -3 4L0 18L3 4Q12 16 22 14Q26 4 18 0Q34 -4 36 -20Q18 -24 3 -6Q3 -12 0 -12Z" />
       <path d="M-2 -11Q-6 -20 -12 -22M2 -11Q6 -20 12 -22" stroke={WHITE} strokeWidth="2.500" fill="none" />
     </g>
-    <text x="0" y="0" transform="translate(953 243) rotate(14)" fontSize="19" fontWeight="800" fill={WHITE} style={{ fontFamily: 'var(--slab)' }}>
-      HONDA
-    </text>
+    <path d={HONDA} transform="translate(955 229) rotate(14) scale(0.158)" fill={WHITE} />
     {/* The panel under it, which is nearly all reflection */}
     <path d="M890 357L926 312Q942 297 1002 290L1096 282L1090 298L972 378Q940 362 890 357Z" fill="#59647d" stroke={INK} strokeWidth="7" />
     <path d="M910 352L936 318Q952 304 1004 300L1060 296L1010 326L960 360Q936 354 910 352Z" fill="#a9b7d2" />
@@ -374,9 +370,7 @@ const Screen = () => (
     <path d="M1170 84L1214 58L1282 112L1348 176L1300 148L1206 90Z" fill="#46536a" fillOpacity="0.85" />
     <path d="M1212 60L1284 116L1350 178" stroke={GLINT} strokeWidth="6" fill="none" />
     <path d="M1130 82L1142 91L1200 96L1268 139" stroke={SPARK} strokeWidth="4.500" fill="none" />
-    <text x="0" y="0" transform="translate(1282 131) rotate(41)" fontSize="14" fontWeight="800" fill={WHITE} style={{ fontFamily: 'var(--slab)' }}>
-      HONDA
-    </text>
+    <path d={HONDA} transform="translate(1290 121) rotate(41) scale(0.11)" fill={WHITE} />
   </g>
 )
 
