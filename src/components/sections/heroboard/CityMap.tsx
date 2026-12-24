@@ -49,7 +49,7 @@ export const CityMap = memo(function CityMap() {
     </text>
   )
   return (
-    <svg aria-hidden viewBox={`0 0 ${HB_W} ${HB_H}`} preserveAspectRatio="none" className="hb-map absolute inset-0 h-full w-full">
+    <svg aria-hidden viewBox={`0 0 ${HB_W} ${HB_H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
       <defs>
         <filter id={paper} x="0" y="0" width="100%" height="100%">
           <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="11" result="noise" />

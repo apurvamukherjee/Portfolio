@@ -577,6 +577,8 @@ export const ItemBody = memo(function ItemBody({ item, squashed, copy = false }:
           draggable={false}
           className={`block w-full ${item.round ? 'aspect-square rounded-full object-cover' : ''}`}
           style={{
+            // Its height before it loads, or the drag limits shift it as it grows.
+            aspectRatio: item.round ? undefined : '120 / 205',
             border: item.round ? `${u(3)} solid #fff` : undefined,
             filter: 'drop-shadow(0 3px 3px rgba(0,0,0,0.45))',
           }}
