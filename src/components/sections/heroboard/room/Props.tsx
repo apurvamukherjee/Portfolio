@@ -181,12 +181,20 @@ export const LockboxArt = memo(function LockboxArt({ open }: { open: boolean }) 
         <path d="M12 50V32Q12 22 24 22H176Q188 22 188 32V50Z" fill="none" stroke={INK} strokeWidth="3.4" strokeLinejoin="round" />
         <path d="M76 22V14Q76 10 82 10H118Q124 10 124 14V22" fill="none" stroke={INK} strokeWidth="7" strokeLinejoin="round" />
         <path d="M76 22V14Q76 10 82 10H118Q124 10 124 14V22" fill="none" stroke="#9aa6a8" strokeWidth="2.6" />
+        <g fontSize="9.5" letterSpacing="1.6" fontWeight="800" fontFamily="'JetBrains Mono', ui-monospace, monospace" fill="#1d2528" textAnchor="middle">
+          <text x="54" y="42">
+            EVIDENCE
+          </text>
+          <text x="147" y="42">
+            NO. 25
+          </text>
+        </g>
         <path d="M18 40V32Q18 27 24 27H112" fill="none" stroke="#cfdadb" strokeWidth="2.4" strokeLinecap="round" opacity="0.8" />
       </g>
       <path d="M12 50H188V138Q188 146 180 146H20Q12 146 12 138Z" fill="#6d7c81" stroke={INK} strokeWidth="3.4" strokeLinejoin="round" />
       <path d="M150 52H186V138Q186 144 180 144H138Z" fill="#4e5b60" />
       <path d="M17 58V132" stroke="#d3dedf" strokeWidth="2.4" strokeLinecap="round" opacity="0.7" />
-      {/* Scratches, rivets and the stencil. */}
+      {/* Scratches, and rivets. */}
       <path d="M30 128L44 122M34 134L58 126M150 66L160 62M128 134L142 130" stroke="#3b464a" strokeWidth="1.6" strokeLinecap="round" />
       <g fill="#a9b5b7" stroke={INK} strokeWidth="1.6">
         {[
@@ -198,18 +206,6 @@ export const LockboxArt = memo(function LockboxArt({ open }: { open: boolean }) 
           <circle key={`${x}-${y}`} cx={x} cy={y} r="3.6" />
         ))}
       </g>
-      <text
-        x="100"
-        y="74"
-        textAnchor="middle"
-        fontSize="10.5"
-        letterSpacing="2.4"
-        fontWeight="800"
-        fontFamily="'JetBrains Mono', ui-monospace, monospace"
-        fill="#1d2528"
-      >
-        EVIDENCE 25
-      </text>
       {/* The plate with the four wheels. */}
       <rect x="34" y="81" width="132" height="42" rx="5" fill="#b99a55" stroke={INK} strokeWidth="3" />
       <path d="M38 85H160" stroke="#f2dca0" strokeWidth="2" strokeLinecap="round" />
@@ -218,7 +214,7 @@ export const LockboxArt = memo(function LockboxArt({ open }: { open: boolean }) 
           <rect key={x} x={x} y="88" width="26" height="28" rx="3" />
         ))}
       </g>
-      <rect x="88" y="38" width="24" height="21" rx="3" fill="#b99a55" stroke={INK} strokeWidth="2.800" className="hb-box-hasp" />
+      <rect x="89" y="41" width="22" height="16" rx="3" fill="#b99a55" stroke={INK} strokeWidth="2.800" className="hb-box-hasp" />
     </svg>
   )
 })
@@ -249,10 +245,17 @@ export const TorchArt = memo(function TorchArt() {
   return (
     <svg viewBox="0 0 54 150" className="block w-full overflow-visible" aria-hidden>
       <path d="M27 4C14 18 18 34 26 44M27 4C40 18 36 34 28 44" fill="none" stroke="#2a2622" strokeWidth="2.6" />
+      <path d="M24 28L6 40" stroke="#2a2622" strokeWidth="1.6" />
+      <g transform="rotate(12 2 52)">
+        <path d="M-9 42L1 36L11 42V68H-9Z" fill="#f3ecda" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+        <text x="1" y="60" textAnchor="middle" fontSize="12" fontWeight="800" fontFamily="'JetBrains Mono', ui-monospace, monospace" fill="#5a35c8">
+          UV
+        </text>
+      </g>
       <g stroke={INK} strokeWidth="3" strokeLinejoin="round">
-        <path d="M18 44H36V100H18Z" fill="#3a2f66" />
-        <path d="M18 44H24V100H18Z" fill="#271f49" stroke="none" />
-        <path d="M18 100H36L46 122V134H8V122Z" fill="#4c3f86" />
+        <path d="M18 44H36V100H18Z" fill="#5a49a6" />
+        <path d="M18 44H24V100H18Z" fill="#3b2f77" stroke="none" />
+        <path d="M18 100H36L46 122V134H8V122Z" fill="#6b58bd" />
         <path d="M18 44H36V100H18Z" fill="none" />
         <path d="M8 134H46V141H8Z" fill="#b79bff" className="hb-uv-glass" />
         <path d="M20 40H34V46H20Z" fill="#1a1530" />

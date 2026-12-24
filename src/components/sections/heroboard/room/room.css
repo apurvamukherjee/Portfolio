@@ -119,7 +119,7 @@
 .hb-bolt {
   --x: 176;
   --y: 640;
-  --w: 72;
+  --w: 104;
   opacity: 0;
   filter: drop-shadow(0 0 6px #b9c8ff);
 }
@@ -270,6 +270,18 @@ button.hb-thing,
   --at: 47;
   --wide: 12;
 }
+/* On a squarer screen these step in, clear of the button in the corner. */
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+  .hb-recorder {
+    --at: -54;
+  }
+  .hb-mug {
+    --at: -37.2;
+  }
+  .hb-clock {
+    --at: -30.6;
+  }
+}
 @media (max-aspect-ratio: 1/1) {
   .hb-stage {
     --k: calc(var(--stage-h) / 100);
@@ -277,6 +289,10 @@ button.hb-thing,
   .hb-city {
     left: calc(50% - 80svh);
     width: 160svh;
+  }
+  /* The sign stays put on a phone, so its scaffold would be holding up nothing. */
+  .hb-scaffold {
+    display: none;
   }
   .hb-recorder {
     --at: -37;
@@ -298,8 +314,7 @@ button.hb-thing,
 }
 /* In the dark room they catch less of the bulb than the board does. */
 [data-theme="dark"] .hb-thing > svg,
-[data-theme="dark"] .hb-phone svg,
-[data-theme="dark"] .hb-torch svg {
+[data-theme="dark"] .hb-phone svg {
   filter: brightness(0.86) saturate(0.95);
 }
 
@@ -338,6 +353,33 @@ button.hb-thing,
 }
 .hb-steam.is-second {
   left: 46%;
+}
+
+/* Tape somebody strung from the frame to the wall. */
+.hb-caution {
+  position: absolute;
+  left: calc(50% + var(--frame) / 2 - 2.2 * var(--stage-h) / 100);
+  top: calc(var(--frame-top) + var(--frame-h) * 0.875);
+  z-index: 1;
+  width: calc(64 * var(--stage-h) / 100);
+  overflow: hidden;
+  padding: 0.42em 0 0.42em 1.6em;
+  background:
+    repeating-linear-gradient(115deg, #17130c 0 0.9em, #e8b514 0.9em 1.8em) 0 0 / 100% 0.36em no-repeat,
+    repeating-linear-gradient(115deg, #17130c 0 0.9em, #e8b514 0.9em 1.8em) 0 100% / 100% 0.36em no-repeat,
+    linear-gradient(to bottom, #f0c12b, #d9a40e);
+  box-shadow: 0 0.5em 0.7em -0.3em rgba(0, 0, 0, 0.6);
+  color: #17130c;
+  font: 800 calc(1.45 * var(--stage-h) / 100) / 1.5 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform-origin: 0 50%;
+  rotate: -5deg;
+  pointer-events: none;
+}
+[data-theme="dark"] .hb-caution {
+  filter: brightness(0.74);
 }
 
 /* The phone: it hops while it rings, with the noise drawn above it. */
@@ -400,17 +442,17 @@ button.hb-thing,
 /* ── The purple torch, and the ink it finds ── */
 .hb-torch {
   position: absolute;
-  left: calc(50% - var(--frame) / 2 - 3.6 * var(--stage-h) / 100);
-  top: calc(var(--frame-top) + var(--frame-h) * 0.27);
+  left: calc(50% - var(--frame) / 2 - 3.4 * var(--stage-h) / 100);
+  top: calc(var(--frame-top) + var(--frame-h) * 0.42);
   z-index: 4;
-  width: calc(3.1 * var(--stage-h) / 100);
+  width: calc(4.2 * var(--stage-h) / 100);
   transform-origin: 50% 0;
 }
 @media (max-aspect-ratio: 1/1) {
   .hb-torch {
     left: calc(50% - 14svh);
-    top: calc(var(--frame-top) + var(--frame-h) - 0.8svh);
-    width: 3.3svh;
+    top: calc(var(--frame-top) + var(--frame-h) - 1.4svh);
+    width: 3.7svh;
   }
 }
 .hb-uv-glass {
@@ -507,9 +549,9 @@ button.hb-thing,
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle, rgba(16, 6, 3, 0.62) 0 34%, transparent 40%) 0 0 / 6px 6px;
-  -webkit-mask: radial-gradient(96% 96% at 50% 28%, transparent 62%, #000 112%);
-  mask: radial-gradient(96% 96% at 50% 28%, transparent 62%, #000 112%);
+  background: radial-gradient(circle, rgba(16, 6, 3, 0.7) 0 30%, transparent 36%) 0 0 / 5px 5px;
+  -webkit-mask: radial-gradient(78% 84% at 50% 42%, transparent 78%, #000 100%);
+  mask: radial-gradient(78% 84% at 50% 42%, transparent 78%, #000 100%);
 }
 [data-theme="light"] .hb-board-light::after {
   opacity: 0.4;
@@ -521,7 +563,7 @@ button.hb-thing,
   z-index: 49;
   pointer-events: none;
   opacity: 0;
-  background: repeating-linear-gradient(102deg, transparent 0 9%, rgba(186, 202, 255, 0.42) 9.4% 21%, transparent 21.4% 22%);
+  background: repeating-linear-gradient(102deg, transparent 0 9%, rgba(190, 206, 255, 0.24) 9.3% 20%, transparent 20.3% 22%);
 }
 [data-theme="light"] .hb-board-flash {
   display: none;
@@ -665,10 +707,10 @@ button.hb-thing,
   cursor: pointer;
 }
 .hb-wheel button svg {
-  width: 40%;
+  width: 52%;
   fill: none;
   stroke: #10161a;
-  stroke-width: 3.4;
+  stroke-width: 3.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -700,7 +742,7 @@ button.hb-thing,
   position: absolute;
   left: 0;
   right: 0;
-  top: -8%;
+  top: -6.5%;
   text-align: center;
   color: #11181b;
   font: 800 0.72rem/1 "JetBrains Mono", ui-monospace, monospace;
@@ -763,7 +805,7 @@ button.hb-thing,
 .hb-reveal {
   position: absolute;
   inset: 0;
-  z-index: 47;
+  z-index: 52;
   pointer-events: none;
 }
 .hb-tile {
@@ -834,9 +876,8 @@ button.hb-thing,
   align-items: center;
   justify-content: center;
   gap: 0.5rem 0.7rem;
-  width: max-content;
-  max-width: calc(100vw - 1.5rem);
-  padding: 0.6rem 0.7rem 0.6rem 1.1rem;
+  width: min(23.5rem, calc(100vw - 1.5rem));
+  padding: 0.75rem;
   translate: -50% 0;
   border: 1px solid rgba(255, 90, 70, 0.4);
   border-radius: 1.6rem;
@@ -851,14 +892,9 @@ button.hb-thing,
   background: #c8211a;
   color: #fff;
 }
-@media (max-width: 640px) {
-  .hb-verdict {
-    padding: 0.8rem;
-  }
-  .hb-verdict p {
-    width: 100%;
-    text-align: center;
-  }
+.hb-verdict p {
+  width: 100%;
+  text-align: center;
 }
 
 /* ── Movement ── */

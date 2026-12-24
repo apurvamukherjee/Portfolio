@@ -312,7 +312,7 @@ export const ItemBody = memo(function ItemBody({ item, squashed, copy = false }:
               {site.name.split(' ').slice(1).join(' ').toUpperCase()}
             </span>
           </Title>
-          <p className="font-mono uppercase" style={{ fontSize: u(12.5), letterSpacing: '0.16em', marginTop: u(5) }}>
+          <p className="whitespace-nowrap font-mono uppercase" style={{ fontSize: u(12.5), letterSpacing: '0.13em', marginTop: u(5) }}>
             software engineer · kolkata
           </p>
           <p
@@ -443,7 +443,7 @@ export const ItemBody = memo(function ItemBody({ item, squashed, copy = false }:
     case 'tab':
       return (
         <div
-          className="text-center font-mono font-bold text-[#1d1d1f]"
+          className="whitespace-nowrap text-center font-mono font-bold text-[#1d1d1f]"
           style={{ background: '#f1ece0', padding: `${u(9)} ${u(6)} ${u(5)}`, fontSize: u(12.5), letterSpacing: '0.14em', boxShadow: PAPER_SHADOW }}
         >
           {item.label}

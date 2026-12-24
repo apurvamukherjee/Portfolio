@@ -15,7 +15,8 @@ import { Bug, ItemBody, Splat } from './BoardPaper'
 import { EvidenceBox } from './case/EvidenceBox'
 import { HiddenInk, Microprint } from './case/HiddenInk'
 import { Magnifier } from './case/Magnifier'
-import { Reveal, preloadPicture } from './case/Reveal'
+import { preloadPicture } from './case/picture'
+import { Reveal } from './case/Reveal'
 import { cascade, tick } from './case/sound'
 import { Strings } from './case/Strings'
 import { hasRung, rememberClosed, rememberRung, useVisits, wasClosed } from './case/useVisits'
@@ -733,6 +734,10 @@ export function HeroBoard() {
                 <div aria-hidden className="hb-board-light" />
               </div>
             </div>
+
+            <span aria-hidden className="hb-caution">
+              do not deploy on friday ▪ do not deploy on friday ▪ do not deploy on friday
+            </span>
 
             {/* Hung on the end of the frame, and what's on the floor. */}
             <button

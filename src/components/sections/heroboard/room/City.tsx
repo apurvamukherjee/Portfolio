@@ -165,12 +165,12 @@ export const CityBack = memo(function CityBack() {
       </g>
       {/* Flat clouds, cel shaded: a body and a lit lower edge from the street light. */}
       <g fill="var(--c-cloud)">
-        <path d="M-20 470C30 440 70 452 96 440C130 414 190 424 206 446C250 440 300 452 340 476L340 500H-20Z" />
-        <path d="M1270 452C1310 428 1350 436 1372 424C1410 402 1460 414 1476 434C1520 424 1580 436 1630 462V486H1270Z" />
-        <path d="M-20 236C40 216 100 222 150 232C196 226 250 236 300 252L-20 262Z" opacity="0.7" />
-        <path d="M1420 300C1470 286 1530 288 1620 306V322L1420 316Z" opacity="0.8" />
+        <path d="M-20 470C30 440 70 452 96 440C130 414 190 424 206 446C250 436 292 446 306 468C330 466 350 482 340 500H-20Z" />
+        <path d="M1262 486C1250 470 1270 454 1292 458C1312 430 1350 436 1372 424C1410 402 1460 414 1476 434C1520 424 1580 436 1630 462V486Z" />
+        <path d="M-20 236C40 216 100 222 150 232C196 226 240 236 262 248C270 260 250 262 236 262H-20Z" opacity="0.7" />
+        <path d="M1424 318C1410 306 1430 296 1448 300C1480 286 1550 290 1620 306V320Z" opacity="0.8" />
       </g>
-      <path d="M-20 500H340M1270 486H1630" stroke="var(--c-cloud-lit)" strokeWidth="3" opacity="0.55" />
+      <path d="M-20 500H338M1266 486H1630" stroke="var(--c-cloud-lit)" strokeWidth="3" opacity="0.55" />
 
       <path d={outline(FAR, FAR_BASE)} fill="var(--c-far)" />
       {/* Setbacks, spires and masts on the far towers. */}
@@ -240,7 +240,7 @@ export const CityNear = memo(function CityNear() {
       <path d="M-20 712H1620" stroke="var(--c-near-lit)" strokeWidth="1.6" opacity="0.6" />
 
       {/* Legs of the scaffold under the sign, in pairs with cross braces. */}
-      <g stroke="var(--c-near)" fill="none" strokeWidth="4.500">
+      <g className="hb-scaffold" stroke="var(--c-near)" fill="none" strokeWidth="4.5">
         {[18, 164, 1466, 1590].map((x) => (
           <g key={x}>
             <path d={`M${x - 18} 430V770M${x + 18} 430V770`} />

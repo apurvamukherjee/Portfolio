@@ -44,8 +44,13 @@ export const Outside = memo(function Outside({ pan }: { pan: RefObject<HTMLDivEl
         ) : (
           <>
             <span className="hb-flash" />
-            <svg viewBox="0 0 80 190" className="hb-bolt">
-              <path d="M46 0L18 74H40L22 122H38L14 190L62 104H44L64 56H44L58 0Z" fill="#fff" />
+            <svg viewBox="0 0 120 200" className="hb-bolt">
+              <g fill="none" stroke="#fff" strokeLinejoin="bevel" strokeLinecap="round">
+                <path d="M70 0L58 34L72 46L48 84L62 94L40 134L50 140L30 196" strokeWidth="4" />
+                <path d="M72 46L94 66L90 82L108 104" strokeWidth="2" />
+                <path d="M62 94L80 116L76 130L88 150" strokeWidth="1.8" />
+                <path d="M48 84L30 98L26 112" strokeWidth="1.6" />
+              </g>
             </svg>
           </>
         )}
