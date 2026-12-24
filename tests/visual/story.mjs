@@ -44,17 +44,19 @@ for (const { w, h, touch, reduced } of SCREENS) {
     await wait(1100)
   }
   const press = (selector) => (touch ? page.locator(selector).first().tap() : page.locator(selector).first().click())
+  /** Waits for something to become true, because a slow runner's animations take as long as they take. */
+  const until = (fn, arg) =>
+    page
+      .waitForFunction(fn, arg, { timeout: 8000, polling: 100 })
+      .then(() => true)
+      .catch(() => false)
   const hidden = (selector) =>
-    page.evaluate(
-      (s) => [...document.querySelectorAll(s)].every((e) => getComputedStyle(e).visibility === 'hidden' || getComputedStyle(e).display === 'none'),
-      selector,
-    )
+    until((s) => [...document.querySelectorAll(s)].every((e) => getComputedStyle(e).visibility === 'hidden' || getComputedStyle(e).display === 'none'), selector)
 
   const floors = await page.evaluate(() => [...document.querySelectorAll('.rm')].map((r) => `${r.id} ${r.querySelector('.sg-no').textContent}`))
   check('the floors run 5 to G', floors.join(', ') === 'projects 5, intro 4, about 3, skills 2, experience 1, leadership G', floors.join(', '))
 
   await goTo('.fo')
-  await wait(1200)
   check('the file on the table is open', await hidden('.fo-flap'))
   await goTo('.iv-mirror')
   await press('.iv-mirror')
@@ -74,14 +76,20 @@ for (const { w, h, touch, reduced } of SCREENS) {
 
   await goTo('.st-kerb', 0.4)
   await press('.st-bike')
-  await wait(500)
-  check('the headlight goes out', (await page.evaluate(() => getComputedStyle(document.querySelector('.st-beam')).opacity)) === '0')
+  check('the headlight goes out', await until(() => getComputedStyle(document.querySelector('.st-beam')).opacity === '0'))
 
   if (!reduced) {
     const moving = await page.evaluate(() =>
       document
         .getAnimations()
-        .filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.rm:not([data-on])') && a.effect.getComputedTiming().iterations === Infinity)
+        .filter(
+          (a) =>
+            a.playState === 'running' &&
+            a.effect?.getComputedTiming().iterations === Infinity &&
+            a.effect.target?.closest?.('.rm:not([data-on])') &&
+            // A room the browser skips is not animated, whatever its clock says.
+            (a.effect.target.checkVisibility?.({ contentVisibilityAuto: true }) ?? true),
+        )
         .map((a) => a.effect.target.className?.baseVal ?? a.effect.target.className),
     )
     check('nothing moves in an empty room', moving.length === 0, moving.join(' '))

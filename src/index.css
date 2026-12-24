@@ -880,6 +880,10 @@
 .hb-section {
   position: relative;
   isolation: isolate;
+  /* The stage has a set height, so the browser can leave the whole board out once it is well above
+     the screen without anything on the page moving. */
+  content-visibility: auto;
+  contain-intrinsic-height: auto max(100svh, 600px);
 }
 .hb-stage {
   position: relative;
