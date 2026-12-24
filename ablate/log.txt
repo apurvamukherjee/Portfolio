@@ -1,20 +1,20 @@
-without everything           24.9 fps
-without lamp                 24.9 fps
-without lamp still           25.3 fps
-without cone                 26.9 fps
-without figure               26.2 fps
-without strings              26.6 fps
-without rain                 28.5 fps
-without bars                 25.6 fps
-without all of outside       27.7 fps
-without name                 25.1 fps
-without dark sheet           26.9 fps
-without look dim             27.1 fps
-without fig cast and shade   26.5 fps
-without board light          26.1 fps
+without everything           17.2 fps
+without lamp                 16.2 fps
+without lamp still           16.7 fps
+without cone                 18.0 fps
+without figure               17.8 fps
+without strings              17.9 fps
+without rain                 18.4 fps
+without bars                 18.1 fps
+without all of outside       18.0 fps
+without name                 17.1 fps
+without dark sheet           16.9 fps
+without look dim             16.5 fps
+without fig cast and shade   17.0 fps
+without board light          16.9 fps
 without room                 60.2 fps
-without header               26.3 fps
-without header still         25.6 fps
+without header               18.0 fps
+without header still         18.3 fps
 without stage gone           60.1 fps
-without nothing moves        39.8 fps
-without everything again     26.3 fps
+without nothing moves        60.2 fps
+without everything again     17.9 fps
