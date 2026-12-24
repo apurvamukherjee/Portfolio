@@ -291,6 +291,16 @@ const SideCover = () => (
   </g>
 )
 
+// One open wing, root at the origin: four flight feathers, then the arm that runs out into the longest one.
+const WING = [
+  'M7.8 1.9C14.1 5.4 18.1 11.6 22.0 17.5C17.2 22.1 9.6 19.4 3.2 8.6Z',
+  'M10.9 -4.5C21.3 -1.7 29.7 4.8 38.0 11.0C33.5 17.4 21.7 15.9 7.8 4.5Z',
+  'M14.7 -10.0C27.0 -9.4 38.2 -4.6 49.0 0.0C45.7 7.6 32.1 8.6 13.6 -0.2Z',
+  'M17.4 -14.7C30.3 -16.9 42.8 -14.9 55.0 -13.0C53.2 -5.2 39.4 -1.3 18.4 -5.3Z',
+  'M1.500 10Q0 -3 9.500 -12.500Q19 -22.500 35 -23.500Q46 -24.200 54 -30Q51.500 -18.500 38.500 -15Q26 -12 20 -5Q13.500 4 1.500 10Z',
+]
+const Wing = () => WING.map((d) => <path key={d} d={d} />)
+
 const Tank = () => (
   <g strokeLinejoin="round" strokeLinecap="round">
     <path d="M694 318L702 275Q720 240 780 204Q840 163 900 162L962 167L1012 185Q1054 196 1076 220L1128 276L1012 284Q936 290 920 316L892 356Q886 366 870 367L770 369L742 350Z" fill={GLOSS} stroke={INK} strokeWidth="8" />
@@ -305,12 +315,14 @@ const Tank = () => (
     {/* Quilted grip */}
     <path d="M734 340Q732 325 746 305Q780 272 830 258L876 252Q900 252 901 270L896 300Q886 326 868 336Q856 345 840 345L746 346Q734 346 734 340Z" fill="url(#bk-quilt)" stroke={INK} strokeWidth="6" />
     <path d="M740 336Q742 318 754 306Q786 278 832 265L876 259Q892 260 893 272" stroke="#80848f" strokeWidth="3.500" fill="none" />
-    {/* The moth from the board, over the name */}
-    <g transform="translate(990 214) rotate(14)" fill={WHITE}>
-      <path d="M0 -12Q-3 -12 -3 -6Q-18 -24 -36 -20Q-34 -4 -18 0Q-26 4 -22 14Q-12 16 -3 4L0 18L3 4Q12 16 22 14Q26 4 18 0Q34 -4 36 -20Q18 -24 3 -6Q3 -12 0 -12Z" />
-      <path d="M-2 -11Q-6 -20 -12 -22M2 -11Q6 -20 12 -22" stroke={WHITE} strokeWidth="2.500" fill="none" />
+    {/* A pair of wings over the name, lifting off */}
+    <g transform="translate(985 219) rotate(14) scale(0.94)" fill={WHITE} stroke={INK} strokeWidth="2.200">
+      <Wing />
+      <g transform="scale(-1 1)">
+        <Wing />
+      </g>
     </g>
-    <path d={HONDA} transform="translate(955 229) rotate(14) scale(0.158)" fill={WHITE} />
+    <path d={HONDA} transform="translate(953 232) rotate(14) scale(0.158)" fill={WHITE} />
     {/* The panel under it, which is nearly all reflection */}
     <path d="M890 357L926 312Q942 297 1002 290L1096 282L1090 298L972 378Q940 362 890 357Z" fill="#59647d" stroke={INK} strokeWidth="7" />
     <path d="M910 352L936 318Q952 304 1004 300L1060 296L1010 326L960 360Q936 354 910 352Z" fill="#a9b7d2" />
