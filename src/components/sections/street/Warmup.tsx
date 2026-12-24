@@ -67,12 +67,12 @@ export const Puff = memo(function Puff({ kind }: { kind: number }) {
         <circle key={`${x}${y}`} cx={x} cy={y} r={r + 2.5} fill="#1c1622" />
       ))}
       {blobs.map(([x, y, r]) => (
-        <circle key={`${x}${y}`} cx={x} cy={y} r={r} fill="#7f778c" />
+        <circle key={`${x}${y}`} cx={x} cy={y} r={r} fill="#8b8398" />
       ))}
       {blobs.map(([x, y, r]) => (
-        <circle key={`${x}${y}`} cx={x - 2} cy={y - 5} r={r * 0.8} fill="#a8a0b4" />
+        <circle key={`${x}${y}`} cx={x - 2} cy={y - 5} r={r * 0.8} fill="#bab3c4" />
       ))}
-      <path d={CURLS[kind % CURLS.length]} fill="none" stroke="#5f576c" strokeWidth="3" strokeLinecap="round" />
+      <path d={CURLS[kind % CURLS.length]} fill="none" stroke="#6b6378" strokeWidth="3" strokeLinecap="round" />
     </svg>
   )
 })

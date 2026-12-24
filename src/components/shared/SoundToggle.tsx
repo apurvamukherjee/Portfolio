@@ -10,8 +10,8 @@ export function Speaker({ muted }: { muted: boolean }) {
         <path className="snd-wave" d="M17.7 5.5a9 9 0 0 1 0 13" />
       </g>
       <g className="snd-tape">
-        <path d="M-1.5 9.2L25.2 9.1L24.3 10.9L25.6 12.3L24.5 14.9L-1.2 14.8L-.2 13.2L-1.6 11.8Z" fill="#c3161c" stroke="#0b0a0d" strokeWidth="1.3" strokeLinejoin="round" />
-        <path d="M1.5 10.9H20" stroke="#ff6a5a" strokeWidth="1" strokeLinecap="round" opacity=".8" />
+        <path d="M-2 10.2L25.8 10L24.8 11.4L26 12.6L25 14L-1.6 13.9L-.6 12.9L-2 11.9Z" fill="#c3161c" stroke="#0b0a0d" strokeWidth="1" strokeLinejoin="round" />
+        <path d="M2 11.4H20" stroke="#ff6a5a" strokeWidth=".8" strokeLinecap="round" opacity=".8" />
       </g>
     </svg>
   )
