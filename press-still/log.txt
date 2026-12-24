@@ -1,0 +1,18 @@
+== chromium 1440-dark-still
+ok   no sound was made before a press 
+ok   starts 
+ok   engine is heard context running, level 0.172
+ok   no flames 0 pops
+ok   it smokes 3 puffs
+ok   mute is in the header 
+ok   mute silences a running engine level 0.0000
+ok   and is remembered 
+ok   and gives it back level 0.119
+ok   headlight goes out with the engine on 
+ok   engine stops level 0.0000
+ok   scrolling away stops it level 0.0000
+ok   starts by keyboard 
+ok   no sideways scroll 
+ok   still muted after coming back 
+ok   no errors 
+ALL GOOD
