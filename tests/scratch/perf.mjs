@@ -5,7 +5,7 @@ fs.mkdirSync('out', { recursive: true })
 const b = await chromium.launch()
 const NEW = 'http://localhost:4173/'
 const OLD = 'http://localhost:4174/'
-const calmAt = process.env.SCENES === 'phone' ? [[390, 844, 1, 8], [390, 844, 4, 8], [390, 844, 4, 4]] : [[1440, 900, 1, 8]]
+const calmAt = process.env.SCENES === 'phone' ? [[390, 844, 4, 8]] : [[1440, 900, 1, 8]]
 for (const round of [1, 2])
 for (const [w, h, rate, cores] of calmAt) {
   for (const [tag, base, calm] of [['before', OLD, ''], ['after, full', NEW, '0'], ['after, calm', NEW, '1'], ...(process.env.SCENES === 'desk' ? [] : [['after, as it decides', NEW, '']])]) {
