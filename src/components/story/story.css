@@ -518,6 +518,10 @@
   outline: 3px solid var(--string);
   outline-offset: 3px;
 }
+/* The little status lights in the content hold still while nobody is in the room. */
+.rm:not([data-on]) :is(.animate-ping, .animate-pulse-dot) {
+  animation-play-state: paused;
+}
 /* Once a room has been measured (see useRoom), the browser skips it entirely while it is far off
    screen: not drawn, not animated, and still found by the tab key and by a search in the page.
    Only where `data-skips` is set, see lib/skipOffscreen.ts. */
