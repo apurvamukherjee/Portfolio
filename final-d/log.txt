@@ -1,0 +1,19 @@
+shot moths-0
+shot moths-1
+shot moths-2
+shot moths-3
+shot moths-after
+shot look
+shot look-after
+shot reduced
+shot reduced-reveal
+shot reveal-536305
+shot reveal-537978
+shot reveal-539356
+shot reveal-540681
+shot reveal-543445
+shot reveal-end
+shot reveal-back-1
+shot reveal-back-2
+errors: 0 
+
