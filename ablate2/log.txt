@@ -1,94 +1,12 @@
-1 av-turn  span.av-turn av-turn-a av-halo 51,-2 156x156
-1 av-turn  span.av-turn av-turn-a av-glow 51,-2 156x156
-1 av-turn  span.av-turn av-turn-a 51,-2 156x156
-1 av-turn  span.av-turn av-turn-b av-second 55,2 147x147
-1 pulse-dot  span.absolute inset-x-6 -bottom-3 top-1 animate-p 594,4 252x40
-1 hb-train  span.hb-train -488,686 398x26
-1 hb-swing  div.hb-lamp  704,108 32x66
-1 hb-orbit  span.hb-moth 723,222 14x10
-1 hb-flap  path.hb-moth-wing 725,223 5x5
-1 hb-flap  path.hb-moth-wing is-right 730,223 5x5
-1 hb-flicker ::before button.hb-bulb 704,125 31x49
-1 hb-flicker  div.hb-cone  -432,0 2304x900
-1 hb-drift  span. 557,108 2x2
-1 hb-drift  span. 745,591 3x3
-1 hb-drift  span. 588,550 4x4
-1 hb-drift  span. 776,508 2x2
-1 hb-drift  span. 618,465 3x3
-1 hb-drift  span. 800,399 4x4
-1 hb-drift  span. 643,361 2x2
-1 hb-drift  span. 832,321 3x3
-1 hb-drift  span. 674,280 4x4
-1 hb-drift  span. 862,237 2x2
-1 hb-drift  span. 697,167 3x3
-1 hb-drift  span. 887,131 4x4
-1 hb-drift  span. 730,614 2x2
-1 hb-drift  span. 572,573 3x3
-1 hb-drift  span. 760,531 4x4
-1 hb-drift  span. 595,458 2x2
-1 hb-drift  span. 784,422 3x3
-1 hb-drift  span. 628,384 4x4
-1 hb-sway  div.hb-sway 254,188 71x27
-1 hb-sway  div.hb-sway 869,189 92x29
-1 hb-sway  div.hb-sway 976,395 61x25
-1 hb-sway  div.hb-sway 262,553 87x28
-1 hb-sway  div.hb-sway 960,633 86x25
-1 hb-sway  div.hb-sway 785,610 82x107
-1 hb-notes  g.hb-notes 817,633 13x11
-1 hb-sway  div.hb-sway 805,325 79x56
-1 hb-sway  div.hb-sway 861,399 72x50
-1 hb-sway  div.hb-sway 546,211 78x65
-1 hb-sway  div.hb-sway 1117,314 78x53
-1 hb-sway  div.hb-sway 1131,611 75x65
-1 hb-sway  div.hb-sway 885,597 89x121
-1 hb-sway  div.hb-sway 445,670 86x96
-1 hb-sway  div.hb-sway 429,473 72x102
-1 hb-sway  div.hb-sway 1154,361 46x66
-1 hb-sway  div.hb-sway 455,276 32x32
-1 hb-sway  div.hb-sway 232,284 33x33
-1 hb-sway  div.hb-sway 990,277 31x31
-1 hb-sway  div.hb-sway 1094,388 33x33
-1 hb-sway  div.hb-sway 922,606 30x30
-1 hb-sway  div.hb-sway 388,557 30x30
-1 hb-sway  div.hb-sway 1105,185 100x119
-1 hb-mm-beat  g.hb-mm-wings 234,716 47x26
-1 hb-sway  div.hb-sway 814,395 44x60
-1 hb-sway  div.hb-sway 585,543 70x79
-1 hb-sway  div.hb-sway 574,278 51x56
-1 hb-crawl  button.hb-bug absolute z-[45] focus-visible:outline 325,288 15x15
-1 hb-crawl  button.hb-bug absolute z-[45] focus-visible:outline 502,529 15x15
-1 hb-crawl  button.hb-bug absolute z-[45] focus-visible:outline 1020,382 15x15
-1 hb-crawl  button.hb-bug absolute z-[45] focus-visible:outline 927,779 15x15
-1 hb-crawl  button.hb-bug absolute z-[45] focus-visible:outline 1191,483 15x15
-1 hb-sway  button.hb-torch 185,439 38x105
-1 hb-steam  span.hb-steam 331,802 13x37
-1 hb-steam  span.hb-steam is-second 342,816 8x37
-1 hb-shade  div.hb-fig-shade 615,546 213x397
-1 hb-breathe  button.hb-figure-btn 619,537 203x378
-1 hb-look  g.hb-fig-head  633,531 160x147
-1 ws-nudge  svg.ws-cue-arrow h-4 w-4 945,859 16x16
-2 below: ping
-3 below: pulse-dot
-6 below: highlight-flow
-9 below: sakura-fall
-1 below: dragon-breathe
-4 below: marquee
-8 below: gradient-shift
-2 below: waapi
-without everything           20.1 fps
-without no filters           32.5 fps
-without no filters on the papers 18.9 fps
-without none on the map      35.5 fps
-without none on the name     19.4 fps
-without none on the figure   20.0 fps
-without none on the floor    20.0 fps
-without none in the glass    19.6 fps
-without none outside         20.4 fps
-without none on photos       20.6 fps
-without none on drawings     20.7 fps
-without none on divs         20.5 fps
-without none on the bulb     18.1 fps
-without none in the header   20.5 fps
-without cue arrow            20.1 fps
-without no sway              23.2 fps
-without everything again     20.6 fps
+file:///home/runner/work/Portfolio/Portfolio/tests/scratch/ablate.mjs:29
+const flat = (sel) => `${sel}{filter:none!important}`
+      ^
+
+SyntaxError: Identifier 'flat' has already been declared
+    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:146:18)
+    at #translate (node:internal/modules/esm/loader:497:12)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:544:27)
+    at async ModuleJob._link (node:internal/modules/esm/module_job:148:19)
+
+Node.js v20.20.2
