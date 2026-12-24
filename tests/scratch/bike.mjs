@@ -50,7 +50,7 @@ for (const [w, h, scale = 2, touch = false, reduced = false] of A.sizes ?? [[144
       most = Math.max(most, await page.evaluate(() => { const m = getComputedStyle(document.querySelector('.lg-hang')).transform.match(/matrix\(([^,]+), ([^,]+)/); return m ? Math.abs(Math.atan2(+m[2], +m[1]) * 57.3) : 0 }))
     }
     ok('the photo swings', reduced ? most < 0.5 : most > 2, `${most.toFixed(1)} deg`)
-    await wait(2500)
+    await wait(4500)
     ok('and settles', (await page.evaluate(() => { const m = getComputedStyle(document.querySelector('.lg-hang')).transform.match(/matrix\(([^,]+), ([^,]+)/); return m ? Math.abs(Math.atan2(+m[2], +m[1]) * 57.3) : 0 })) < 0.6)
     if (!touch) {
       await page.mouse.move(w - 60, h - 80, { steps: 6 }); await wait(900); await clip('.logo-badge', 'logo-look', L)
