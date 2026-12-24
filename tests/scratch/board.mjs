@@ -62,7 +62,7 @@ const S = {
     await ctx.close()
   },
   async 'desk-light'() {
-    const { ctx, page } = await open({ ...DESK, theme: 'light' })
+    const { ctx, page } = await open({ ...DESK, theme: 'light', scale: 2 })
     await shot(page, 'desk-light')
     await ctx.close()
   },
@@ -107,7 +107,7 @@ const S = {
     await ctx.close()
   },
   async uv() {
-    const { ctx, page } = await open(DESK)
+    const { ctx, page } = await open({ ...DESK, scale: 2 })
     await page.locator('.hb-torch').click({ force: true })
     await wait(600)
     await shot(page, 'uv-start')
@@ -127,7 +127,7 @@ const S = {
     await ctx.close()
   },
   async box() {
-    const { ctx, page } = await open({ ...DESK, store: { ring: true } })
+    const { ctx, page } = await open({ ...DESK, scale: 2, store: { ring: true } })
     await page.locator('.hb-phone button').click()
     await wait(700)
     await clip(page, '.hb-phone', 'call', 150)
@@ -146,7 +146,7 @@ const S = {
     await p.ctx.close()
   },
   async glass() {
-    const { ctx, page } = await open(DESK)
+    const { ctx, page } = await open({ ...DESK, scale: 2 })
     const g = await page.locator('.hb-glass-btn').boundingBox()
     await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2)
     await wait(500)
@@ -156,7 +156,7 @@ const S = {
     await page.mouse.move(...at(630, 370), { steps: 8 })
     await wait(700)
     await shot(page, 'glass-clip')
-    await page.mouse.move(...at(1230, 820), { steps: 8 })
+    await page.mouse.move(...at(1100, 345), { steps: 8 })
     await wait(500)
     await clip(page, '.hb-frame', 'glass-micro')
     await page.mouse.up()
@@ -251,14 +251,14 @@ const S = {
     await ctx.close()
   },
   async flash() {
-    const { ctx, page } = await open(DESK)
+    const { ctx, page } = await open({ ...DESK, scale: 2 })
     await strike(page)
     await wait(200)
     await shot(page, 'flash')
     await ctx.close()
   },
   async reveal() {
-    const { ctx, page } = await open(DESK)
+    const { ctx, page } = await open({ ...DESK, scale: 2 })
     await solve(page)
     await wait(1300)
     for (const t of [500, 500, 500, 500, 1900]) { await wait(t); await shot(page, `reveal-${Date.now() % 1000000}`) }
