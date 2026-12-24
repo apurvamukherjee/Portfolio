@@ -1,0 +1,12 @@
+1 before 1440@1 cpu/1: still 50 fps, 95% under 33 ms, worst 50 | press 1 ms | first 3 s 52 fps, 95% under 33 ms, worst 50 | then 53 fps, 95% under 33 ms, worst 50 | long tasks none
+1 before 1440@1 cpu/4: still 47 fps, 95% under 33 ms, worst 50 | press 5 ms | first 3 s 47 fps, 95% under 33 ms, worst 50 | then 48 fps, 95% under 33 ms, worst 50 | long tasks none
+1 after  1440@1 cpu/1: still 54 fps, 95% under 33 ms, worst 50 | press 70 ms | first 3 s 48 fps, 95% under 33 ms, worst 50 | then 48 fps, 95% under 33 ms, worst 50 | long tasks 76
+1 after  1440@1 cpu/4: still 51 fps, 95% under 33 ms, worst 50 | press 59 ms | first 3 s 44 fps, 95% under 33 ms, worst 50 | then 43 fps, 95% under 33 ms, worst 50 | long tasks 83
+2 before 1440@1 cpu/1: still 51 fps, 95% under 33 ms, worst 50 | press 1 ms | first 3 s 53 fps, 95% under 33 ms, worst 50 | then 54 fps, 95% under 33 ms, worst 50 | long tasks none
+2 before 1440@1 cpu/4: still 47 fps, 95% under 33 ms, worst 50 | press 5 ms | first 3 s 48 fps, 95% under 33 ms, worst 50 | then 48 fps, 95% under 33 ms, worst 34 | long tasks none
+2 after  1440@1 cpu/1: still 57 fps, 95% under 33 ms, worst 33 | press 27 ms | first 3 s 48 fps, 95% under 33 ms, worst 50 | then 49 fps, 95% under 33 ms, worst 50 | long tasks none
+2 after  1440@1 cpu/4: still 51 fps, 95% under 33 ms, worst 33 | press 60 ms | first 3 s 43 fps, 95% under 33 ms, worst 50 | then 44 fps, 95% under 33 ms, worst 50 | long tasks 85
+3 before 1440@1 cpu/1: still 53 fps, 95% under 33 ms, worst 33 | press 1 ms | first 3 s 53 fps, 95% under 33 ms, worst 34 | then 53 fps, 95% under 33 ms, worst 50 | long tasks none
+3 before 1440@1 cpu/4: still 48 fps, 95% under 33 ms, worst 50 | press 4 ms | first 3 s 46 fps, 95% under 33 ms, worst 50 | then 49 fps, 95% under 33 ms, worst 50 | long tasks none
+3 after  1440@1 cpu/1: still 57 fps, 95% under 33 ms, worst 33 | press 33 ms | first 3 s 48 fps, 95% under 33 ms, worst 50 | then 49 fps, 95% under 33 ms, worst 50 | long tasks none
+3 after  1440@1 cpu/4: still 50 fps, 95% under 33 ms, worst 34 | press 53 ms | first 3 s 43 fps, 95% under 33 ms, worst 50 | then 44 fps, 95% under 33 ms, worst 50 | long tasks 75
