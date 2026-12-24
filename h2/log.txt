@@ -1,0 +1,3 @@
+320x568-dark [{"id":"home","y":0,"h":600},{"id":"projects","y":696,"h":2588},{"id":"intro","y":3380,"h":2061},{"id":"about","y":5537,"h":3081},{"id":"skills","y":8714,"h":4020},{"id":"experience","y":12830,"h":3364},{"id":"leadership","y":16290,"h":2602},{"id":"contact","y":18988,"h":1756}] page 20744
+errors: 0 
+
