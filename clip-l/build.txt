@@ -3,17 +3,17 @@
 > tsc -b && vite build
 
 [36mvite v8.1.5 [32mbuilding client environment for production...[36m[39m
-[2Ktransforming...✓ 594 modules transformed.
+[2Ktransforming...✓ 599 modules transformed.
 rendering chunks...
 computing gzip size...
 dist/index.html                           2.58 kB │ gzip:   1.15 kB
 dist/assets/music-D1v-zYwt.webp           6.23 kB
-dist/assets/index-D3tvkijP.css          227.22 kB │ gzip:  52.80 kB
-dist/assets/CommandPalette-Bw0s0yk9.js    3.92 kB │ gzip:   1.71 kB
-dist/assets/Terminal-Jtx5cIKW.js          6.83 kB │ gzip:   2.85 kB
-dist/assets/index-m0henTxn.js           907.34 kB │ gzip: 302.55 kB
+dist/assets/index-sutFLI5v.css          230.30 kB │ gzip:  53.57 kB
+dist/assets/CommandPalette-B6hrhnzW.js    3.92 kB │ gzip:   1.71 kB
+dist/assets/Terminal-BVz9yymq.js          6.83 kB │ gzip:   2.86 kB
+dist/assets/index-D8hCMEPY.js           921.32 kB │ gzip: 307.46 kB
 
-[32m✓ built in 776ms[39m
+[32m✓ built in 998ms[39m
 [33m[plugin builtin:vite-reporter] 
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
