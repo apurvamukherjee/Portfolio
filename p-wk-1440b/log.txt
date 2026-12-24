@@ -30,7 +30,7 @@ ok   and he is back in it after a jump to the top 6
 ok   the code makes it rain in front 
 ok   no errors 
 ok   no sideways scroll 
-ok   link to #experience heading at 161
-ok   link to #leadership heading at 161
+ok   link to #experience heading at 160
+ok   link to #leadership heading at 160
 ok   link to library/ heading at 161
 all good

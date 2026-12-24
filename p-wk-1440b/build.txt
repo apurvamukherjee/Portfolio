@@ -13,7 +13,7 @@ dist/assets/CommandPalette-Bw0s0yk9.js    3.92 kB │ gzip:   1.71 kB
 dist/assets/Terminal-Jtx5cIKW.js          6.83 kB │ gzip:   2.85 kB
 dist/assets/index-m0henTxn.js           907.34 kB │ gzip: 302.55 kB
 
-[32m✓ built in 692ms[39m
+[32m✓ built in 592ms[39m
 [33m[plugin builtin:vite-reporter] 
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
