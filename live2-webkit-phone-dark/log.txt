@@ -1,0 +1,14 @@
+missing 404 https://www.googletagmanager.com/gtag/js?id=G-YMWDE0VTD3
+missing 429 https://alfa-leetcode-api.onrender.com/apurvamukherjee/solved
+ok   the intro ends on the board with 24 photos up
+missing 404 https://www.googletagmanager.com/gtag/js?id=G-YMWDE0VTD3
+missing 403 https://api.github.com/users/apurvamukherjee
+missing 403 https://api.github.com/users/apurvamukherjee/repos?per_page=100
+missing 429 https://alfa-leetcode-api.onrender.com/apurvamukherjee/solved
+ok   no sideways scroll
+ok   the purple torch shows the ink
+ok   the third press makes him look back
+ok   a photo opens its book
+ok   the book closes
+ok   the box opens and the photos turn into the picture
+ok   everything goes back up
