@@ -1,0 +1,24 @@
+without everything           22.4 fps
+without rain                 23.1 fps
+without lightning            21.2 fps
+without board flash only     21.4 fps
+without train                21.2 fps
+without shade                21.3 fps
+without shade still          22.2 fps
+without bars                 22.7 fps
+without caution              21.7 fps
+without torch                21.5 fps
+without floor                21.2 fps
+without clock                22.0 fps
+without steam                22.0 fps
+without halftone             22.3 fps
+without cone                 23.9 fps
+without dust, moth, lamp     21.4 fps
+without strings              23.0 fps
+without sway                 26.8 fps
+without figure               23.1 fps
+without city svg             22.7 fps
+without all of outside       24.2 fps
+without name                 21.6 fps
+without still room           55.7 fps
+without everything again     22.0 fps
