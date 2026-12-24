@@ -313,6 +313,9 @@ button.hb-thing,
   .hb-clock {
     --at: -30.6;
   }
+  .hb-radio {
+    --at: -22.6;
+  }
 }
 @media (max-aspect-ratio: 1/1) {
   .hb-stage {
@@ -335,6 +338,10 @@ button.hb-thing,
   }
   .hb-clock {
     --at: -54;
+  }
+  /* No floor left for it here. The speaker in the header is on every screen. */
+  .hb-radio {
+    display: none;
   }
   .hb-phone {
     --at: 9.6;

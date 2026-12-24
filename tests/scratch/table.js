@@ -1122,8 +1122,12 @@
     [".hb-verdict a", "stamp"],
     [".hb-section button, .hb-section a", "paper"],
     // The book, over whichever room it was opened in
-    ['[aria-label="Close book"], .ob-backdrop', "bookShut"],
-    ['.ob-thumb, .ob button[aria-label^="Show screen"]', "slide", 1.15],
+    ['[aria-label="Close book"]', "bookShut"],
+    // While it is still opening or closing, a press anywhere else only hurries it along.
+    [".ob-overlay.is-moving *", null],
+    [".ob-backdrop", "bookShut"],
+    ['[aria-label^="Show screen"]', "slide", 1.15],
+    [".ob-pages a", "stamp"],
     ['[aria-label="Previous image"], [aria-label="Next image"], [aria-label^="Go to image"]', "slide"],
     ['[aria-label$="full size"], [aria-label="Close full-size image"]', "glass", 1.2],
     // Fifth floor: the archive

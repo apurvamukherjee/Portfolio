@@ -1121,7 +1121,7 @@
     /** The fan of paper and the little rise that goes with leaving a room */
     up: [rub(0, 0.34, 500, 0.4, { to: 2400, swell: 0.2, q: 0.8 }), ...BELL(0.3, 1410, 0.1)]
   };
-  var QUIET = 0.4;
+  var QUIET = 0.26;
   var EVEN = {
     tap: 2,
     light: 1.4,
@@ -1141,11 +1141,11 @@
     film: 2,
     slide: 1.8,
     card: 1.7,
-    purr: 2.6,
+    purr: 2,
     arcade: 1.5,
     typing: 1.8,
     visor: 1.2,
-    headphones: 2.6,
+    headphones: 1.8,
     crash: 0.7,
     typebar: 1.4,
     knock: 1.4,
