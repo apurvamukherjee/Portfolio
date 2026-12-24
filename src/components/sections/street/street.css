@@ -449,7 +449,7 @@
     animation:
       st-idle 0.78s ease-out,
       st-idle 0.7s 0.78s ease-out,
-      st-tremble 0.17s 1.48s linear infinite;
+      st-tremble 0.2s 1.48s step-end infinite;
   }
   /* The starter takes all the battery has. */
   .st-kerb:not([data-dark]) .st-ride[data-running] .st-beam {
@@ -471,10 +471,11 @@
 @keyframes st-dip {
   12%, 84% { opacity: 0.3; }
 }
+/* A few still places, not a glide: it reads as a shake, and moves the bike a third as often. */
 @keyframes st-tremble {
-  25% { transform: translate(0.5px, -0.8px); }
-  50% { transform: translate(-0.4px, 0.2px) rotate(-0.05deg); }
-  75% { transform: translate(0.2px, -0.5px); }
+  25% { transform: translate(0.5px, -1px); }
+  50% { transform: translate(-0.5px, 0); }
+  75% { transform: translate(0, -0.5px); }
 }
 /* It catches, shakes, and settles. */
 @keyframes st-idle {

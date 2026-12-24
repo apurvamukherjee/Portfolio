@@ -72,7 +72,7 @@ export function warmUp(ride: HTMLElement): () => void {
   const smoking = () => {
     const heat = Math.min(1, (performance.now() - began) / HOT_MS)
     puff(0.4 + 0.5 * heat)
-    after(between(0.8, 1.2) * (900 - 420 * heat), smoking)
+    after(between(0.8, 1.2) * (950 - 420 * heat), smoking)
   }
 
   after(CRANK_S * 1000, () => {
