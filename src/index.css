@@ -1546,7 +1546,7 @@
 }
 .site-header[data-scrolled="true"] {
   max-width: 64rem;
-  background-color: color-mix(in srgb, var(--color-surface) 75%, transparent);
+  background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
   border-color: var(--color-border);
   box-shadow:
     0 18px 50px -18px rgb(0 0 0 / 0.8),

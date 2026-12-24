@@ -66,13 +66,13 @@
   width: 9rem;
   margin-left: -4.5rem;
 }
+/* Drawn as one picture, so that a swinging light is only a picture being turned. */
 .iv-cone {
   top: 6.9rem;
-  width: 92rem;
-  height: 74rem;
-  margin-left: -46rem;
-  background: radial-gradient(70% 78% at 50% 0, rgb(var(--lamp) / 0.44), rgb(var(--lamp) / 0.12) 55%, transparent 100%);
-  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  width: 76rem;
+  height: 62rem;
+  margin-left: -38rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 920 740' preserveAspectRatio='none'%3E%3CradialGradient id='g' cx='.5' cy='0' r='1'%3E%3Cstop stop-color='%23ffcd82' stop-opacity='.42'/%3E%3Cstop offset='.5' stop-color='%23ffcd82' stop-opacity='.12'/%3E%3Cstop offset='.98' stop-color='%23ffcd82' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cpath fill='url(%23g)' d='M422 0h76l422 740H0z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 [data-theme="light"] .iv-cone {
   opacity: 0.5;
@@ -276,7 +276,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.fo-role > span,
 .fo-role > svg {
   flex: none;
 }
