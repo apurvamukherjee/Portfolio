@@ -1,0 +1,4 @@
+844x390-light [{"id":"home","y":0,"h":600},{"id":"projects","y":696,"h":2234},{"id":"intro","y":3026,"h":1912},{"id":"about","y":5034,"h":2703},{"id":"skills","y":7833,"h":2268},{"id":"experience","y":10197,"h":2211},{"id":"leadership","y":12504,"h":1733},{"id":"contact","y":14333,"h":1432}] page 15765
+1024x768-light [{"id":"home","y":0,"h":768},{"id":"projects","y":865,"h":2246},{"id":"intro","y":3209,"h":1192},{"id":"about","y":4499,"h":1679},{"id":"skills","y":6275,"h":2088},{"id":"experience","y":8460,"h":1493},{"id":"leadership","y":10050,"h":1814},{"id":"contact","y":11962,"h":1281}] page 13243
+errors: 0 
+
