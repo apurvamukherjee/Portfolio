@@ -31,7 +31,9 @@ for (const { w, h, touch, reduced } of SCREENS) {
   const page = await context.newPage()
   page.on('pageerror', (e) => check(`no errors (${e.message})`, false))
   await page.goto(BASE, { waitUntil: 'load' })
-  await wait(2000)
+  // The lights-on intro lies over everything until it is done.
+  await page.waitForFunction(() => !document.querySelector('.lo-sheet'), null, { timeout: 20000 })
+  await wait(1000)
 
   const goTo = async (selector, at = 0.35) => {
     await page.evaluate(
