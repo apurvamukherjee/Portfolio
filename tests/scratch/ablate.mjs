@@ -25,23 +25,24 @@ const count = {}
 for (const r of running) count[r] = (count[r] ?? 0) + 1
 console.log(Object.entries(count).map(([k, n]) => `${n} ${k}`).join('\n'))
 const still = (sel) => `${sel}{animation:none!important}`
+const flat = (sel) => `${sel}{filter:none!important}`
 const V = {
   everything: '',
+  'no filters': flat('.hb-stage *'),
+  'no filters on the papers': flat('.hb-items *'),
+  'none on the map': flat('.hb-board>svg *'),
+  'none on the name': flat('.hb-name *'),
+  'none on the figure': flat('.hb-figure *'),
+  'none on the floor': flat('.hb-room>:not(.hb-frame),.hb-room>:not(.hb-frame) *'),
+  'none in the glass': flat('.hb-over *'),
+  'none outside': flat('.hb-outside *,.hb-panes *'),
+  'none on photos': flat('.hb-items img'),
+  'none on drawings': flat('.hb-items svg'),
+  'none on divs': flat('.hb-items div'),
+  'none on the bulb': flat('.hb-lamp *,.hb-cone,.hb-dust *'),
+  'none in the header': flat('.site-header-wrap *'),
   'cue arrow': still('.ws-cue-arrow'),
-  'cue and lamp': still('.ws-cue-arrow,.hb-lamp'),
-  'cue, lamp, header': still('.ws-cue-arrow,.hb-lamp,.site-header-wrap *,.site-header-wrap *::before,.site-header-wrap *::after'),
-  'all but the header and lamp': still('.hb-room *,.hb-figure *,.hb-figure-btn,.ws-cue-arrow'),
-  'all in the stage but lamp': still('.hb-stage *:not(.hb-lamp),.hb-stage *::before,.hb-stage *::after'),
-  'all in the stage': still('.hb-stage *,.hb-stage *::before,.hb-stage *::after'),
-  'all outside the stage': still('body *:not(.hb-stage):not(.hb-stage *)'),
-  'nothing moves': still('*,*::before,*::after'),
-  'no filters': '.hb-stage *{filter:none!important}',
-  'no masks': '.hb-stage *,.hb-stage *::after{mask:none!important;-webkit-mask:none!important}',
-  'no blends': '*{mix-blend-mode:normal!important}',
-  'no shadows': '.hb-stage *{box-shadow:none!important}',
   'no sway': still('.hb-sway'),
-  'no rain, no sway': still('.hb-sway') + '.hb-rain' + none,
-  'no rain, no dust, no sway': still('.hb-sway') + '.hb-rain,.hb-dust' + none,
   'everything again': '',
 }
 for (const [name, css] of Object.entries(V)) {

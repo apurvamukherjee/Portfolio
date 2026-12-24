@@ -1,1 +1,1 @@
-[{"name": "ablate", "browser": "chromium", "scenes": "1", "script": "tests/scratch/ablate.mjs"}, {"name": "ablate2", "browser": "chromium", "scenes": "0", "script": "tests/scratch/ablate.mjs"}]
+[{"name": "ablate", "browser": "chromium", "scenes": "1", "script": "tests/scratch/ablate.mjs"}, {"name": "ablate2", "browser": "chromium", "scenes": "0", "script": "tests/scratch/ablate.mjs"}, {"name": "perf-desk", "browser": "chromium", "scenes": "desk", "script": "tests/scratch/perf.mjs"}]
