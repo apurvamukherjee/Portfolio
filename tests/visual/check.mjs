@@ -191,7 +191,7 @@ for (const theme of THEMES) {
   }
 }
 
-// Motion: the avatar frame over time, the intro and the moth scene, with motion on.
+// Motion: the avatar over time, the intro and the moth scene, with motion on.
 for (const theme of THEMES) {
   for (const vp of [VIEWPORTS[1], VIEWPORTS[6]]) {
     const tag = `${theme}-${vp.id}`

@@ -102,7 +102,7 @@ export const Head = memo(function Head({ eyeX, eyeY }: { eyeX?: MotionValue<numb
 /** What holds it up: the string from above, and the pin. */
 export const Pin = memo(function Pin() {
   return (
-    <svg viewBox="0 0 64 64" className="lg-layer" aria-hidden>
+    <svg viewBox="0 0 64 64" className="lg-layer lg-pin" aria-hidden>
       <path d="M10 -60C16 -40 5 -16 9 9" fill="none" stroke="#5e0a0d" strokeWidth="2.600" transform="translate(1 1)" opacity="0.5" />
       <path d="M10 -60C16 -40 5 -16 9 9C10 17 3 18 4 12C5 7 13 6 15 11" fill="none" stroke={STRING} strokeWidth="1.900" strokeLinecap="round" />
       <path d="M12 14L15 18" stroke={INK} strokeWidth="1.600" strokeLinecap="round" />
