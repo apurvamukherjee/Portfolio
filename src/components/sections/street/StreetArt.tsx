@@ -141,3 +141,20 @@ export const PosterArt = memo(function PosterArt({ seal }: { seal: string }) {
     </svg>
   )
 })
+
+/** The key, on a nail over the bike. It goes into the ignition when the bike is started. */
+export const KeyOnNail = memo(function KeyOnNail() {
+  return (
+    <svg viewBox="0 0 44 74" className="st-key-art">
+      <path d="M22 8C15 18 15 26 21 34M22 8C29 18 28 26 22 34" fill="none" stroke="#c3161c" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="22" cy="7" r="4.5" fill="#b9bfc8" stroke="#0b0a0d" strokeWidth="2" />
+      <g className="st-key-blade" strokeLinejoin="round" transform="rotate(21 22 35) translate(-3.3 -5) scale(1.15)">
+        <path d="M18 38H26L28 50H24V68L21 72L18 68V64L15 62L18 59V56L15 54L18 51H16Z" fill="#c4cad0" stroke="#0b0a0d" strokeWidth="2" />
+        <path d="M14 34C14 30 30 30 30 34L31 48H13Z" fill="#1c1c24" stroke="#0b0a0d" strokeWidth="2" />
+        <path d="M17 36L18 44" stroke="#8f9dba" strokeWidth="2" strokeLinecap="round" />
+        <path d="M21 52V64" stroke="#878f98" strokeWidth="1.6" />
+      </g>
+      <circle cx="22" cy="35" r="5" fill="none" stroke="#e8c26a" strokeWidth="2.4" />
+    </svg>
+  )
+})
