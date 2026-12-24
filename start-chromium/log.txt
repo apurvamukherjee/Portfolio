@@ -1,0 +1,8 @@
+1 chromium before x1: every photo up at 1168 ms (1178 ms by the clock)
+1 chromium before x2: every photo up at 892 ms (896 ms by the clock)
+1 chromium after  x1: every photo up at 908 ms (911 ms by the clock)
+1 chromium after  x2: every photo up at 887 ms (891 ms by the clock)
+2 chromium before x1: every photo up at 711 ms (715 ms by the clock)
+2 chromium before x2: every photo up at 676 ms (678 ms by the clock)
+2 chromium after  x1: every photo up at 756 ms (758 ms by the clock)
+2 chromium after  x2: every photo up at 883 ms (885 ms by the clock)
