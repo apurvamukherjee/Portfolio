@@ -1,5 +1,5 @@
 ok   webkit 1440x900: the floors run 5 to G projects 5, intro 4, about 3, skills 2, experience 1, leadership G
-FAIL webkit 1440x900: the file on the table is open 
+ok   webkit 1440x900: the file on the table is open 
 ok   webkit 1440x900: the mirror answers 
 ok   webkit 1440x900: the visor lifts 
 ok   webkit 1440x900: all four drawers are open 
@@ -27,5 +27,3 @@ ok   webkit 1440x900 reduced motion: with every tool in them
 ok   webkit 1440x900 reduced motion: knocking gets a note 
 ok   webkit 1440x900 reduced motion: the headlight goes out 
 ok   webkit 1440x900 reduced motion: no sideways scroll 
-
-1 problem(s)
