@@ -43,6 +43,8 @@ export function MatrixRain({ theme, unlocked }: MatrixRainProps) {
     let rafId = 0
     let lastTime = 0
     let shown = ''
+    // The hero is solid and fills the first screen, so until someone scrolls nobody can see this.
+    let covered = false
 
     const resize = () => {
       canvas.width = window.innerWidth
@@ -50,12 +52,19 @@ export function MatrixRain({ theme, unlocked }: MatrixRainProps) {
       isMobile = window.innerWidth < 768
       fontSize = isMobile ? 13 : 14
       const columns = Math.ceil(canvas.width / fontSize)
-      drops = Array.from({ length: columns }, () => 1)
+      drops = Array.from({ length: columns }, () => Math.floor((Math.random() * canvas.height) / fontSize))
     }
     resize()
 
+    const look = () => {
+      const hero = document.getElementById('home')?.getBoundingClientRect()
+      covered = hero !== undefined && hero.top <= 1 && hero.bottom >= window.innerHeight - 1
+      if (!covered && !rafId) rafId = requestAnimationFrame(draw)
+    }
+
     const draw = (time: number) => {
-      rafId = requestAnimationFrame(draw)
+      rafId = covered ? 0 : requestAnimationFrame(draw)
+      if (covered) return
       const green = unlockedRef.current
       // Every frame, not every tick, so the fade tracks the scroll smoothly.
       const fade = green ? 1 : Math.max(0, 1 - window.scrollY / (window.innerHeight * FADE_OVER_VIEWPORTS))
@@ -64,7 +73,10 @@ export function MatrixRain({ theme, unlocked }: MatrixRainProps) {
       if (fade === 0) return
       if (time - lastTime < (green ? UNLOCKED_FRAME_INTERVAL_MS : FRAME_INTERVAL_MS)) return
       lastTime = time
+      step(green)
+    }
 
+    const step = (green: boolean) => {
       // Light mode only ever runs unlocked; fading toward the paper colour keeps text readable.
       const light = themeRef.current === 'light'
       ctx.fillStyle = light ? 'rgba(242, 237, 228, 0.08)' : isMobile ? 'rgba(0, 0, 0, 0.05)' : 'rgba(0, 0, 0, 0.06)'
@@ -81,12 +93,20 @@ export function MatrixRain({ theme, unlocked }: MatrixRainProps) {
         drops[i]++
       }
     }
-    rafId = requestAnimationFrame(draw)
+    // Already falling by the time it comes into view.
+    for (let i = 0; i < 24; i++) step(unlockedRef.current)
+    look()
 
-    window.addEventListener('resize', resize)
+    const onResize = () => {
+      resize()
+      look()
+    }
+    window.addEventListener('scroll', look, { passive: true })
+    window.addEventListener('resize', onResize)
     return () => {
       cancelAnimationFrame(rafId)
-      window.removeEventListener('resize', resize)
+      window.removeEventListener('scroll', look)
+      window.removeEventListener('resize', onResize)
     }
   }, [active])
 

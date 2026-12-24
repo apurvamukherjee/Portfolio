@@ -530,12 +530,6 @@ button.hb-thing,
 }
 
 /* ── The board itself ── */
-/* A solid sheet on a layer of its own: the browser then knows it can skip the rain, the city and the
-   window behind it, which is most of what there is to draw. */
-.hb-map {
-  background: #d8c7a0;
-  will-change: transform;
-}
 .hb-items,
 .hb-over {
   position: absolute;

@@ -1345,6 +1345,7 @@
   contain: layout paint;
   width: 100%;
   overflow: hidden;
+  border-radius: 3px;
   background: #a87b4f;
 }
 .hb-board-light {
