@@ -6,8 +6,10 @@ const FPS = 24
 const A = JSON.parse(process.env.ARGS || '{}')
 const PART = A.part
 const [W, H] = [1440, 900]
+const Z = PART === 'l'
+let clip = null
 fs.mkdirSync('out/frames', { recursive: true })
-const ctx = await b.newContext({ viewport: { width: W, height: H }, colorScheme: 'dark' })
+const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: Z ? 3 : 1, colorScheme: 'dark' })
 await ctx.addInitScript(() => {
   localStorage.setItem('portfolio-theme', 'dark')
   sessionStorage.setItem('portfolio-intro-seen', '1')
@@ -85,7 +87,7 @@ let y = 0
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 const frame = async () => {
   await page.evaluate((ms) => { window.__step(ms / 2); window.__step(ms / 2) }, 1000 / FPS)
-  await page.screenshot({ path: `out/frames/${String(n++).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 92 })
+  await page.screenshot({ path: `out/frames/${String(n++).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 92, ...(clip ? { clip } : {}) })
 }
 const hold = async (s) => { for (let i = 0; i < s * FPS; i++) await frame() }
 const go = async (to, s) => {
@@ -115,6 +117,25 @@ const startAt = async (sel, at) => {
   await page.evaluate(() => window.__hold())
 }
 const PARTS = {
+  // The badge up close, then the bike.
+  l: async () => {
+    clip = { x: 40, y: 0, width: 480, height: 270 }
+    here = [430, 230]
+    await startAt(null)
+    await hold(0.5)
+    await go(await mid('.logo-badge'), 0.6); await hold(0.8)
+    await click(); await hold(1.7)
+    await go([430, 230], 0.5); await hold(0.4)
+    await scroll(await topOf('#projects', 0.09), 1.3); await hold(1.1)
+    await go([80, 250], 0.7); await go([500, 60], 0.8); await hold(0.4)
+    await scroll(y + 900, 0.8); await hold(1.1)
+    clip = { x: 0, y: 90, width: 1440, height: 810 }
+    here = [980, 640]
+    await scroll(await topOf('.st-kerb', 0.4), 0.1)
+    for (let i = 0; i < 30; i++) await page.evaluate(() => window.__step(40))
+    await hold(0.9)
+    await go(await mid('.st-bike'), 0.6); await click(); await hold(0.9); await click(); await hold(1.3)
+  },
   a: async () => {
     await startAt(null)
     await hold(0.9)
@@ -154,6 +175,6 @@ const PARTS = {
 await PARTS[PART]()
 await b.close()
 const { execSync } = await import('node:child_process')
-execSync(`ffmpeg -y -loglevel error -framerate ${FPS} -i out/frames/%04d.jpg -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p out/${PART}.mp4`)
+execSync(`ffmpeg -y -loglevel error -framerate ${FPS} -i out/frames/%04d.jpg -vf scale=1440:-2:flags=lanczos -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p out/${PART}.mp4`)
 fs.rmSync('out/frames', { recursive: true })
 console.log(PART, n, 'frames')

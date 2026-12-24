@@ -31,7 +31,9 @@ for (const [w, h, scale = 1, touch = false, reduced = false] of A.sizes ?? [[144
 
   await step('archive', async () => {
     await go('#projects', 0.05)
-    await press('#projects .ct button:nth-of-type(4), #projects [class*="ct-"] button:nth-of-type(4)').catch(() => {})
+    const target = await page.evaluate(() => { const e = document.querySelector('#projects .ct button:nth-of-type(4), #projects [class*="ct-"] button:nth-of-type(4)'); const r = e.getBoundingClientRect(); const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return `${e.textContent} at ${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}, on top: ${at?.tagName}.${at?.className?.baseVal ?? at?.className}` })
+    console.log('    drawer:', target)
+    await press('#projects .ct button:nth-of-type(4), #projects [class*="ct-"] button:nth-of-type(4)').catch((e) => console.log('    press failed:', e.message.split('\n').slice(0, 12).join(' / ')))
     await page.waitForFunction(() => /games/.test(document.querySelector('.ct button[aria-pressed="true"]').textContent), null, { timeout: 6000 }).catch(() => {})
     const pressed = await page.evaluate(() => [...document.querySelectorAll('#projects button[aria-pressed="true"], #projects [aria-checked="true"]')].map((x) => x.textContent).join('|'))
     ok('a card drawer filters the shelves', /games|web|mac|mobile|lab|offline/.test(pressed), pressed)
@@ -112,6 +114,7 @@ for (const [w, h, scale = 1, touch = false, reduced = false] of A.sizes ?? [[144
     ok('a floor button goes there', await page.evaluate(() => Math.abs(document.querySelector('#skills').getBoundingClientRect().top) < innerHeight * 0.4))
     await go('footer', 0.42); await wait(500)
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await wait(900)
+    for (let i = 0; i < 6; i++) { console.log('    lift me', await css('.lf-me', 'opacity'), 'dial', await page.locator('.lf-cab text').last().textContent()); if ((await css('.lf-me', 'opacity')) == 1) break; await wait(700) }
     ok('and he is back in it after a jump to the top', (await css('.lf-me', 'opacity')) == 1 && (await page.locator('.lf-cab text').last().textContent()) === '6', await page.locator('.lf-cab text').last().textContent())
   })
   await step('konami', async () => {
