@@ -1,9 +1,81 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { leadershipEvents } from '../../data/leadership'
 import { Room } from '../story/Room'
 import { Bike } from './street/Bike'
-import { PosterArt, Steps, StreetLamp } from './street/StreetArt'
+import { KeyOnNail, PosterArt, Steps, StreetLamp } from './street/StreetArt'
+import { Fire, Puff } from './street/Warmup'
+import { warmUp } from './street/warmUp'
 import './street/street.css'
+
+const PUFFS = Array.from({ length: 12 }, (_, i) => i)
+
+/** My bike. A press starts it, another stops it; the headlight has a switch of its own. */
+function Ride({ dark, onLight }: { dark: boolean; onLight: () => void }) {
+  const [running, setRunning] = useState(false)
+  const ride = useRef<HTMLDivElement>(null)
+  const key = useRef<(() => void) | null>(null)
+
+  const press = () => {
+    if (running) key.current?.()
+    // Started here and not in an effect: a phone only lets sound begin inside the press itself.
+    key.current = running ? null : warmUp(ride.current!)
+    setRunning(!running)
+  }
+  // It does not run where nobody can see it, and never starts again by itself.
+  useEffect(() => {
+    if (!running) return
+    const stop = () => {
+      key.current?.()
+      key.current = null
+      setRunning(false)
+    }
+    const away = () => document.hidden && stop()
+    const seen = new IntersectionObserver(([entry]) => !entry.isIntersecting && stop())
+    seen.observe(ride.current!)
+    document.addEventListener('visibilitychange', away)
+    return () => {
+      seen.disconnect()
+      document.removeEventListener('visibilitychange', away)
+    }
+  }, [running])
+  useEffect(() => () => key.current?.(), [])
+
+  return (
+    <div ref={ride} className="st-ride" data-running={running || undefined}>
+      <span aria-hidden className="st-beam" />
+      <span aria-hidden data-lit className="st-flash" />
+      <button
+        type="button"
+        className="st-bike"
+        aria-label={running ? 'Switch my bike off' : 'Start my bike, a black Honda CBR250R'}
+        data-cursor={running ? 'switch it off' : 'start it'}
+        onClick={press}
+      >
+        <Bike />
+        <span aria-hidden className="st-key">
+          <KeyOnNail />
+          <span className="st-key-tag">{running ? 'switch it off' : 'start it'}</span>
+        </span>
+      </button>
+      <Fire />
+      <span aria-hidden className="st-smoke">
+        {PUFFS.map((i) => (
+          <span key={i} className="st-puff">
+            <Puff kind={i} />
+          </span>
+        ))}
+      </span>
+      <button
+        type="button"
+        className="st-light"
+        aria-label="Headlight"
+        aria-pressed={!dark}
+        data-cursor={dark ? 'lights on' : 'lights off'}
+        onClick={onLight}
+      />
+    </div>
+  )
+}
 
 /** Ground floor: out on the street. Four posters on the wall, the bike, and the steps to the darkroom. */
 export function Leadership() {
@@ -33,19 +105,7 @@ export function Leadership() {
           <StreetLamp />
         </span>
         <span aria-hidden className="st-pool" />
-        <div className="st-ride">
-          <span aria-hidden className="st-beam" />
-          <button
-            type="button"
-            className="st-bike"
-            aria-label="My black Honda CBR250R. Switch the headlight"
-            aria-pressed={!dark}
-            data-cursor={dark ? 'start it' : 'lights off'}
-            onClick={() => setDark((d) => !d)}
-          >
-            <Bike />
-          </button>
-        </div>
+        <Ride dark={dark} onLight={() => setDark((d) => !d)} />
         <a href="#contact" className="st-steps" aria-label="Down the steps to the darkroom">
           <Steps />
         </a>

@@ -1,26 +1,11 @@
+import { audio, noise, tap as tick } from '../../../../lib/sound'
+
+export { tick }
+
 /**
  * Every sound in the room, made on the spot with Web Audio: no files. Nothing here plays by itself.
  * Each function is called from a press, and the tape only runs between its own two presses.
  */
-
-let ctx: AudioContext | null = null
-let out: GainNode | null = null
-
-function audio(): { ctx: AudioContext; out: GainNode } | null {
-  try {
-    if (!ctx) {
-      ctx = new AudioContext()
-      out = ctx.createGain()
-      out.gain.value = 0.7
-      const soft = ctx.createDynamicsCompressor()
-      out.connect(soft).connect(ctx.destination)
-    }
-    if (ctx.state === 'suspended') void ctx.resume()
-    return { ctx, out: out! }
-  } catch {
-    return null
-  }
-}
 
 /** D minor pentatonic, low to high. Long strings take the low notes. */
 const SCALE = [73.42, 87.31, 98, 110, 130.81, 146.83, 174.61, 196, 220, 261.63, 293.66, 349.23, 392, 440, 523.25, 587.33]
@@ -58,36 +43,6 @@ export function pluck(length: number, x: number, strength = 1) {
   const pan = a.ctx.createStereoPanner()
   pan.pan.value = (x * 2 - 1) * 0.7
   src.connect(gain).connect(pan).connect(a.out)
-  src.start()
-}
-
-function noise(c: AudioContext, seconds: number, brown = false) {
-  const buffer = c.createBuffer(1, Math.round(c.sampleRate * seconds), c.sampleRate)
-  const d = buffer.getChannelData(0)
-  let last = 0
-  for (let i = 0; i < d.length; i++) {
-    const white = Math.random() * 2 - 1
-    last = (last + 0.02 * white) / 1.02
-    d[i] = brown ? last * 3.5 : white
-  }
-  return buffer
-}
-
-/** A small mechanical click: number wheels, the torch switch, tape keys. */
-export function tick(pitch = 2600, level = 0.2) {
-  const a = audio()
-  if (!a) return
-  const src = a.ctx.createBufferSource()
-  src.buffer = noise(a.ctx, 0.03)
-  const band = a.ctx.createBiquadFilter()
-  band.type = 'bandpass'
-  band.frequency.value = pitch
-  band.Q.value = 2
-  const g = a.ctx.createGain()
-  const t = a.ctx.currentTime
-  g.gain.setValueAtTime(level, t)
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.03)
-  src.connect(band).connect(g).connect(a.out)
   src.start()
 }
 
