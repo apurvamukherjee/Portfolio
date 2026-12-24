@@ -398,6 +398,9 @@
   transform-box: fill-box;
   transform-origin: 50% 0;
 }
+.rm:not([data-on]) .sakura-petal {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: no-preference) {
   .rm[data-on] .pf-sway {
     animation: pf-sway 4s ease-in-out infinite;
@@ -533,7 +536,7 @@
 }
 @media (min-width: 1024px) {
   .tg-row {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
   }
 }
 @media (max-width: 1023px) {

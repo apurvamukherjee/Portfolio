@@ -518,9 +518,9 @@
   outline: 3px solid var(--string);
   outline-offset: 3px;
 }
-/* A room with nobody looking at it holds still, whatever is in it. */
-.rm:not([data-on]) *,
-.rm:not([data-on]) *::before,
-.rm:not([data-on]) *::after {
-  animation-play-state: paused !important;
+/* Once a room has been measured (see useRoom), the browser skips it entirely while it is far off
+   screen: not drawn, not animated, and still found by the tab key and by a search in the page. */
+.rm[data-measured] {
+  content-visibility: auto;
+  contain-intrinsic-height: auto var(--tall);
 }
