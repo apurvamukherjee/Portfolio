@@ -26,12 +26,13 @@ for (const [w, h, scale = 1, touch = false, reduced = false] of A.sizes ?? [[144
   const press = async (sel) => { const l = page.locator(sel).first(); touch ? await l.tap({ timeout: 6000 }) : await l.click({ timeout: 6000 }) }
   const step = async (name, f) => { try { await f() } catch (e) { ok(name, false, e.message.split('\n')[0].slice(0, 200)) } }
   await page.goto(BASE, { waitUntil: 'load' })
-  await wait(2500)
+  await page.waitForFunction(() => !document.querySelector('.lo-sheet'), null, { timeout: 20000 })
+  await wait(1500)
 
   await step('archive', async () => {
     await go('#projects', 0.05)
     await press('#projects .ct button:nth-of-type(4), #projects [class*="ct-"] button:nth-of-type(4)').catch(() => {})
-    await wait(900)
+    await page.waitForFunction(() => /games/.test(document.querySelector('.ct button[aria-pressed="true"]').textContent), null, { timeout: 6000 }).catch(() => {})
     const pressed = await page.evaluate(() => [...document.querySelectorAll('#projects button[aria-pressed="true"], #projects [aria-checked="true"]')].map((x) => x.textContent).join('|'))
     ok('a card drawer filters the shelves', /games|web|mac|mobile|lab|offline/.test(pressed), pressed)
     await shot('archive-filtered')
@@ -74,6 +75,7 @@ for (const [w, h, scale = 1, touch = false, reduced = false] of A.sizes ?? [[144
   })
   await step('workshop', async () => {
     for (let i = 1; i <= 4; i++) { await page.evaluate((i) => { const e = document.querySelectorAll('.dr')[i]; scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight * 0.4, behavior: 'instant' }) }, i - 1); await wait(1000) }
+    await page.waitForFunction(() => [...document.querySelectorAll('.dr-lid')].every((e) => { const c = getComputedStyle(e); return c.visibility === 'hidden' || c.display === 'none' }), null, { timeout: 8000 }).catch(() => {})
     ok('all four drawers are open', await page.evaluate(() => [...document.querySelectorAll('.dr-lid')].every((e) => { const c = getComputedStyle(e); return c.visibility === 'hidden' || c.display === 'none' })))
     ok('44 tools', (await page.locator('.dr-slots li').count()) === 44)
     await go('.ws-stop', 0.6); await press('.ws-stop button'); await wait(300); await shot('jump-mid'); await wait(500)
