@@ -1,12 +1,12 @@
-1 before               1440x900 cpu/1 cores 8 still: 24 fps, slowest 5% over 83 ms, script 2.6 ms a frame
-1 before               1440x900 cpu/1 cores 8 moving: 16 fps, slowest 5% over 100 ms, script 19.6 ms a frame
-1 after, full          1440x900 cpu/1 cores 8 still: 13 fps, slowest 5% over 150 ms, script 3 ms a frame
-1 after, full          1440x900 cpu/1 cores 8 moving: 11 fps, slowest 5% over 167 ms, script 5.5 ms a frame
-1 after, calm          1440x900 cpu/1 cores 8 still: 16 fps, slowest 5% over 117 ms, script 2 ms a frame
-1 after, calm          1440x900 cpu/1 cores 8 moving: 14 fps, slowest 5% over 133 ms, script 4.4 ms a frame
-2 before               1440x900 cpu/1 cores 8 still: 26 fps, slowest 5% over 67 ms, script 2.5 ms a frame
-2 before               1440x900 cpu/1 cores 8 moving: 18 fps, slowest 5% over 83 ms, script 14.4 ms a frame
-2 after, full          1440x900 cpu/1 cores 8 still: 13 fps, slowest 5% over 150 ms, script 2.9 ms a frame
-2 after, full          1440x900 cpu/1 cores 8 moving: 11 fps, slowest 5% over 167 ms, script 5.5 ms a frame
-2 after, calm          1440x900 cpu/1 cores 8 still: 16 fps, slowest 5% over 117 ms, script 2 ms a frame
+1 before               1440x900 cpu/1 cores 8 still: 26 fps, slowest 5% over 83 ms, script 2.6 ms a frame
+1 before               1440x900 cpu/1 cores 8 moving: 17 fps, slowest 5% over 100 ms, script 15.4 ms a frame
+1 after, full          1440x900 cpu/1 cores 8 still: 13 fps, slowest 5% over 133 ms, script 0.6 ms a frame
+1 after, full          1440x900 cpu/1 cores 8 moving: 11 fps, slowest 5% over 167 ms, script 5.9 ms a frame
+1 after, calm          1440x900 cpu/1 cores 8 still: 17 fps, slowest 5% over 117 ms, script 0.3 ms a frame
+1 after, calm          1440x900 cpu/1 cores 8 moving: 13 fps, slowest 5% over 150 ms, script 4.5 ms a frame
+2 before               1440x900 cpu/1 cores 8 still: 27 fps, slowest 5% over 67 ms, script 2.6 ms a frame
+2 before               1440x900 cpu/1 cores 8 moving: 18 fps, slowest 5% over 83 ms, script 15.1 ms a frame
+2 after, full          1440x900 cpu/1 cores 8 still: 13 fps, slowest 5% over 100 ms, script 0.6 ms a frame
+2 after, full          1440x900 cpu/1 cores 8 moving: 12 fps, slowest 5% over 100 ms, script 6.1 ms a frame
+2 after, calm          1440x900 cpu/1 cores 8 still: 17 fps, slowest 5% over 67 ms, script 0.3 ms a frame
 2 after, calm          1440x900 cpu/1 cores 8 moving: 14 fps, slowest 5% over 83 ms, script 4.3 ms a frame
