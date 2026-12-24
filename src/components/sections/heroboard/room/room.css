@@ -62,6 +62,12 @@
   --bar-lit: #d8c7a4;
 }
 
+/* Everything here is for pulling, dragging and pressing, so a drag never selects the words. */
+.hb-stage {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* ── Outside ── */
 .hb-outside,
 .hb-panes {
@@ -108,7 +114,11 @@
   --y: 712;
   --w: 398;
   height: calc(26 * var(--c));
-  visibility: hidden;
+}
+/* Each is drawn only while it happens: useWeather marks the section. */
+.hb-section:not([data-train]) .hb-train,
+.hb-section:not([data-strike]) :is(.hb-flash, .hb-bolt, .hb-roof-figure, .hb-board-flash) {
+  display: none;
 }
 .hb-flash {
   position: absolute;
@@ -335,10 +345,13 @@ button.hb-thing,
   transform-origin: 50px 66px;
 }
 .hb-hand.is-hour {
-  transform: rotate(var(--hour-at));
+  transform: rotate(var(--hour, 0deg));
 }
 .hb-hand.is-minute {
-  transform: rotate(var(--minute-at));
+  transform: rotate(var(--minute, 0deg));
+}
+.hb-hand.is-second {
+  transform: rotate(var(--second, 0deg));
 }
 .hb-steam {
   position: absolute;
@@ -361,16 +374,17 @@ button.hb-thing,
   left: calc(50% + var(--frame) / 2 - 2.2 * var(--stage-h) / 100);
   top: calc(var(--frame-top) + var(--frame-h) * 0.875);
   z-index: 1;
-  width: calc(64 * var(--stage-h) / 100);
+  /* Exactly to the end of the room, or it would make the room wider. */
+  width: calc(50% - var(--frame) / 2 + 2.2 * var(--stage-h) / 100);
   overflow: hidden;
-  padding: 0.42em 0 0.42em 1.6em;
+  padding: 0.42em 0 0.42em 1.3em;
   background:
     repeating-linear-gradient(115deg, #17130c 0 0.9em, #e8b514 0.9em 1.8em) 0 0 / 100% 0.36em no-repeat,
     repeating-linear-gradient(115deg, #17130c 0 0.9em, #e8b514 0.9em 1.8em) 0 100% / 100% 0.36em no-repeat,
     linear-gradient(to bottom, #f0c12b, #d9a40e);
   box-shadow: 0 0.5em 0.7em -0.3em rgba(0, 0, 0, 0.6);
   color: #17130c;
-  font: 800 calc(1.45 * var(--stage-h) / 100) / 1.5 "JetBrains Mono", ui-monospace, monospace;
+  font: 800 calc(1.36 * var(--stage-h) / 100) / 1.5 "JetBrains Mono", ui-monospace, monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -896,21 +910,25 @@ button.hb-thing,
   width: 100%;
   text-align: center;
 }
+/* Above the button in the corner. */
+@media (max-width: 640px) {
+  .hb-verdict {
+    bottom: 5.6rem;
+  }
+}
 
 /* ── Movement ── */
 @media (prefers-reduced-motion: no-preference) {
   .hb-train {
-    animation: hb-train 52s linear 6s infinite;
+    animation: hb-train 24s linear both;
   }
-  .hb-flash {
-    animation: hb-lightning 23s linear infinite;
-  }
-  .hb-bolt {
-    animation: hb-bolt 23s linear infinite;
-  }
+  .hb-flash,
   .hb-roof-figure,
   .hb-board-flash {
-    animation: hb-lightning 23s linear infinite;
+    animation: hb-lightning 1.5s linear both;
+  }
+  .hb-bolt {
+    animation: hb-bolt 1.5s linear both;
   }
   .hb-kite {
     animation: hb-kite 7s ease-in-out infinite alternate;
@@ -922,15 +940,6 @@ button.hb-thing,
   .hb-kite.is-c {
     animation-duration: 11s;
     animation-delay: -7s;
-  }
-  .hb-hand.is-hour {
-    animation: hb-turn 43200s linear var(--hour) infinite;
-  }
-  .hb-hand.is-minute {
-    animation: hb-turn 3600s linear var(--minute) infinite;
-  }
-  .hb-hand.is-second {
-    animation: hb-turn 60s steps(60, end) var(--second) infinite;
   }
   .is-playing .hb-reel {
     animation: hb-turn 3.4s linear infinite;
@@ -1005,21 +1014,18 @@ button.hb-thing,
   }
 }
 @keyframes hb-train {
-  0% { visibility: visible; transform: translateX(0); }
-  46% { visibility: visible; transform: translateX(calc(2100 * var(--c))); }
-  46.1%, 100% { visibility: hidden; transform: translateX(calc(2100 * var(--c))); }
+  to { transform: translateX(calc(2100 * var(--c))); }
 }
 /* One slow pulse, never a strobe. */
 @keyframes hb-lightning {
-  0%, 94% { opacity: 0; }
-  94.6% { opacity: 1; }
-  96.4% { opacity: 0.6; }
-  100% { opacity: 0; }
+  0%, 100% { opacity: 0; }
+  10% { opacity: 1; }
+  40% { opacity: 0.6; }
 }
 @keyframes hb-bolt {
-  0%, 94.2% { opacity: 0; }
-  94.6%, 95.6% { opacity: 1; }
-  97.4%, 100% { opacity: 0; }
+  0%, 3% { opacity: 0; }
+  10%, 27% { opacity: 1; }
+  57%, 100% { opacity: 0; }
 }
 @keyframes hb-kite {
   from { transform: translate(0, 0) rotate(-7deg); }
@@ -1097,16 +1103,12 @@ button.hb-thing,
   transform: translateX(7px) rotate(9deg);
   animation: none;
 }
-/* The clock keeps time while nobody is looking at it. */
-.hb-section.is-paused .hb-clock * {
-  animation-play-state: running !important;
-}
 /* A weaker device gets the room without its small movements. The lightning and the clock stay. */
 .hb-section.is-lite .hb-steam,
 .hb-section.is-lite .hb-kite,
 .hb-section.is-lite .hb-torch,
 .hb-section.is-lite .hb-fig-shade,
-.hb-section.is-lite .hb-train {
+.hb-section.is-lite .hb-figure-btn {
   animation: none;
 }
 .hb-section.is-lite .hb-fig-shade {

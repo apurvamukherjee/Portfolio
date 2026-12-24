@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { mumble, playTape, tick } from '../case/sound'
 import { ClockArt, LockboxArt, MugArt, PhoneArt, RecorderArt } from './Props'
 
@@ -31,27 +31,32 @@ export function Recorder({ playing, onToggle, onScreen }: { playing: boolean; on
   )
 }
 
-/** A clock that tells the time where I am. CSS turns the hands; this only sets it once. */
-export function Clock() {
-  const [set] = useState(() => {
-    const [h, m, s] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' })
-      .format(new Date())
-      .split(':')
-      .map(Number)
-    const seconds = h * 3600 + m * 60 + s
-    return {
-      label: `It is ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} in Kolkata`,
-      style: {
-        '--hour': `${-(seconds % 43200)}s`,
-        '--minute': `${-(seconds % 3600)}s`,
-        '--second': `${-(seconds % 60)}s`,
-        '--hour-at': `${(seconds % 43200) / 120}deg`,
-        '--minute-at': `${(seconds % 3600) / 10}deg`,
-      } as CSSProperties,
+const KOLKATA = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' })
+
+/** A clock that tells the time where I am. It ticks once a second, and only while it can be seen. */
+export function Clock({ onScreen }: { onScreen: boolean }) {
+  const clock = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!onScreen) return
+    const set = () => {
+      const el = clock.current
+      if (!el) return
+      const [h, m, s] = KOLKATA.format(new Date()).split(':').map(Number)
+      el.style.setProperty('--hour', `${(h % 12) * 30 + m / 2}deg`)
+      el.style.setProperty('--minute', `${m * 6}deg`)
+      el.style.setProperty('--second', `${s * 6}deg`)
+      const time = `It is ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} in Kolkata`
+      if (el.title !== time) {
+        el.title = time
+        el.setAttribute('aria-label', time)
+      }
     }
-  })
+    set()
+    const id = window.setInterval(set, 1000)
+    return () => window.clearInterval(id)
+  }, [onScreen])
   return (
-    <div role="img" aria-label={set.label} title={set.label} className="hb-thing hb-clock" style={set.style}>
+    <div ref={clock} role="img" aria-label="A clock on Kolkata time" className="hb-thing hb-clock">
       <ClockArt />
     </div>
   )

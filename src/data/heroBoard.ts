@@ -176,7 +176,7 @@ const PINNED: BoardItem[] = [
   { id: 'me-trek', kind: 'photo', x: 1072, y: 684, w: 116, rot: -9, pin: 'red', src: '/assets/board/me-trek.webp', caption: 'uttarakhand. close call.', aspect: 4 / 5 },
   { id: 'me-hoops', kind: 'photo', x: 372, y: 806, w: 118, rot: 8, pin: 'red', src: '/assets/board/me-hoops.webp', caption: 'after hours', aspect: 1 },
   { id: 'me-grad', kind: 'photo', x: 330, y: 470, w: 108, rot: -5, pin: 'red', src: '/assets/board/me-grad.webp', caption: 'made it.', aspect: 3 / 4 },
-  { id: 'me-sticker', kind: 'sticker', x: 1386, y: 206, w: 62, rot: 10, pin: 'red', src: '/assets/board/me-sticker.webp' },
+  { id: 'me-sticker', kind: 'sticker', x: 1530, y: 312, w: 60, rot: 10, pin: 'red', src: '/assets/board/me-sticker.webp' },
   { id: 'st-superdock', kind: 'sticker', x: 366, y: 156, w: 44, rot: -14, pin: 'red', src: '/assets/projects/logos/superdock.webp', round: true },
   { id: 'st-visor', kind: 'sticker', x: 14, y: 168, w: 44, rot: 12, pin: 'red', src: '/assets/projects/logos/visor.png', round: true },
   { id: 'st-frost', kind: 'sticker', x: 1240, y: 160, w: 42, rot: -10, pin: 'red', src: '/assets/projects/logos/frost.webp', round: true },
