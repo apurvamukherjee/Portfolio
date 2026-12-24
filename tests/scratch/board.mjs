@@ -17,6 +17,7 @@ async function open({ w, h, theme = 'dark', touch = false, scale = 1, store = {}
       localStorage.setItem('portfolio-theme', t)
       sessionStorage.setItem('portfolio-intro-seen', '1')
       sessionStorage.setItem('board-rang', s.ring ? '' : '1')
+      sessionStorage.setItem('board-calm', '0')
       for (const [k, v] of Object.entries(s)) if (k !== 'ring') localStorage.setItem(k, v)
     } catch {}
     Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 })
@@ -26,6 +27,8 @@ async function open({ w, h, theme = 'dark', touch = false, scale = 1, store = {}
   page.on('console', (m) => m.type() === 'error' && !/googletag|404/.test(m.text()) && errors.push(`${w}x${h} console ${m.text().slice(0, 300)}`))
   await page.goto(BASE + q, { waitUntil: 'load', timeout: 45000 })
   await wait(settle)
+  const wide = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, (() => { const s = document.querySelector('.hb-scroller'); return innerWidth > innerHeight ? s.scrollWidth - s.clientWidth : 0 })()])
+  if (wide.some((n) => n > 1)) errors.push(`${w}x${h} too wide ${wide}`)
   return { ctx, page }
 }
 const shot = (page, name, opts = {}) => page.screenshot({ path: `${OUT}/${name}.jpg`, type: 'jpeg', quality: 88, ...opts }).then(() => console.log('shot', name))
@@ -40,7 +43,9 @@ const DESK = { w: 1440, h: 900 }
 const PHONE = { w: 390, h: 844, touch: true, scale: 2 }
 // Freezes the slow lightning at its brightest.
 const strike = (page) => page.evaluate(() => {
-  for (const a of document.getAnimations()) if (/lightning|bolt/.test(a.animationName || '')) { a.pause(); a.currentTime = 23000 * 0.948 }
+  document.querySelector('.hb-section').dataset.strike = ''
+  document.body.offsetHeight
+  for (const a of document.getAnimations()) if (/lightning|bolt/.test(a.animationName || '')) { a.pause(); a.currentTime = 260 }
 })
 const solve = async (page) => {
   await page.locator('[data-box]').click()
@@ -241,6 +246,7 @@ const S = {
     console.log('after', await page.evaluate(() => document.activeElement?.textContent), await page.locator('.hb-verdict').innerText())
     await page.keyboard.press('Escape')
     await wait(4500)
+    console.log('verdict left', await page.locator('.hb-verdict').count())
     console.log('back to', await page.evaluate(() => document.activeElement?.getAttribute('aria-label')))
     await ctx.close()
   },
