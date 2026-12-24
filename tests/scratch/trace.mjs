@@ -28,9 +28,9 @@ for (const variant of A.variants ?? ['']) {
     }, id)
     const done = new Promise((res) => cdp.once('Tracing.tracingComplete', res))
     await cdp.send('Tracing.end'); await done
-    const sum = {}
-    for (const e of events) if (e.ph === 'X' && e.dur) sum[e.name] = (sum[e.name] ?? 0) + e.dur / 1000
-    const top = Object.entries(sum).filter(([k]) => !/RunTask|ThreadControllerImpl|Program|EvaluateScript|v8\./.test(k)).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `${k} ${Math.round(v)}`)
+    const sum = {}, cnt = {}
+    for (const e of events) if (e.ph === 'X' && e.dur) { sum[e.name] = (sum[e.name] ?? 0) + e.dur / 1000; cnt[e.name] = (cnt[e.name] ?? 0) + 1 }
+    const top = Object.entries(sum).filter(([k]) => !/RunTask|ThreadControllerImpl|Program|EvaluateScript|v8\./.test(k)).sort((a, b) => b[1] - a[1]).filter(([k]) => /Layerize|Paint$|PrePaint|FunctionCall|UpdateLayoutTree|^Layout$|^RasterTask/.test(k)).map(([k, v]) => `${k} ${Math.round(v)}/${cnt[k]}`)
     console.log(`${id}: ${Math.round((1000 * r.n) / r.ms)} fps, worst ${r.worst}, ${r.ms} ms | ${top.join(', ')}`)
   }
   await ctx.close()
