@@ -1,0 +1,36 @@
+shot 1024
+shot desk
+shot desk-floor-left
+shot desk-floor-right
+shot desk-light
+shot phone
+shot phone-left
+shot phone-right
+shot call
+shot box
+shot phone-box
+shot glass-clip
+shot glass-micro
+shot flash
+shot reveal-608654
+shot reveal-609559
+shot reveal-610478
+shot reveal-611312
+shot reveal-613669
+shot reveal-end
+shot reveal-back-1
+shot reveal-back-2
+errors: 13 
+390x844 console Failed to load resource: the server responded with a status of 403 ()
+390x844 console Failed to load resource: the server responded with a status of 403 ()
+1440x900 console Failed to load resource: the server responded with a status of 403 ()
+1440x900 console Failed to load resource: the server responded with a status of 403 ()
+uv: locator.click: Timeout 30000ms exceeded. Call log:   - waiting for locator('.hb-torch')
+390x844 console Failed to load resource: the server responded with a status of 403 ()
+390x844 console Failed to load resource: the server responded with a status of 403 ()
+1440x900 console Failed to load resource: the server responded with a status of 403 ()
+1440x900 console Failed to load resource: the server responded with a status of 403 ()
+1440x900 console Failed to load resource: the server responded with a status of 403 ()
+1440x900 console Failed to load resource: the server responded with a status of 403 ()
+1440x900 console Failed to load resource: the server responded with a status of 403 ()
+1440x900 console Failed to load resource: the server responded with a status of 403 ()
