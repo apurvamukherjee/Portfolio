@@ -1,0 +1,1153 @@
+/* The room round the evidence board, and the case that runs through it. The board, the bulb, the
+   figure and the lights-on intro have their own rules in index.css; sizes here come from the same
+   variables on .hb-stage (--frame, --frame-top, --floor-top). */
+
+.hb-stage {
+  /* One unit of the drawing outside the window (it is 1600 × 900, cropped from its middle). */
+  --c: max(calc(100vw / 1600), calc(var(--stage-h) / 900));
+  /* One hundredth of the room's height, for what stands on the floor; tighter on a narrow screen. */
+  --k: min(calc(var(--stage-h) / 100), calc((50vw - 8px) / 62));
+
+  --c-sky-0: #07070d;
+  --c-sky-1: #171223;
+  --c-sky-2: #5a2a26;
+  --c-moon: #d9c7a2;
+  --c-moon-spot: #bfaa80;
+  --c-cloud: #1f1728;
+  --c-cloud-lit: #a4553a;
+  --c-far: #2b1f2e;
+  --c-mid: #1a1421;
+  --c-near: #0b080d;
+  --c-near-lit: #6b3a2c;
+  --c-near-line: #1d151b;
+  --c-river: #2a1a24;
+  --c-bridge: #120d15;
+  --c-lamp: #ffb765;
+  --c-beacon: #ff3b2a;
+  --c-lit: #f2b25c;
+  --c-lit-cold: #8fc3cf;
+  --c-marble: #5d4a56;
+  --c-marble-shade: #3c2f3a;
+  --c-train: #241a26;
+  --c-train-band: #b3261e;
+  --c-sign: #ff4030;
+  --c-roof-figure: #050308;
+  --bar: #0d0a0b;
+  --bar-lit: #4a3324;
+}
+[data-theme="light"] .hb-stage {
+  --c-sky-0: #a3aaa8;
+  --c-sky-1: #bdb8a9;
+  --c-sky-2: #d9c39b;
+  --c-moon: #f6e8c2;
+  --c-moon-spot: #f6e8c2;
+  --c-cloud: #cbc4b4;
+  --c-cloud-lit: #efe3c8;
+  --c-far: #a3a49b;
+  --c-mid: #86877f;
+  --c-near: #575049;
+  --c-near-lit: #cdb68b;
+  --c-near-line: #47423d;
+  --c-river: #a9aea4;
+  --c-bridge: #625e57;
+  --c-lamp: #f0dfb6;
+  --c-beacon: #b3261e;
+  --c-lit: #6d7069;
+  --c-lit-cold: #d3d6ca;
+  --c-marble: #e6dfcf;
+  --c-marble-shade: #c4bba9;
+  --c-train: #c2beb2;
+  --c-sign: #8c4a3c;
+  --bar: #5a5148;
+  --bar-lit: #d8c7a4;
+}
+
+/* Everything here is for pulling, dragging and pressing, so a drag never selects the words. */
+.hb-stage {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ── Outside ── */
+.hb-outside,
+.hb-panes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--hdr) - 0.35rem);
+  height: calc(var(--floor-top) - var(--hdr) + 0.35rem);
+  overflow: hidden;
+  pointer-events: none;
+}
+.hb-outside {
+  z-index: 0;
+}
+.hb-panes {
+  z-index: 2;
+}
+.hb-city {
+  position: absolute;
+  left: 0;
+  top: calc(0.35rem - var(--hdr));
+  width: 100%;
+  height: var(--stage-h);
+}
+.hb-city-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Each of these is placed on the drawing: --x and --y are its units. */
+.hb-train,
+.hb-bolt,
+.hb-roof-figure,
+.hb-kite {
+  position: absolute;
+  left: calc(50% + (var(--x) - 800) * var(--c));
+  bottom: calc((900 - var(--y)) * var(--c));
+  width: calc(var(--w) * var(--c));
+}
+.hb-train {
+  --x: -440;
+  --y: 712;
+  --w: 398;
+  height: calc(26 * var(--c));
+}
+/* Each is drawn only while it happens: useWeather marks the section. */
+.hb-section:not([data-train]) .hb-train,
+.hb-section:not([data-strike]) :is(.hb-flash, .hb-bolt, .hb-roof-figure, .hb-board-flash) {
+  display: none;
+}
+.hb-flash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(168, 186, 240, 0.35), rgba(196, 208, 255, 0.6) 56%, rgba(150, 140, 200, 0.12) 80%);
+  opacity: 0;
+}
+.hb-bolt {
+  --x: 176;
+  --y: 640;
+  --w: 104;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px #b9c8ff);
+}
+.hb-roof-figure {
+  --x: 1398;
+  --y: 735;
+  --w: 42;
+  height: calc(78 * var(--c));
+  opacity: 0;
+}
+.hb-kite {
+  --w: 34;
+  height: calc(68 * var(--c));
+}
+.hb-kite.is-a {
+  --x: 238;
+  --y: 566;
+}
+.hb-kite.is-b {
+  --x: 1318;
+  --y: 556;
+  --w: 26;
+  height: calc(52 * var(--c));
+}
+.hb-kite.is-c {
+  --x: 120;
+  --y: 530;
+  --w: 22;
+  height: calc(44 * var(--c));
+}
+.hb-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hb-bars {
+  --gap: calc(16 * var(--stage-h) / 100);
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--bar), var(--bar)) 0 46% / 100% 7px no-repeat,
+    linear-gradient(var(--bar-lit), var(--bar-lit)) 0 46% / 100% 1.5px no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(var(--gap) - 7px),
+      var(--bar) calc(var(--gap) - 7px) calc(var(--gap) - 1.5px),
+      var(--bar-lit) calc(var(--gap) - 1.5px) var(--gap)
+    );
+  background-position:
+    0 46%,
+    0 calc(46% + 4px),
+    calc(50% + 3px) 0;
+}
+.hb-bars::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.75rem;
+  background: linear-gradient(to bottom, var(--bar) 75%, var(--bar-lit) 76% 90%, transparent 90%);
+}
+.hb-bars::after {
+  /* The room is reflected in the glass, faintly, on the bulb's side. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 70% at 50% 20%, rgba(255, 200, 130, 0.1), transparent 70%);
+}
+.hb-sill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(2.6 * var(--stage-h) / 100);
+  background: linear-gradient(to bottom, #6a4a30 0 2px, #2a1a10 3px, #150d09);
+}
+[data-theme="light"] .hb-sill {
+  background: linear-gradient(to bottom, #f1e4c9 0 2px, #a08c72 3px, #8b7961);
+}
+
+/* ── The floor, and what's on it ── */
+.hb-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--floor-top);
+  bottom: 0;
+  background:
+    radial-gradient(46% 120% at 50% 0%, rgba(255, 186, 110, 0.2), transparent 75%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent 16%),
+    linear-gradient(to bottom, transparent 17%, rgba(0, 0, 0, 0.55) 17% 18.5%, transparent 18.5% 39%, rgba(0, 0, 0, 0.55) 39% 41%, transparent 41% 67%, rgba(0, 0, 0, 0.55) 67% 69.5%, transparent 69.5%),
+    repeating-linear-gradient(90deg, transparent 0 211px, rgba(0, 0, 0, 0.35) 211px 213px),
+    linear-gradient(to bottom, #2b1a10, #1a0f0a 60%, #0d0808);
+}
+[data-theme="light"] .hb-floor {
+  background:
+    radial-gradient(46% 120% at 50% 0%, rgba(255, 226, 170, 0.35), transparent 75%),
+    linear-gradient(to bottom, rgba(50, 34, 20, 0.45), transparent 16%),
+    linear-gradient(to bottom, transparent 17%, rgba(60, 40, 22, 0.35) 17% 18.5%, transparent 18.5% 39%, rgba(60, 40, 22, 0.35) 39% 41%, transparent 41% 67%, rgba(60, 40, 22, 0.35) 67% 69.5%, transparent 69.5%),
+    repeating-linear-gradient(90deg, transparent 0 211px, rgba(60, 40, 22, 0.22) 211px 213px),
+    linear-gradient(to bottom, #8d6f50, #a1866a 60%, var(--color-surface));
+}
+.hb-thing {
+  position: absolute;
+  left: calc(50% + var(--at) * var(--k));
+  bottom: calc(1.4 * var(--k));
+  width: calc(var(--wide) * var(--k));
+  z-index: 2;
+}
+button.hb-thing,
+.hb-phone button,
+.hb-torch {
+  cursor: pointer;
+  transition: translate 0.2s;
+}
+.hb-thing:focus-visible,
+.hb-phone button:focus-visible,
+.hb-torch:focus-visible,
+.hb-glass-btn:focus-visible {
+  outline: 2px solid #ff3b30;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+@media (hover: hover) {
+  button.hb-thing:hover,
+  .hb-phone button:hover,
+  .hb-torch:hover {
+    translate: 0 -3px;
+  }
+}
+.hb-recorder {
+  --at: -61.5;
+  --wide: 15.5;
+}
+.hb-mug {
+  --at: -44.4;
+  --wide: 5.2;
+}
+.hb-clock {
+  --at: -36.6;
+  --wide: 6.6;
+}
+.hb-phone {
+  --at: 32;
+  --wide: 12.4;
+}
+.hb-box {
+  --at: 47;
+  --wide: 12;
+}
+/* On a squarer screen these step in, clear of the button in the corner. */
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+  .hb-recorder {
+    --at: -54;
+  }
+  .hb-mug {
+    --at: -37.2;
+  }
+  .hb-clock {
+    --at: -30.6;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .hb-stage {
+    --k: calc(var(--stage-h) / 100);
+  }
+  .hb-city {
+    left: calc(50% - 80svh);
+    width: 160svh;
+  }
+  /* The sign stays put on a phone, so its scaffold would be holding up nothing. */
+  .hb-scaffold {
+    display: none;
+  }
+  .hb-recorder {
+    --at: -37;
+    --wide: 14;
+  }
+  .hb-mug {
+    --at: -45;
+  }
+  .hb-clock {
+    --at: -54;
+  }
+  .hb-phone {
+    --at: 9.6;
+    --wide: 10.4;
+  }
+  .hb-box {
+    --at: 21.5;
+  }
+}
+/* In the dark room they catch less of the bulb than the board does. One sheet over all of them: a
+   filter on each would be worked out again on every frame. */
+[data-theme="dark"] .hb-room::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--floor-top);
+  bottom: 0;
+  z-index: 3;
+  background: linear-gradient(to bottom, transparent, rgba(8, 4, 6, 0.2) 22%);
+  pointer-events: none;
+}
+
+.hb-reel,
+.hb-needle,
+.hb-hand,
+.hb-receiver,
+.hb-box-lid {
+  transform-box: view-box;
+}
+.is-playing .hb-rec-lamp {
+  fill: #ff3b2a;
+}
+.is-playing .hb-play-key {
+  translate: 0 3px;
+}
+.hb-hand {
+  transform-origin: 50px 66px;
+}
+.hb-hand.is-hour {
+  transform: rotate(var(--hour, 0deg));
+}
+.hb-hand.is-minute {
+  transform: rotate(var(--minute, 0deg));
+}
+.hb-hand.is-second {
+  transform: rotate(var(--second, 0deg));
+}
+.hb-steam {
+  position: absolute;
+  left: 24%;
+  bottom: 74%;
+  width: 16%;
+  height: 74%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.24), transparent);
+  opacity: 0;
+}
+.hb-steam.is-second {
+  left: 46%;
+}
+
+/* Tape somebody strung from the frame to the wall. */
+.hb-caution {
+  position: absolute;
+  left: calc(50% + var(--frame) / 2 - 2.2 * var(--stage-h) / 100);
+  top: calc(var(--frame-top) + var(--frame-h) * 0.875);
+  z-index: 1;
+  /* Exactly to the end of the room, or it would make the room wider. */
+  width: calc(50% - var(--frame) / 2 + 2.2 * var(--stage-h) / 100);
+  overflow: hidden;
+  padding: 0.42em 0 0.42em 1.3em;
+  --tape: #e8b514;
+  --tape-lit: #f0c12b;
+  background:
+    repeating-linear-gradient(115deg, #17130c 0 0.9em, var(--tape) 0.9em 1.8em) 0 0 / 100% 0.36em no-repeat,
+    repeating-linear-gradient(115deg, #17130c 0 0.9em, var(--tape) 0.9em 1.8em) 0 100% / 100% 0.36em no-repeat,
+    linear-gradient(to bottom, var(--tape-lit), var(--tape));
+  box-shadow: 0 0.5em 0.7em -0.3em rgba(0, 0, 0, 0.6);
+  color: #17130c;
+  font: 800 calc(1.36 * var(--stage-h) / 100) / 1.5 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform-origin: 0 50%;
+  rotate: -5deg;
+  pointer-events: none;
+}
+[data-theme="dark"] .hb-caution {
+  --tape: #a98410;
+  --tape-lit: #b8921f;
+}
+
+/* The phone: it hops while it rings, with the noise drawn above it. */
+.hb-receiver {
+  transform-origin: 90px 30px;
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.is-off-hook .hb-receiver {
+  transform: translate(-6px, -26px) rotate(-14deg);
+}
+.hb-ring {
+  position: absolute;
+  left: 50%;
+  bottom: 96%;
+  display: flex;
+  translate: -50% 0;
+  color: #ffcf3a;
+  font: 900 calc(3.4 * var(--k)) / 1 Poppins, sans-serif;
+  -webkit-text-stroke: calc(0.7 * var(--k)) #0b0a0d;
+  paint-order: stroke fill;
+}
+.hb-ring b {
+  display: block;
+}
+.hb-ring b:nth-child(1) { rotate: -16deg; translate: 0 45%; }
+.hb-ring b:nth-child(2) { rotate: -9deg; translate: 0 16%; font-size: 1.1em; }
+.hb-ring b:nth-child(3) { rotate: -3deg; font-size: 1.2em; }
+.hb-ring b:nth-child(4) { rotate: 3deg; font-size: 1.2em; }
+.hb-ring b:nth-child(5) { rotate: 9deg; translate: 0 16%; font-size: 1.1em; }
+.hb-ring b:nth-child(6) { rotate: 16deg; translate: 0 45%; }
+.hb-call {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 2.6 * var(--k));
+  z-index: 5;
+  width: clamp(12rem, 30vw, 16rem);
+  padding: 0.6rem 0.85rem 0.7rem;
+  border: 2.5px solid #0b0a0d;
+  border-radius: 1.1rem 1.1rem 1.1rem 0.25rem;
+  background: #fffdf6;
+  color: #17161a;
+  font: 600 0.95rem/1.28 "Bradley Hand", "Segoe Print", "Marker Felt", "Comic Neue", cursive;
+  box-shadow: 4px 4px 0 #0b0a0d;
+}
+.hb-call span {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: #b3261e;
+  font: 700 0.62rem/1.2 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+@media (max-aspect-ratio: 1/1) {
+  .hb-call {
+    right: -0.5rem;
+    width: 13rem;
+  }
+}
+
+/* ── The purple torch, and the ink it finds ── */
+.hb-torch {
+  position: absolute;
+  left: calc(50% - var(--frame) / 2 - 3.4 * var(--stage-h) / 100);
+  top: calc(var(--frame-top) + var(--frame-h) * 0.42);
+  z-index: 4;
+  width: calc(4.2 * var(--stage-h) / 100);
+  transform-origin: 50% 0;
+}
+@media (max-aspect-ratio: 1/1) {
+  .hb-torch {
+    left: calc(50% - 14svh);
+    top: auto;
+    bottom: 0.8svh;
+    width: 3.7svh;
+  }
+}
+.hb-uv-glass {
+  transition: fill 0.2s;
+}
+.is-uv .hb-uv-glass {
+  fill: #f1e8ff;
+}
+.hb-torch::before {
+  content: "";
+  position: absolute;
+  inset: 10% -90% -30%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(143, 91, 255, 0.55), transparent);
+  opacity: 0;
+}
+.is-uv .hb-torch::before {
+  opacity: 1;
+}
+.hb-section.is-uv .hb-dark {
+  background: radial-gradient(
+    circle clamp(130px, 23vmin, 260px) at var(--fx, 50%) var(--fy, 45%),
+    rgba(96, 56, 235, 0.3) 0%,
+    rgba(66, 30, 180, 0.42) 56%,
+    rgba(10, 4, 30, 0.91) 100%
+  );
+}
+.is-uv .hb-dark-note {
+  display: none;
+}
+.hb-ink {
+  position: absolute;
+  inset: 0;
+  z-index: 46;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px rgba(190, 255, 90, 0.75));
+}
+.hb-fig-uv {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.is-uv .hb-fig-uv {
+  opacity: 1;
+}
+/* On a wide screen the dark is the room's, not the street's: you can still see out. */
+@media (min-aspect-ratio: 1/1) {
+  .hb-dark {
+    --edge: calc(var(--frame) / 2);
+    -webkit-mask:
+      linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.36) calc(50% - var(--edge) - 7svh),
+        #000 calc(50% - var(--edge)) calc(50% + var(--edge)),
+        rgba(0, 0, 0, 0.36) calc(50% + var(--edge) + 7svh)
+      ),
+      linear-gradient(to bottom, #000 calc(var(--hdr) - 0.35rem), transparent 0 calc(var(--floor-top) - 2svh), #000 0);
+    mask:
+      linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.36) calc(50% - var(--edge) - 7svh),
+        #000 calc(50% - var(--edge)) calc(50% + var(--edge)),
+        rgba(0, 0, 0, 0.36) calc(50% + var(--edge) + 7svh)
+      ),
+      linear-gradient(to bottom, #000 calc(var(--hdr) - 0.35rem), transparent 0 calc(var(--floor-top) - 2svh), #000 0);
+  }
+}
+
+/* ── The board itself ── */
+.hb-items,
+.hb-over {
+  position: absolute;
+  inset: 0;
+}
+.hb-over {
+  pointer-events: none;
+}
+.hb-over > button {
+  pointer-events: auto;
+}
+.hb-strings {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hb-board.is-pulling,
+.hb-board.is-pulling * {
+  cursor: grabbing !important;
+}
+.hb-corner {
+  position: absolute;
+  z-index: 1;
+  width: 4.4%;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle at 16% 84%, #14100d 0 5%, #8a847a 6% 10%, transparent 11%),
+    radial-gradient(circle at 84% 16%, #14100d 0 5%, #8a847a 6% 10%, transparent 11%),
+    radial-gradient(circle at 16% 16%, #14100d 0 5%, #8a847a 6% 10%, transparent 11%),
+    linear-gradient(135deg, #6d6860, #37332f 60%);
+  clip-path: polygon(0 0, 100% 0, 100% 32%, 32% 32%, 32% 100%, 0 100%);
+}
+.hb-corner.is-tl { left: 0; top: 0; }
+.hb-corner.is-tr { right: 0; top: 0; rotate: 90deg; }
+.hb-corner.is-br { right: 0; bottom: 0; rotate: 180deg; }
+.hb-corner.is-bl { left: 0; bottom: 0; rotate: 270deg; }
+/* The dark at the edges is printed in dots, the way an old comic would. */
+.hb-board-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(16, 6, 3, 0.7) 0 30%, transparent 36%) 0 0 / 5px 5px;
+  -webkit-mask: radial-gradient(78% 84% at 50% 42%, transparent 78%, #000 100%);
+  mask: radial-gradient(78% 84% at 50% 42%, transparent 78%, #000 100%);
+}
+[data-theme="light"] .hb-board-light::after {
+  opacity: 0.4;
+}
+/* Lightning, through the window bars, across the board. */
+.hb-board-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 49;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-linear-gradient(102deg, transparent 0 9%, rgba(190, 206, 255, 0.24) 9.3% 20%, transparent 20.3% 22%);
+}
+[data-theme="light"] .hb-board-flash {
+  display: none;
+}
+
+/* ── The magnifying glass ── */
+.hb-glass-tool {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 48;
+  width: 0;
+  height: 0;
+}
+.hb-glass-size {
+  transform: scale(0.27) rotate(-24deg);
+  transition: transform 0.24s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.is-held .hb-glass-size {
+  transform: none;
+}
+.hb-glass-view {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: #d8c7a0;
+  visibility: hidden;
+}
+.is-held .hb-glass-view {
+  visibility: visible;
+}
+/* The lens drawing is 120 wide with the middle of its glass at 46, 46. */
+.hb-glass-btn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 24.375cqw;
+  translate: -38.33% -38.33%;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+.is-held .hb-glass-btn {
+  cursor: grabbing;
+}
+
+/* ── The bulb, once it has been touched ── */
+.hb-fig-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.42;
+  transform-origin: 50% 0;
+  transform: translate(4%, 2.6%) scale(1.05);
+}
+/* On the drawing and not on what moves, so it is blurred once and not on every frame. */
+.hb-fig-shade svg {
+  filter: blur(6px);
+}
+[data-theme="light"] .hb-fig-shade {
+  opacity: 0.24;
+}
+.is-off .hb-fig-shade {
+  opacity: 0;
+}
+@media (min-aspect-ratio: 1/1) {
+  .hb-section .hb-cue {
+    left: calc(50% + 12.4 * var(--k));
+    right: auto;
+    bottom: 1.1rem;
+    translate: none;
+  }
+}
+
+/* ── The evidence box, up close ── */
+.hb-box-lid {
+  transform-origin: 12px 50px;
+  transition: transform 0.55s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.is-open .hb-box-lid {
+  transform: translate(-4px, -2px) rotate(-34deg);
+}
+.hb-box-light,
+.is-open .hb-box-hasp {
+  opacity: 0;
+}
+.is-open .hb-box-light {
+  opacity: 0.3;
+}
+.hb-box-digits {
+  position: absolute;
+  left: 21%;
+  top: 56.4%;
+  display: grid;
+  grid-template-columns: repeat(4, 13fr);
+  column-gap: 3.4%;
+  width: 58%;
+  height: 18%;
+  place-items: center;
+  color: #e9dfc6;
+  font: 800 calc(1.5 * var(--k)) / 1 "JetBrains Mono", ui-monospace, monospace;
+}
+.hb-box-digits i {
+  font-style: normal;
+}
+.hb-box-back {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  display: grid;
+  place-items: center;
+  padding: var(--hdr) 1rem 1rem;
+  background: rgba(5, 3, 7, 0.78);
+}
+.hb-box-panel {
+  width: min(29rem, 100%, calc(var(--stage-h) * 0.66));
+}
+.hb-box-stage {
+  position: relative;
+}
+.hb-wheels {
+  position: absolute;
+  left: 21%;
+  top: 41%;
+  display: grid;
+  grid-template-columns: repeat(4, 26fr);
+  column-gap: 3.45%;
+  width: 58%;
+  height: 48.4%;
+}
+.hb-wheel {
+  position: relative;
+  display: grid;
+  grid-template-rows: 23.5fr 28fr 24fr;
+  min-width: 0;
+}
+.hb-wheel button {
+  display: grid;
+  place-items: center;
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+.hb-wheel button svg {
+  width: 52%;
+  fill: none;
+  stroke: #10161a;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hb-wheel button:hover svg {
+  stroke: #fff;
+}
+.hb-wheel button:focus-visible,
+.hb-wheel [role="spinbutton"]:focus-visible,
+.hb-box-leave:focus-visible,
+.hb-verdict :focus-visible {
+  outline: 2px solid #ff5a48;
+  outline-offset: 2px;
+}
+.hb-wheel [role="spinbutton"] {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.3rem;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 34% 66%, rgba(0, 0, 0, 0.75)), #2b3034;
+  color: #f3ead5;
+  font: 800 clamp(1.5rem, 8cqw, 2.4rem) / 1 "JetBrains Mono", ui-monospace, monospace;
+}
+.hb-wheel.is-right [role="spinbutton"] {
+  color: #8dff9d;
+  text-shadow: 0 0 12px rgba(110, 255, 140, 0.8);
+  box-shadow: 0 0 0 2px #58d56d;
+}
+.hb-wheel-mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -6.5%;
+  text-align: center;
+  color: #11181b;
+  font: 800 0.72rem/1 "JetBrains Mono", ui-monospace, monospace;
+}
+.hb-digit {
+  display: block;
+}
+.hb-box-words {
+  margin-top: 1rem;
+  text-align: center;
+  color: #e9dfc6;
+}
+.hb-box-words h2 {
+  font: 800 1.15rem/1.2 Poppins, sans-serif;
+}
+.hb-box-words p {
+  margin: 0.35rem auto 0.9rem;
+  max-width: 24rem;
+  color: #c9bda4;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.hb-box-leave,
+.hb-verdict button,
+.hb-verdict-go {
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border: 1.5px solid rgba(233, 223, 198, 0.4);
+  border-radius: 999px;
+  color: #e9dfc6;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ── Case closed: the photos turn over into one picture ── */
+.hb-items {
+  transition: opacity 0.6s;
+}
+.is-reveal .hb-items,
+.is-reveal .hb-over {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.6s,
+    visibility 0s 0.6s;
+}
+.is-back .hb-items,
+.is-back .hb-over {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.7s 0.9s;
+}
+.hb-section.is-reveal [data-photo] {
+  visibility: hidden;
+}
+.is-reveal .hb-cue {
+  visibility: hidden;
+}
+.hb-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 52;
+  pointer-events: none;
+}
+.hb-tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: translate, rotate, scale;
+}
+.hb-tile-turn {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.hb-tile-back,
+.hb-tile-front {
+  position: absolute;
+  inset: 0;
+}
+.hb-tile-back {
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 210, 0.28);
+}
+.hb-tile-front {
+  padding: 6% 6% 17%;
+  background: #f8f6f1;
+  box-shadow: 0 14px 20px -8px rgba(0, 0, 0, 0.6);
+}
+.hb-tile-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.hb-closed {
+  position: absolute;
+  right: 8.4%;
+  top: 12.6%;
+  padding: 0.35cqw 1.2cqw;
+  border: 0.42cqw solid #f7ecd2;
+  border-radius: 0.5cqw;
+  color: #f7ecd2;
+  font: 900 2.7cqw/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  rotate: 9deg;
+  opacity: 0;
+}
+.is-stare .hb-closed {
+  opacity: 0.94;
+}
+.is-stare .hb-head-0 {
+  opacity: 0;
+}
+.is-stare .hb-head-2,
+.is-stare .hb-look-eyes {
+  opacity: 1;
+}
+.hb-section.is-stare .hb-fig-head {
+  transform: none;
+  animation: none;
+}
+.hb-verdict {
+  position: absolute;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 12;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.7rem;
+  width: min(26rem, calc(100vw - 1.5rem));
+  padding: 0.75rem;
+  translate: -50% 0;
+  border: 1px solid rgba(255, 90, 70, 0.4);
+  border-radius: 1.6rem;
+  background: rgba(14, 8, 10, 0.94);
+  color: #e9dfc6;
+  font-size: 0.95rem;
+}
+.hb-verdict-go {
+  display: grid;
+  place-items: center;
+  border-color: #ff4436;
+  background: #c8211a;
+  color: #fff;
+}
+.hb-verdict p {
+  width: 100%;
+  text-align: center;
+}
+/* Above the button in the corner. */
+@media (max-width: 640px) {
+  .hb-verdict {
+    bottom: 5.6rem;
+  }
+}
+
+/* ── Movement ── */
+@media (prefers-reduced-motion: no-preference) {
+  .hb-train {
+    animation: hb-train 24s linear both;
+  }
+  .hb-flash,
+  .hb-roof-figure,
+  .hb-board-flash {
+    animation: hb-lightning 1.5s linear both;
+  }
+  .hb-bolt {
+    animation: hb-bolt 1.5s linear both;
+  }
+  .hb-kite {
+    animation: hb-kite 7s ease-in-out infinite alternate;
+  }
+  .hb-kite.is-b {
+    animation-duration: 9s;
+    animation-delay: -4s;
+  }
+  .hb-kite.is-c {
+    animation-duration: 11s;
+    animation-delay: -7s;
+  }
+  .is-playing .hb-reel {
+    animation: hb-turn 3.4s linear infinite;
+  }
+  .is-playing .hb-needle {
+    animation: hb-needle 0.94s ease-out infinite;
+  }
+  .is-tape .hb-fig-head:not(.is-turned) {
+    animation: hb-nod 0.9375s ease-in-out infinite;
+  }
+  .hb-steam {
+    animation: hb-steam 5s ease-in-out infinite;
+  }
+  .hb-steam.is-second {
+    animation-delay: -2.4s;
+  }
+  .is-ringing svg {
+    animation: hb-hop 0.12s linear infinite alternate;
+  }
+  .hb-ring b {
+    animation: hb-ring 0.7s ease-in-out infinite;
+  }
+  .hb-ring b:nth-child(2n) {
+    animation-delay: -0.35s;
+  }
+  .hb-torch {
+    animation: hb-sway 5.4s ease-in-out infinite;
+  }
+  .hb-fig-shade {
+    animation: hb-shade 7s ease-in-out infinite alternate;
+  }
+  .hb-lamp.is-knocked {
+    animation:
+      hb-knock-a 5.6s ease-out both,
+      hb-swing 7s ease-in-out 5.6s infinite alternate;
+  }
+  .hb-lamp.is-knocked-again {
+    animation:
+      hb-knock-b 5.6s ease-out both,
+      hb-swing 7s ease-in-out 5.6s infinite alternate;
+  }
+  .hb-cone {
+    transform-origin: 50% var(--cord);
+  }
+  .hb-cone.is-knocked {
+    animation:
+      hb-knock-a 5.6s ease-out both,
+      hb-flicker 9s steps(1, end) 5.6s infinite;
+  }
+  .hb-cone.is-knocked-again {
+    animation:
+      hb-knock-b 5.6s ease-out both,
+      hb-flicker 9s steps(1, end) 5.6s infinite;
+  }
+  .hb-box-back {
+    animation: hb-fade 0.2s both;
+  }
+  .hb-box-panel {
+    animation: hb-lift 0.35s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+  }
+  .hb-digit {
+    animation: hb-roll 0.16s ease-out both;
+  }
+  .is-stare .hb-closed {
+    animation: hb-slam 0.42s cubic-bezier(0.3, 0, 0.3, 1.2) both;
+  }
+  .hb-verdict {
+    animation: hb-lift 0.45s cubic-bezier(0.2, 1.1, 0.4, 1) 0.4s both;
+  }
+  .hb-box:not([aria-label*="open"]) {
+    transition: translate 0.2s;
+  }
+}
+@keyframes hb-train {
+  to { transform: translateX(calc(2100 * var(--c))); }
+}
+/* One slow pulse, never a strobe. */
+@keyframes hb-lightning {
+  0%, 100% { opacity: 0; }
+  10% { opacity: 1; }
+  40% { opacity: 0.6; }
+}
+@keyframes hb-bolt {
+  0%, 3% { opacity: 0; }
+  10%, 27% { opacity: 1; }
+  57%, 100% { opacity: 0; }
+}
+@keyframes hb-kite {
+  from { transform: translate(0, 0) rotate(-7deg); }
+  to { transform: translate(24%, -14%) rotate(8deg); }
+}
+@keyframes hb-turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes hb-needle {
+  0%, 100% { transform: rotate(6deg); }
+  14% { transform: rotate(64deg); }
+  50% { transform: rotate(24deg); }
+}
+.hb-needle {
+  transform-origin: 198px 66px;
+}
+@keyframes hb-nod {
+  0%, 100% { transform: rotate(0deg); }
+  38% { transform: translateY(3px) rotate(1.6deg); }
+}
+@keyframes hb-steam {
+  0% { opacity: 0; transform: translate(0, 24%) scaleX(0.8); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translate(30%, -34%) scaleX(1.7); }
+}
+@keyframes hb-hop {
+  from { transform: translate(-1.2px, 0) rotate(-1.1deg); }
+  to { transform: translate(1.2px, -1.5px) rotate(1.1deg); }
+}
+@keyframes hb-ring {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.16; }
+}
+@keyframes hb-shade {
+  from { transform: translate(6.4%, 2.4%) scale(1.05); }
+  to { transform: translate(-1.4%, 2.4%) scale(1.05); }
+}
+@keyframes hb-knock-a {
+  0% { rotate: 0deg; }
+  9% { rotate: 13deg; }
+  24% { rotate: -10deg; }
+  40% { rotate: 7.4deg; }
+  56% { rotate: -5.2deg; }
+  72% { rotate: 3.2deg; }
+  87% { rotate: -2.2deg; }
+  100% { rotate: -1.6deg; }
+}
+@keyframes hb-knock-b {
+  0% { rotate: 0deg; }
+  9% { rotate: -13deg; }
+  24% { rotate: 10deg; }
+  40% { rotate: -7.4deg; }
+  56% { rotate: 5.2deg; }
+  72% { rotate: -3.2deg; }
+  87% { rotate: 2deg; }
+  100% { rotate: -1.6deg; }
+}
+@keyframes hb-fade {
+  from { opacity: 0; }
+}
+@keyframes hb-lift {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+}
+@keyframes hb-roll {
+  from { transform: translateY(55%); opacity: 0.2; }
+}
+@keyframes hb-slam {
+  0% { opacity: 0; scale: 2.6; }
+  70% { opacity: 1; scale: 0.94; }
+  100% { opacity: 0.94; scale: 1; }
+}
+
+.is-alert .hb-fig-head:not(.is-turned) {
+  transform: translateX(7px) rotate(9deg);
+  animation: none;
+}
+/* A weaker device gets the room without its small movements. The lightning and the clock stay. */
+.hb-section.is-lite .hb-steam,
+.hb-section.is-lite .hb-kite,
+.hb-section.is-lite .hb-torch,
+.hb-section.is-lite .hb-fig-shade,
+.hb-section.is-lite .hb-figure-btn,
+.hb-section.is-lite .ws-cue-arrow {
+  animation: none;
+}
+.hb-section.is-lite .hb-fig-shade {
+  opacity: 0.2;
+}
+.hb-section.is-lite :is(.hb-fig-shade svg, .hb-ink) {
+  filter: none;
+}

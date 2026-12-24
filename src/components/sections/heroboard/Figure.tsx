@@ -36,7 +36,7 @@ export function FigureSilhouette() {
   )
 }
 
-export function Figure({ turned }: { turned: boolean }) {
+export function Figure({ turned, caseNo }: { turned: boolean; caseNo?: number }) {
   const id = useId().replace(/:/g, '')
   const ink = '#060608'
   const cloth = '#16161c'
@@ -116,6 +116,25 @@ export function Figure({ turned }: { turned: boolean }) {
           <path d="M228 178 C 244 210 250 262 242 304 C 238 322 226 334 208 336 L 200 318 C 212 312 216 300 216 284 C 216 250 210 214 202 192 Z" fill={shade} />
           <path d="M60 300 C 66 318 78 330 94 334" fill="none" stroke="#25252d" strokeWidth="2" />
         </g>
+
+        {/* Where the cloth creases: elbows, the small of the back, over the hem. */}
+        <g fill="none" stroke="#2a2a34" strokeWidth="2" strokeLinecap="round">
+          <path d="M104 262C116 270 128 274 142 272M160 300C176 300 190 294 200 284M96 316C112 326 126 330 140 328" />
+          <path d="M62 252C70 256 78 256 84 250M61 262C68 268 76 269 83 264M238 250C230 255 222 254 217 248" />
+          <path d="M106 178C120 186 136 189 150 189C164 189 180 186 194 178" stroke="#30303b" />
+          <path d="M108 402C116 406 126 406 134 402M168 430C174 433 182 433 190 429" stroke="#2f374a" />
+        </g>
+        {/* The window's cold light down one side, against the bulb's warm one. */}
+        <path className="hb-rim" d="M243 214C248 246 248 278 240 306C236 320 226 330 212 333M200 356L203 512" fill="none" stroke="#8ea2c8" strokeWidth="2" strokeLinecap="round" opacity="0.42" />
+        {/* Only the purple torch shows this. */}
+        {caseNo && (
+          <g className="hb-fig-uv" aria-hidden>
+            <text x="150" y="300" textAnchor="middle" fontSize="78" fontWeight="900" fontFamily="Poppins, 'Helvetica Neue', Arial, sans-serif" fill="#d8ff6a">
+              {caseNo}
+            </text>
+            <path d="M106 316C126 322 176 310 196 317" fill="none" stroke="#d8ff6a" strokeWidth="5" strokeLinecap="round" />
+          </g>
+        )}
 
         {/* Rim light along the shoulders. */}
         <path className="hb-rim" d="M76 172 C 92 158 118 152 150 152 C 182 152 208 158 224 172" fill="none" stroke={rim} strokeWidth="3" strokeLinecap="round" opacity="0.85" />
