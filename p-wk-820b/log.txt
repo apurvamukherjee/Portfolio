@@ -1,0 +1,30 @@
+== webkit 820x1180
+    drawer: games 06 at 361,347 99x86, on top: B.
+    press failed: locator.tap: Timeout 6000ms exceeded. / Call log: /   - waiting for locator('#projects .ct button:nth-of-type(4), #projects [class*="ct-"] button:nth-of-type(4)').first() /     - locator resolved to <button type="button" title="Games" class="ct-drawer" aria-pressed="false">…</button> /   - attempting tap action /     - waiting for element to be visible, enabled and stable / 
+FAIL a card drawer filters the shelves all 24
+ok   the cat answers 
+ok   a book opens 
+ok   and closes 
+ok   the folder is open 
+ok   and can be read 
+ok   the duck is behind the mirror 
+ok   the terminal answers 
+ok   and folds to its bar 
+ok   nothing pokes out of the monitor 
+ok   the visor lifts 
+ok   the tags count up 29 550+ 200+ 11
+ok   the marker is drawn 
+ok   all four drawers are open 
+ok   44 tools 
+ok   the red button answers 
+ok   a tool filters the archive #projects
+ok   knocking gets a note 
+ok   four posters, all stamped 
+ok   the headlight goes out 
+ok   a note leads to the next floor heading at 159
+ok   no errors 
+ok   no sideways scroll 
+ok   link to #experience heading at 159
+ok   link to #leadership heading at 158
+ok   link to library/ heading at 158
+1 FAILED
