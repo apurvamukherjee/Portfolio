@@ -68,17 +68,30 @@ export const Bike = memo(function Bike() {
   )
 })
 
-/** The street lamp the posters are under. */
+/** The lamp on the corner: an old iron one, gas once. */
 export const StreetLamp = memo(function StreetLamp() {
   return (
-    <svg viewBox="0 0 150 640" className="block h-full w-auto overflow-visible" aria-hidden>
+    <svg viewBox="0 0 90 1010" className="overflow-visible" aria-hidden>
+      <circle cx="45" cy="64" r="130" fill="url(#st-halo)" className="st-halo" />
+      <defs>
+        <radialGradient id="st-halo">
+          <stop offset="0" stopColor="#ffc05a" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#ffc05a" stopOpacity="0" />
+        </radialGradient>
+      </defs>
       <g stroke={INK} strokeWidth="5" strokeLinejoin="round">
-        <path d="M34 640V74C34 34 58 18 96 18" fill="none" strokeWidth="19" strokeLinecap="round" />
-        <path d="M34 640V74C34 34 58 18 96 18" fill="none" stroke="#5b6a62" strokeWidth="10" strokeLinecap="round" />
-        <path d="M20 560H48L56 640H12Z" fill="#43504a" />
-        <path d="M18 548H50V564H18ZM20 250H48V262H20Z" fill="#5b6a62" />
-        <path d="M86 12H110L138 44H72Z" fill="#43504a" />
-        <path d="M76 44H134C134 60 122 70 105 70C88 70 76 60 76 44Z" fill="var(--st-lamp)" />
+        <path d="M37 130H53V900H37Z" fill="#51605a" />
+        <path d="M53 130V900" stroke="#36423d" strokeWidth="6" />
+        <path d="M28 118H62L55 136H35ZM31 214H59V230H31ZM31 520H59V534H31Z" fill="#5f7069" />
+        <path d="M14 176H76" strokeWidth="12" strokeLinecap="round" />
+        <path d="M14 176H76" stroke="#5f7069" strokeWidth="5" strokeLinecap="round" />
+        <path d="M30 880H60L70 1006H20Z" fill="#43504a" />
+        <path d="M24 866H66V884H24ZM12 992H78V1008H12Z" fill="#5f7069" />
+        {/* The lantern */}
+        <path d="M22 34H68L60 116H30Z" fill="var(--st-lamp)" />
+        <path d="M45 34V116M26 74H64" strokeWidth="3.500" />
+        <path d="M14 36L45 8L76 36Z" fill="#43504a" />
+        <path d="M45 8V-4" strokeWidth="8" strokeLinecap="round" />
       </g>
     </svg>
   )

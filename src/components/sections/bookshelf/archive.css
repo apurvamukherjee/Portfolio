@@ -209,11 +209,15 @@
   font-size: 0.95rem;
   color: #9b1a14;
 }
+@media (max-width: 1100px) {
+  .ct-label {
+    white-space: normal;
+  }
+}
 @media (max-width: 480px) {
   .ct-label {
     font-size: 0.66rem;
     letter-spacing: -0.05em;
-    white-space: normal;
   }
 }
 .ct-pull {
