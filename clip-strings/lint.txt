@@ -2,10 +2,11 @@
 > portfolio@0.0.0 lint
 > oxlint
 
+::warning file=tests/scratch/perf.mjs,line=45,endLine=45,col=13,endColumn=59,title=eslint(no-unused-expressions)::Expected expression to be used
 ::warning file=tests/scratch/board.mjs,line=47,endLine=47,col=3,endColumn=29,title=eslint(no-unused-expressions)::Expected expression to be used
+::error file=tests/scratch/ablate.mjs,line=28,endLine=28,col=7,endColumn=11,title=oxlint::Identifier `flat` has already been declared
 ::warning file=src/main.tsx,line=8,endLine=8,col=10,endColumn=27,title=react(only-export-components)::Fast refresh only works when a file has exports. Move your component(s) to a separate file.
 ::warning file=src/components/layout/visor-notch/Closed.tsx,line=10,endLine=10,col=17,endColumn=28,title=react(only-export-components)::Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
-::warning file=tests/scratch/perf.mjs,line=45,endLine=45,col=13,endColumn=59,title=eslint(no-unused-expressions)::Expected expression to be used
 
-Found 4 warnings and 0 errors.
-Finished in 20ms on 170 files with 103 rules using 4 threads.
+Found 4 warnings and 1 error.
+Finished in 25ms on 170 files with 103 rules using 4 threads.
