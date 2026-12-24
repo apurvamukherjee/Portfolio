@@ -129,7 +129,7 @@ function Scribbles({ draw, reduced, visits }: { draw: boolean; reduced: boolean;
       <g fill="#c0201a" fontFamily={HAND} opacity={0.85}>
         <text x="420" y="22" fontSize="22" transform="rotate(-4 420 22)">start here →</text>
         <text x="420" y="300" fontSize="30" transform="rotate(10 420 300)">??</text>
-        <text x="1330" y="362" fontSize="17" transform="rotate(-3 1330 362)">all real. promise.</text>
+        <text x="1286" y="366" fontSize="17" transform="rotate(-3 1286 366)">all real. promise.</text>
         <text x="1050" y="988" fontSize="20" transform="rotate(-3 1050 988)">← one missing</text>
         <text x="200" y="604" fontSize="18" transform="rotate(4 200 604)">built for me first ↓</text>
         {visits > 1 && <Tally n={visits} />}
