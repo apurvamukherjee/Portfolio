@@ -295,8 +295,8 @@ const Tank = () => (
   <g strokeLinejoin="round" strokeLinecap="round">
     <path d="M694 318L702 275Q720 240 780 204Q840 163 900 162L962 167L1012 185Q1054 196 1076 220L1128 276L1012 284Q936 290 920 316L892 356Q886 366 870 367L770 369L742 350Z" fill={GLOSS} stroke={INK} strokeWidth="8" />
     {/* Light along the shoulder, and the trees that were in it */}
-    <path d="M722 270Q770 214 850 198L914 200Q930 214 960 232Q910 224 868 226Q790 236 722 270Z" fill={SHEEN} />
-    <path d="M770 234Q816 208 868 206L902 208Q912 216 924 222Q860 216 800 232Z" fill={GLINT} />
+    <path d="M722 270Q770 214 850 198L892 199Q902 211 922 224Q894 222 868 226Q790 236 722 270Z" fill={SHEEN} />
+    <path d="M770 234Q816 208 868 206L884 207Q890 213 898 218Q850 217 800 232Z" fill={GLINT} />
     <path d="M714 262Q776 200 862 174" stroke={SPARK} strokeWidth="5.500" fill="none" />
     <path d="M996 192Q1034 226 1052 256Q1060 270 1060 284" stroke="#565d72" strokeWidth="5" fill="none" />
     <path d="M1024 200Q1062 210 1082 240L1108 268" stroke={SHEEN} strokeWidth="9" fill="none" />
@@ -305,12 +305,7 @@ const Tank = () => (
     {/* Quilted grip */}
     <path d="M734 340Q732 325 746 305Q780 272 830 258L876 252Q900 252 901 270L896 300Q886 326 868 336Q856 345 840 345L746 346Q734 346 734 340Z" fill="url(#bk-quilt)" stroke={INK} strokeWidth="6" />
     <path d="M740 336Q742 318 754 306Q786 278 832 265L876 259Q892 260 893 272" stroke="#80848f" strokeWidth="3.500" fill="none" />
-    {/* The moth from the board, over the name */}
-    <g transform="translate(990 214) rotate(14)" fill={WHITE}>
-      <path d="M0 -12Q-3 -12 -3 -6Q-18 -24 -36 -20Q-34 -4 -18 0Q-26 4 -22 14Q-12 16 -3 4L0 18L3 4Q12 16 22 14Q26 4 18 0Q34 -4 36 -20Q18 -24 3 -6Q3 -12 0 -12Z" />
-      <path d="M-2 -11Q-6 -20 -12 -22M2 -11Q6 -20 12 -22" stroke={WHITE} strokeWidth="2.500" fill="none" />
-    </g>
-    <path d={HONDA} transform="translate(955 229) rotate(14) scale(0.158)" fill={WHITE} />
+    <path d={HONDA} transform="translate(928 214) rotate(14) scale(0.21)" fill={WHITE} stroke={INK} strokeWidth="26" paintOrder="stroke" />
     {/* The panel under it, which is nearly all reflection */}
     <path d="M890 357L926 312Q942 297 1002 290L1096 282L1090 298L972 378Q940 362 890 357Z" fill="#59647d" stroke={INK} strokeWidth="7" />
     <path d="M910 352L936 318Q952 304 1004 300L1060 296L1010 326L960 360Q936 354 910 352Z" fill="#a9b7d2" />
