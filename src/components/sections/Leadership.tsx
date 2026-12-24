@@ -3,7 +3,7 @@ import { leadershipEvents } from '../../data/leadership'
 import { Room } from '../story/Room'
 import { Bike } from './street/Bike'
 import { KeyOnNail, PosterArt, Steps, StreetLamp } from './street/StreetArt'
-import { Fire, Puff } from './street/Warmup'
+import { Fire, Puff } from './street/Fire'
 import { warmUp } from './street/warmUp'
 import './street/street.css'
 

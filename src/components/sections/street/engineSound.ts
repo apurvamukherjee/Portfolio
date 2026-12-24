@@ -164,13 +164,13 @@ export function startEngine(): Engine {
       if (over || c.state !== 'running') return
       const at = c.currentTime
       // The snap of it carries on a phone, the boom on anything with a real speaker.
-      pop(at, 1.3 * power, 1700 + Math.random() * 500, 0.11)
-      pop(at, 0.8 * power, 640, 0.15)
+      pop(at, 1.15 * power, 1700 + Math.random() * 500, 0.11)
+      pop(at, 0.6 * power, 640, 0.15)
       const boom = c.createOscillator()
       boom.frequency.setValueAtTime(170, at)
       boom.frequency.exponentialRampToValueAtTime(48, at + 0.12)
       const g = c.createGain()
-      g.gain.setValueAtTime(0.5 * power, at)
+      g.gain.setValueAtTime(0.36 * power, at)
       g.gain.exponentialRampToValueAtTime(0.0001, at + 0.2)
       boom.connect(g).connect(bus)
       boom.start(at)
