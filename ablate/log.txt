@@ -1,20 +1,32 @@
-without everything           17.2 fps
-without lamp                 16.2 fps
-without lamp still           16.7 fps
-without cone                 18.0 fps
-without figure               17.8 fps
-without strings              17.9 fps
-without rain                 18.4 fps
-without bars                 18.1 fps
-without all of outside       18.0 fps
-without name                 17.1 fps
-without dark sheet           16.9 fps
-without look dim             16.5 fps
-without fig cast and shade   17.0 fps
-without board light          16.9 fps
-without room                 60.2 fps
-without header               18.0 fps
-without header still         18.3 fps
-without stage gone           60.1 fps
-without nothing moves        60.2 fps
-without everything again     17.9 fps
+1 av-turn  span.av-turn av-turn-a av-halo 51,-2 157x157
+1 av-turn  span.av-turn av-turn-a av-glow 51,-2 157x157
+1 av-turn  span.av-turn av-turn-a 51,-2 157x157
+1 av-turn  span.av-turn av-turn-b av-second 55,2 147x147
+1 pulse-dot  span.absolute inset-x-6 -bottom-3 top-1 animate-p 594,4 252x40
+1 hb-swing  div.hb-lamp  704,108 32x66
+1 ws-nudge  svg.ws-cue-arrow h-4 w-4 945,859 16x16
+2 below: ping
+3 below: pulse-dot
+6 below: highlight-flow
+9 below: sakura-fall
+1 below: dragon-breathe
+4 below: marquee
+8 below: gradient-shift
+2 below: waapi
+without everything           25.0 fps
+without cue arrow            21.8 fps
+without cue and lamp         46.4 fps
+without cue, lamp, header    59.3 fps
+without all but the header and lamp 23.8 fps
+without all in the stage but lamp 24.2 fps
+without all in the stage     59.4 fps
+without all outside the stage 23.9 fps
+without nothing moves        60.1 fps
+without no filters           60.2 fps
+without no masks             20.9 fps
+without no blends            24.0 fps
+without no shadows           22.0 fps
+without no sway              23.2 fps
+without no rain, no sway     26.1 fps
+without no rain, no dust, no sway 25.8 fps
+without everything again     23.5 fps
