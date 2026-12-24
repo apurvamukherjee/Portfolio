@@ -1,13 +1,13 @@
 == chromium 1440-dark
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.078
+ok   engine is heard context running, level 0.080
 ok   it pops 6 pops
-ok   it smokes 6 puffs
+ok   it smokes 5 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
-ok   and gives it back level 0.069
+ok   and gives it back level 0.054
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
@@ -18,13 +18,13 @@ ok   no errors
 == chromium 1440-light
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.083
+ok   engine is heard context running, level 0.086
 ok   no flames 0 pops
 ok   no smoke by day 0 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
-ok   and gives it back level 0.052
+ok   and gives it back level 0.060
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
@@ -35,9 +35,9 @@ ok   no errors
 == chromium 820-dark
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.081
-ok   it pops 8 pops
-ok   it smokes 6 puffs
+ok   engine is heard context running, level 0.084
+ok   it pops 7 pops
+ok   it smokes 5 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
@@ -52,13 +52,13 @@ ok   no errors
 == chromium 820-light
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.084
+ok   engine is heard context running, level 0.085
 ok   no flames 0 pops
 ok   no smoke by day 0 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
-ok   and gives it back level 0.053
+ok   and gives it back level 0.054
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
@@ -69,13 +69,13 @@ ok   no errors
 == chromium 390-dark
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.084
-ok   it pops 8 pops
+ok   engine is heard context running, level 0.083
+ok   it pops 7 pops
 ok   it smokes 5 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
-ok   and gives it back level 0.054
+ok   and gives it back level 0.056
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
@@ -92,7 +92,7 @@ ok   no smoke by day 0 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
-ok   and gives it back level 0.052
+ok   and gives it back level 0.054
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
