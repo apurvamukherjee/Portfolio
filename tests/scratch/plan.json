@@ -1,0 +1,2 @@
+[{"name":"before-desk","browser":"chromium","args":"{\"sizes\":[[1440,900]],\"themes\":[\"dark\",\"light\"]}"},
+ {"name":"before-phone","browser":"chromium","args":"{\"sizes\":[[390,844,2,true]],\"themes\":[\"dark\"]}"}]

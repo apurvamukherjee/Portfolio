@@ -1,0 +1,65 @@
+name: Story pictures (scratch)
+on:
+  push:
+    branches: [check/one-story]
+concurrency:
+  group: story-shots
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      runs: ${{ steps.p.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "runs=$(tr -d '\n' < tests/scratch/plan.json)" >> "$GITHUB_OUTPUT"
+  look:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ${{ fromJSON(needs.plan.outputs.runs) }}
+    env:
+      BROWSER: ${{ matrix.run.browser }}
+      ARGS: ${{ matrix.run.args }}
+      RUN: ${{ matrix.run.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-1.66.1-${{ matrix.run.browser }}
+      - run: mkdir -p out && npm ci --prefer-offline --no-audit --no-fund
+      - run: npm run build 2>&1 | tail -60 | tee out/build.txt; test -d dist
+      - run: |
+          npm install --no-save --no-audit --no-fund playwright@1.66.1
+          npx playwright install --with-deps $BROWSER
+          if [[ "$RUN" = clip* ]]; then sudo apt-get install -y -qq ffmpeg > /dev/null || true; fi
+          npx vite preview --port 4173 --strictPort &
+          npx --yes wait-on@8 http://localhost:4173/ --timeout 60000
+          if [[ "$RUN" = perf* ]]; then
+            git fetch -q --depth 1 origin main && git worktree add -q ../before FETCH_HEAD && ln -s "$PWD/node_modules" ../before/node_modules
+            (cd ../before && npm run build > /dev/null 2>&1; npx vite preview --port 4174 --strictPort &)
+            npx --yes wait-on@8 http://localhost:4174/ --timeout 120000
+          fi
+          node ${{ matrix.run.script || 'tests/scratch/story.mjs' }} 2>&1 | tee out/log.txt
+      - if: always()
+        env:
+          URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          git config --global user.name "Apurva Mukherjee" && git config --global user.email "71991123+apurvamukherjee@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            rm -rf s && (git clone -q --depth 1 -b check/one-story-shots "$URL" s || (mkdir s && cd s && git init -q -b check/one-story-shots && git remote add origin "$URL"))
+            rm -rf "s/$RUN" && cp -r out "s/$RUN" && echo "${{ github.sha }}" > "s/$RUN/sha"
+            (cd s && git add -A && git commit -q -m "Story check pictures" && git push -q origin check/one-story-shots) && break
+            sleep $((RANDOM % 6 + 1))
+          done
