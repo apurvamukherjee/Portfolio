@@ -6,7 +6,7 @@ export type Rgb = readonly [number, number, number]
 /**
  * The inks come from the room upstairs, in loop order: the red string, the lamp on me, the bulb, the
  * poster's paper (by day my forest grey headphones, since paper would vanish on paper), my sky blue
- * Air in two blues, the avatar's violet, and back to red. `share` is how much of the loop each takes.
+ * Air in two blues, a violet, and back to red. `share` is how much of the loop each takes.
  */
 const INK: { share: number; night: Rgb; day: Rgb }[] = [
   { share: 0.17, night: [255, 26, 28], day: [226, 20, 26] },

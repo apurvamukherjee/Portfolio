@@ -367,10 +367,11 @@ export const ItemBody = memo(function ItemBody({ item, squashed, copy = false }:
           </svg>
           <div
             className="font-mono font-bold text-[#f4efe2]"
-            style={{ marginTop: u(16), background: '#b3261e', borderRadius: `${u(6)} ${u(6)} ${u(14)} ${u(14)}`, padding: `${u(7)} ${u(4)} ${u(8)}`, boxShadow: PAPER_SHADOW, fontSize: u(11), letterSpacing: '0.06em' }}
+            style={{ marginTop: u(16), background: 'linear-gradient(150deg, #34353f, #17171d 60%)', borderRadius: `${u(6)} ${u(6)} ${u(14)} ${u(14)}`, padding: `${u(7)} ${u(4)} ${u(8)}`, boxShadow: PAPER_SHADOW, fontSize: u(11), letterSpacing: '0.06em' }}
           >
-            <span className="mx-auto block rounded-full bg-[#7a1712]" style={{ width: u(8), height: u(8), marginBottom: u(4) }} />
-            {item.text}
+            <span className="mx-auto block rounded-full bg-[#0b0a0d]" style={{ width: u(8), height: u(8), marginBottom: u(4) }} />
+            {item.text.slice(0, -1)}
+            <span className="text-[#ff4a35]">{item.text.slice(-1)}</span>
             <span className="block font-normal opacity-80" style={{ fontFamily: HAND, fontSize: u(12), letterSpacing: 0 }}>
               {item.sub}
             </span>

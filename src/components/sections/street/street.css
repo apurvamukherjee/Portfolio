@@ -188,7 +188,7 @@
 .st-ride {
   position: relative;
   z-index: 1;
-  flex: 0 1 27rem;
+  flex: 0 1 36rem;
   min-width: 0;
 }
 .st-bike {
@@ -216,26 +216,61 @@
 }
 @media (min-width: 900px) {
   .st-ride {
-    margin-left: 21%;
+    margin-left: 13%;
   }
 }
-/* The headlight, along the wet road. */
+/* A phone is too narrow for both side by side and the stickers matter, so the bike gets the kerb to itself. */
+@media (max-width: 559px) {
+  .st-kerb {
+    display: block;
+  }
+  .st-steps {
+    display: block;
+    width: 54%;
+    margin: 1.4rem auto 0;
+  }
+}
+/* The headlight, along the wet road to the darkroom steps. */
 .st-beam {
   position: absolute;
-  top: 6%;
-  right: 80%;
+  top: 0;
+  left: 82%;
   width: max(24rem, 62vw);
-  height: 96%;
-  background: linear-gradient(270deg, rgb(255 240 186 / 0.75), rgb(255 226 140 / 0.24) 46%, transparent 92%);
-  clip-path: polygon(100% 31%, 100% 38%, 0 100%, 0 0);
+  height: 100%;
+  background: linear-gradient(90deg, rgb(255 240 186 / 0.75), rgb(255 226 140 / 0.24) 46%, transparent 92%);
+  clip-path: polygon(0 24%, 0 34%, 100% 100%, 100% 0);
   transition: opacity 0.25s;
 }
 [data-theme="light"] .st-beam {
   opacity: 0.55;
 }
+.bk-lamp {
+  fill: var(--st-eye);
+  transition: fill 0.2s;
+}
+.bk-stop {
+  fill: #ff4a35;
+}
+.bk-warm {
+  stroke: #ffc46e;
+}
+.bk-door {
+  stroke: #ff4a3a;
+}
+.bk-wet-eye {
+  stroke: var(--st-eye);
+  opacity: 0.5;
+}
+[data-theme="light"] :is(.bk-warm, .bk-door, .bk-wet) {
+  display: none;
+}
 .st-kerb[data-dark] {
   --st-eye: #6c6a58;
 }
+.st-kerb[data-dark] .bk-stop {
+  fill: #a52219;
+}
+.st-kerb[data-dark] .bk-wet-eye,
 .st-kerb[data-dark] .st-beam {
   opacity: 0;
 }

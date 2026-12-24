@@ -3,7 +3,7 @@ import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTran
 import { useFinePointer } from '../../hooks/useFinePointer'
 import { useScrolled } from '../../hooks/useScrolled'
 import { iosSpring, pointerSpring } from '../../lib/motion'
-import { AvatarFrame } from './AvatarFrame'
+import { Head, Marker, Pin, Print } from './LogoArt'
 
 // Each click says the next line. After the hello they give away the site's hidden features.
 const LINES = [
@@ -16,13 +16,15 @@ const LINES = [
 
 // Pointer distance (px) at which the head is turned as far as it goes.
 const LOOK_RANGE = 420
+// A photo on a pin: loose, and it takes a few swings to settle.
+const PENDULUM = { stiffness: 130, damping: 6.5, mass: 0.7 }
+const BLINK_MS = 5200
 
 /**
- * The bitmoji in the navbar, inside one uneven band of purple light that drifts slowly around
- * it. At the top of the page the bitmoji sits still (only the frame moves, and it brightens on
- * hover). Once the
- * page has scrolled it comes alive: its head turns to follow the cursor, it leans into fast
- * scrolling and perks up on hover. It hops and talks when clicked, anywhere on the page.
+ * The badge in the navbar: his photo, pinned up by the red string that runs down through the whole
+ * page. It swings on its pin as the page scrolls. At the top of the page he sits still; once the
+ * page has scrolled he comes alive, and his head and eyes follow the cursor. A click knocks the
+ * photo, fires the flash and makes him talk, anywhere on the page.
  */
 export function Logo() {
   const [clicks, setClicks] = useState(0)
@@ -36,12 +38,14 @@ export function Logo() {
   const lookX = useSpring(useMotionValue(0), pointerSpring)
   const lookY = useSpring(useMotionValue(0), pointerSpring)
   const rotateY = useTransform(lookX, [-1, 1], [-24, 24])
-  const rotateX = useTransform(lookY, [-1, 1], [18, -18])
-  const x = useTransform(lookX, [-1, 1], [-3, 3])
-  const y = useTransform(lookY, [-1, 1], [-2, 2])
+  const rotateX = useTransform(lookY, [-1, 1], [16, -16])
+  const x = useTransform(lookX, [-1, 1], [-2.5, 2.5])
+  const y = useTransform(lookY, [-1, 1], [-1.5, 1.5])
+  const eyeX = useTransform(lookX, [-1, 1], [-22, 22])
+  const eyeY = useTransform(lookY, [-1, 1], [-12, 12])
 
   const { scrollY } = useScroll()
-  const lean = useSpring(useTransform(useVelocity(scrollY), [-2600, 2600], [-14, 14], { clamp: true }), pointerSpring)
+  const swing = useSpring(useTransform(useVelocity(scrollY), [-2600, 2600], [-15, 15], { clamp: true }), PENDULUM)
 
   useEffect(() => {
     if (!alive) return
@@ -62,15 +66,33 @@ export function Logo() {
     return () => {
       window.removeEventListener('pointermove', follow)
       document.documentElement.removeEventListener('pointerleave', rest)
-      // Back at the top: face forward and sit still in the badge.
+      // Back at the top: face forward and sit still on the pin.
       rest()
     }
   }, [alive, lookX, lookY])
+
+  // A blink every few seconds. A timer and not a looping animation, which would keep the page painting.
+  useEffect(() => {
+    const badge = ref.current
+    if (!badge || reduced) return
+    let open = 0
+    const id = window.setInterval(() => {
+      if (document.hidden) return
+      badge.dataset.blink = ''
+      open = window.setTimeout(() => delete badge.dataset.blink, 130)
+    }, BLINK_MS)
+    return () => {
+      window.clearInterval(id)
+      window.clearTimeout(open)
+      delete badge.dataset.blink
+    }
+  }, [reduced])
 
   const play = () => {
     setClicks((c) => c + 1)
     setSpeaking(true)
   }
+  const knocked = clicks > 0 && !reduced
 
   return (
     <button
@@ -78,42 +100,54 @@ export function Logo() {
       type="button"
       aria-label="Apurva's avatar — click and it talks"
       data-cursor="say hi"
+      data-talking={speaking || undefined}
       onClick={play}
-      className="logo-badge group relative flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-accent md:h-14 md:w-14"
+      className="logo-badge group relative block h-12 w-12 shrink-0 cursor-pointer rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-[7px] focus-visible:outline-accent md:h-14 md:w-14"
     >
-      {/* The dark disc the photo sits on, clipped to the circle. The frame goes over its edge. */}
-      <span aria-hidden className="logo-disc absolute inset-[3px] rounded-full" />
+      <span aria-hidden className="lg-lamp" />
       {speaking && (
         <span
           key={`say-${clicks}`}
           role="status"
           onAnimationEnd={() => setSpeaking(false)}
-          className="animate-pop-up pointer-events-none absolute -top-3 left-14 z-10 whitespace-nowrap rounded-full bg-surface px-3 py-1 font-mono text-sm text-accent shadow-card"
+          className="animate-pop-up pointer-events-none absolute -top-2 left-[4.2rem] z-10 whitespace-nowrap"
         >
-          {LINES[(clicks - 1) % LINES.length]}
+          <span className="lg-note">{LINES[(clicks - 1) % LINES.length]}</span>
         </span>
       )}
 
-      {/* Keyed on the click count so every click replays the hop from the start. */}
-      <motion.span
-        key={`hop-${clicks}`}
-        className="logo-photo absolute inset-[3px] block origin-bottom overflow-hidden rounded-full"
-        animate={clicks > 0 && !reduced ? { y: [0, -9, 0], scaleY: [1, 1.1, 0.9, 1], scaleX: [1, 0.94, 1.07, 1] } : undefined}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
-      >
-        <motion.img
-          src="/assets/img/bitmojee-removebg-preview.png"
-          alt=""
-          draggable={false}
-          style={alive ? { rotateX, rotateY, x, y, rotate: lean, transformPerspective: 260 } : undefined}
-          whileHover={alive ? { scale: 1.16 } : undefined}
-          whileTap={alive ? { scale: 0.92 } : undefined}
-          transition={iosSpring}
-          className={`absolute bottom-0 left-1/2 h-[104%] w-[104%] max-w-none -translate-x-1/2 origin-bottom object-contain object-bottom ${!scrolled || alive || reduced ? '' : 'animate-headshake'}`}
-        />
+      <motion.span aria-hidden className="lg-hang" style={reduced ? undefined : { rotate: swing }}>
+        {/* Keyed on the click count so every click replays the knock from the start. */}
+        <motion.span
+          key={`knock-${clicks}`}
+          className="lg-tilt"
+          animate={knocked ? { rotate: [0, 17, -11, 7, -4, 0] } : undefined}
+          transition={{ duration: 0.9, ease: 'easeOut' }}
+        >
+          <span className="lg-layer lg-shade">
+            <Print />
+          </span>
+          <span className="lg-window">
+            <motion.span
+              className="lg-head"
+              animate={knocked ? { y: [0, -6, 0], scaleY: [1, 1.08, 0.94, 1], scaleX: [1, 0.95, 1.05, 1] } : undefined}
+              transition={{ duration: 0.5, ease: 'easeOut' }}
+            >
+              <motion.span
+                className={`lg-head ${!scrolled || alive || reduced ? '' : 'animate-headshake'}`}
+                style={alive ? { rotateX, rotateY, x, y, transformPerspective: 260 } : undefined}
+                whileHover={alive ? { scale: 1.08 } : undefined}
+                transition={iosSpring}
+              >
+                <Head eyeX={eyeX} eyeY={eyeY} />
+              </motion.span>
+            </motion.span>
+          </span>
+          {clicks > 0 && <span className="lg-flash" />}
+        </motion.span>
       </motion.span>
-      <span aria-hidden className="logo-ring pointer-events-none absolute inset-[3px] rounded-full" />
-      <AvatarFrame />
+      <Pin />
+      <Marker />
     </button>
   )
 }
