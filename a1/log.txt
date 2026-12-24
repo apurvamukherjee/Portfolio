@@ -1,0 +1,4 @@
+1440x900-dark [{"id":"home","y":0,"h":900},{"id":"projects","y":1036,"h":1733},{"id":"intro","y":2905,"h":743},{"id":"about","y":3784,"h":1294},{"id":"skills","y":5214,"h":1340},{"id":"experience","y":6690,"h":1258},{"id":"leadership","y":8084,"h":856},{"id":"contact","y":9076,"h":1362}] page 10438
+1440x900-light [{"id":"home","y":0,"h":900},{"id":"projects","y":1036,"h":1733},{"id":"intro","y":2905,"h":743},{"id":"about","y":3784,"h":1294},{"id":"skills","y":5214,"h":1340},{"id":"experience","y":6690,"h":1258},{"id":"leadership","y":8084,"h":856},{"id":"contact","y":9076,"h":1362}] page 10438
+errors: 0 
+
