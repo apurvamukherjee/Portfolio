@@ -1,26 +1,18 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { SectionHeading } from "../shared/SectionHeading";
+import { Room } from "../story/Room";
 import { jumpToSection } from "../../lib/sectionTransition";
 import { openNotch } from "../layout/visor-notch/openNotch";
 import { GithubStats } from "./GithubStats";
 import { PortraitFrame } from "./PortraitFrame";
-import {
-  fadeUp,
-  fadeDown,
-  staggerContainer,
-  viewportOnce,
-  withMotionPreference,
-  appleEase,
-} from "../../lib/motion";
+import { Bulbs, Headphones, Helmet, HomeWindow, Keys } from "./hisroom/RoomArt";
+import { appleEase } from "../../lib/motion";
+import "./hisroom/hisroom.css";
 
-// Seconds between one phrase's shine and the next. The CSS cycle is 6s, so up to ~8 phrases fit
-// with a pause before the band starts over at the first one.
-const FLOW_STEP_S = 0.6;
-const UNDERLINE_DRAWN = { backgroundSize: "100% 2px" };
+const MARKED = { backgroundSize: "100% 66%" };
 
 interface HighlightProps {
-  /** Reading-order position across the whole section; sets when the shine and underline reach it. */
+  /** Reading-order position on the page; sets when the marker reaches it. */
   order: number;
   /** Section id the phrase links to. */
   to: string;
@@ -29,64 +21,71 @@ interface HighlightProps {
   children: ReactNode;
 }
 
-/**
- * A key phrase: accent text with a light band that flows through the phrases in reading order,
- * and an underline that draws in (line by line when it wraps) as the section appears.
- */
+/** A key phrase, gone over with a marker once you get to it. */
 function Highlight({ order, to, action, children }: HighlightProps) {
   const reduced = useReducedMotion();
 
   return (
-    // Its own in-view trigger, not the section's: that one fires 200px early, so the draw would
-    // mostly finish below the fold where nobody sees it.
     <motion.span
-      initial={reduced ? UNDERLINE_DRAWN : { backgroundSize: "0% 2px" }}
-      whileInView={UNDERLINE_DRAWN}
+      initial={reduced ? MARKED : { backgroundSize: "0% 66%" }}
+      whileInView={MARKED}
       viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-      transition={{ duration: 0.6, ease: appleEase, delay: 0.2 + order * 0.12 }}
-      className="highlight-underline"
+      transition={{ duration: 0.5, ease: appleEase, delay: 0.3 + order * 0.16 }}
+      className="nb-mark"
     >
-      <span
-        className="highlight-flow"
-        style={{ animationDelay: `${order * FLOW_STEP_S}s` }}
+      <a
+        href={`#${to}`}
+        onClick={(e) => {
+          if (action) {
+            e.preventDefault();
+            action();
+          } else if (jumpToSection(to)) e.preventDefault();
+        }}
       >
-        <a
-          href={`#${to}`}
-          onClick={(e) => {
-            if (action) {
-              e.preventDefault();
-              action();
-            } else if (jumpToSection(to)) e.preventDefault();
-          }}
-          className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          {children}
-        </a>
-      </span>
+        {children}
+      </a>
     </motion.span>
   );
 }
 
+const SNAPS = [
+  { src: "/assets/board/me-hoops.webp", alt: "Apurva at a basketball court at night", note: "after hours" },
+  { src: "/assets/board/me-trek.webp", alt: "Apurva on a trek in Uttarakhand", note: "uttarakhand. close call." },
+];
+
+function Snaps({ small }: { small?: boolean }) {
+  return (
+    <div className={`hr-snaps ${small ? "is-small" : ""}`}>
+      {SNAPS.map(({ src, alt, note }) => (
+        <figure key={src} className="hr-snap">
+          <img src={src} alt={alt} width={240} height={240} loading="lazy" decoding="async" />
+          <figcaption>{note}</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+/** Floor 3: his room. The short version is on the page by the window. */
 export function About() {
-  const reduced = useReducedMotion();
+  const [up, setUp] = useState(false);
 
   return (
-    <section id="about" className="w-full px-6 py-24 md:px-16">
-      <div className="mx-auto flex max-w-5xl flex-col items-center gap-4">
-        <SectionHeading tag="AboutMe" index={2} kicker="// the short version, then the bike" />
-
-        <motion.div
-          className="mt-8 flex w-full flex-col items-center gap-12 md:flex-row md:items-center md:gap-14"
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          variants={staggerContainer(0.15)}
-        >
-          <motion.div
-            variants={withMotionPreference(fadeUp, reduced)}
-            className="flex flex-col gap-5 md:w-1/2"
-          >
-            <p className="text-lg leading-relaxed text-ink md:text-xl">
+    <Room
+      id="about"
+      scene={
+        <>
+          <span className="hr-bulbs">
+            <Bulbs />
+          </span>
+          <span className="hr-floor" />
+        </>
+      }
+    >
+      <div className="hr-grid">
+        <div>
+          <div className="nb on-paper">
+            <p>
               CSE, KIIT '26. <Highlight order={0} to="skills">Software engineer</Highlight>{" "}
               in Kolkata building for the web, with{" "}
               <Highlight order={1} to="projects">clean architecture</Highlight> and code that
@@ -94,7 +93,7 @@ export function About() {
               React and React Native UI. Shipped live production apps and{" "}
               <Highlight order={2} to="projects">50+ reusable React components</Highlight>.
             </p>
-            <p className="text-lg leading-relaxed text-muted md:text-xl">
+            <p>
               Pitched at{" "}
               <Highlight order={3} to="leadership">India Mobile Congress 2025</Highlight>, judged{" "}
               <Highlight order={4} to="leadership">DriveBlaze Hackathon</Highlight>. Side
@@ -102,18 +101,59 @@ export function About() {
               turns the <Highlight order={5} to="home" action={openNotch}>MacBook notch</Highlight> into a
               music player. Off the clock: a Stage 2 2014 Honda CBR250R and close-call treks in Uttarakhand.
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            variants={withMotionPreference(fadeDown, reduced)}
-            className="relative w-full max-w-sm flex-shrink-0 md:ml-auto md:w-1/2 md:max-w-md"
-          >
-            <PortraitFrame src="/assets/img/graduation.jpeg" alt="Apurva Mukherjee at his KIIT graduation" />
-          </motion.div>
-        </motion.div>
+          <div className="hr-shelf">
+            <button
+              type="button"
+              className="hr-thing"
+              aria-label="Helmet. Lift the visor"
+              aria-pressed={up}
+              data-cursor={up ? "shut it" : "lift"}
+              onClick={() => setUp((on) => !on)}
+            >
+              <Helmet />
+            </button>
+            <button
+              type="button"
+              className="hr-thing is-phones"
+              aria-label="Headphones. Open the music player at the top of the page"
+              data-cursor="play music"
+              onClick={openNotch}
+            >
+              <Headphones />
+            </button>
+            <Snaps />
+            <span aria-hidden className="hr-plank" />
+            <span aria-hidden className="hr-keys">
+              <Keys />
+            </span>
+          </div>
+          <Snaps small />
+        </div>
 
-        <GithubStats />
+        <div className="hr-side">
+          <div aria-hidden className="hr-window">
+            <div className="hr-pane">
+              <HomeWindow />
+              <span className="hr-rain" />
+              <span className="hr-mullion" />
+            </div>
+            <span className="hr-curtain is-l" />
+            <span className="hr-curtain is-r" />
+            <span className="hr-rod" />
+            <span className="hr-sill" />
+          </div>
+          <figure className="hr-frame">
+            <div className="hr-mat on-paper">
+              <PortraitFrame src="/assets/img/graduation.jpeg" alt="Apurva Mukherjee at his KIIT graduation" />
+            </div>
+            <figcaption className="hr-plate">graduation day</figcaption>
+          </figure>
+        </div>
       </div>
-    </section>
+
+      <GithubStats />
+    </Room>
   );
 }

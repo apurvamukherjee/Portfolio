@@ -19,6 +19,8 @@
   --sign: 34rem;
   --side: 1.15rem;
   --hole: 50vw;
+  /* The middle of what is in a room, where the last note is pinned. */
+  --mid: 50%;
   --shaft-w: 126px;
   --shaft-x: max(26px, calc(50% - 724px));
   position: relative;
@@ -36,6 +38,7 @@
 @media (min-width: 1400px) {
   .bld {
     --side: calc(max(0px, 50% - 750px) + 6.4rem);
+    --mid: calc(50% - 2.8rem);
   }
 }
 [data-theme="light"] .bld {
@@ -304,7 +307,7 @@
   position: absolute;
   top: 0;
   left: var(--hole);
-  width: calc(50% - var(--hole));
+  width: calc(var(--mid) - var(--hole));
   height: 100%;
   overflow: visible;
 }

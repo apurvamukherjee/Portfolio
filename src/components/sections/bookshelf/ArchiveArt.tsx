@@ -80,7 +80,7 @@ export const Boxes = memo(function Boxes() {
             half an idea
           </text>
           <text x="115" y="94" fontSize="9" fontWeight="500">
-            2 AM, do not open
+            do not open
           </text>
         </g>
       </g>
