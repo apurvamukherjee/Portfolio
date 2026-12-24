@@ -1,4 +1,5 @@
-import { toggleSound, useMuted } from '../../lib/sound'
+import { toggleSound } from '../../lib/foley'
+import { useMuted } from '../../lib/sound'
 
 /** A speaker, and when the site is muted, a strip of the board's red tape stuck across it. */
 export function Speaker({ muted }: { muted: boolean }) {
@@ -25,7 +26,7 @@ export function SoundToggle() {
       aria-label={muted ? 'Turn the sound on' : 'Turn the sound off'}
       data-cursor={muted ? 'sound on' : 'sound off'}
       onClick={toggleSound}
-      className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-ink transition-transform active:scale-90 [@media(hover:hover)]:hover:scale-110"
+      className="snd-switch flex h-10 w-10 items-center justify-center rounded-full border border-border text-ink transition-transform active:scale-90 [@media(hover:hover)]:hover:scale-110"
     >
       <Speaker muted={muted} />
     </button>

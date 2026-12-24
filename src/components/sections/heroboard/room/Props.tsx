@@ -240,6 +240,47 @@ export const MugArt = memo(function MugArt() {
   )
 })
 
+/** The little set on the floor that everything on the site is heard through. Off, its dial is dark and its mouth is taped. */
+export const RadioArt = memo(function RadioArt({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 160 122" className="block w-full overflow-visible" aria-hidden>
+      <ellipse cx="78" cy="116" rx="76" ry="5" fill="#000" opacity="0.5" />
+      <path d="M130 30L152 -18" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+      <path d="M130 30L152 -18" stroke="#c4cad0" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="152" cy="-19" r="4" fill="#c4cad0" stroke={INK} strokeWidth="2.2" />
+      <g stroke={INK} strokeWidth="3.4" strokeLinejoin="round">
+        <path d="M34 28V18Q34 12 40 12H104Q110 12 110 18V28" fill="none" strokeWidth="8" />
+        <path d="M34 28V18Q34 12 40 12H104Q110 12 110 18V28" fill="none" stroke="#8d8577" strokeWidth="3" />
+        <rect x="6" y="26" width="146" height="88" rx="13" fill="#4c8576" />
+        <path d="M19 26H32V114H19Q6 114 6 101V39Q6 26 19 26Z" fill="#35625a" stroke="none" />
+        <path d="M22 33H140" stroke="#8fc0ae" strokeWidth="3" strokeLinecap="round" />
+        <rect x="6" y="26" width="146" height="88" rx="13" fill="none" />
+        <rect x="16" y="40" width="68" height="64" rx="8" fill="#efe3c6" />
+      </g>
+      <g fill={INK} opacity="0.85">
+        {Array.from({ length: 35 }, (_, i) => (
+          <circle key={i} cx={25 + (i % 7) * 8.4} cy={51 + Math.floor(i / 7) * 10.5} r="2.3" />
+        ))}
+      </g>
+      {/* The dial: lit while there is sound, its needle on a station */}
+      <rect x="93" y="40" width="50" height="27" rx="4" fill={on ? '#ffcb62' : '#2a231b'} stroke={INK} strokeWidth="3" />
+      <path d="M99 60V54M105 60V56M111 60V54M117 60V56M123 60V54M129 60V56M135 60V54" stroke={on ? '#6b3a10' : '#5a4c3a'} strokeWidth="2" strokeLinecap="round" />
+      <path className="hb-dial" d="M99 44V63" stroke={on ? '#c3161c' : '#7a3228'} strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="105" cy="87" r="10" fill="#efe3c6" stroke={INK} strokeWidth="3" />
+      <circle cx="131" cy="87" r="10" fill="#efe3c6" stroke={INK} strokeWidth="3" />
+      <path d="M105 87L111 81M131 87L127 80" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+      {/* Tape across the mouth */}
+      <g className="hb-tape">
+        <path d="M4 64L12 61L95 60L98 66L95 71L99 77L92 83L10 84L6 78L9 72Z" fill="#c3161c" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M16 66H84" stroke="#ff6a5a" strokeWidth="2.2" strokeLinecap="round" opacity="0.8" />
+        <text x="50" y="79" textAnchor="middle" fontSize="15" fontFamily="var(--hand)" fill="#fff1df">
+          shh
+        </text>
+      </g>
+    </svg>
+  )
+})
+
 /** The purple torch, hung by its strap. Its beam shows what the red marker doesn't. */
 export const TorchArt = memo(function TorchArt() {
   return (

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { toggleSound } from '../../../../lib/foley'
+import { useMuted } from '../../../../lib/sound'
 import { mumble, playTape, tick } from '../case/sound'
-import { ClockArt, LockboxArt, MugArt, PhoneArt, RecorderArt } from './Props'
+import { ClockArt, LockboxArt, MugArt, PhoneArt, RadioArt, RecorderArt } from './Props'
 
 /** The tape recorder: rain, a slow bass and some far-off bells, made up as it plays. */
 export function Recorder({ playing, onToggle, onScreen }: { playing: boolean; onToggle: () => void; onScreen: boolean }) {
@@ -69,6 +71,23 @@ export function Mug() {
       <span className="hb-steam is-second" />
       <MugArt />
     </div>
+  )
+}
+
+/** The site's sound, on or off. The speaker in the header is the same switch, for the other floors. */
+export function RadioSet() {
+  const muted = useMuted()
+  return (
+    <button
+      type="button"
+      className="hb-thing hb-radio snd-switch"
+      data-muted={muted || undefined}
+      aria-label={muted ? 'Radio. Turn the sound on' : 'Radio. Turn the sound off'}
+      data-cursor={muted ? 'sound on' : 'sound off'}
+      onClick={toggleSound}
+    >
+      <RadioArt on={!muted} />
+    </button>
   )
 }
 
