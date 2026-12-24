@@ -294,7 +294,12 @@ export const ItemBody = memo(function ItemBody({ item, squashed, copy = false }:
           style={{ padding: u(14), background: 'radial-gradient(120% 90% at 50% 38%, #f6e9c9 50%, #d8bf8e 100%)' }}
         >
           <Worn />
-          <p style={{ fontFamily: SERIF, fontWeight: 900, fontSize: u(58), letterSpacing: '0.1em', lineHeight: 0.95 }}>WANTED</p>
+          {/* Set to the width of the paper, whichever slab the device has. */}
+          <svg viewBox="0 0 260 44" role="img" aria-label="Wanted" className="block" style={{ width: u(236), margin: `${u(7)} auto ${u(4)}` }}>
+            <text x="2" y="42" textLength="256" lengthAdjust="spacingAndGlyphs" fontFamily={SERIF} fontWeight="900" fontSize="56" fill="currentColor">
+              WANTED
+            </text>
+          </svg>
           <p
             className="mx-auto font-mono font-bold uppercase text-[#f6e9c9]"
             style={{ background: '#b3261e', fontSize: u(15), letterSpacing: '0.32em', padding: `${u(4)} 0`, margin: `${u(8)} ${u(-4)} ${u(10)}` }}

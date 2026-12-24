@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FocusEvent as ReactFocusEvent } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { TbArrowDown } from 'react-icons/tb'
 import { projects } from '../../../data/projects'
@@ -29,6 +29,8 @@ import { HAND, u } from './paper'
 import { BoxOnFloor, Clock, Mug, Phone, Recorder } from './room/Floor'
 import { TorchArt } from './room/Props'
 import { Outside, Panes } from './room/Room'
+import { useCalm } from './room/useCalm'
+import { useWeather } from './room/useWeather'
 import './room/room.css'
 
 const FIRST_NAME = site.name.split(' ')[0].toUpperCase()
@@ -211,11 +213,7 @@ export function HeroBoard() {
   const [closed, setClosed] = useState(wasClosed)
   const [reveal, setReveal] = useState<'out' | 'back' | null>(null)
   const [landed, setLanded] = useState(false)
-  // Weak devices get the board without the ambient motion (dust, moth, swaying paper, flicker).
-  const [lite] = useState(() => {
-    const nav = navigator as Navigator & { deviceMemory?: number }
-    return (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4
-  })
+  const lite = useCalm(introDone && onScreen)
   const section = useRef<HTMLElement>(null)
 
   // Ambient animation stops once the hero has scrolled away, so the rest of the page scrolls free.
@@ -226,6 +224,7 @@ export function HeroBoard() {
     io.observe(el)
     return () => io.disconnect()
   }, [])
+  useWeather(section, introDone && onScreen && !reduced, !lite)
   const openProject = openName ? (projects.find((p) => p.name === openName) ?? null) : null
   const squashCount = squashed.filter(Boolean).length
 
@@ -581,7 +580,8 @@ export function HeroBoard() {
                     const common = {
                       onMouseEnter: () => hoverIn(item.id),
                       onMouseLeave: hoverOut,
-                      onFocus: () => setActive(item.id),
+                      // Not when a click put it there, or the board would stay dim after a book closes.
+                      onFocus: (e: ReactFocusEvent<HTMLElement>) => e.currentTarget.matches(':focus-visible') && setActive(item.id),
                       onBlur: () => setActive(null),
                       className: `absolute block text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff3b30] ${
                         opens || action ? 'cursor-pointer' : 'cursor-default'
@@ -750,7 +750,7 @@ export function HeroBoard() {
               <TorchArt />
             </button>
             <Recorder playing={tape} onToggle={() => setTape((v) => !v)} onScreen={onScreen} />
-            <Clock />
+            <Clock onScreen={onScreen} />
             <Mug />
             <Phone ringing={ringing} onAnswer={() => setRinging(false)} closed={closed} />
             <BoxOnFloor open={closed} onLook={lookInBox} />
@@ -806,7 +806,7 @@ export function HeroBoard() {
         {boxUp && <EvidenceBox onClose={() => setBoxUp(false)} onOpen={() => { cascade(14, 900); closeCase() }} />}
 
         {landed && (
-          <div role="group" aria-label="Case closed" className="hb-verdict">
+          <div role="group" aria-label="Case closed" className="hb-verdict" onKeyDown={(e) => e.key === 'Escape' && putBack()}>
             <p>It was him all along. He was pulling the strings.</p>
             <a ref={nextLink} href="#contact" className="hb-verdict-go">
               Start number {CASE_NO}

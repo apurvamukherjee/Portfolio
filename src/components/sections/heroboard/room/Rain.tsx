@@ -71,7 +71,8 @@ export function Rain({ frame, falling }: { frame: RefObject<HTMLDivElement | nul
       ctx.lineCap = 'round'
       ctx.strokeStyle = '#c9d6ea'
       ctx.lineWidth = 1.1
-      for (const d of drops) {
+      // Hanging in the air it would only look like scratches, so held still there are just the beads.
+      for (const d of falling ? drops : []) {
         d.y += d.v * dt
         d.x -= d.v * dt * 0.09
         if (d.y > floorAt(d.x)) {

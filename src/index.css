@@ -1333,7 +1333,7 @@
   background:
     repeating-linear-gradient(91deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 6px),
     repeating-linear-gradient(88deg, rgba(255, 220, 170, 0.05) 0 2px, transparent 2px 17px),
-    linear-gradient(135deg, #6a4427, #2f1c0f);
+    linear-gradient(135deg, #6a4427, #2f1c0f) #4a2e1a;
   box-shadow:
     0 40px 80px -30px rgba(0, 0, 0, 0.95),
     0 0 0 1px rgba(0, 0, 0, 0.55),
