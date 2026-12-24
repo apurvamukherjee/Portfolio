@@ -1,0 +1,30 @@
+shot desk
+shot desk-floor-left
+shot desk-floor-right
+shot desk-light
+shot phone
+shot phone-left
+shot phone-right
+shot uv-start
+shot uv-games
+shot uv-figure
+shot call
+shot box
+shot phone-box
+shot glass-clip
+shot glass-micro
+shot pluck
+spot null
+grabbed at 700 250
+shot pulled
+shot dropped
+shot reveal-224170
+shot reveal-226460
+shot reveal-228760
+shot reveal-230911
+shot reveal-234418
+shot reveal-end
+shot reveal-back-1
+shot reveal-back-2
+errors: 1 
+uv: locator.click: Timeout 30000ms exceeded. Call log:   - waiting for locator('.hb-bulb')
