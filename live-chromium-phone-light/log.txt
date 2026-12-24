@@ -1,0 +1,24 @@
+missing 403 https://api.github.com/users/apurvamukherjee
+missing 403 https://api.github.com/users/apurvamukherjee/repos?per_page=100
+ok   the intro ends on the board with 24 photos up
+missing 403 https://api.github.com/users/apurvamukherjee/repos?per_page=100
+missing 403 https://api.github.com/users/apurvamukherjee
+ok   no sideways scroll
+ok   the purple torch shows the ink
+ok   the third press makes him look back
+ok   a photo opens its book
+ok   the book closes
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByRole('spinbutton').first() to be visible
+
+    at /home/runner/work/Portfolio/Portfolio/tests/scratch/live.mjs:62:22 {
+  log: [ "  - waiting for getByRole('spinbutton').first() to be visible" ],
+  name: 'TimeoutError'
+}
+
+Node.js v20.20.2
