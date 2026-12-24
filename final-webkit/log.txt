@@ -1,0 +1,9 @@
+shot 1024
+shot desk
+shot desk-floor-left
+shot desk-floor-right
+shot phone
+shot phone-left
+shot phone-right
+errors: 0 
+
