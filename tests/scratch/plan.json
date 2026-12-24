@@ -1,1 +1,1 @@
-[{"name": "pbox-chromium", "browser": "chromium", "scenes": "x", "script": "tests/scratch/phonebox.mjs"}, {"name": "pbox-webkit", "browser": "webkit", "scenes": "x", "script": "tests/scratch/phonebox.mjs"}]
+[{"name": "live2-chromium-phone-dark", "browser": "chromium", "scenes": "phone,dark", "script": "tests/scratch/live.mjs"}, {"name": "live2-chromium-phone-light", "browser": "chromium", "scenes": "phone,light", "script": "tests/scratch/live.mjs"}, {"name": "live2-webkit-phone-dark", "browser": "webkit", "scenes": "phone,dark", "script": "tests/scratch/live.mjs"}]
