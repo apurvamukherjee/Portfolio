@@ -96,14 +96,14 @@ const S = {
   },
   async 'phone-uv'() {
     const { ctx, page } = await open(PHONE)
-    await page.locator('.hb-torch').tap()
+    await page.locator('.hb-torch').tap({ force: true })
     await wait(700)
     await shot(page, 'phone-uv')
     await ctx.close()
   },
   async uv() {
     const { ctx, page } = await open(DESK)
-    await page.locator('.hb-torch').click()
+    await page.locator('.hb-torch').click({ force: true })
     await wait(600)
     await shot(page, 'uv-start')
     const b = await page.locator('.hb-board').boundingBox()
@@ -155,8 +155,93 @@ const S = {
     await wait(500)
     await clip(page, '.hb-frame', 'glass-micro')
     await page.mouse.up()
-    // Pull a string.
-    await page.mouse.move(...at(800, 640))
+    await ctx.close()
+  },
+  // Pluck the strings, then pull one off its pin and see it hang.
+  async pull() {
+    const { ctx, page } = await open(DESK)
+    const b = await page.locator('.hb-board').boundingBox()
+    const at = (x, y) => [b.x + (x / 1600) * b.width, b.y + (y / 1000) * b.height]
+    await page.mouse.move(...at(560, 60))
+    await page.mouse.move(...at(560, 520), { steps: 14 })
+    await wait(60)
+    await clip(page, '.hb-frame', 'pluck')
+    const spot = await page.evaluate(() => window.__hbString?.() ?? null)
+    console.log('spot', spot)
+    for (const [x, y] of [[620, 300], [700, 250], [500, 330], [880, 330], [900, 400], [420, 210], [1000, 300]]) {
+      await page.mouse.move(...at(x, y))
+      await page.mouse.down()
+      if (await page.locator('.hb-board.is-pulling').count()) {
+        console.log('grabbed at', x, y)
+        await page.mouse.move(...at(x + 60, y + 90), { steps: 6 })
+        await wait(120)
+        await clip(page, '.hb-frame', 'pulled')
+        await page.mouse.move(...at(x + 160, y + 330), { steps: 8 })
+        await wait(200)
+        await page.mouse.up()
+        await wait(900)
+        await clip(page, '.hb-frame', 'dropped')
+        break
+      }
+      await page.mouse.up()
+    }
+    await ctx.close()
+  },
+  async ring() {
+    const { ctx, page } = await open({ ...DESK, store: { ring: true }, settle: 31500 })
+    await shot(page, 'ringing')
+    await ctx.close()
+  },
+  async moths() {
+    const { ctx, page } = await open({ ...DESK, q: '?moths=now', settle: 5000 })
+    for (let i = 0; i < 4; i++) { await shot(page, `moths-${i}`); await wait(1300) }
+    await wait(5000)
+    await shot(page, 'moths-after')
+    await ctx.close()
+  },
+  async look() {
+    const { ctx, page } = await open(DESK)
+    for (let i = 0; i < 3; i++) { await page.locator('.hb-figure button, button.hb-figure').first().click({ force: true }); await wait(350) }
+    await wait(1700)
+    await shot(page, 'look')
+    await wait(5000)
+    await shot(page, 'look-after')
+    await ctx.close()
+  },
+  async intro() {
+    const o = { viewport: { width: 1440, height: 900 }, colorScheme: 'dark' }
+    const ctx = await browser.newContext(o)
+    const page = await ctx.newPage()
+    page.on('pageerror', (e) => errors.push(`intro pageerror ${e.message}`))
+    await page.goto(BASE, { waitUntil: 'commit' })
+    for (let i = 0; i < 9; i++) { await wait(500); await shot(page, `intro-${i}`, { scale: 'css' }) }
+    await ctx.close()
+  },
+  async reduced() {
+    const { ctx, page } = await open({ ...DESK, reduced: true, settle: 2500 })
+    await shot(page, 'reduced')
+    await solve(page)
+    await wait(2600)
+    await shot(page, 'reduced-reveal')
+    await ctx.close()
+  },
+  // Everything by keyboard: the box from Tab to the end, and Escape.
+  async keys() {
+    const { ctx, page } = await open(DESK)
+    await page.locator('[data-box]').focus()
+    await page.keyboard.press('Enter')
+    await wait(500)
+    const code = [6, 4, 5, 5]
+    for (let i = 0; i < 4; i++) {
+      for (let n = 0; n < code[i]; n++) await page.keyboard.press('ArrowUp')
+      if (i < 3) for (let n = 0; n < 3; n++) await page.keyboard.press('Tab')
+      console.log('focus', await page.evaluate(() => document.activeElement?.getAttribute('aria-label')))
+    }
+    await wait(7000)
+    console.log('after', await page.evaluate(() => document.activeElement?.textContent), await page.locator('.hb-verdict').innerText())
+    await page.keyboard.press('Escape')
+    await wait(4500)
+    console.log('back to', await page.evaluate(() => document.activeElement?.getAttribute('aria-label')))
     await ctx.close()
   },
   async flash() {
