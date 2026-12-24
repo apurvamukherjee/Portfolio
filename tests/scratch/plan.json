@@ -1,2 +1,1 @@
-[{"name":"before-desk","browser":"chromium","args":"{\"sizes\":[[1440,900]],\"themes\":[\"dark\",\"light\"]}"},
- {"name":"before-phone","browser":"chromium","args":"{\"sizes\":[[390,844,2,true]],\"themes\":[\"dark\"]}"}]
+[{"name":"a1","browser":"chromium","args":"{\"sizes\":[[1440,900]],\"themes\":[\"dark\",\"light\"],\"only\":[\"projects\"],\"lead\":260}"},{"name":"a2","browser":"chromium","args":"{\"sizes\":[[390,844,2,true]],\"themes\":[\"dark\"],\"only\":[\"projects\"],\"lead\":200}"}]
