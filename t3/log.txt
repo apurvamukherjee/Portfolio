@@ -1,12 +1,15 @@
-== #home{display:none!important}
-projects: 29 fps, worst 100, 1443 ms | ProxyMain::BeginMainFrame 1305, Layerize 881, FunctionCall 235, RasterizerTaskImpl::RunOnWorkerThread 217, RasterTask 215, ZeroCopyRasterBuffer::Playback 214, DisplayItemList::Raster 185, UpdateLayoutTree 119, FireAnimationFrame 105, EventDispatch 101, Paint 100, ProxyImpl::ScheduledActionDraw 77
-intro: 11 fps, worst 200, 1121 ms | ProxyMain::BeginMainFrame 1043, Layerize 737, RasterizerTaskImpl::RunOnWorkerThread 335, RasterTask 333, ZeroCopyRasterBuffer::Playback 332, DisplayItemList::Raster 293, FunctionCall 255, EventDispatch 158, UpdateLayoutTree 153, ProxyImpl::ScheduledActionDraw 73, MainFrame.Draw 73, FireAnimationFrame 61
-about: 12 fps, worst 100, 1370 ms | ProxyMain::BeginMainFrame 1288, Layerize 884, FunctionCall 272, RasterizerTaskImpl::RunOnWorkerThread 249, RasterTask 247, ZeroCopyRasterBuffer::Playback 246, DisplayItemList::Raster 236, EventDispatch 140, UpdateLayoutTree 104, FireAnimationFrame 91, Paint 87, ProxyImpl::ScheduledActionDraw 84
-== .bk *{transform:none!important;filter:none!important;opacity:1!important}
-projects: 11 fps, worst 267, 1485 ms | ProxyMain::BeginMainFrame 1202, Layerize 514, RasterizerTaskImpl::RunOnWorkerThread 512, RasterTask 509, ZeroCopyRasterBuffer::Playback 506, DisplayItemList::Raster 481, FunctionCall 372, UpdateLayoutTree 276, EventDispatch 173, Paint 159, FireAnimationFrame 113, ProxyImpl::ScheduledActionDraw 110
-intro: 12 fps, worst 167, 1105 ms | ProxyMain::BeginMainFrame 1002, Layerize 623, FunctionCall 235, RasterizerTaskImpl::RunOnWorkerThread 170, RasterTask 169, ZeroCopyRasterBuffer::Playback 168, DisplayItemList::Raster 159, UpdateLayoutTree 152, EventDispatch 145, Paint 75, ProxyImpl::ScheduledActionDraw 72, MainFrame.Draw 72
-about: 11 fps, worst 133, 1446 ms | ProxyMain::BeginMainFrame 1376, Layerize 900, FunctionCall 263, RasterizerTaskImpl::RunOnWorkerThread 181, RasterTask 179, ZeroCopyRasterBuffer::Playback 179, DisplayItemList::Raster 173, EventDispatch 136, Paint 106, UpdateLayoutTree 103, FireAnimationFrame 92, ProxyImpl::ScheduledActionDraw 77
-== .fo,.fo *{perspective:none!important;backface-visibility:visible!important}
-projects: 10 fps, worst 233, 1501 ms | ProxyMain::BeginMainFrame 1217, RasterizerTaskImpl::RunOnWorkerThread 490, RasterTask 488, ZeroCopyRasterBuffer::Playback 485, Layerize 481, DisplayItemList::Raster 453, FunctionCall 399, UpdateLayoutTree 293, EventDispatch 190, Paint 176, ProxyImpl::ScheduledActionDraw 120, MainFrame.Draw 119
-intro: 11 fps, worst 167, 1051 ms | ProxyMain::BeginMainFrame 909, Layerize 547, FunctionCall 245, UpdateLayoutTree 165, EventDispatch 143, RasterizerTaskImpl::RunOnWorkerThread 120, RasterTask 119, ZeroCopyRasterBuffer::Playback 118, DisplayItemList::Raster 114, ProxyImpl::ScheduledActionDraw 70, MainFrame.Draw 70, Paint 70
-about: 12 fps, worst 117, 1368 ms | ProxyMain::BeginMainFrame 1318, Layerize 891, FunctionCall 235, RasterizerTaskImpl::RunOnWorkerThread 210, RasterTask 209, ZeroCopyRasterBuffer::Playback 208, DisplayItemList::Raster 198, EventDispatch 132, Paint 108, ProxyImpl::ScheduledActionDraw 83, MainFrame.Draw 83, UpdateLayoutTree 72
+== as built
+intro: 5 fps, worst 333, 1263 ms | RasterTask 567/452, Layerize 517/8, FunctionCall 452/282, UpdateLayoutTree 399/21, Paint 101/106, PrePaint 28/14, Layout 20/10
+about: 7 fps, worst 167, 1440 ms | Layerize 923/10, RasterTask 384/334, FunctionCall 308/307, UpdateLayoutTree 148/31, Paint 88/25, Layout 49/26, PrePaint 28/13
+== #home,.rm{content-visibility:auto}.rm{contain-intrinsic-size:auto 1400px}
+intro: 7 fps, worst 367, 1062 ms | RasterTask 485/566, FunctionCall 460/268, UpdateLayoutTree 441/28, Layerize 223/7, Paint 107/119, PrePaint 42/19, Layout 23/16
+about: 22 fps, worst 133, 1383 ms | Layerize 670/30, FunctionCall 356/605, RasterTask 255/365, UpdateLayoutTree 138/68, Paint 82/60, Layout 68/54, PrePaint 49/35
+== .bk-front,.bk-cover,.bk [class*=cover]{display:none!important}
+intro: 5 fps, worst 400, 1096 ms | RasterTask 421/446, FunctionCall 392/248, UpdateLayoutTree 357/18, Layerize 357/6, Paint 87/60, PrePaint 22/12, Layout 15/11
+about: 11 fps, worst 133, 1402 ms | Layerize 947/17, FunctionCall 265/368, RasterTask 230/290, UpdateLayoutTree 115/38, Paint 97/39, Layout 53/27, PrePaint 28/19
+== .rd,.ct{visibility:hidden!important}
+intro: 5 fps, worst 417, 1190 ms | FunctionCall 465/263, Layerize 448/7, UpdateLayoutTree 421/20, RasterTask 414/460, Paint 127/117, PrePaint 31/13, Layout 19/11
+about: 10 fps, worst 133, 1401 ms | Layerize 878/14, FunctionCall 275/371, RasterTask 243/314, UpdateLayoutTree 107/37, Paint 91/33, Layout 66/33, PrePaint 28/17
+== as built
+intro: 5 fps, worst 433, 1106 ms | FunctionCall 413/219, Layerize 403/7, UpdateLayoutTree 386/16, RasterTask 375/416, Paint 116/116, PrePaint 31/13, Layout 17/9
+about: 10 fps, worst 117, 1461 ms | Layerize 947/14, RasterTask 328/371, FunctionCall 261/367, Paint 108/62, UpdateLayoutTree 103/35, Layout 54/24, PrePaint 21/17
