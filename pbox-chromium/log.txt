@@ -1,0 +1,10 @@
+nothing {"x":-54,"y":793,"w":101,"h":79,"left":961,"max":961,"pageY":0,"hit":null}
+nothing OPENS  {"x":339,"y":793,"w":101,"h":79,"left":568,"max":961,"pageY":0,"hit":"hb-box-back"}
+look {"x":-54,"y":782,"w":101,"h":79,"left":961,"max":961,"pageY":0,"hit":null}
+look OPENS  {"x":339,"y":793,"w":101,"h":79,"left":568,"max":961,"pageY":0,"hit":"hb-box-back"}
+book-escape {"x":-54,"y":793,"w":101,"h":79,"left":961,"max":961,"pageY":0,"hit":null}
+book-escape OPENS  {"x":339,"y":793,"w":101,"h":79,"left":568,"max":961,"pageY":0,"hit":"hb-box-back"}
+book-button {"x":-54,"y":793,"w":101,"h":79,"left":961,"max":961,"pageY":0,"hit":null}
+book-button OPENS  {"x":339,"y":793,"w":101,"h":79,"left":568,"max":961,"pageY":0,"hit":"hb-box-back"}
+torch {"x":-54,"y":793,"w":101,"h":79,"left":961,"max":961,"pageY":0,"hit":null}
+torch OPENS  {"x":339,"y":793,"w":101,"h":79,"left":568,"max":961,"pageY":0,"hit":"hb-box-back"}
