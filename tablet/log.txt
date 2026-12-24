@@ -1,0 +1,23 @@
+== webkit 820-dark
+ok   he says hello 
+ok   and stops 
+ok   the photo swings 14.2 deg
+FAIL and settles 
+ok   no bar on the old screen 
+ok   but it still scrolls 
+ok   the lamp is at the front of the beam 
+ok   the headlight goes out 
+ok   no sideways scroll 
+ok   no errors 
+== webkit 820-light
+ok   he says hello 
+ok   and stops 
+ok   the photo swings 14.9 deg
+ok   and settles 
+ok   no bar on the old screen 
+ok   but it still scrolls 
+ok   the lamp is at the front of the beam 
+ok   the headlight goes out 
+ok   no sideways scroll 
+ok   no errors 
+1 FAILED
