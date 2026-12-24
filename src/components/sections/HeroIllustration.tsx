@@ -4,7 +4,6 @@ import {
   motion,
   useDragControls,
   useMotionValue,
-  useMotionValueEvent,
   useReducedMotion,
   useSpring,
   useTransform,
@@ -31,27 +30,15 @@ const LIGHTS = [
 
 // A closed terminal would leave the hero empty, so the session restarts itself.
 const REOPEN_MS = 1700
-const MAX_TILT_X = 9
-const MAX_TILT_Y = 11
 
 /**
- * The hero's terminal window. It tilts toward the cursor, its edge lights up where the pointer
- * is, and the traffic lights do what they say: red ends the session (it restarts), yellow folds
- * the window down to its title bar, green gives the screen more rows.
+ * The terminal window on the screen of the monitor. Its edge lights up where the pointer is, and the
+ * traffic lights do what they say: red ends the session (it restarts), yellow folds the window down
+ * to its title bar, green gives the screen more rows.
  */
 export function HeroIllustration() {
   const reduced = useReducedMotion()
-  const ref = useRef<HTMLDivElement>(null)
   const windowRef = useRef<HTMLDivElement>(null)
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [MAX_TILT_X, -MAX_TILT_X]), pointerSpring)
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-MAX_TILT_Y, MAX_TILT_Y]), pointerSpring)
-
-  // Layers inside the window read --dx/--dy (-1..1) to shift as if they sat in front of the glass.
-  // Written straight to the element so the parallax costs no React render.
-  useMotionValueEvent(rotateY, 'change', (v) => windowRef.current?.style.setProperty('--dx', (v / MAX_TILT_Y).toFixed(3)))
-  useMotionValueEvent(rotateX, 'change', (v) => windowRef.current?.style.setProperty('--dy', (-v / MAX_TILT_X).toFixed(3)))
 
   // Grab the title bar and toss the window; it swings with the throw and springs home.
   const drag = useDragControls()
@@ -73,39 +60,17 @@ export function HeroIllustration() {
   }, [mode])
 
   function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
-    if (!ref.current || !windowRef.current || e.pointerType === 'touch') return
+    if (!windowRef.current || e.pointerType === 'touch') return
     const win = windowRef.current.getBoundingClientRect()
     windowRef.current.style.setProperty('--mx', `${e.clientX - win.left}px`)
     windowRef.current.style.setProperty('--my', `${e.clientY - win.top}px`)
-    if (reduced) return
-    const rect = ref.current.getBoundingClientRect()
-    x.set((e.clientX - rect.left) / rect.width - 0.5)
-    y.set((e.clientY - rect.top) / rect.height - 0.5)
-  }
-
-  function handlePointerLeave() {
-    x.set(0)
-    y.set(0)
   }
 
   const toggle = (next: Mode) => setMode((m) => (m === next ? 'normal' : next))
   const closed = mode === 'closed'
 
   return (
-    <div
-      ref={ref}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="relative mx-auto w-full max-w-xl"
-      style={{ perspective: 1400 }}
-    >
-      <motion.div
-        aria-hidden
-        className="absolute -inset-4 -z-10 rounded-[2rem] bg-accent/20 blur-[90px]"
-        animate={{ opacity: closed ? 0.25 : 1, scale: mode === 'maximized' ? 1.08 : 1 }}
-        transition={iosSpringSoft}
-      />
-
+    <div onPointerMove={handlePointerMove} className="relative w-full">
       <AnimatePresence>
         {closed && (
           <motion.p
@@ -113,7 +78,7 @@ export function HeroIllustration() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 flex items-center justify-center font-mono text-xs text-muted"
+            className="absolute inset-0 flex items-center justify-center font-mono text-xs text-[#8fe3a6]"
           >
             session ended — restarting
             <span aria-hidden className="animate-pulse-dot">
@@ -125,7 +90,7 @@ export function HeroIllustration() {
 
       <motion.div
         ref={windowRef}
-        style={reduced ? undefined : { rotateX, rotateY, rotateZ: swing, x: dragX, y: dragY }}
+        style={reduced ? undefined : { rotateZ: swing, x: dragX, y: dragY }}
         drag={!reduced}
         dragListener={false}
         dragControls={drag}
@@ -137,7 +102,7 @@ export function HeroIllustration() {
         animate={closed ? { opacity: 0, scale: 0.9 } : { opacity: 1, scale: 1 }}
         transition={reduced ? { duration: 0.15 } : iosSpring}
         inert={closed}
-        className="hero-window relative overflow-hidden rounded-2xl bg-[#0d0d12] ring-1 ring-black/40"
+        className="hero-window relative overflow-hidden rounded-lg bg-[#0d0d12] ring-1 ring-black/40"
       >
         <div
           data-cursor={reduced ? undefined : 'drag'}
