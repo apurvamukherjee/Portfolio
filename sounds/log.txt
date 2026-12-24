@@ -1,0 +1,14 @@
+node:fs:448
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/home/runner/work/Portfolio/Portfolio/tests/scratch/foley.js'
+    at Object.readFileSync (node:fs:448:20)
+    at file:///home/runner/work/Portfolio/Portfolio/tests/scratch/sounds.mjs:22:7 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/home/runner/work/Portfolio/Portfolio/tests/scratch/foley.js'
+}
+
+Node.js v20.20.2
