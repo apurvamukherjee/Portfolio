@@ -1,4 +1,5 @@
 == chromium 1440x900
+    drawer: games 06 at 787,276 109x86, on top: B.
 ok   a card drawer filters the shelves games 06
 ok   the cat answers 
 ok   a book opens 
@@ -24,6 +25,7 @@ ok   the dial follows 5 4 3 2 1 G
 ok   the cab is on screen 300 514
 ok   and he has got out at the bottom 
 ok   a floor button goes there 
+    lift me 1 dial 6
 ok   and he is back in it after a jump to the top 6
 ok   the code makes it rain in front 
 ok   no errors 
