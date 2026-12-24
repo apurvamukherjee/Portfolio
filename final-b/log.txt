@@ -1,0 +1,13 @@
+shot 1024
+shot small-1280x720
+shot small-768x1024
+shot small-844x390
+shot small-320x640
+shot phone
+shot phone-left
+shot phone-right
+shot phone-light
+shot phone-uv
+shot phone-reveal
+errors: 0 
+
