@@ -130,7 +130,8 @@
  {
   "where": "overlay",
   "what": "> commands",
-  "cls": "flex.h-14"
+  "cls": "flex.h-14",
+  "sound": "key"
  },
  {
   "where": "overlay",
@@ -147,12 +148,15 @@
  {
   "where": "overlay",
   "what": "</Resume>",
-  "cls": "inline-flex.min-h-11"
+  "cls": "inline-flex.min-h-11",
+  "sound": "stamp"
  },
  {
   "where": "over the page",
   "what": "Play music in the notch",
-  "cls": "island-hit"
+  "cls": "island-hit",
+  "sound": "relay",
+  "tune": 1.2
  },
  {
   "where": "home",
@@ -411,7 +415,7 @@
   "where": "home",
   "what": "Pick up the magnifying glass",
   "cls": "hb-glass-btn",
-  "sound": "paper"
+  "sound": "its own"
  },
  {
   "where": "home",
@@ -938,7 +942,8 @@
  {
   "where": "about",
   "what": "Graduation portrait — activate to ring the lanterns",
-  "cls": "relative.w-full"
+  "cls": "relative.w-full",
+  "sound": "lanterns"
  },
  {
   "where": "about",
@@ -1326,13 +1331,6 @@
   "what": "Open resume PDF",
   "cls": "corner-float.fixed",
   "sound": "stamp"
- },
- {
-  "where": "home",
-  "what": "Turn the light back on",
-  "cls": "hb-bulb",
-  "sound": "light",
-  "tune": 0.9
  },
  {
   "where": "home",

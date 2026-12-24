@@ -1,6 +1,6 @@
 == firefox 1440 dark
 ok   silent until a press 
-FAIL the bulb locator.click: Timeout 6000ms exceeded.
+ok   the bulb is heard 4 grains
 ok   the bulb again is heard 4 grains
 ok   poking me is heard 4 grains
 ok   muted from the radio, nothing is played 
@@ -14,6 +14,7 @@ ok   the film reader is heard 7 grains
 ok   a keepsake is heard 26 grains
 ok   the mirror is heard 6 grains
 ok   the helmet is heard 3 grains
+ok   the lanterns is heard 12 grains
 ok   do not press is heard 16 grains
 ok   knocking is heard 9 grains
 ok   the headlight is heard 3 grains
@@ -37,6 +38,7 @@ ok   the film reader is heard 7 grains
 ok   a keepsake is heard 26 grains
 ok   the mirror is heard 6 grains
 ok   the helmet is heard 3 grains
+ok   the lanterns is heard 12 grains
 ok   do not press is heard 16 grains
 ok   knocking is heard 9 grains
 ok   the headlight is heard 3 grains
@@ -62,6 +64,7 @@ ok   the film reader is heard 7 grains
 ok   a keepsake is heard 26 grains
 ok   the mirror is heard 6 grains
 ok   the helmet is heard 3 grains
+ok   the lanterns is heard 12 grains
 ok   do not press is heard 16 grains
 ok   knocking is heard 9 grains
 ok   the headlight is heard 3 grains
@@ -71,8 +74,8 @@ ok   the menu is heard 4 grains
 ok   closing it is heard 4 grains
      a press takes 0.00 ms usual, 1.00 ms worst
 ok   no errors 
-FAIL nothing that can be pressed is left without a sound overlay: > commands (flex.h-14) ; overlay: </Resume> (inline-flex.min-h-11) ; over the page: Play music in the notch (island-hit) ; about: Graduation portrait — activate to ring the lanterns (relative.w-full) ; overlay: Visit Visor on GitHub (flex.h-10) ; overlay: Live view (group.inline-flex) ; overlay: Show screen 1 (shrink-0.overflow-hidden) ; overlay: Show screen 2 (shrink-0.overflow-hidden) ; overlay: Show screen 3 (shrink-0.overflow-hidden) ; overlay: Show screen 4 (shrink-0.overflow-hidden)
-255 things to press
+FAIL nothing that can be pressed is left without a sound overlay: Visit Visor on GitHub (flex.h-10) ; overlay: Live view (group.inline-flex) ; overlay: Show screen 1 (shrink-0.overflow-hidden) ; overlay: Show screen 2 (shrink-0.overflow-hidden) ; overlay: Show screen 3 (shrink-0.overflow-hidden) ; overlay: Show screen 4 (shrink-0.overflow-hidden)
+254 things to press
 ## over the page
    lift: Skip to content | </Home> | </Projects> | </AboutMe> | </Skills> | </Experience> | </Leadership> and 8 more
    camera: Apurva's avatar — click and it talks
@@ -81,29 +84,30 @@ FAIL nothing that can be pressed is left without a sound overlay: > commands (fl
    its own: Turn the sound off
    pin: getInTouch()
    drawer: Open menu
-   undefined: Play music in the notch
+   relay: Play music in the notch
    stamp: Open resume PDF
    up: Back to top
 ## overlay
    camera: Apurva's avatar — click and it talks
    drawer: Close menu
    lift: </Home> | </Projects> | </AboutMe> | </Skills> | </Experience> | </Leadership>
-   undefined: > commands | </Resume> | Visit Visor on GitHub | Live view | Show screen 1 | Show screen 2 | Show screen 3 and 1 more
+   key: > commands | Go to Homecd home | Go to Projectscd projects | Go to AboutMecd about | Go to Skillscd skills | Go to Experiencecd experience | Go to Leadershipcd leadership and 12 more
    its own: > sound
    pin: getInTouch()
+   stamp: </Resume>
+   undefined: Visit Visor on GitHub | Live view | Show screen 1 | Show screen 2 | Show screen 3 | Show screen 4
    glass: View Visor preview — screen 1 of 4 full size
    slide: Previous image | Next image
    bookShut: Close book
-   key: Go to Homecd home | Go to Projectscd projects | Go to AboutMecd about | Go to Skillscd skills | Go to Experiencecd experience | Go to Leadershipcd leadership | Switch to light modetheme and 11 more
 ## home
-   paper: Skip the board | The MacBook: go to the library of everything built on it | Open the command palette | Open the terminal | Open the music notch | Pick up the magnifying glass | reset
-   light: Turn the light off | Turn the light back on
+   paper: Skip the board | The MacBook: go to the library of everything built on it | Open the command palette | Open the terminal | Open the music notch | reset
+   light: Turn the light off
    pin: Open Visor | Open SuperDock | Open Bezel | Open Komodo | Open Redora | Open Frost | Open Replica and 17 more
    pencil: Play square 1 | Play square 2 | Play square 3 | Play square 4 | Play square 5 | Play square 6 | Play square 7 and 4 more
    cloth: Swing the mask
    wings: Wake the moths
    squash: Squash this bug
-   its own: Take the purple torch: it shows hidden ink | Play the tape: rain and a slow bass | Radio. Turn the sound off | Pick up the phone
+   its own: Pick up the magnifying glass | Take the purple torch: it shows hidden ink | Play the tape: rain and a slow bass | Radio. Turn the sound off | Pick up the phone
    strongbox: Look at the locked evidence box
    tapOnShoulder: Say hi to me
    lift: More below
@@ -130,7 +134,7 @@ FAIL nothing that can be pressed is left without a sound overlay: > commands (fl
    pencil: Software engineer | clean architecture | 50+ reusable React components | India Mobile Congress 2025 | DriveBlaze Hackathon | MacBook notch
    visor: Helmet. Lift the visor
    headphones: Headphones. Open the music player at the top of the page
-   undefined: Graduation portrait — activate to ring the lanterns
+   lanterns: Graduation portrait — activate to ring the lanterns
    pin: Nobody ships this much without a workshop. Listen: it is rig
 ## skills
    tool: JavaScript: show projects built with it | TypeScript: show projects built with it | React.js: show projects built with it | Next.js: show projects built with it | Ant Design: show projects built with it | Framer Motion: show projects built with it | Tailwind CSS: show projects built with it and 19 more
@@ -151,4 +155,4 @@ FAIL nothing that can be pressed is left without a sound overlay: > commands (fl
    key: ⌘K opens everything | sudo opens a terminal | Open hidden terminal easter egg
    lift: back to top
    splash: Apurva, in big letters. Press to pour ink into a letter, lef
-2 BAD
+1 BAD
