@@ -20,6 +20,9 @@ export function warmUp(ride: HTMLElement): () => void {
   const lit = all('[data-lit]')
   const cels = all('[data-cel]')
   const puffs = all('.st-puff')
+  // On a phone the pipe is almost at the edge of the screen: 0 is no room behind the bike, 1 is plenty.
+  const room = Math.min(1, ride.getBoundingClientRect().left / (ride.offsetWidth * 0.16))
+  const reach = 0.72 + 0.28 * room
   const began = performance.now()
   const timers = new Set<number>()
   const after = (ms: number, what: () => void) => {
@@ -35,7 +38,7 @@ export function warmUp(ride: HTMLElement): () => void {
     if (!night()) return
     engine.crack(power)
     if (still) return
-    flame.setAttribute('transform', `scale(${(power * between(0.85, 1.12)).toFixed(2)} ${(power * between(0.8, 1.1) * (Math.random() < 0.5 ? -1 : 1)).toFixed(2)})`)
+    flame.setAttribute('transform', `scale(${(power * reach * between(0.85, 1.12)).toFixed(2)} ${(power * between(0.8, 1.1) * (Math.random() < 0.5 ? -1 : 1)).toFixed(2)})`)
     const holds = [45, 105, 95]
     let at = 0
     cels.forEach((cel, i) => {
@@ -57,7 +60,7 @@ export function warmUp(ride: HTMLElement): () => void {
   const puff = (thick: number) => {
     if (!night() || still) return
     const el = puffs[next++ % puffs.length]
-    const drift = between(0.5, 1.15)
+    const drift = between(0.5, 1.15) * (0.25 + 0.75 * room)
     const climb = between(1, 1.5)
     const turn = between(-50, 50)
     el.animate(
