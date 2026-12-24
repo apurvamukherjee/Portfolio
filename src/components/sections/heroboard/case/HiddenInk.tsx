@@ -80,7 +80,7 @@ export const HiddenInk = memo(function HiddenInk() {
 export const Microprint = memo(function Microprint() {
   return (
     <svg aria-hidden viewBox={`0 0 ${HB_W} ${HB_H}`} className="pointer-events-none absolute inset-0 z-[36] h-full w-full" fontFamily={HAND}>
-      <g fill="#2a1712" fontSize="7.600" fontWeight="600">
+      <g fill="#2a1712" fontSize="7.4" fontWeight="600" fillOpacity={0.72}>
         {MICROPRINT.map((m) => (
           <text key={m.text} x={m.x} y={m.y} transform={m.rot ? `rotate(${m.rot} ${m.x} ${m.y})` : undefined}>
             {m.text}

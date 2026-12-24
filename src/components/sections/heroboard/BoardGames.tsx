@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { HAND } from './paper'
 
 const LINES = [
   [0, 1, 2],
@@ -55,7 +56,7 @@ export function TicTacToe({ size }: { size: (n: number) => string }) {
   const status = result === 'X' ? 'you win. rematch?' : result === 'O' ? 'the board wins.' : result === 'draw' ? 'draw. again?' : 'you are X'
 
   return (
-    <div className="text-[#2b2724]" style={{ fontFamily: "'Bradley Hand', 'Segoe Print', 'Marker Felt', cursive" }}>
+    <div className="text-[#2b2724]" style={{ fontFamily: HAND }}>
       <p style={{ fontSize: size(15), lineHeight: 1.1, marginBottom: size(6) }}>
         noughts & crosses <span style={{ fontSize: size(12) }}>· {score.you}–{score.board}</span>
       </p>

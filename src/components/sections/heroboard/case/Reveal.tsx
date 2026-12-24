@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useRef } from 'react'
 import { BOARD_ITEMS, HB_H, HB_W, type BoardItem } from '../../../../data/heroBoard'
 import { u } from '../paper'
+import { PICTURE } from './picture'
 
-const PICTURE = '/assets/board/case-25.webp'
 const COLS = 6
 const ROWS = 4
 const CELL_W = 240
@@ -35,12 +35,6 @@ const PIECES = (() => {
       }),
   ).flat()
 })()
-
-/** Fetches the picture ahead of time, so the backs of the photos are never blank. */
-export function preloadPicture() {
-  const img = new Image()
-  img.src = PICTURE
-}
 
 const FLY_MS = 1500
 
