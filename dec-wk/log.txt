@@ -1,0 +1,12 @@
+ok   1440: not fetched at the top of the page 
+FAIL 1440: fetched near the bike 0
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: EncodingError: Decoding failed
+    at /home/runner/work/Portfolio/Portfolio/tests/scratch/decode.mjs:26:26 {
+  log: []
+}
+
+Node.js v20.20.2
