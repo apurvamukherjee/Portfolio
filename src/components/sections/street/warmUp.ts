@@ -1,4 +1,4 @@
-import { CRANK_S, startEngine } from './engineSound'
+import { RUN, startEngine, type Engine } from './engineSound'
 
 const PUFF_MS = 4400
 /** How long the light smoke of the first seconds takes to become the smoke of a hot engine. */
@@ -7,12 +7,13 @@ const HOT_MS = 26000
 const between = (a: number, b: number) => a + Math.random() * (b - a)
 
 /**
- * Starts the bike from cold: the starter turns, it catches with a bang, then it idles, popping a
- * flame now and then while the smoke builds. Returns the key: turning it back stops everything but
- * the smoke already in the air. Flame and smoke belong to the night; by day there is only the sound.
+ * Starts the bike from cold: the starter turns, it catches with a bang, gets two blips and one run up to
+ * the limiter, then idles with a rev now and then, popping flame as the throttle shuts while the smoke
+ * builds. Returns the key: turning it back stops everything but the smoke already in the air. Flame and
+ * smoke belong to the night; by day there is only the sound.
  */
 export function warmUp(ride: HTMLElement): () => void {
-  const engine = startEngine()
+  let engine: Engine
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const night = () => document.documentElement.dataset.theme !== 'light'
   const all = (s: string) => [...ride.querySelectorAll<HTMLElement | SVGElement>(s)]
@@ -23,7 +24,7 @@ export function warmUp(ride: HTMLElement): () => void {
   // On a phone the pipe is almost at the edge of the screen: 0 is no room behind the bike, 1 is plenty.
   const room = Math.min(1, ride.getBoundingClientRect().left / (ride.offsetWidth * 0.16))
   const reach = 0.72 + 0.28 * room
-  const began = performance.now()
+  let began = 0
   const timers = new Set<number>()
   const after = (ms: number, what: () => void) => {
     const id = window.setTimeout(() => {
@@ -48,12 +49,24 @@ export function warmUp(ride: HTMLElement): () => void {
     for (const el of lit) el.animate([{ opacity: 0 }, { opacity: power, offset: 0.12 }, { opacity: power * 0.8, offset: 0.4 }, { opacity: 0 }], { duration: 380, easing: 'linear' })
   }
 
-  /** Never more than two flashes in any one second. */
-  const popping = () => {
-    pop(between(0.75, 1.1))
-    const twice = Math.random() < 0.35
-    if (twice) after(between(140, 210), () => pop(between(0.6, 0.85)))
-    after(between(1250, 3300), popping)
+  const billow = () => [0, 90, 210].forEach((ms) => after(ms, () => puff(0.8)))
+  /** The throttle shuts, and what is left in the pipe goes off. Never more than two flashes in any one second. */
+  const shut = (power: number, twice = Math.random() < 0.35) => {
+    pop(power)
+    billow()
+    if (twice) after(between(140, 210), () => pop(power * 0.75))
+  }
+
+  /** Warm now: every second or third time a hand on the throttle, otherwise only a pop. */
+  let sinceRev = 0
+  const idling = () => {
+    const wait = ++sinceRev > 2 || Math.random() < 0.4 ? engine.rev() : null
+    if (wait === null) pop(between(0.75, 1.1))
+    else {
+      sinceRev = 0
+      after(wait + 40, () => shut(between(0.95, 1.2)))
+    }
+    after((wait ?? 0) + between(1250, 3300), idling)
   }
 
   let next = 0
@@ -78,16 +91,27 @@ export function warmUp(ride: HTMLElement): () => void {
     after(between(0.8, 1.2) * (950 - 420 * heat), smoking)
   }
 
-  after(CRANK_S * 1000, () => {
-    pop(1.3)
-    for (const ms of [0, 90, 210]) after(ms, () => puff(0.8))
-    after(330, () => pop(0.8))
-    after(1600, popping)
-    after(700, smoking)
+  const turnKey = startEngine((e) => {
+    engine = e
+    began = performance.now()
+    const at = (seconds: number, what: () => void) => after(seconds * 1000, what)
+    const [raced, blip, bigger, redline] = RUN.shuts
+    at(RUN.catches + 0.08, () => {
+      pop(1.3)
+      billow()
+    })
+    at(raced + 0.2, () => pop(0.8))
+    at(blip + 0.04, () => shut(0.9, false))
+    at(bigger + 0.04, () => shut(1.05, true))
+    at(RUN.limiter, () => pop(1.2))
+    at(redline + 0.05, () => shut(1.35, false))
+    at(redline + 0.6, () => pop(0.85))
+    at(RUN.settled + 1.2, idling)
+    at(RUN.catches + 0.7, smoking)
   })
 
   return () => {
     timers.forEach(clearTimeout)
-    engine.stop()
+    turnKey()
   }
 }
