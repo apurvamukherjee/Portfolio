@@ -10,11 +10,11 @@ dist/index.html                           2.58 kB │ gzip:   1.15 kB
 dist/assets/music-D1v-zYwt.webp           6.23 kB
 dist/assets/superbike-D71-05CG.mp3      216.02 kB
 dist/assets/index-C8IrSMLA.css          230.90 kB │ gzip:  53.70 kB
-dist/assets/CommandPalette-CnidfrRB.js    3.92 kB │ gzip:   1.72 kB
-dist/assets/Terminal-BR2L7rC3.js          6.83 kB │ gzip:   2.86 kB
-dist/assets/index-BkSO8H4W.js           931.77 kB │ gzip: 311.34 kB
+dist/assets/CommandPalette-DtyCekWf.js    3.92 kB │ gzip:   1.71 kB
+dist/assets/Terminal-BDheyQ0y.js          6.83 kB │ gzip:   2.86 kB
+dist/assets/index-D_9zXdzJ.js           931.94 kB │ gzip: 311.37 kB
 
-[32m✓ built in 723ms[39m
+[32m✓ built in 763ms[39m
 [33m[plugin builtin:vite-reporter] 
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
