@@ -1,13 +1,13 @@
 == webkit 1440-dark
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.169
+ok   engine is heard context running, level 0.165
 ok   it pops 8 pops
-ok   it smokes 9 puffs
+ok   it smokes 8 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
-ok   and gives it back level 0.172
+ok   and gives it back level 0.047
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
@@ -18,13 +18,13 @@ ok   no errors
 == webkit 1440-light
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.187
+ok   engine is heard context running, level 0.161
 ok   no flames 0 pops
 ok   no smoke by day 0 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
-ok   and gives it back level 0.038
+ok   and gives it back level 0.046
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
@@ -35,13 +35,13 @@ ok   no errors
 == webkit 820-dark
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.157
+ok   engine is heard context running, level 0.163
 ok   it pops 8 pops
 ok   it smokes 8 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
-ok   and gives it back level 0.046
+ok   and gives it back level 0.065
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
@@ -52,13 +52,13 @@ ok   no errors
 == webkit 820-light
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.187
+ok   engine is heard context running, level 0.163
 ok   no flames 0 pops
 ok   no smoke by day 0 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
-ok   and gives it back level 0.039
+ok   and gives it back level 0.044
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
@@ -69,13 +69,13 @@ ok   no errors
 == webkit 390-dark
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.159
+ok   engine is heard context running, level 0.160
 ok   it pops 8 pops
 ok   it smokes 8 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
-ok   and gives it back level 0.046
+ok   and gives it back level 0.044
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
@@ -86,13 +86,13 @@ ok   no errors
 == webkit 390-light
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.163
+ok   engine is heard context running, level 0.187
 ok   no flames 0 pops
 ok   no smoke by day 0 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
-ok   and gives it back level 0.045
+ok   and gives it back level 0.167
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
