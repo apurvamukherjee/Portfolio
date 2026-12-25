@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useTheme } from './hooks/useTheme'
 import { useReducedMotion } from 'framer-motion'
 import { useCommandPaletteShortcut } from './hooks/useCommandPaletteShortcut'
@@ -6,6 +6,7 @@ import { useKeySequence } from './hooks/useKeySequence'
 import { IntroContext } from './hooks/useIntro'
 import { CommandsContext } from './hooks/useCommands'
 import { buildCommands } from './data/commands'
+import { listenForPresses } from './lib/pressSounds'
 import { useUi } from './lib/ui'
 import { MatrixRain } from './components/shared/MatrixRain'
 import { CursorSpotlight } from './components/shared/CursorSpotlight'
@@ -75,6 +76,7 @@ function App() {
     setIntroDone(true)
   }
 
+  useEffect(listenForPresses, [])
   useDeepLink()
   useCommandPaletteShortcut(() => setOverlay(useUi.getState().overlay === 'palette' ? 'none' : 'palette'))
   useKeySequence(SUDO_SEQUENCE, () => setOverlay('terminal'))

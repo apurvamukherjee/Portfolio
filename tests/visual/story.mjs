@@ -27,7 +27,18 @@ for (const { w, h, touch, reduced } of SCREENS) {
     hasTouch: !!touch,
     ...(touch && NAME !== 'firefox' ? { isMobile: true } : {}),
   })
-  await context.addInitScript(() => sessionStorage.setItem('portfolio-intro-seen', '1'))
+  await context.addInitScript(() => {
+    sessionStorage.setItem('portfolio-intro-seen', '1')
+    // Everything Web Audio is asked to play, counted. Whether the machine has a speaker doesn't matter.
+    window.__played = 0
+    for (const Source of [AudioBufferSourceNode, OscillatorNode]) {
+      const start = Source.prototype.start
+      Source.prototype.start = function (...a) {
+        window.__played++
+        return start.apply(this, a)
+      }
+    }
+  })
   const page = await context.newPage()
   page.on('pageerror', (e) => check(`no errors (${e.message})`, false))
   await page.goto(BASE, { waitUntil: 'load' })
@@ -46,6 +57,14 @@ for (const { w, h, touch, reduced } of SCREENS) {
     await wait(1100)
   }
   const press = (selector) => (touch ? page.locator(selector).first().tap() : page.locator(selector).first().click())
+  const played = () => page.evaluate(() => window.__played)
+  const silent = []
+  /** A press that has to be heard as well. */
+  const pressAloud = async (selector) => {
+    const was = await played()
+    await press(selector)
+    if ((await played()) === was) silent.push(selector)
+  }
   /** Waits for something to become true, because a slow runner's animations take as long as they take. */
   const until = (fn, arg) =>
     page
@@ -58,14 +77,16 @@ for (const { w, h, touch, reduced } of SCREENS) {
   const floors = await page.evaluate(() => [...document.querySelectorAll('.rm')].map((r) => `${r.id} ${r.querySelector('.sg-no').textContent}`))
   check('the floors run 5 to G', floors.join(', ') === 'projects 5, intro 4, about 3, skills 2, experience 1, leadership G', floors.join(', '))
 
+  check('no sound before a press', (await played()) === 0)
+
   await goTo('.fo')
   check('the file on the table is open', await hidden('.fo-flap'))
   await goTo('.iv-mirror')
-  await press('.iv-mirror')
+  await pressAloud('.iv-mirror')
   check('the mirror answers', (await page.locator('.iv-said').textContent()).length > 0)
 
   await goTo('.hr-shelf', 0.6)
-  await press('.hr-thing[aria-pressed]')
+  await pressAloud('.hr-thing[aria-pressed]')
   check('the visor lifts', (await page.locator('.hr-thing[aria-pressed="true"]').count()) === 1)
 
   for (let i = 1; i <= 4; i++) await goTo(`.dr:nth-of-type(${i + 1})`, 0.45)
@@ -73,11 +94,11 @@ for (const { w, h, touch, reduced } of SCREENS) {
   check('with every tool in them', (await page.locator('.dr-slots li').count()) === 44)
 
   await goTo('.of-bay[data-now]', 0.2)
-  await press('button.of-knob')
+  await pressAloud('button.of-knob')
   check('knocking gets a note', (await page.locator('.of-slip').textContent()).length > 0)
 
   await goTo('.st-kerb', 0.4)
-  await press('.st-light')
+  await pressAloud('.st-light')
   check('the headlight goes out', await until(() => getComputedStyle(document.querySelector('.st-beam')).opacity === '0'))
   await press('.st-bike')
   check('the bike starts', (await page.locator('.st-ride[data-running]').count()) === 1)
@@ -100,6 +121,14 @@ for (const { w, h, touch, reduced } of SCREENS) {
   await press('.st-bike')
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   check('and does not run where nobody sees it', await until(() => !document.querySelector('.st-ride[data-running]')))
+
+  await goTo('.ct', 0.4)
+  await pressAloud('.ct-drawer')
+  check('every press is heard', silent.length === 0, silent.join(', '))
+  await press('.site-toggle .snd-switch')
+  const muted = await played()
+  await press('.ct-drawer')
+  check('and none of them once the site is muted', (await played()) === muted)
 
   if (!reduced) {
     const moving = await page.evaluate(() =>
