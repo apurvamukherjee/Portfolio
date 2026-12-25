@@ -3,7 +3,7 @@ on:
   push:
     branches: [check/black-bike]
 concurrency:
-  group: bike-shots
+  group: bike-shots-b
   cancel-in-progress: true
 permissions:
   contents: write
