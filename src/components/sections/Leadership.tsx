@@ -4,6 +4,7 @@ import { Room } from '../story/Room'
 import { Bike } from './street/Bike'
 import { KeyOnNail, PosterArt, Steps, StreetLamp } from './street/StreetArt'
 import { Fire, Puff } from './street/Fire'
+import { fetchEngine } from './street/engineSound'
 import { warmUp } from './street/warmUp'
 import './street/street.css'
 
@@ -39,6 +40,19 @@ function Ride({ dark, onLight }: { dark: boolean; onLight: () => void }) {
     }
   }, [running])
   useEffect(() => () => key.current?.(), [])
+  // Its sound is a recording: fetched when the bike is a screen or so away, and only then.
+  useEffect(() => {
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        near.disconnect()
+        void fetchEngine()
+      },
+      { rootMargin: '100% 0px' },
+    )
+    near.observe(ride.current!)
+    return () => near.disconnect()
+  }, [])
 
   return (
     <div ref={ride} className="st-ride" data-running={running || undefined}>

@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
 /**
- * The one way out for every sound on the site. All of it is made on the spot with Web Audio, so there
- * are no files, and nothing plays before a press: browsers don't allow it, and nobody wants it.
+ * The one way out for every sound on the site. All of it but the bike, which is a recording, is made on
+ * the spot with Web Audio, and nothing plays before a press: browsers don't allow it, and nobody wants it.
  */
 
 const STORAGE_KEY = 'portfolio-sound'
