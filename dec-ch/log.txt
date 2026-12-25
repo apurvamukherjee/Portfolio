@@ -1,0 +1,16 @@
+ok   1440: not fetched at the top of the page 
+ok   1440: fetched near the bike 1
+{"ms":29,"secs":27.778253968253967,"S":44100,"at":[1,1,1,1],"seam":0}
+ok   the cuts land where they should 1 ms, 1 ms, 1 ms, 1 ms
+FAIL the idle has no seam 0 dB
+ok   1440: the press does not wait 24.6 ms
+ok   1440: the starter is asked for at once 25 ms
+ok   820: not fetched at the top of the page 
+ok   820: fetched near the bike 1
+ok   820: the press does not wait 2.2 ms
+ok   820: the starter is asked for at once 3 ms
+ok   390: not fetched at the top of the page 
+ok   390: fetched near the bike 1
+ok   390: the press does not wait 2.1 ms
+ok   390: the starter is asked for at once 3 ms
+1 BAD
