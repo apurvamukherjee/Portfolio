@@ -14,21 +14,23 @@ for (const [w, h, touch] of [[1440, 900, false], [820, 1180, true], [390, 844, t
     AudioBufferSourceNode.prototype.start = function (...a) { window.__starts.push([performance.now(), +this.buffer.duration.toFixed(2)]); return s.apply(this, a) }
   })
   const page = await ctx.newPage()
-  const got = []
-  page.on('request', (r) => /\.mp3/.test(r.url()) && got.push(r.url()))
+  const fetched = () => page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name).filter((n) => /\.mp3/.test(n)))
+  let got = []
   await page.goto('http://localhost:4173/', { waitUntil: 'load' })
   await wait(2500)
+  got = await fetched()
   ok(`${w}: not fetched at the top of the page`, got.length === 0)
   await page.evaluate(() => { const e = document.querySelector('.st-kerb'); scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight * 0.4, behavior: 'instant' }) })
   await wait(2500)
+  got = await fetched()
   ok(`${w}: fetched near the bike`, got.length === 1, String(got.length))
-  if (w === 1440) {
+  if (w === 1440 && got[0]) {
     const r = await page.evaluate(async (url) => {
       const bytes = await (await fetch(url)).arrayBuffer()
       const t = performance.now(); const d = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(bytes); const ms = performance.now() - t
       const x = d.getChannelData(0), S = d.sampleRate, at = []
       for (const p of [24.578, 25.378, 26.178, 26.978]) { let i = Math.round((p - 0.15) * S); while (Math.abs(x[i]) < 0.12 && i < x.length) i++; at.push(Math.round((i / S - p) * 1000)) }
-      const A = Math.round(12.939 * S), B = Math.round(18.594 * S), n = Math.round(0.03 * S); let e = 0, s = 0
+      const A = Math.round(12.93898 * S), B = Math.round(18.59304 * S), n = Math.round(0.03 * S); let e = 0, s = 0
       for (let i = -n; i < n; i++) { e += (x[A + i] - x[B + i]) ** 2; s += x[A + i] ** 2 }
       return { ms: Math.round(ms), secs: d.duration, S, at, seam: Math.round(10 * Math.log10(e / s)) }
     }, got[0])
