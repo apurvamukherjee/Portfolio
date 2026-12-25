@@ -1,13 +1,26 @@
 ok   1440: not fetched at the top of the page 
-FAIL 1440: fetched near the bike 0
-ok   1440: the press does not wait 17.0 ms
-FAIL 1440: the starter is asked for at once 155 ms
+1440 bike from 361 to 694 of 900, page 12413, mp3 , now 6140
+1440 bike from 361 to 694 of 900, page 12413, mp3 , now 7142
+1440 bike from 361 to 694 of 900, page 12413, mp3 , now 8546
+1440 bike from 361 to 694 of 900, page 12413, mp3 9788, now 12550
+ok   1440: fetched near the bike 1
+{"ms":32,"secs":27.820408163265306,"S":44100,"at":[26,26,26,26],"seam":-23}
+ok   the cuts land where they should 26 ms, 26 ms, 26 ms, 26 ms
+ok   the idle has no seam -23 dB
+ok   1440: the press does not wait 3.0 ms
+ok   1440: the starter is asked for at once 3 ms
 ok   820: not fetched at the top of the page 
+820 bike from 473 to 753 of 1180, page 16456, mp3 , now 3539
+820 bike from 473 to 753 of 1180, page 16456, mp3 4007, now 4541
+820 bike from 473 to 753 of 1180, page 16456, mp3 4007, now 5945
 ok   820: fetched near the bike 1
 ok   820: the press does not wait 3.0 ms
 ok   820: the starter is asked for at once 3 ms
 ok   390: not fetched at the top of the page 
+390 bike from 338 to 539 of 844, page 19709, mp3 , now 3658
+390 bike from 338 to 539 of 844, page 19709, mp3 4500, now 4777
+390 bike from 338 to 539 of 844, page 19709, mp3 4500, now 6180
 ok   390: fetched near the bike 1
-ok   390: the press does not wait 3.0 ms
-ok   390: the starter is asked for at once 3 ms
-2 BAD
+ok   390: the press does not wait 5.0 ms
+ok   390: the starter is asked for at once 6 ms
+ALL GOOD
