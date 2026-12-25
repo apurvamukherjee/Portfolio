@@ -40,7 +40,7 @@ function Ride({ dark, onLight }: { dark: boolean; onLight: () => void }) {
     }
   }, [running])
   useEffect(() => () => key.current?.(), [])
-  // Its sound is a recording: fetched when the bike is a screen or so away, and only then.
+  // Its sound is a recording: fetched when the bike is a screen or so away, or at the latest under the pointer.
   useEffect(() => {
     const near = new IntersectionObserver(
       ([entry]) => {
@@ -63,6 +63,7 @@ function Ride({ dark, onLight }: { dark: boolean; onLight: () => void }) {
         className="st-bike"
         aria-label={running ? 'Stop my bike' : 'Start my bike, a black Honda CBR250R'}
         data-cursor={running ? 'stop it' : 'start it'}
+        onPointerEnter={() => void fetchEngine()}
         onClick={press}
       >
         <Bike />

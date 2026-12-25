@@ -57,11 +57,15 @@ export function warmUp(ride: HTMLElement): () => void {
     if (twice) after(between(140, 210), () => pop(power * 0.75))
   }
 
-  /** Warm now: every third time or so a hand on the throttle, otherwise only a pop. */
+  /** Warm now: every second or third time a hand on the throttle, otherwise only a pop. */
+  let sinceRev = 0
   const idling = () => {
-    const wait = Math.random() < 0.4 ? engine.rev() : null
+    const wait = ++sinceRev > 2 || Math.random() < 0.4 ? engine.rev() : null
     if (wait === null) pop(between(0.75, 1.1))
-    else after(wait + 40, () => shut(between(0.95, 1.2)))
+    else {
+      sinceRev = 0
+      after(wait + 40, () => shut(between(0.95, 1.2)))
+    }
     after((wait ?? 0) + between(1250, 3300), idling)
   }
 
