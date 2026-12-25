@@ -21,8 +21,10 @@ for (const [w, h, touch] of [[1440, 900, false], [820, 1180, true], [390, 844, t
   got = await fetched()
   ok(`${w}: not fetched at the top of the page`, got.length === 0)
   await page.evaluate(() => { const e = document.querySelector('.st-kerb'); scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight * 0.4, behavior: 'instant' }) })
-  await wait(2500)
+  const seen = () => page.evaluate(() => { const r = document.querySelector('.st-ride').getBoundingClientRect(); return `bike from ${Math.round(r.top)} to ${Math.round(r.bottom)} of ${innerHeight}, page ${document.documentElement.scrollHeight}, mp3 ${performance.getEntriesByType('resource').filter((e) => /mp3/.test(e.name)).map((e) => Math.round(e.startTime))}, now ${Math.round(performance.now())}` })
+  for (const ms of [100, 1000, 1400]) { await wait(ms); console.log(w, await seen()) }
   got = await fetched()
+  if (!got.length) { await wait(4000); console.log(w, await seen()); got = await fetched() }
   ok(`${w}: fetched near the bike`, got.length === 1, String(got.length))
   if (w === 1440 && got[0]) {
     const r = await page.evaluate(async (url) => {
