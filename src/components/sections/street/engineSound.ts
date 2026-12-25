@@ -18,8 +18,8 @@ export const RUN = {
   /** Down again, and nothing more happens by itself. */
   settled: 9,
 }
-/** The idle, which goes round. Both ends have the same few turns of the engine, so the seam can't be heard. */
-const IDLE = [12.939, 18.594]
+/** The idle, which goes round. Both ends have the same few turns of the engine, to the sample, so the seam can't be heard. */
+const IDLE = [12.93898, 18.59304]
 /** Three revs from idle and back to it: where each begins and ends, and where the throttle shuts. */
 const REVS = [
   [18.954, 20.272, 0.223],
@@ -30,6 +30,9 @@ const POPS = [24.578, 25.378, 26.178, 26.978]
 const POP_S = 0.55
 /** How long an idle takes to give way to a rev, and to come back. */
 const HANDOVER_S = 0.05
+const LEVEL = 0.52
+/** It may idle for minutes, so once the first show is over it steps back a little. */
+const EASED = 0.55
 
 let recording: Promise<AudioBuffer | null> | null = null
 
@@ -76,7 +79,7 @@ export function startEngine(onTurn: (engine: Engine) => void): () => void {
 function run(c: AudioContext, out: AudioNode, buffer: AudioBuffer): Engine {
   const began = c.currentTime + 0.02
   const bus = c.createGain()
-  bus.gain.value = 0.6
+  bus.gain.value = LEVEL
   bus.connect(out)
   // The engine goes through the pipe, so that switching off can close it. The pops don't.
   const pipe = c.createBiquadFilter()
@@ -95,13 +98,15 @@ function run(c: AudioContext, out: AudioNode, buffer: AudioBuffer): Engine {
 
   const idling = c.createGain()
   idling.connect(pipe)
+  idling.gain.setValueAtTime(1, began + RUN.settled - 1)
+  idling.gain.linearRampToValueAtTime(EASED, began + RUN.settled + 1)
   const main = piece(idling, began, 0)
   main.loopStart = IDLE[0]
   main.loopEnd = IDLE[1]
   main.loop = true
   turning.add(main)
 
-  let busyUntil = began + RUN.settled
+  let busyUntil = began + RUN.settled + 1
   let last = -1
   let over = false
 
@@ -125,13 +130,14 @@ function run(c: AudioContext, out: AudioNode, buffer: AudioBuffer): Engine {
       const level = c.createGain()
       level.connect(pipe)
       level.gain.setValueAtTime(0, now)
-      level.gain.linearRampToValueAtTime(1, now + HANDOVER_S)
-      level.gain.setValueAtTime(1, end - 3 * HANDOVER_S)
+      level.gain.linearRampToValueAtTime(EASED, now + HANDOVER_S)
+      level.gain.linearRampToValueAtTime(1, now + shuts)
+      level.gain.linearRampToValueAtTime(EASED, end - 3 * HANDOVER_S)
       level.gain.linearRampToValueAtTime(0, end)
-      idling.gain.setValueAtTime(1, now)
+      idling.gain.setValueAtTime(EASED, now)
       idling.gain.linearRampToValueAtTime(0, now + HANDOVER_S)
       idling.gain.setValueAtTime(0, end - 3 * HANDOVER_S)
-      idling.gain.linearRampToValueAtTime(1, end)
+      idling.gain.linearRampToValueAtTime(EASED, end)
       const src = piece(level, now, from, to - from)
       turning.add(src)
       src.onended = () => turning.delete(src)
@@ -145,8 +151,8 @@ function run(c: AudioContext, out: AudioNode, buffer: AudioBuffer): Engine {
       // No more sparks: it goes dull at once, runs down over a few turns and is still.
       pipe.frequency.setValueAtTime(3500, now)
       pipe.frequency.exponentialRampToValueAtTime(260, now + 0.45)
-      bus.gain.setValueAtTime(0.6, now)
-      bus.gain.linearRampToValueAtTime(0.34, now + 0.12)
+      bus.gain.setValueAtTime(LEVEL, now)
+      bus.gain.linearRampToValueAtTime(LEVEL * 0.6, now + 0.12)
       bus.gain.linearRampToValueAtTime(0, now + 0.75)
       for (const src of turning) {
         src.playbackRate.setValueAtTime(1, now)
