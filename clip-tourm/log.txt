@@ -4,8 +4,8 @@ node:internal/modules/run_main:123
 
 locator.tap: Timeout 30000ms exceeded.
 Call log:
-  - waiting for locator('#projects [data-spine-w]').nth(2).first()
-    - locator resolved to <button type="button" data-spine-w="61" data-cursor="open" aria-label="Open Bezel" class="group absolute inset-0 flex touch-manipulation text-left transition-[opacity,filter] duration-300 [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ffd27a] focus-visible:outline-offset-4 ">…</button>
+  - waiting for locator('[aria-label="Back to top"]').first()
+    - locator resolved to <button tabindex="0" type="button" aria-label="Back to top" class="corner-float fixed z-40 flex h-12 w-12 items-center justify-center rounded-full border border-border bg-surface/80 text-ink shadow-card backdrop-blur-sm ">…</button>
   - attempting tap action
     2 × waiting for element to be visible, enabled and stable
       - element is not visible
@@ -22,11 +22,11 @@ Call log:
 
     at tapAt (/home/runner/work/Portfolio/Portfolio/tests/scratch/film.mjs:167:126)
     at hit (/home/runner/work/Portfolio/Portfolio/tests/scratch/film.mjs:191:51)
-    at PARTS.tour (/home/runner/work/Portfolio/Portfolio/tests/scratch/film.mjs:202:60)
+    at PARTS.tour (/home/runner/work/Portfolio/Portfolio/tests/scratch/film.mjs:210:9)
     at async file:///home/runner/work/Portfolio/Portfolio/tests/scratch/film.mjs:212:1 {
   log: [
-    "  - waiting for locator('#projects [data-spine-w]').nth(2).first()",
-    '    - locator resolved to <button type="button" data-spine-w="61" data-cursor="open" aria-label="Open Bezel" class="group absolute inset-0 flex touch-manipulation text-left transition-[opacity,filter] duration-300 [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ffd27a] focus-visible:outline-offset-4 ">…</button>',
+    `  - waiting for locator('[aria-label="Back to top"]').first()`,
+    '    - locator resolved to <button tabindex="0" type="button" aria-label="Back to top" class="corner-float fixed z-40 flex h-12 w-12 items-center justify-center rounded-full border border-border bg-surface/80 text-ink shadow-card backdrop-blur-sm ">…</button>',
     '  - attempting tap action',
     '    2 × waiting for element to be visible, enabled and stable',
     '      - element is not visible',
