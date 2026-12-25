@@ -100,8 +100,10 @@ for (const { w, h, touch, reduced } of SCREENS) {
   await goTo('.st-kerb', 0.4)
   await pressAloud('.st-light')
   check('the headlight goes out', await until(() => getComputedStyle(document.querySelector('.st-beam')).opacity === '0'))
+  const before = await played()
   await press('.st-bike')
   check('the bike starts', (await page.locator('.st-ride[data-running]').count()) === 1)
+  check('and is heard', await until((n) => window.__played > n, before))
   const smoking = () => [...document.querySelectorAll('.st-puff')].some((p) => +getComputedStyle(p).opacity > 0.05)
   check('and smokes', await until(smoking))
   if (!reduced) {

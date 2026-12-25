@@ -1,192 +1,159 @@
-import { audio, noise } from '../../../lib/sound'
-
-/** How long the starter turns it over before it catches. */
-export const CRANK_S = 0.78
-/** Half the usual rate: nothing up there in an exhaust note, and half the work to make. */
-const RATE = 22050
-/** Warm, a 250 single fires about eleven times a second. */
-const BEAT = RATE / 11.2
-const BEATS = 20
+import { audio } from '../../../lib/sound'
+import superbike from './superbike.mp3'
 
 /**
- * Two seconds of idle, worked out a sample at a time: one thump for every second turn of
- * the crank, no two quite alike, and the tail of the last one runs into the first so it can go round.
+ * A real superbike: a Kawasaki Ninja ZX-6R, an inline four that revs to 14,000. The start and the idle
+ * are "KawasakiZX6RStart.wav" by Sclolex (freesound.org/s/211668), the revs "Kawasaki Ninja Burnout" by
+ * Hurry_Joe33 (freesound.org/s/428191), the starter motor martian's Honda Hornet 600 (freesound.org/s/181161)
+ * and the pops the backfires in mudflea2's "Large backfiring motorbike" (freesound.org/s/705363). All four
+ * were given to the public domain (CC0). They are cut into one file, and these are the places in it, in seconds.
  */
-function idle(c: BaseAudioContext) {
-  const thump = new Float32Array(Math.round(RATE * 0.16))
-  for (let i = 0; i < thump.length; i++) {
-    const t = i / RATE
-    const wave = (hz: number, level: number, fade: number) => Math.sin(2 * Math.PI * hz * t) * level * Math.exp(-fade * t)
-    thump[i] = wave(62, 0.95, 17) + wave(124, 0.75, 24) + wave(243, 0.5, 36) + wave(431, 0.44, 58) + wave(790, 0.24, 90)
-  }
-  const gust = Float32Array.from(thump, (_, i) => 1.2 * Math.exp((-30 * i) / RATE))
-  const length = Math.round(BEAT * BEATS)
-  const d = new Float32Array(length)
-  for (let b = 0; b < BEATS; b++) {
-    const at = Math.round((b + (Math.random() - 0.5) * 0.07) * BEAT)
-    const level = 0.84 + Math.random() * 0.32
-    let puff = 0
-    for (let i = 0; i < thump.length; i++) {
-      puff += (Math.random() * 2 - 1 - puff) * 0.32
-      d[(at + i + length) % length] += (thump[i] + puff * gust[i]) * level
-    }
-    // The valves and the chain, between the thumps
-    for (const k of [0.3, 0.56, 0.8]) {
-      const tap = Math.round(at + k * BEAT)
-      for (let i = 0; i < 90; i++) d[(tap + i + length) % length] += (Math.random() * 2 - 1) * 0.1 * Math.exp(-i / 18)
-    }
-  }
-  const buffer = c.createBuffer(1, length, RATE)
-  const into = buffer.getChannelData(0)
-  for (let i = 0; i < length; i++) into[i] = Math.tanh(d[i] * 1.5) * 0.8
-  return buffer
+export const RUN = {
+  /** The starter lets go and it fires. */
+  catches: 0.72,
+  /** The throttle shuts after each of the first four revs: that is when flame comes out. */
+  shuts: [1.12, 2.91, 4.27, 7.45],
+  /** The last of them holds it against the limiter from here. */
+  limiter: 6.95,
+  /** Down again, and nothing more happens by itself. */
+  settled: 9,
+}
+/** The idle, which goes round. Both ends have the same few turns of the engine, so the seam can't be heard. */
+const IDLE = [12.939, 18.594]
+/** Three revs from idle and back to it: where each begins and ends, and where the throttle shuts. */
+const REVS = [
+  [18.954, 20.272, 0.223],
+  [20.522, 22.142, 0.26],
+  [22.392, 24.328, 0.303],
+]
+const POPS = [24.578, 25.378, 26.178, 26.978]
+const POP_S = 0.55
+/** How long an idle takes to give way to a rev, and to come back. */
+const HANDOVER_S = 0.05
+
+let recording: Promise<AudioBuffer | null> | null = null
+
+/** Fetched while the bike is still a screen away, and unpacked off the main thread, so the press finds it ready. */
+export function fetchEngine() {
+  recording ??= fetch(superbike)
+    .then((file) => file.arrayBuffer())
+    // An AudioContext may only be made in a press. This one never plays: it only unpacks.
+    .then((bytes) => new OfflineAudioContext(1, 1, 44100).decodeAudioData(bytes))
+    .catch(() => {
+      recording = null
+      return null
+    })
+  return recording
 }
 
 export interface Engine {
   /** One pop out of the pipe, now. `power` is 1 for an ordinary one. */
   crack: (power: number) => void
+  /** Opens the throttle for a moment and answers when it shuts, in ms from now; null while it is busy. */
+  rev: () => number | null
   stop: () => void
 }
 
-const SILENT: Engine = { crack() {}, stop() {} }
-
-/** The starter whirrs, it catches, races while it is cold and settles as it warms. */
-export function startEngine(): Engine {
+/** Turns the key. `onTurn` is called when the starter is heard, or at once where there is no sound to wait for. */
+export function startEngine(onTurn: (engine: Engine) => void): () => void {
   const a = audio()
-  if (!a) return SILENT
-  const { ctx: c } = a
-  const t = c.currentTime
-  const lit = t + CRANK_S
-
-  const bus = c.createGain()
-  bus.gain.value = 0.62
-  bus.connect(a.out)
-  // Everything that turns goes through here, so switching off is one fade and one slowing down.
-  const turning = c.createGain()
-  turning.gain.value = 0.42
-  turning.connect(bus)
-  // The wall across the street
-  const echo = c.createDelay(0.3)
-  echo.delayTime.value = 0.115
-  const dull = c.createBiquadFilter()
-  dull.type = 'lowpass'
-  dull.frequency.value = 1500
-  const back = c.createGain()
-  back.gain.value = 0.26
-  echo.connect(dull).connect(back).connect(bus)
-  back.connect(echo)
-
-  // The starter motor, labouring over each compression
-  const motor = c.createOscillator()
-  motor.type = 'sawtooth'
-  const teeth = c.createBiquadFilter()
-  teeth.type = 'bandpass'
-  teeth.frequency.value = 900
-  teeth.Q.value = 0.8
-  const load = c.createGain()
-  load.gain.setValueAtTime(0, t)
-  for (let k = 0; k < 5; k++) {
-    const s = t + 0.02 + k * 0.15
-    motor.frequency.setValueAtTime(232 - k * 3, s)
-    motor.frequency.linearRampToValueAtTime(168, s + 0.09)
-    load.gain.linearRampToValueAtTime(0.25, s + 0.03)
-    load.gain.linearRampToValueAtTime(0.75, s + 0.09)
-    load.gain.linearRampToValueAtTime(0.15, s + 0.145)
-  }
-  load.gain.linearRampToValueAtTime(0, lit + 0.06)
-  motor.connect(teeth).connect(load).connect(turning)
-  motor.start(t)
-  motor.stop(lit + 0.1)
-
-  // The engine itself: one loop, played faster while it is cold. It is worked out while the starter is
-  // still turning, so the press doesn't have to wait for it.
   let over = false
-  let turnedOff = (_at: number) => {}
-  const making = window.setTimeout(() => {
-    const run = c.createBufferSource()
-    run.buffer = idle(c)
-    run.loop = true
-    const speed = run.playbackRate
-    speed.setValueAtTime(0.7, lit)
-    speed.linearRampToValueAtTime(2.1, lit + 0.32)
-    speed.linearRampToValueAtTime(1.5, lit + 1.1)
-    speed.linearRampToValueAtTime(1.34, lit + 5)
-    speed.linearRampToValueAtTime(1, lit + 24)
-    const hunt = c.createOscillator()
-    hunt.frequency.value = 0.43
-    const sway = c.createGain()
-    sway.gain.value = 0.035
-    hunt.connect(sway).connect(speed)
-    const drag = c.createConstantSource()
-    drag.offset.value = 0
-    drag.connect(speed)
-    const pipe = c.createBiquadFilter()
-    pipe.type = 'lowpass'
-    pipe.frequency.setValueAtTime(3200, lit)
-    pipe.frequency.linearRampToValueAtTime(1900, lit + 2)
-    const level = c.createGain()
-    level.gain.value = 0
-    level.gain.setValueAtTime(0, lit)
-    level.gain.linearRampToValueAtTime(0.75, lit + 0.12)
-    level.gain.linearRampToValueAtTime(0.5, lit + 1.4)
-    level.gain.linearRampToValueAtTime(0.36, lit + 24)
-    run.connect(pipe).connect(level).connect(turning)
-    for (const s of [run, hunt, drag]) s.start(lit)
-    turnedOff = (at) => {
-      drag.offset.setValueAtTime(0, at)
-      drag.offset.linearRampToValueAtTime(-0.65, at + 0.6)
-      for (const s of [run, hunt, drag]) s.stop(at + 1.2)
-    }
-  }, 120)
-
-  const burst = noise(c, 0.25)
-  const pop = (at: number, power: number, tone: number, fade: number) => {
-    const src = c.createBufferSource()
-    src.buffer = burst
-    const band = c.createBiquadFilter()
-    band.type = 'bandpass'
-    band.frequency.value = tone
-    band.Q.value = 0.6
-    const g = c.createGain()
-    g.gain.setValueAtTime(0.0001, at)
-    g.gain.linearRampToValueAtTime(power, at + 0.002)
-    g.gain.exponentialRampToValueAtTime(0.0001, at + fade)
-    src.connect(band).connect(g)
-    g.connect(bus)
-    g.connect(echo)
-    src.start(at, Math.random() * 0.05)
-    src.stop(at + fade + 0.02)
+  let off = () => {}
+  const silent: Engine = { crack() {}, rev: () => null, stop() {} }
+  // The sound is asked for in the press itself, and what comes after may take its time.
+  void (a ? fetchEngine() : Promise.resolve(null)).then((buffer) => {
+    if (over) return
+    const engine = a && buffer ? run(a.ctx, a.out, buffer) : silent
+    off = engine.stop
+    onTurn(engine)
+  })
+  return () => {
+    over = true
+    off()
   }
+}
+
+function run(c: AudioContext, out: AudioNode, buffer: AudioBuffer): Engine {
+  const began = c.currentTime + 0.02
+  const bus = c.createGain()
+  bus.gain.value = 0.6
+  bus.connect(out)
+  // The engine goes through the pipe, so that switching off can close it. The pops don't.
+  const pipe = c.createBiquadFilter()
+  pipe.type = 'lowpass'
+  pipe.frequency.value = 16000
+  pipe.connect(bus)
+
+  const turning = new Set<AudioBufferSourceNode>()
+  const piece = (into: AudioNode, at: number, from: number, length?: number) => {
+    const src = c.createBufferSource()
+    src.buffer = buffer
+    src.connect(into)
+    src.start(at, from, length)
+    return src
+  }
+
+  const idling = c.createGain()
+  idling.connect(pipe)
+  const main = piece(idling, began, 0)
+  main.loopStart = IDLE[0]
+  main.loopEnd = IDLE[1]
+  main.loop = true
+  turning.add(main)
+
+  let busyUntil = began + RUN.settled
+  let last = -1
+  let over = false
 
   return {
     crack(power) {
       // With the sound still held back by the browser, the pops would pile up and all go off at once.
       if (over || c.state !== 'running') return
-      const at = c.currentTime
-      // The snap of it carries on a phone, the boom on anything with a real speaker.
-      pop(at, 1.15 * power, 1700 + Math.random() * 500, 0.11)
-      pop(at, 0.6 * power, 640, 0.15)
-      const boom = c.createOscillator()
-      boom.frequency.setValueAtTime(170, at)
-      boom.frequency.exponentialRampToValueAtTime(48, at + 0.12)
-      const g = c.createGain()
-      g.gain.setValueAtTime(0.36 * power, at)
-      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.2)
-      boom.connect(g).connect(bus)
-      boom.start(at)
-      boom.stop(at + 0.22)
-      // What is left of it, spitting
-      for (let k = 0; k < 3; k++) pop(at + 0.06 + Math.random() * 0.2, 0.3 * power, 3000, 0.03)
+      const level = c.createGain()
+      level.gain.value = 0.85 * power
+      level.connect(bus)
+      const src = piece(level, c.currentTime, POPS[Math.floor(Math.random() * POPS.length)], POP_S)
+      src.playbackRate.value = 0.88 + Math.random() * 0.26
+    },
+    rev() {
+      const now = c.currentTime
+      if (over || c.state !== 'running' || now < busyUntil) return null
+      const pick = (last + 1 + Math.floor(Math.random() * (REVS.length - 1))) % REVS.length
+      last = pick
+      const [from, to, shuts] = REVS[pick]
+      const end = now + to - from
+      const level = c.createGain()
+      level.connect(pipe)
+      level.gain.setValueAtTime(0, now)
+      level.gain.linearRampToValueAtTime(1, now + HANDOVER_S)
+      level.gain.setValueAtTime(1, end - 3 * HANDOVER_S)
+      level.gain.linearRampToValueAtTime(0, end)
+      idling.gain.setValueAtTime(1, now)
+      idling.gain.linearRampToValueAtTime(0, now + HANDOVER_S)
+      idling.gain.setValueAtTime(0, end - 3 * HANDOVER_S)
+      idling.gain.linearRampToValueAtTime(1, end)
+      const src = piece(level, now, from, to - from)
+      turning.add(src)
+      src.onended = () => turning.delete(src)
+      busyUntil = end + 0.1
+      return shuts * 1000
     },
     stop() {
       if (over) return
       over = true
-      window.clearTimeout(making)
       const now = c.currentTime
-      turning.gain.setTargetAtTime(0, now + (now < lit ? 0 : 0.14), 0.11)
-      turnedOff(now)
-      // Long enough for the last echo
-      window.setTimeout(() => bus.disconnect(), 1500)
+      // No more sparks: it goes dull at once, runs down over a few turns and is still.
+      pipe.frequency.setValueAtTime(3500, now)
+      pipe.frequency.exponentialRampToValueAtTime(260, now + 0.45)
+      bus.gain.setValueAtTime(0.6, now)
+      bus.gain.linearRampToValueAtTime(0.34, now + 0.12)
+      bus.gain.linearRampToValueAtTime(0, now + 0.75)
+      for (const src of turning) {
+        src.playbackRate.setValueAtTime(1, now)
+        src.playbackRate.linearRampToValueAtTime(0.32, now + 0.75)
+        src.stop(now + 0.8)
+      }
+      window.setTimeout(() => bus.disconnect(), 1000)
     },
   }
 }
