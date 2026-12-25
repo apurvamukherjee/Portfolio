@@ -1,40 +1,6 @@
 == firefox 1440-dark
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.146
-ok   it pops 8 pops
-ok   it smokes 10 puffs
-ok   mute is in the header 
-ok   mute silences a running engine level 0.0000
-ok   and is remembered 
-ok   and gives it back level 0.049
-ok   headlight goes out with the engine on 
-ok   engine stops level 0.0000
-ok   scrolling away stops it level 0.0000
-ok   starts by keyboard 
-ok   no sideways scroll 
-ok   still muted after coming back 
-ok   no errors 
-== firefox 1440-light
-ok   no sound was made before a press 
-ok   starts 
-ok   engine is heard context running, level 0.145
-ok   no flames 0 pops
-ok   no smoke by day 0 puffs
-ok   mute is in the header 
-ok   mute silences a running engine level 0.0000
-ok   and is remembered 
-ok   and gives it back level 0.050
-ok   headlight goes out with the engine on 
-ok   engine stops level 0.0000
-ok   scrolling away stops it level 0.0000
-ok   starts by keyboard 
-ok   no sideways scroll 
-ok   still muted after coming back 
-ok   no errors 
-== firefox 820-dark
-ok   no sound was made before a press 
-ok   starts 
 ok   engine is heard context running, level 0.147
 ok   it pops 8 pops
 ok   it smokes 8 puffs
@@ -49,7 +15,7 @@ ok   starts by keyboard
 ok   no sideways scroll 
 ok   still muted after coming back 
 ok   no errors 
-== firefox 820-light
+== firefox 1440-light
 ok   no sound was made before a press 
 ok   starts 
 ok   engine is heard context running, level 0.148
@@ -66,12 +32,46 @@ ok   starts by keyboard
 ok   no sideways scroll 
 ok   still muted after coming back 
 ok   no errors 
+== firefox 820-dark
+ok   no sound was made before a press 
+ok   starts 
+ok   engine is heard context running, level 0.147
+ok   it pops 8 pops
+ok   it smokes 8 puffs
+ok   mute is in the header 
+ok   mute silences a running engine level 0.0000
+ok   and is remembered 
+ok   and gives it back level 0.050
+ok   headlight goes out with the engine on 
+ok   engine stops level 0.0000
+ok   scrolling away stops it level 0.0000
+ok   starts by keyboard 
+ok   no sideways scroll 
+ok   still muted after coming back 
+ok   no errors 
+== firefox 820-light
+ok   no sound was made before a press 
+ok   starts 
+ok   engine is heard context running, level 0.145
+ok   no flames 0 pops
+ok   no smoke by day 0 puffs
+ok   mute is in the header 
+ok   mute silences a running engine level 0.0000
+ok   and is remembered 
+ok   and gives it back level 0.052
+ok   headlight goes out with the engine on 
+ok   engine stops level 0.0000
+ok   scrolling away stops it level 0.0000
+ok   starts by keyboard 
+ok   no sideways scroll 
+ok   still muted after coming back 
+ok   no errors 
 == firefox 390-dark
 ok   no sound was made before a press 
 ok   starts 
-ok   engine is heard context running, level 0.153
+ok   engine is heard context running, level 0.145
 ok   it pops 8 pops
-ok   it smokes 8 puffs
+ok   it smokes 7 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
@@ -92,7 +92,7 @@ ok   no smoke by day 0 puffs
 ok   mute is in the header 
 ok   mute silences a running engine level 0.0000
 ok   and is remembered 
-ok   and gives it back level 0.049
+ok   and gives it back level 0.050
 ok   headlight goes out with the engine on 
 ok   engine stops level 0.0000
 ok   scrolling away stops it level 0.0000
