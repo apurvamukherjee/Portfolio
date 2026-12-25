@@ -8,6 +8,7 @@ ok   webkit 1440x900: with every tool in them
 ok   webkit 1440x900: knocking gets a note 
 ok   webkit 1440x900: the headlight goes out 
 ok   webkit 1440x900: the bike starts 
+ok   webkit 1440x900: and is heard 
 ok   webkit 1440x900: and smokes 
 ok   webkit 1440x900: it pops 
 ok   webkit 1440x900: the bike stops 
@@ -26,6 +27,7 @@ ok   webkit 390x844: with every tool in them
 ok   webkit 390x844: knocking gets a note 
 ok   webkit 390x844: the headlight goes out 
 ok   webkit 390x844: the bike starts 
+ok   webkit 390x844: and is heard 
 ok   webkit 390x844: and smokes 
 ok   webkit 390x844: it pops 
 ok   webkit 390x844: the bike stops 
@@ -44,6 +46,7 @@ ok   webkit 1440x900 reduced motion: with every tool in them
 ok   webkit 1440x900 reduced motion: knocking gets a note 
 ok   webkit 1440x900 reduced motion: the headlight goes out 
 ok   webkit 1440x900 reduced motion: the bike starts 
+ok   webkit 1440x900 reduced motion: and is heard 
 ok   webkit 1440x900 reduced motion: and smokes 
 ok   webkit 1440x900 reduced motion: the bike stops 
 ok   webkit 1440x900 reduced motion: and does not run where nobody sees it 
