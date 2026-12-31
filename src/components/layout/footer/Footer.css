@@ -203,6 +203,9 @@
 .ft-postcard .ft-caption {
   color: #a3130f;
 }
+.ft-ridden {
+  cursor: pointer;
+}
 @media (hover: hover) {
   .ft-print:hover {
     translate: 0 5px;

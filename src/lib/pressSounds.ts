@@ -6,7 +6,7 @@ import { play, type Sound } from './foley'
  */
 const TABLE: [selector: string, sound: Sound | null, tune?: number][] = [
   // These speak for themselves.
-  ['.snd-switch, .hb-recorder, .hb-phone button, .hb-torch, .hb-wheels button, .hb-glass-btn, .st-bike', null],
+  ['.snd-switch, .hb-recorder, .hb-phone button, .hb-torch, .hb-wheels button, .hb-glass-btn, .st-bike, .nr-horn', null],
 
   // The front desk: header, menu, lift, and what floats over every floor
   ['.logo-badge', 'camera'],
@@ -82,7 +82,13 @@ const TABLE: [selector: string, sound: Sound | null, tune?: number][] = [
   ['#experience button', 'typebar'],
   ['#experience a', 'stamp'],
 
+  // The night ride
+  ['.nr-light, .nr-cruise', 'relay'],
+  ['.nr-hang', 'pin'],
+  ['.nr button', 'key'],
+
   // Ground: the street
+  ['.st-go', 'key', 0.85],
   ['.st-light', 'relay'],
   ['.st-steps', 'steps'],
 

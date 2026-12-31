@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { leadershipEvents } from '../../data/leadership'
 import { Room } from '../story/Room'
+import { audio } from '../../lib/sound'
+import { useUi } from '../../lib/ui'
+import { loadRide } from '../ride/loadRide'
 import { Bike } from './street/Bike'
 import { KeyOnNail, PosterArt, Steps, StreetLamp } from './street/StreetArt'
 import { Fire, Puff } from './street/Fire'
@@ -20,7 +23,16 @@ function Ride({ dark, onLight }: { dark: boolean; onLight: () => void }) {
     if (running) key.current?.()
     // Started here and not in an effect: a phone only lets sound begin inside the press itself.
     key.current = running ? null : warmUp(ride.current!)
+    // Whoever starts it may well want to ride it.
+    if (!running) void loadRide()
     setRunning(!running)
+  }
+  const go = () => {
+    audio()
+    key.current?.()
+    key.current = null
+    // It is put away once the ride covers it (see the observer above): not a moment to paint it again.
+    useUi.getState().setOverlay('ride')
   }
   // It does not run where nobody can see it, and never starts again by itself.
   useEffect(() => {
@@ -72,6 +84,11 @@ function Ride({ dark, onLight }: { dark: boolean; onLight: () => void }) {
           <span className="st-key-tag">{running ? 'stop it' : 'start it'}</span>
         </span>
       </button>
+      {running && (
+        <button type="button" className="st-go" data-cursor="ride" onClick={go}>
+          take it for a ride
+        </button>
+      )}
       <Fire />
       <span aria-hidden className="st-smoke">
         {PUFFS.map((i) => (

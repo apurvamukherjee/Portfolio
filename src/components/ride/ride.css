@@ -1,0 +1,592 @@
+/* ── The night ride ──────────────────────────────────────────────────────────────────────────
+   The whole street is one canvas (see painter.ts). Here is only what lies on the glass in front of it:
+   the board's paper tags and red string, the bike's clock, and the light it all opens from. */
+.nr {
+  --ink: #0b0a0d;
+  --paper: #efe4cb;
+  --slab: Rockwell, "Rokkitt", "Roboto Slab", Georgia, "Times New Roman", serif;
+  --hand: "Bradley Hand", "Segoe Print", "Marker Felt", "Comic Neue", cursive;
+  --type: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --gap: clamp(0.85rem, 2.2vw, 1.6rem);
+  --left: max(var(--gap), env(safe-area-inset-left));
+  --right: max(var(--gap), env(safe-area-inset-right));
+  --top: max(var(--gap), env(safe-area-inset-top));
+  --bottom: max(var(--gap), env(safe-area-inset-bottom));
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  height: 100dvh;
+  overflow: hidden;
+  outline: none;
+  background: #07060b;
+  color: var(--paper);
+  font-family: var(--type);
+  animation: nr-open 0.62s cubic-bezier(0.55, 0, 0.25, 1) both;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.nr[data-leaving] {
+  animation: nr-shut 0.34s cubic-bezier(0.6, 0, 0.6, 1) both;
+}
+/* Nothing on the page is worth a frame while he is out. Its height is held (see NightRide.tsx). */
+html[data-riding] #root {
+  visibility: hidden;
+  content-visibility: hidden;
+}
+.nr-road {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.5s 0.1s;
+  touch-action: none;
+}
+.nr[data-ready] .nr-road {
+  opacity: 1;
+}
+.nr-edge {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 48%, transparent 58%, rgb(4 3 8 / 0.62));
+  pointer-events: none;
+  /* Painted once and never again, whatever moves in front of it. */
+  will-change: transform;
+}
+.nr-flare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--x) var(--y), #fffbe8, #ffe9b4 9rem, rgb(255 190 105 / 0.55) 22rem, rgb(255 150 70 / 0) 52rem);
+  animation: nr-dim 1.1s 0.25s ease-out both;
+  pointer-events: none;
+}
+
+.nr-wait {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding-bottom: 0.7rem;
+  translate: -50% -50%;
+  color: var(--paper);
+  font: 400 1.4rem/1.2 var(--hand);
+  white-space: nowrap;
+}
+.nr-wait span {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  border-radius: 2px;
+  transform-origin: 0 50%;
+  background: #cf1f1b;
+}
+
+/* ── Along the top ── */
+.nr-top {
+  position: absolute;
+  top: var(--top);
+  right: var(--right);
+  left: var(--left);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  pointer-events: none;
+}
+.nr-top > * {
+  pointer-events: auto;
+}
+.nr-tag {
+  position: relative;
+  min-height: 44px;
+  padding: 0.4rem 1rem 0.5rem 1.7rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px 5px 5px 3px;
+  rotate: -1.2deg;
+  background: radial-gradient(circle at 13px 50%, #2b2016 0 3px, #c9a86e 3.5px 5px, transparent 5.5px), linear-gradient(176deg, #f8efda, #e7d8ba);
+  color: #1c1712;
+  font: 400 1.18rem/1.15 var(--hand);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: rotate 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.nr button:focus-visible {
+  outline: 3px solid #ffd38a;
+  outline-offset: 3px;
+}
+.nr-key {
+  display: none;
+  min-width: 1.6em;
+  padding: 0.15em 0.4em 0.2em;
+  border: 1.5px solid currentColor;
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  font: 700 0.68em/1.1 var(--type);
+  text-align: center;
+  vertical-align: 0.12em;
+}
+.nr-tag .nr-key {
+  margin-left: 0.5rem;
+  opacity: 0.6;
+}
+.nr-tools {
+  display: flex;
+  gap: 0.5rem;
+}
+.nr-tool {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #23212c;
+  color: var(--paper);
+  cursor: pointer;
+  transition: scale 0.15s;
+}
+.nr-tool:active {
+  scale: 0.9;
+}
+.nr-tool[aria-pressed="true"] {
+  background: #ffd98a;
+  color: #1c1712;
+}
+
+/* ── What whoever is following him writes down ── */
+.nr-slip-spot {
+  position: absolute;
+  top: calc(var(--top) + 1.2rem);
+  left: 50%;
+  width: min(23rem, calc(100vw - 2 * var(--gap)));
+  translate: -50% 0;
+  pointer-events: none;
+}
+.nr-slip {
+  position: relative;
+  padding: 0.75rem 1.1rem 0.85rem;
+  border: 2px solid var(--ink);
+  rotate: -1deg;
+  transform-origin: 50% 0;
+  background: linear-gradient(177deg, #f8efda, #e6d7b8);
+  color: #1c1712;
+  text-align: center;
+  animation: nr-slip 5.6s both;
+}
+.nr-slip::before {
+  content: "";
+  position: absolute;
+  top: -0.55rem;
+  left: calc(50% - 2.4rem);
+  width: 4.8rem;
+  height: 1.05rem;
+  rotate: 1.5deg;
+  background: #c3161c;
+}
+.nr-slip[data-stays] {
+  animation: none;
+}
+.nr-slip-time {
+  display: block;
+  font: 700 0.78rem/1.2 var(--type);
+  letter-spacing: 0.02em;
+}
+.nr-slip-time b {
+  display: block;
+  margin-top: 0.1rem;
+  font: 800 1.42rem/1.05 var(--slab);
+  letter-spacing: 0;
+}
+.nr-slip-note {
+  display: block;
+  margin-top: 0.3rem;
+  font: 400 1.08rem/1.22 var(--hand);
+  text-wrap: balance;
+}
+
+/* ── Along the bottom: the map, the hands, the clock ── */
+.nr-dash {
+  position: absolute;
+  right: var(--right);
+  bottom: var(--bottom);
+  left: var(--left);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 0.75rem;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.nr[data-caught] .nr-dash {
+  opacity: 0;
+}
+.nr[data-caught] .nr-dash button {
+  visibility: hidden;
+}
+.nr-map {
+  will-change: transform;
+  width: clamp(104px, 12.5vw, 180px);
+  rotate: -3deg;
+  overflow: visible;
+}
+.nr-map-names {
+  fill: #5c4a33;
+  font: 700 8.500px var(--type);
+  letter-spacing: 0.6px;
+}
+.nr-clock {
+  position: relative;
+  width: clamp(104px, 11vw, 150px);
+  justify-self: end;
+}
+.nr-clock svg {
+  display: block;
+}
+.nr-clock text {
+  fill: var(--paper);
+  text-anchor: middle;
+}
+.nr-clock .nr-clock-n {
+  fill: #a9a493;
+  font: 700 8px var(--type);
+}
+.nr-clock .nr-clock-speed {
+  fill: #ffd98a;
+  font: 800 19px var(--type);
+}
+.nr-clock .nr-clock-unit {
+  fill: #a9a493;
+  font: 700 6.500px var(--type);
+}
+.nr-clock .nr-clock-gear {
+  font: 700 9px var(--type);
+}
+.nr-needle {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, #2b2c37 4%, #0b0a0d 4.4% 5.6%, transparent 6%),
+    linear-gradient(#ff3b2a, #ff3b2a) 50% 14% / 1.6% 41% no-repeat;
+  transform: rotate(-98deg);
+  will-change: transform;
+}
+.nr-hands {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+}
+.nr-hint {
+  padding: 0.45rem 0.9rem 0.55rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: rgb(18 16 24 / 0.86);
+  color: var(--paper);
+  font: 400 1.12rem/1.35 var(--hand);
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.nr-hint[data-shown] {
+  opacity: 1;
+  transition-delay: 0.7s;
+}
+.nr-pedals {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  pointer-events: auto;
+}
+.nr-brake,
+.nr-cruise {
+  min-height: 46px;
+  padding: 0.3rem 1rem 0.4rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #23212c;
+  color: var(--paper);
+  font: 400 1.1rem/1.1 var(--hand);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: none;
+}
+.nr-cruise[aria-pressed="true"] {
+  background: #ffd98a;
+  color: #1c1712;
+}
+.nr-cruise .nr-key {
+  margin-left: 0.4rem;
+  opacity: 0.65;
+}
+.nr-brake:active {
+  background: #cf1f1b;
+}
+.nr-if-keys {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nr-key {
+    display: inline-block;
+  }
+  .nr-if-keys {
+    display: inline;
+  }
+  .nr-if-touch {
+    display: none;
+  }
+  .nr-tag:hover {
+    rotate: 1.4deg;
+  }
+}
+.nr-stops {
+  position: absolute;
+  right: 0;
+  bottom: var(--bottom);
+  left: 0;
+  display: grid;
+  place-items: center;
+}
+/* No room between the tag and the switches: the note hangs below them. */
+@media (max-width: 960px) and (min-height: 481px) {
+  .nr-slip-spot {
+    top: calc(var(--top) + 4.4rem);
+  }
+}
+@media (max-width: 640px) and (min-height: 481px) {
+  /* The hint gets the whole width, above the map and the clock. */
+  .nr-hint {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.8rem);
+    left: 0;
+    width: fit-content;
+    margin: 0 auto;
+  }
+  .nr-top {
+    gap: 0.5rem;
+  }
+  .nr-top .nr-tag {
+    padding: 0.3rem 0.7rem 0.4rem 1.5rem;
+    font-size: 1.02rem;
+  }
+  .nr-tools {
+    gap: 0.3rem;
+  }
+  .nr-tool {
+    width: 44px;
+    height: 44px;
+  }
+  .nr-pedals {
+    flex-direction: column;
+  }
+  .nr-brake,
+  .nr-cruise {
+    padding-inline: 0.8rem;
+    font-size: 1.02rem;
+  }
+  .nr-brake {
+    width: 100%;
+  }
+}
+@media (max-width: 400px) and (min-height: 481px) {
+  .nr-dash {
+    gap: 0.5rem;
+  }
+  .nr-map {
+    width: 88px;
+  }
+  .nr-clock {
+    width: 88px;
+  }
+}
+@media (max-width: 345px) {
+  .nr-top .nr-tag {
+    padding: 0.3rem 0.5rem 0.4rem 1.35rem;
+    background-position: -4px 0, 0 0;
+    font-size: 0.92rem;
+  }
+}
+/* A phone on its side: the road needs the height. */
+@media (max-height: 480px) {
+  .nr-slip {
+    padding: 0.55rem 0.9rem 0.55rem;
+  }
+  .nr-slip-spot {
+    top: var(--top);
+    width: clamp(13.5rem, calc(100vw - 25.5rem), 23rem);
+  }
+  .nr-map {
+    width: 104px;
+  }
+  .nr-clock {
+    width: 92px;
+  }
+  .nr-top .nr-tag {
+    font-size: 1.02rem;
+  }
+  .nr-slip-note {
+    font-size: 0.98rem;
+    line-height: 1.12;
+  }
+  /* Out from under the bike */
+  .nr-hands {
+    translate: min(6.5rem, 9vw) 0;
+  }
+  .nr-hint {
+    max-width: 15.5rem;
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+}
+
+/* ── Caught ── */
+.nr-flash {
+  position: absolute;
+  inset: 0;
+  background: #fffdf4;
+  animation: nr-dim 0.75s ease-out both;
+  pointer-events: none;
+}
+.nr-caught {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 4.5rem var(--gap) var(--bottom);
+}
+.nr-shot {
+  width: min(27rem, 84vw, calc((100dvh - 17rem) * 1.12));
+  padding: 0.8rem 0.8rem 0;
+  border: 2px solid var(--ink);
+  rotate: -2.2deg;
+  background: #f7f2e6;
+  box-shadow: 0 26px 40px -18px rgb(0 0 0 / 0.9);
+  color: #1c1712;
+  text-align: center;
+  animation: nr-drop 0.75s 1.1s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+}
+.nr-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #0b0a0d;
+  animation: nr-develop 3s 1.7s ease-out both;
+}
+.nr-shot figcaption {
+  padding: 0.6rem 0 0.85rem;
+  font: 400 1.32rem/1.15 var(--hand);
+}
+.nr-shot small {
+  display: block;
+  margin-top: 0.3rem;
+  font: 700 0.72rem/1.2 var(--type);
+  opacity: 0.72;
+}
+.nr-after {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem 0.9rem;
+  animation: nr-rise 0.5s 1.7s both;
+}
+.nr-hang {
+  background: radial-gradient(circle at 13px 50%, #2b2016 0 3px, #c9a86e 3.5px 5px, transparent 5.5px), linear-gradient(176deg, #ffe2a0, #f3c264);
+}
+@media (max-height: 480px) {
+  .nr-caught {
+    flex-direction: row;
+    padding-top: 1rem;
+  }
+  .nr-shot {
+    width: calc((100dvh - 6.4rem) * 1.12);
+  }
+  .nr-after {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@keyframes nr-open {
+  from {
+    clip-path: circle(0 at var(--x) var(--y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--x) var(--y));
+  }
+}
+@keyframes nr-shut {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes nr-dim {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes nr-slip {
+  0% {
+    opacity: 0;
+    translate: 0 -2.4rem;
+    rotate: -5deg;
+  }
+  7% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 1deg;
+  }
+  11%,
+  90% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: -1deg;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -1.2rem;
+    rotate: -1deg;
+  }
+}
+@keyframes nr-drop {
+  from {
+    opacity: 0;
+    translate: 0 -70vh;
+    rotate: 9deg;
+  }
+}
+@keyframes nr-develop {
+  from {
+    filter: brightness(0.12) saturate(0.2) sepia(0.6);
+  }
+}
+@keyframes nr-rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nr,
+  .nr[data-leaving],
+  .nr-flare,
+  .nr-flash,
+  .nr-shot,
+  .nr-shot img,
+  .nr-after {
+    animation: none;
+  }
+  .nr-flare,
+  .nr-flash {
+    display: none;
+  }
+  .nr-road {
+    transition: none;
+  }
+}

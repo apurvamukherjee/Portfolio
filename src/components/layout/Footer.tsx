@@ -160,6 +160,7 @@ export function Footer({ theme, onOpenTerminal }: FooterProps) {
     )
   }
 
+  const ridePhoto = useUi((s) => s.ridePhoto)
   const sectionLink = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (jumpToSection(id)) e.preventDefault()
   }
@@ -191,7 +192,7 @@ export function Footer({ theme, onOpenTerminal }: FooterProps) {
       </div>
 
       <div className="ft-lines">
-        <PrintLine reduced={reduced}>
+        <PrintLine key={ridePhoto ? 'ridden' : 'plain'} reduced={reduced}>
           <Pegged order={0} ink={inkColour(MAIL_INK, theme)} wide>
             <button type="button" onClick={(e) => copyEmail(e.currentTarget)} data-cursor="copy" className={`ft-print ft-postcard ${FOCUS}`} {...drips(MAIL_INK)}>
               <span aria-hidden className="ft-stampbox">
@@ -209,6 +210,18 @@ export function Footer({ theme, onOpenTerminal }: FooterProps) {
             </button>
           </Pegged>
           {resume}
+          {ridePhoto && (
+            <Pegged order={2} ink="#1b2348">
+              <button type="button" onClick={() => useUi.getState().setOverlay('ride')} data-cursor="ride again" className={`ft-print ft-ridden ${FOCUS}`}>
+                <span className="ft-shot">
+                  <img src={ridePhoto} alt="Me on Howrah Bridge at night. Ride again" className="ft-scene object-cover" />
+                </span>
+                <span aria-hidden className="ft-caption">
+                  2:41 AM
+                </span>
+              </button>
+            </Pegged>
+          )}
         </PrintLine>
         <PrintLine reduced={reduced}>{profiles}</PrintLine>
       </div>
