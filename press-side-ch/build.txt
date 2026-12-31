@@ -6,21 +6,21 @@
 [2Ktransforming...✓ 622 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                              2.75 kB │ gzip:   1.20 kB
+dist/index.html                              2.75 kB │ gzip:   1.19 kB
 dist/assets/music-D1v-zYwt.webp              6.23 kB
 dist/assets/engineNotes-JkpwkaP3.mp3        92.51 kB
 dist/assets/superbike-D71-05CG.mp3         216.02 kB
-dist/assets/NightRide-Djp3dnlj.css           8.61 kB │ gzip:   2.92 kB
-dist/assets/index-xCrauS94.css             231.83 kB │ gzip:  53.91 kB
+dist/assets/NightRide-Dl2SDR2L.css           8.97 kB │ gzip:   3.01 kB
+dist/assets/index-LHBErzfH.css             231.87 kB │ gzip:  53.92 kB
 dist/assets/useLockBodyScroll-DNod8BtF.js    0.96 kB │ gzip:   0.54 kB
-dist/assets/CommandPalette-Hq9nUX6L.js       3.99 kB │ gzip:   1.75 kB
-dist/assets/rideSound-DF7OpwQs.js            5.29 kB │ gzip:   2.62 kB
-dist/assets/Terminal-CTyS1Hh0.js             6.89 kB │ gzip:   2.89 kB
+dist/assets/CommandPalette-Cij7ez4Q.js       3.99 kB │ gzip:   1.75 kB
+dist/assets/rideSound-CTuOl5O7.js            5.42 kB │ gzip:   2.68 kB
+dist/assets/Terminal-BHil8xqR.js             6.89 kB │ gzip:   2.89 kB
 dist/assets/react-Od-laFSK.js                8.34 kB │ gzip:   3.23 kB
-dist/assets/NightRide-CleRehw9.js           99.32 kB │ gzip:  40.56 kB
-dist/assets/index-C34Mb8Dk.js              926.35 kB │ gzip: 309.60 kB
+dist/assets/NightRide-nC0uP0JX.js           99.52 kB │ gzip:  40.62 kB
+dist/assets/index-d7ZMaLX-.js              926.35 kB │ gzip: 309.60 kB
 
-[32m✓ built in 661ms[39m
+[32m✓ built in 909ms[39m
 [33m[plugin builtin:vite-reporter] 
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
