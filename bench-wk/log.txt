@@ -1,0 +1,9 @@
+sources: canvas x1 38.0 ms, bitmap x1 34.4 ms, image x1 24.8 ms, canvas x0.45 17.5 ms, bitmap x0.45 16.3 ms, image x0.45 9.6 ms
+street 0
+bike on 0
+ride 26 449x281
+.nr-edge{display:none} 39 449x281
+.nr-dash{display:none} 60 449x281
+.nr-edge,.nr-dash,.nr-top,.nr-slip-spot{display:none} 60 449x281
+.nr-road{visibility:hidden} 60 449x281
+.nr-needle{will-change:auto!important;transform:none!important} 29 449x281
