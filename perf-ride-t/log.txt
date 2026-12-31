@@ -1,8 +1,8 @@
-1 main 820@2 cpu/1: loaded in 835 ms, 1956 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17
-1 main 820@2 cpu/4: loaded in 566 ms, 1957 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17
-1 here 820@2 cpu/1: loaded in 551 ms, 1709 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17 | ride ready in 952 ms, first 5 s 34 fps, 95% under 83 ms, worst 100, then 53 fps, 95% under 33 ms, worst 33, canvas 682x982
-1 here 820@2 cpu/4: loaded in 543 ms, 1709 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17 | ride ready in 4117 ms, first 5 s 3 fps, 95% under 417 ms, worst 417, then 4 fps, 95% under 400 ms, worst 433, canvas 1017x1463
-2 main 820@2 cpu/1: loaded in 556 ms, 1957 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17
-2 main 820@2 cpu/4: loaded in 568 ms, 1956 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17
-2 here 820@2 cpu/1: loaded in 551 ms, 1722 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17 | ride ready in 907 ms, first 5 s 36 fps, 95% under 83 ms, worst 100, then 57 fps, 95% under 33 ms, worst 33, canvas 682x982
-2 here 820@2 cpu/4: loaded in 563 ms, 1723 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17 | ride ready in 4287 ms, first 5 s 2 fps, 95% under 433 ms, worst 433, then 4 fps, 95% under 400 ms, worst 400, canvas 1017x1463
+1 main 820@2 cpu/1: loaded in 118 ms, 1957 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17
+1 main 820@2 cpu/4: loaded in 87 ms, 1957 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17
+1 here 820@2 cpu/1: loaded in 110 ms, 1710 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17 | ride ready in 1174 ms, first 5 s 53 fps, 95% under 33 ms, worst 33, then 56 fps, 95% under 33 ms, worst 33, canvas 722x1038
+1 here 820@2 cpu/4: loaded in 98 ms, 1708 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17 | ride ready in 5797 ms, first 5 s 27 fps, 95% under 50 ms, worst 117, then 32 fps, 95% under 33 ms, worst 133, canvas 410x590
+2 main 820@2 cpu/1: loaded in 88 ms, 1957 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17
+2 main 820@2 cpu/4: loaded in 89 ms, 1957 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17
+2 here 820@2 cpu/1: loaded in 94 ms, 1708 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17 | ride ready in 1175 ms, first 5 s 53 fps, 95% under 33 ms, worst 34, then 57 fps, 95% under 33 ms, worst 33, canvas 722x1038
+2 here 820@2 cpu/4: loaded in 90 ms, 1708 KB | street 60 fps, 95% under 17 ms, worst 17 | bike on 60 fps, 95% under 17 ms, worst 17 | ride ready in 5322 ms, first 5 s 30 fps, 95% under 50 ms, worst 117, then 35 fps, 95% under 33 ms, worst 34, canvas 410x590
