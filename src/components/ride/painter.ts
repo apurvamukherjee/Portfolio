@@ -88,10 +88,12 @@ export async function makePainter(canvas: HTMLCanvasElement, { sheets, dusk, onP
 
   const per = Math.min(finest(), view.scale * Math.min(devicePixelRatio || 1, 2))
   const all = Object.entries(drawings())
-  const art: Record<Name, Sprite> = {}
+  /** `per` is how many pixels a unit got, or 0 for what is far off and creeps: that would be seen to jump from pixel to pixel. */
+  const art: Record<Name, Sprite & { per: number }> = {}
   let spent = performance.now()
   for (const [i, [name, d]] of all.entries()) {
-    art[name] = raster(d, FAR.has(name) ? Math.min(per, 1.2) : per)
+    const far = FAR.has(name)
+    art[name] = { ...raster(d, far ? Math.min(per, 1.2) : per), per: far ? 0 : per }
     if (performance.now() - spent < 10) continue
     onProgress?.((i + 1) / (all.length + 4))
     await breathe()
@@ -139,6 +141,10 @@ export async function makePainter(canvas: HTMLCanvasElement, { sheets, dusk, onP
       c.scale(-scale, scale)
       c.drawImage(s.img, s.x, s.y, s.w, s.h)
       c.restore()
+    } else if (scale === 1 && s.per === view.scale * sharp) {
+      // Pixel for pixel, which without a graphics card is many times quicker
+      const k = s.per
+      c.drawImage(s.img, Math.round((x + s.x + view.w / 2) * k) / k - view.w / 2, Math.round((y + s.y + view.ground) * k) / k - view.ground, s.img.width / k, s.img.height / k)
     } else c.drawImage(s.img, x + s.x * scale, y + s.y * scale, s.w * scale, s.h * scale)
   }
   /** Is any of it in the picture? `x` is measured from the middle. */
