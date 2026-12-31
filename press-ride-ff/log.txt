@@ -1,0 +1,26 @@
+== firefox 1440x900-dark
+ok   no ride before the bike runs 
+ok   the tag is on the screen {"x":522.0534057617188,"y":299.63970947265625,"width":184.07000732421875,"height":53.465728759765625}
+     ready after 1121 ms
+ok   the page rests behind it 
+ok   the engine idles context running, level 0.034
+ok   he waits 
+ok   hold to ride 85 km/h
+ok   and it is louder level 0.158
+     frames: 46 fps, worst 34 ms canvas 595x372
+ok   let go and he slows 35 km/h
+ok   the brake stops him 0 km/h
+ok   headlight off 
+ok   mute works on the way level 0.0000
+ok   and gives it back level 0.032
+FAIL nothing lies on anything else small button
+     at the end: canvas 595x372
+ok   the photo and its buttons fit 
+ok   ride again 
+ok   home again {"y0":9959.7333984375,"y":9959.7333984375,"focus":"st-bike","riding":false,"lock":"","held":""}
+ok   the bike is off 
+ok   and quiet level 0.0000
+ok   and starts again 
+ok   no sideways scroll 
+ok   no errors 
+1 BAD
