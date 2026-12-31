@@ -1,20 +1,20 @@
 == webkit 1440x900-dark
 ok   no ride before the bike runs 
 ok   the tag is on the screen {"x":521.27001953125,"y":300.1767578125,"width":184.0689697265625,"height":53.4658203125}
-     ready after 3828 ms
+     ready after 3309 ms
 ok   the page rests behind it 
-ok   the engine idles context running, level 0.042
+ok   the engine idles context running, level 0.039
 ok   he waits 
-ok   hold to ride 84 km/h
-ok   and it is louder level 0.161
-     frames: 33 fps, worst 105 ms canvas 608x380
-ok   let go and he slows 35 km/h
+ok   hold to ride 85 km/h
+ok   and it is louder level 0.157
+     frames: 38 fps, worst 86 ms canvas 439x275
+ok   let go and he slows 34 km/h
 ok   the brake stops him 0 km/h
 ok   headlight off 
 ok   mute works on the way level 0.0000
-ok   and gives it back level 0.039
-FAIL nothing lies on anything else small button
-     at the end: canvas 608x380
+ok   and gives it back level 0.033
+ok   nothing lies on anything else 
+     at the end: canvas 439x275
 ok   the photo and its buttons fit 
 ok   ride again 
 ok   home again {"y0":9956,"y":9956,"focus":"st-bike","riding":false,"lock":"","held":""}
@@ -23,4 +23,26 @@ ok   and quiet level 0.0000
 ok   and starts again 
 ok   no sideways scroll 
 ok   no errors 
-1 BAD
+== webkit 1440x900-light
+ok   no ride before the bike runs 
+ok   the tag is on the screen {"x":521.27001953125,"y":300.1767578125,"width":184.0689697265625,"height":53.4658203125}
+     ready after 2081 ms
+ok   the page rests behind it 
+ok   the engine idles context running, level 0.038
+ok   he waits 
+ok   hold to ride 85 km/h
+ok   and it is louder level 0.163
+     frames: 35 fps, worst 46 ms canvas 502x314
+ok   let go and he slows 34 km/h
+ok   the brake stops him 0 km/h
+ok   headlight off 
+ok   mute works on the way level 0.0000
+ok   and gives it back level 0.032
+ok   nothing lies on anything else 
+ok   home again {"y0":9956,"y":9956,"focus":"st-bike","riding":false,"lock":"","held":""}
+ok   the bike is off 
+ok   and quiet level 0.0000
+ok   and starts again 
+ok   no sideways scroll 
+ok   no errors 
+ALL GOOD
