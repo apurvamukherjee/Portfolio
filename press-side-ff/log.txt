@@ -1,0 +1,69 @@
+== firefox 844x390-dark
+ok   no ride before the bike runs 
+ok   the tag is on the screen {"x":276.58673095703125,"y":-29.21026611328125,"width":184.07000732421875,"height":53.46571350097656}
+     ready after 1059 ms
+ok   the page rests behind it 
+ok   the engine idles context running, level 0.033
+ok   he waits 
+ok   hold to ride 85 km/h
+ok   and it is louder level 0.158
+     frames: 48 fps, worst 34 ms canvas 953x440
+ok   let go and he slows 34 km/h
+ok   the brake stops him 0 km/h
+ok   headlight off 
+ok   mute works on the way level 0.0000
+ok   and gives it back level 0.032
+ok   nothing lies on anything else 
+FAIL home again {"y0":13720.099609375,"y":13522.6162109375,"focus":"st-bike","riding":false,"lock":"","held":""}
+ok   the bike is off 
+ok   and quiet level 0.0000
+ok   and starts again 
+ok   no sideways scroll 
+ok   no errors 
+== firefox 360x640-dark
+ok   no ride before the bike runs 
+ok   the tag is on the screen {"x":170.32003784179688,"y":145.6397247314453,"width":184.06997680664062,"height":53.46571350097656}
+     ready after 1062 ms
+ok   the page rests behind it 
+ok   the engine idles context running, level 0.032
+ok   he waits 
+ok   hold to ride 85 km/h
+ok   and it is louder level 0.158
+     frames: 51 fps, worst 34 ms canvas 476x846
+ok   let go and he slows 35 km/h
+ok   the brake stops him 0 km/h
+ok   headlight off 
+ok   mute works on the way level 0.0000
+ok   and gives it back level 0.032
+FAIL nothing lies on anything else map/pedals
+ok   home again {"y0":17248.1171875,"y":17248.1171875,"focus":"st-bike","riding":false,"lock":"","held":""}
+ok   the bike is off 
+ok   and quiet level 0.0000
+ok   and starts again 
+ok   no sideways scroll 
+ok   no errors 
+== firefox 1440x900-light-still
+ok   no ride before the bike runs 
+ok   the tag is on the screen {"x":522.0534057617188,"y":299.63970947265625,"width":184.07000732421875,"height":53.465728759765625}
+     ready after 1015 ms
+ok   the page rests behind it 
+ok   stops, not a ride 
+ok   the photo and its buttons fit 
+ok   ride again 
+ok   it hangs in the darkroom 
+ok   home again {"y0":9959.7333984375,"y":10986.25,"focus":"ft-print ft-ridden focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2","riding":false,"lock":"","held":""}
+ok   no sideways scroll 
+ok   no errors 
+== firefox 390x844-dark-still
+ok   no ride before the bike runs 
+ok   the tag is on the screen {"x":184.4200439453125,"y":217.0397186279297,"width":184.07000732421875,"height":53.46571350097656}
+     ready after 964 ms
+ok   the page rests behind it 
+ok   stops, not a ride 
+ok   the photo and its buttons fit 
+ok   ride again 
+ok   it hangs in the darkroom 
+ok   home again {"y0":16932.916015625,"y":17874.1328125,"focus":"ft-print ft-ridden focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2","riding":false,"lock":"","held":""}
+ok   no sideways scroll 
+ok   no errors 
+2 BAD
