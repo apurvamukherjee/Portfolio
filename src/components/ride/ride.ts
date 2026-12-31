@@ -13,12 +13,16 @@ export const LIMIT_RPM = 12500
 /** The front tyre, measured from the rear one's foot. */
 const NOSE = 345
 const TAIL = 60
-/** The speed each gear runs out at. The last one is tall, so cruising is not a scream. */
-const GEARS = [240, 420, 610, 810, 985, 1530]
+/** The speed each gear would run out at. The last two are tall, so cruising is not a scream. */
+const GEARS = [240, 420, 610, 810, 1190, 1530]
+/** Where he leaves each of them. */
+const LEAVES = [233, 407, 592, 786, 955]
 const PULL = 640
 const COAST = 230
 const BRAKES = 1150
 const SHIFT_S = 0.12
+/** Going round somebody he drops a gear, and keeps it at least this long. */
+const PASS_S = 1.1
 /** Touch the bars and he leaves the choice of lane to you for this long. */
 const HANDS_ON_S = 6
 
@@ -99,6 +103,7 @@ export function startRide({ meetings, photoAt, ends = {} }: Options) {
   let handsOn = 0
   let shifting = 0
   let sinceShut = 9
+  let passing = 0
 
   /** Is there room beside him in that lane, for as long as it takes to move over? */
   const room = (lane: number) =>
@@ -186,7 +191,12 @@ export function startRide({ meetings, photoAt, ends = {} }: Options) {
       s.v = Math.max(0, Math.min(s.v, TOP_SPEED, Math.max(near, s.v - BRAKES * 1.3 * dt)))
       s.x += s.v * dt
 
-      if (throttle && s.gear < 5 && s.v > GEARS[s.gear] * 0.97) {
+      passing = Math.max(0, passing - dt)
+      if (moving && throttle && s.gear === 5 && s.v > 700) {
+        s.gear--
+        passing = PASS_S
+      }
+      if (throttle && s.gear < 5 && s.v > LEAVES[s.gear] && (s.gear < 4 || (!passing && !moving))) {
         s.gear++
         shifting = SHIFT_S
         events.push('shift')

@@ -14,7 +14,7 @@ const NOTES = [
   { from: 4.87696, to: 6.57109, rpm: 7650 },
   { from: 7.17109, to: 8.87109, rpm: 12000 },
 ]
-const LEVEL = 0.62
+const LEVEL = 0.88
 /** Seconds a change takes, so that nothing clicks. */
 const SOFT = 0.035
 /** Not every frame needs a new order. */
@@ -59,7 +59,17 @@ export function startRideSound(): RideSound {
   pipe.frequency.value = 5000
   const engine = c.createGain()
   engine.gain.value = 0.6
-  pipe.connect(engine).connect(bus)
+  // The microphone sat by the tank and heard mostly the hum of it: less of that, more of the rasp.
+  const hum = c.createBiquadFilter()
+  hum.type = 'peaking'
+  hum.frequency.value = 260
+  hum.Q.value = 0.7
+  hum.gain.value = -7
+  const rasp = c.createBiquadFilter()
+  rasp.type = 'highshelf'
+  rasp.frequency.value = 900
+  rasp.gain.value = 6
+  pipe.connect(hum).connect(rasp).connect(engine).connect(bus)
 
   // The air: wind that grows with the speed, and rain that is always there
   const air = (type: BiquadFilterType, hz: number, q: number, brown: boolean) => {
