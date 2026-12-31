@@ -1,18 +1,18 @@
 == chromium 667x375-dark
 ok   no ride before the bike runs 
 ok   the tag is on the screen {"x":365.5843200683594,"y":132.34417724609375,"width":186.64352416992188,"height":53.6005859375}
-     ready after 1136 ms
+     ready after 1083 ms
 ok   the page rests behind it 
 ok   the engine idles context running, level 0.031
 ok   he waits 
 ok   hold to ride 85 km/h
 ok   and it is louder level 0.134
-     frames: 58 fps, worst 33 ms canvas 901x507
+     frames: 59 fps, worst 33 ms canvas 802x451
 ok   let go and he slows 34 km/h
 ok   the brake stops him 0 km/h
 ok   headlight off 
 ok   mute works on the way level 0.0000
-ok   and gives it back level 0.032
+ok   and gives it back level 0.030
 ok   nothing lies on anything else 
 ok   home again {"y0":14226,"y":14226,"focus":"st-bike","riding":false,"lock":"","held":""}
 ok   the bike is off 
@@ -23,23 +23,57 @@ ok   no errors
 == chromium 320x568-dark
 ok   no ride before the bike runs 
 ok   the tag is on the screen {"x":120.36557006835938,"y":120.40666961669922,"width":186.6435546875,"height":53.60059356689453}
-     ready after 924 ms
+     ready after 986 ms
 ok   the page rests behind it 
 ok   the engine idles context running, level 0.032
 ok   he waits 
 ok   hold to ride 85 km/h
-ok   and it is louder level 0.137
-     frames: 60 fps, worst 17 ms canvas 509x904
+ok   and it is louder level 0.133
+     frames: 49 fps, worst 33 ms canvas 522x926
 ok   let go and he slows 34 km/h
 ok   the brake stops him 0 km/h
 ok   headlight off 
 ok   mute works on the way level 0.0000
-ok   and gives it back level 0.031
+ok   and gives it back level 0.036
 ok   nothing lies on anything else 
 ok   home again {"y0":18352,"y":18352,"focus":"st-bike","riding":false,"lock":"","held":""}
 ok   the bike is off 
 ok   and quiet level 0.0000
 ok   and starts again 
+ok   no sideways scroll 
+ok   no errors 
+== chromium 844x390-dark
+ok   no ride before the bike runs 
+ok   the tag is on the screen {"x":462.8030700683594,"y":100.12541961669922,"width":186.64352416992188,"height":53.60059356689453}
+     ready after 1121 ms
+ok   the page rests behind it 
+ok   the engine idles context running, level 0.031
+ok   he waits 
+ok   hold to ride 85 km/h
+ok   and it is louder level 0.137
+     frames: 60 fps, worst 17 ms canvas 974x450
+ok   let go and he slows 34 km/h
+ok   the brake stops him 0 km/h
+ok   headlight off 
+ok   mute works on the way level 0.0000
+ok   and gives it back level 0.030
+ok   nothing lies on anything else 
+ok   home again {"y0":13667,"y":13667,"focus":"st-bike","riding":false,"lock":"","held":""}
+ok   the bike is off 
+ok   and quiet level 0.0000
+ok   and starts again 
+ok   no sideways scroll 
+ok   no errors 
+== chromium 1440x900-light-still
+ok   no ride before the bike runs 
+ok   the tag is on the screen {"x":522.0531005859375,"y":299.89105224609375,"width":186.6435546875,"height":53.6005859375}
+     ready after 918 ms
+ok   the page rests behind it 
+ok   stops, not a ride 
+ok   the photo and its buttons fit 
+ok   ride again 
+ok   it hangs in the darkroom 
+ok   home again {"y0":9924,"y":10951,"focus":"ft-print ft-ridden focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2","riding":false,"lock":"","held":""}
 ok   no sideways scroll 
 ok   no errors 
 ALL GOOD
