@@ -1,0 +1,9 @@
+sources: canvas x1 2.4 ms, bitmap x1 2.3 ms, image x1 1.5 ms, canvas x0.45 11.4 ms, bitmap x0.45 11.7 ms, image x0.45 5.3 ms
+street 57
+bike on 54
+ride 60 720x450
+.nr-edge{display:none} 60 720x450
+.nr-dash{display:none} 60 720x450
+.nr-edge,.nr-dash,.nr-top,.nr-slip-spot{display:none} 60 720x450
+.nr-road{visibility:hidden} 60 720x450
+.nr-needle{will-change:auto!important;transform:none!important} 60 720x450
