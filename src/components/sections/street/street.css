@@ -302,6 +302,63 @@
   }
 }
 
+/* A second tag, once it runs: pinned to the wall over the tank, and still swinging. */
+.st-go {
+  position: absolute;
+  top: -4.6rem;
+  left: 47%;
+  z-index: 4;
+  min-height: 44px;
+  padding: 0.4rem 1.05rem 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  rotate: -3deg;
+  transform-origin: 50% 2px;
+  background: linear-gradient(176deg, #ffe2a0, #f3c264);
+  color: #1c1712;
+  font: 400 1.3rem/1.15 var(--hand);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.st-go::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a80, #d3201c 45%, #8a100d);
+}
+@keyframes st-pinned {
+  0% {
+    opacity: 0;
+    scale: 1.35;
+    rotate: 9deg;
+  }
+  16% {
+    opacity: 1;
+    scale: 1;
+    rotate: 7deg;
+  }
+  40% {
+    rotate: -11deg;
+  }
+  62% {
+    rotate: 3deg;
+  }
+  82% {
+    rotate: -5deg;
+  }
+}
+@media (hover: hover) {
+  .st-go:hover {
+    background: linear-gradient(176deg, #fff0c8, #ffd27a);
+  }
+}
+
 /* ── Warming up: the light of a pop on the wall and the road, the flame, the smoke (see warmUp.ts) ── */
 .st-flash {
   position: absolute;
@@ -431,6 +488,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .st-go {
+    animation: st-pinned 1.6s ease-in-out both;
+  }
   .rm[data-on] .st-rain {
     animation: st-rain 0.95s linear infinite;
   }

@@ -131,6 +131,14 @@ export function buildCommands({ theme, onToggleTheme }: BuildCommandsArgs): Comm
       action: openNotch,
     },
     {
+      id: 'night-ride',
+      label: 'Ride through Kolkata at night',
+      keywords: 'bike motorcycle honda cbr250r howrah bridge night ride game drive',
+      alias: 'ride',
+      preview: { heading: 'About a minute, on my own bike', lines: ['Park Street, the Maidan, the Esplanade, the river, Howrah Bridge.', 'Hold → or the screen to ride. Every sign on the way is something I made.'] },
+      action: () => useUi.getState().setOverlay('ride'),
+    },
+    {
       id: 'open-terminal',
       label: 'Open the terminal',
       keywords: 'terminal shell sudo zsh console',

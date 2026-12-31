@@ -29,6 +29,7 @@ import { Leadership } from './components/sections/Leadership'
 import { Preloader } from './components/layout/Preloader'
 import { INTRO_SLOW } from './lib/introSpeed'
 import { DEEP_LINK, useDeepLink } from './hooks/useDeepLink'
+import { loadRide } from './components/ride/loadRide'
 
 // Lazy: CommandPalette and Terminal are overlays that stay invisible until explicitly opened, so
 // neither belongs in the first bundle. The Preloader is not lazy: it is under 2 KB, and loading it
@@ -37,6 +38,7 @@ const CommandPalette = lazy(() =>
   import('./components/shared/CommandPalette').then((m) => ({ default: m.CommandPalette })),
 )
 const Terminal = lazy(() => import('./components/shared/Terminal').then((m) => ({ default: m.Terminal })))
+const NightRide = lazy(loadRide)
 
 const INTRO_SESSION_KEY = 'portfolio-intro-seen'
 const SUDO_SEQUENCE = ['s', 'u', 'd', 'o']
@@ -142,6 +144,14 @@ function App() {
         <CommandPalette open={overlay === 'palette'} onClose={() => closeOverlay('palette')} commands={commands} />
         <Terminal open={overlay === 'terminal'} onClose={() => closeOverlay('terminal')} commands={commands} />
       </Suspense>
+      {/* A whole city, so it is only sent for when somebody starts the bike. */}
+      {overlay === 'ride' && (
+        <ErrorBoundary>
+          <Suspense fallback={null}>
+            <NightRide dusk={theme === 'light'} onClose={() => closeOverlay('ride')} />
+          </Suspense>
+        </ErrorBoundary>
+      )}
     </IntroContext.Provider>
   )
 }

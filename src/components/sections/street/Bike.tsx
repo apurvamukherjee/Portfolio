@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { FRONT_RIM, HONDA, NEVER_GIVE_UP, REAR_RIM } from './bikeWriting'
+import { FRONT, REAR } from './hubs'
 
 const INK = '#0b0a0d'
 // Gloss black, from the paint in shadow to a lamp caught in it.
@@ -44,9 +45,10 @@ const Word = ({ text, fill }: { text: string; fill: string }) => (
 
 /* ── Wheels ── */
 
-type WheelProps = { x: number; y: number; r: number; disc: number; spokes: number; signs: string[]; from: number; step: number }
+type WheelProps = { x: number; y: number; r: number; disc: number; spokes: number; signs: string[]; from: number; step: number; turning?: boolean }
 
-const Wheel = ({ x, y, r, disc, spokes, signs, from, step }: WheelProps) => {
+/** `turning` leaves out the light on the tyre, which stays where it is while the wheel goes round (see WheelLight). */
+const Wheel = ({ x, y, r, disc, spokes, signs, from, step, turning }: WheelProps) => {
   const rim = r * 0.735
   const well = r * 0.605
   const band = (rim + well) / 2 + 1
@@ -61,7 +63,7 @@ const Wheel = ({ x, y, r, disc, spokes, signs, from, step }: WheelProps) => {
         strokeWidth="6"
         fill="none"
       />
-      <path d={`M${at(x, y, r - 12, 200)}A${r - 12} ${r - 12} 0 0 1 ${at(x, y, r - 12, 292)}`} stroke="#6d6b7b" strokeWidth="6" fill="none" />
+      {!turning && <WheelLight x={x} y={y} r={r} />}
       {/* Spokes, five of them, and the rim they hold */}
       <path
         d={Array.from({ length: 5 }, (_, i) => {
@@ -92,6 +94,10 @@ const Wheel = ({ x, y, r, disc, spokes, signs, from, step }: WheelProps) => {
     </g>
   )
 }
+
+const WheelLight = ({ x, y, r }: { x: number; y: number; r: number }) => (
+  <path d={`M${at(x, y, r - 12, 200)}A${r - 12} ${r - 12} 0 0 1 ${at(x, y, r - 12, 292)}`} stroke="#6d6b7b" strokeWidth="6" fill="none" strokeLinecap="round" />
+)
 
 const Bolt = ({ x, y, r = 9 }: { x: number; y: number; r?: number }) => (
   <>
@@ -500,28 +506,50 @@ const FrontHub = ({ x, y }: { x: number; y: number }) => (
   </g>
 )
 
-const REAR = { x: 254, y: 730 }
-const FRONT = { x: 1455, y: 778 }
+const REAR_WHEEL = { ...REAR, r: 260, disc: 80, spokes: 18, signs: REAR_RIM, from: 66, step: 14.500 }
+const FRONT_WHEEL = { ...FRONT, r: 258, disc: 120, spokes: 12, signs: FRONT_RIM, from: 44, step: 14.500 }
+
+const Patterns = () => (
+  <defs>
+    <pattern id="bk-carbon" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+      <path d="M0 0H10V10H0Z" fill="#1c1e26" />
+      <path d="M0 0H5V5H0ZM5 5H10V10H5Z" fill="#363c4a" />
+    </pattern>
+    <pattern id="bk-twill" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <path d="M0 0H8V8H0Z" fill="#272b36" />
+      <path d="M0 0H4V8H0Z" fill="#69748c" />
+    </pattern>
+    <pattern id="bk-quilt" width="26" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-14) skewX(-24)">
+      <path d="M0 0H26V22H0Z" fill="#121216" />
+      <path d="M2 2H24V20H2Z" fill="#383a43" />
+      <path d="M2 2H24L19 8H7Z" fill="#5d606c" />
+    </pattern>
+  </defs>
+)
+
+/** Everything in front of the wheels. */
+const Body = () => (
+  <>
+    <Pegs />
+    <Exhaust />
+    <Seat />
+    <TailPaint />
+    <SideCover />
+    <Tank />
+    <Belly />
+    <Cockpit />
+    <Fork />
+    <Screen />
+    <Fairing />
+    <NearMirror />
+  </>
+)
 
 /** My own bike, black, from its photographs: the wings, the stickers, the writing down the side. */
 export const Bike = memo(function Bike() {
   return (
     <svg viewBox="-22 -14 1760 1020" className="block h-auto w-full overflow-visible" aria-hidden>
-      <defs>
-        <pattern id="bk-carbon" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
-          <path d="M0 0H10V10H0Z" fill="#1c1e26" />
-          <path d="M0 0H5V5H0ZM5 5H10V10H5Z" fill="#363c4a" />
-        </pattern>
-        <pattern id="bk-twill" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
-          <path d="M0 0H8V8H0Z" fill="#272b36" />
-          <path d="M0 0H4V8H0Z" fill="#69748c" />
-        </pattern>
-        <pattern id="bk-quilt" width="26" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-14) skewX(-24)">
-          <path d="M0 0H26V22H0Z" fill="#121216" />
-          <path d="M2 2H24V20H2Z" fill="#383a43" />
-          <path d="M2 2H24L19 8H7Z" fill="#5d606c" />
-        </pattern>
-      </defs>
+      <Patterns />
       <ellipse cx="850" cy="996" rx="840" ry="20" fill="#000" opacity="0.45" />
       {/* What the wet road gives back: the lamp, the tail light, and the white of the writing */}
       <g className="bk-wet" fill="none" strokeLinecap="round" strokeWidth="9">
@@ -534,21 +562,10 @@ export const Bike = memo(function Bike() {
       <g transform="rotate(-2.200 254 990)">
         <Tail />
         <Engine />
-        <Wheel {...REAR} r={260} disc={80} spokes={18} signs={REAR_RIM} from={66} step={14.500} />
-        <Wheel {...FRONT} r={258} disc={120} spokes={12} signs={FRONT_RIM} from={44} step={14.500} />
+        <Wheel {...REAR_WHEEL} />
+        <Wheel {...FRONT_WHEEL} />
         <FrontHub {...FRONT} />
-        <Pegs />
-        <Exhaust />
-        <Seat />
-        <TailPaint />
-        <SideCover />
-        <Tank />
-        <Belly />
-        <Cockpit />
-        <Fork />
-        <Screen />
-        <Fairing />
-        <NearMirror />
+        <Body />
         {/* The street lamp behind it, and the red door it is pointed at */}
         <g fill="none" strokeWidth="6" strokeLinecap="round">
           <path
@@ -561,3 +578,29 @@ export const Bike = memo(function Bike() {
     </svg>
   )
 })
+
+const VIEW = '-22 -14 1760 1020'
+
+/** The bike taken apart for the road, so that its wheels can turn: what is behind them, each wheel, and the rest. */
+export const BikeInParts = () => (
+  <>
+    <svg viewBox={VIEW} data-bike="behind">
+      <Patterns />
+      <Tail />
+      <Engine />
+    </svg>
+    <svg viewBox={VIEW} data-bike="rear">
+      <Wheel {...REAR_WHEEL} turning />
+    </svg>
+    <svg viewBox={VIEW} data-bike="front">
+      <Wheel {...FRONT_WHEEL} turning />
+      <FrontHub {...FRONT} />
+    </svg>
+    <svg viewBox={VIEW} data-bike="body">
+      <Patterns />
+      <WheelLight {...REAR_WHEEL} />
+      <WheelLight {...FRONT_WHEEL} />
+      <Body />
+    </svg>
+  </>
+)

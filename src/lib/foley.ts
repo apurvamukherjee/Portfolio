@@ -88,6 +88,15 @@ export const SOUNDS = {
   // The street
   relay: [rub(0, 0.012, 2500, 0.65), ring(0, 0.035, 260, 0.35), rub(0.028, 0.008, 3300, 0.3)],
   steps: repeat(4, 0.2, (at, i) => [ring(at, 0.08, 104 - i * 7, 0.6 - i * 0.09, { to: 60 }), rub(at, 0.05, 900 - i * 120, 0.4 - i * 0.06, { to: 420 }), rub(at + 0.03, 0.07, 2900, 0.09, { swell: 0.02 })]),
+  // The night ride
+  horn: [ring(0, 0.3, 415, 0.3, { shape: 'square' }), ring(0, 0.3, 523, 0.26, { shape: 'square' }), rub(0, 0.02, 1800, 0.3)],
+  /** Somebody else's, from across the road */
+  hornBack: [ring(0, 0.09, 349, 0.16, { shape: 'square' }), ring(0, 0.09, 466, 0.12, { shape: 'square' }), ring(0.15, 0.16, 349, 0.16, { shape: 'square' }), ring(0.15, 0.16, 466, 0.12, { shape: 'square' })],
+  tramBell: [...BELL(0, 1568, 0.2), ...BELL(0.24, 1568, 0.2)],
+  /** One steel plate after the other under both tyres */
+  joint: [ring(0, 0.09, 92, 0.9, { to: 54 }), rub(0, 0.04, 520, 0.6), ring(0.11, 0.1, 84, 0.8, { to: 48 }), rub(0.11, 0.04, 460, 0.5)],
+  passing: [rub(0, 0.75, 480, 0.55, { to: 260, swell: 0.3, q: 0.5 }), rub(0.05, 0.6, 1500, 0.16, { to: 700, swell: 0.25, q: 0.6 })],
+  thunder: [rub(0, 0.12, 900, 0.4, { q: 0.5 }), rub(0.05, 1.5, 150, 0.9, { to: 70, swell: 0.12, q: 0.6 }), ring(0.05, 1.3, 46, 0.5, { to: 30 }), rub(0.6, 1.2, 110, 0.6, { to: 60, swell: 0.3, q: 0.6 })],
   // The darkroom
   drip: [ring(0, 0.09, 520, 0.42, { to: 1250 }), ring(0.11, 0.07, 760, 0.18, { to: 1700 })],
   splash: [rub(0, 0.22, 1300, 0.5, { to: 520, q: 0.5 }), ring(0, 0.12, 340, 0.4, { to: 900 }), ring(0.13, 0.09, 620, 0.22, { to: 1500 }), ring(0.24, 0.07, 860, 0.12, { to: 1900 })],
@@ -104,6 +113,8 @@ const EVEN: Partial<Record<Sound, number>> = {
   tap: 2, light: 1.4, lift: 0.8, tuneIn: 1.8, key: 1.9, paper: 1.4, pin: 1.3, camera: 1.3, cloth: 0.8, tapOnShoulder: 1.7,
   pencil: 1.8, wings: 2.3, strongbox: 0.8, bookOut: 0.7, bookOpen: 1.5, film: 2, slide: 1.8, card: 1.7, purr: 2, arcade: 1.5,
   typing: 1.8, visor: 1.2, headphones: 1.8, crash: 0.7, typebar: 1.4, knock: 1.4, relay: 1.5, steps: 2, splash: 0.5, up: 0.8,
+  // Heard over an engine
+  horn: 1.5, hornBack: 1.2, tramBell: 1.6, joint: 1.1, passing: 1.3, thunder: 1.6,
 }
 /** Noise through a narrow band loses most of itself, and this gives it back. */
 const RUB = 2.6
