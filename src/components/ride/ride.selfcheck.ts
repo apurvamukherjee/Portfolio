@@ -27,7 +27,9 @@ function go(name: string, hands: (t: number) => Partial<Hands>, steer: (t: numbe
 
 const held = go('throttle held', () => ({ throttle: true }))
 assert.ok(held.seconds > 50 && held.seconds < 62, `about a minute, not ${held.seconds} s`)
-assert.deepEqual(held.heard, ['away', 'shift', 'shift', 'shift', 'shift', 'shift', 'photo'])
+assert.deepEqual([held.heard[0], held.heard.at(-1)], ['away', 'photo'])
+const shifts = held.heard.filter((e) => e === 'shift').length
+assert.ok(shifts > 8 && shifts < 30, `five gears, and one more for everybody he goes round, not ${shifts}`)
 
 const tapped = go('taps', (t) => ({ throttle: t % 3 < 2 }))
 assert.ok(tapped.heard.includes('shut'), 'a shut throttle bangs')

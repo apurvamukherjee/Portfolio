@@ -63,7 +63,7 @@ export async function startDrive({ canvas, sheets, dusk, still, onProgress, onFr
   const painter = await makePainter(canvas, { sheets, dusk, onProgress })
   const fresh = () => startRide({ meetings: MEETINGS, photoAt: PHOTO_AT, ends: { tram: RAILS[1] - 200 } })
   let ride = fresh()
-  let sound: RideSound | null = still ? null : startRideSound()
+  let sound: RideSound | null = null
   const hands = { throttle: false, brake: false }
   let cruising = false
   let frame = 0
@@ -132,6 +132,8 @@ export async function startDrive({ canvas, sheets, dusk, still, onProgress, onFr
       }
     }
     const s = ride.state
+    // With the first picture and not before: whoever left while it was being made hears nothing.
+    if (!gone) sound ??= startRideSound()
     fastest = Math.max(fastest, s.v)
     painter.paint(s, dt)
     // Taken off the canvas before anything else is painted on it.
@@ -202,7 +204,7 @@ export async function startDrive({ canvas, sheets, dusk, still, onProgress, onFr
       cruising = hands.throttle = hands.brake = false
       if (still) return visit(0)
       sound?.stop()
-      sound = startRideSound()
+      sound = null
       onChapter((chapter = 0))
     },
     visit(i) {
