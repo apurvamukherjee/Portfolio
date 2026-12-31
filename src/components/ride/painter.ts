@@ -642,7 +642,15 @@ export async function makePainter(canvas: HTMLCanvasElement, { sheets, dusk, onP
       const h = (w * 560) / 720
       const x = Math.max(-view.w / 2, Math.min(view.w / 2 - w, s.x - cam.x + 145 - w / 2))
       const bottom = Math.min(view.h - view.ground, 176)
-      out.getContext('2d')!.drawImage(canvas, (x + view.w / 2) * k, Math.max(0, (view.ground + bottom - h) * k), w * k, h * k, 0, 0, 720, 560)
+      const p = out.getContext('2d')!
+      p.drawImage(canvas, (x + view.w / 2) * k, Math.max(0, (view.ground + bottom - h) * k), w * k, h * k, 0, 0, 720, 560)
+      // The flash
+      const g = p.createRadialGradient(360, 330, 40, 360, 330, 430)
+      g.addColorStop(0, 'rgba(255,236,206,0.26)')
+      g.addColorStop(1, 'rgba(255,236,206,0)')
+      p.globalCompositeOperation = 'screen'
+      p.fillStyle = g
+      p.fillRect(0, 0, 720, 560)
       return out.toDataURL('image/jpeg', 0.86)
     },
   }

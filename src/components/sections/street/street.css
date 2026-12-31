@@ -332,6 +332,11 @@
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #ff8a80, #d3201c 45%, #8a100d);
 }
+@media (max-width: 380px) {
+  .st-go {
+    left: 36%;
+  }
+}
 /* A phone on its side has no wall left above the bike. */
 @media (max-height: 480px) {
   .st-go {

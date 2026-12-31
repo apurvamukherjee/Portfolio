@@ -356,7 +356,7 @@ html[data-riding] #root {
     top: calc(var(--top) + 4.4rem);
   }
 }
-@media (max-width: 640px) {
+@media (max-width: 640px) and (min-height: 481px) {
   /* The hint gets the whole width, above the map and the clock. */
   .nr-hint {
     position: absolute;
@@ -392,7 +392,7 @@ html[data-riding] #root {
     width: 100%;
   }
 }
-@media (max-width: 400px) {
+@media (max-width: 400px) and (min-height: 481px) {
   .nr-dash {
     gap: 0.5rem;
   }
@@ -403,6 +403,13 @@ html[data-riding] #root {
     width: 88px;
   }
 }
+@media (max-width: 345px) {
+  .nr-top .nr-tag {
+    padding: 0.3rem 0.5rem 0.4rem 1.35rem;
+    background-position: -4px 0, 0 0;
+    font-size: 0.92rem;
+  }
+}
 /* A phone on its side: the road needs the height. */
 @media (max-height: 480px) {
   .nr-slip {
@@ -410,6 +417,7 @@ html[data-riding] #root {
   }
   .nr-slip-spot {
     top: var(--top);
+    width: clamp(13.5rem, calc(100vw - 25.5rem), 23rem);
   }
   .nr-map {
     width: 104px;
@@ -417,8 +425,21 @@ html[data-riding] #root {
   .nr-clock {
     width: 92px;
   }
+  .nr-top .nr-tag {
+    font-size: 1.02rem;
+  }
+  .nr-slip-note {
+    font-size: 0.98rem;
+    line-height: 1.12;
+  }
+  /* Out from under the bike */
+  .nr-hands {
+    translate: min(6.5rem, 9vw) 0;
+  }
   .nr-hint {
+    max-width: 15.5rem;
     font-size: 1rem;
+    line-height: 1.2;
   }
 }
 

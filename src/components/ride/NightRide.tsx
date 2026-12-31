@@ -118,7 +118,8 @@ export function NightRide({ dusk, onClose }: { dusk: boolean; onClose: () => voi
     const wide = innerWidth
     root.current!.focus({ preventScroll: true })
     return () => {
-      const back = before?.isConnected && before !== document.body ? before : document.querySelector<HTMLElement>('.st-bike')
+      // The tag he left by is gone: it only hangs there while the bike runs.
+      const back = before?.matches('.st-go') ? document.querySelector<HTMLElement>('.st-bike') : before
       back?.focus({ preventScroll: true })
       // Turned the phone round on the way? Then everything on the page has moved.
       if (innerWidth !== wide) back?.scrollIntoView({ block: 'center', behavior: 'instant' })

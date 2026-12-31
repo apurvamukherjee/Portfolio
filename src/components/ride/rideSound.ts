@@ -115,7 +115,9 @@ export function startRideSound(): RideSound {
       const now = c.currentTime
       if (over || quiet || now - last < EVERY_S) return
       last = now
-      const rpm = Math.max(IDLE_RPM, Math.min(LIMIT_RPM, s.rpm))
+      // No hand and no road is ever quite even.
+      const drift = s.standing ? 1 : 1 + 0.012 * Math.sin(s.time * 0.9) + 0.009 * Math.sin(s.time * 2.3 + 1)
+      const rpm = Math.max(IDLE_RPM, Math.min(LIMIT_RPM, s.rpm * drift))
       voices.forEach((v, i) => {
         const below = voices[i - 1]?.rpm
         const above = voices[i + 1]?.rpm
@@ -127,11 +129,13 @@ export function startRideSound(): RideSound {
         v.src.playbackRate.setTargetAtTime(Math.max(0.5, Math.min(2, rpm / v.rpm)), now, SOFT)
       })
       const revs = (rpm - IDLE_RPM) / (LIMIT_RPM - IDLE_RPM)
-      engine.gain.setTargetAtTime(0.42 + 0.36 * s.gas + 0.12 * revs - (s.photographed ? 0.3 : 0), now, 0.06)
+      // Holding a speed takes half the breath of gaining it.
+      const load = s.gas * (0.42 + 0.58 * Math.min(1, Math.max(0, s.pull * 1.8)))
+      engine.gain.setTargetAtTime(0.4 + 0.42 * load + 0.1 * revs - (s.photographed ? 0.3 : 0), now, load > 0.6 ? 0.05 : 0.22)
       // A shut throttle closes the pipe as well.
-      pipe.frequency.setTargetAtTime(900 + 2600 * revs + 8000 * s.gas, now, 0.05)
+      pipe.frequency.setTargetAtTime(900 + 2600 * revs + 8500 * load, now, load > 0.6 ? 0.05 : 0.22)
       const speed = s.v / TOP_SPEED
-      wind.g.gain.setTargetAtTime(0.5 * speed ** 2, now, 0.12)
+      wind.g.gain.setTargetAtTime(0.4 * speed ** 2, now, 0.12)
       wind.f.frequency.setTargetAtTime(320 + 700 * speed, now, 0.12)
     },
     bang(power) {
