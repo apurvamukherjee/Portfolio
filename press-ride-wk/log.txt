@@ -1,20 +1,20 @@
 == webkit 1440x900-dark
 ok   no ride before the bike runs 
 ok   the tag is on the screen {"x":521.27001953125,"y":300.1767578125,"width":184.0689697265625,"height":53.4658203125}
-     ready after 3309 ms
+     ready after 6269 ms
 ok   the page rests behind it 
 ok   the engine idles context running, level 0.039
 ok   he waits 
-ok   hold to ride 85 km/h
-ok   and it is louder level 0.157
-     frames: 38 fps, worst 86 ms canvas 439x275
-ok   let go and he slows 34 km/h
+ok   hold to ride 82 km/h
+ok   and it is louder level 0.141
+     frames: 16 fps, worst 71 ms canvas 1440x900
+ok   let go and he slows 40 km/h
 ok   the brake stops him 0 km/h
 ok   headlight off 
 ok   mute works on the way level 0.0000
-ok   and gives it back level 0.033
+ok   and gives it back level 0.038
 ok   nothing lies on anything else 
-     at the end: canvas 439x275
+     at the end: canvas 1440x900
 ok   the photo and its buttons fit 
 ok   ride again 
 ok   home again {"y0":9956,"y":9956,"focus":"st-bike","riding":false,"lock":"","held":""}
@@ -26,18 +26,18 @@ ok   no errors
 == webkit 1440x900-light
 ok   no ride before the bike runs 
 ok   the tag is on the screen {"x":521.27001953125,"y":300.1767578125,"width":184.0689697265625,"height":53.4658203125}
-     ready after 2081 ms
+     ready after 2186 ms
 ok   the page rests behind it 
-ok   the engine idles context running, level 0.038
+ok   the engine idles context running, level 0.031
 ok   he waits 
-ok   hold to ride 85 km/h
-ok   and it is louder level 0.163
-     frames: 35 fps, worst 46 ms canvas 502x314
-ok   let go and he slows 34 km/h
+ok   hold to ride 82 km/h
+ok   and it is louder level 0.141
+     frames: 19 fps, worst 64 ms canvas 377x236
+ok   let go and he slows 36 km/h
 ok   the brake stops him 0 km/h
 ok   headlight off 
 ok   mute works on the way level 0.0000
-ok   and gives it back level 0.032
+ok   and gives it back level 0.030
 ok   nothing lies on anything else 
 ok   home again {"y0":9956,"y":9956,"focus":"st-bike","riding":false,"lock":"","held":""}
 ok   the bike is off 
