@@ -7,11 +7,13 @@ const b = await chromium.launch()
 const FPS = 30
 const A = JSON.parse(process.env.ARGS || '{}')
 const PART = A.part
+const DIR = A.dir ?? 'out'
 const THEME = A.theme ?? 'dark'
 const [W, H, SCALE = 1, TOUCH = false] = A.size ?? [1440, 900, 1]
 let clip = null
-fs.mkdirSync('out/frames', { recursive: true })
-const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: SCALE, colorScheme: THEME, hasTouch: TOUCH, isMobile: TOUCH })
+fs.mkdirSync(`${DIR}/frames`, { recursive: true })
+const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: SCALE, colorScheme: THEME, hasTouch: TOUCH, isMobile: TOUCH, ignoreHTTPSErrors: true })
+await ctx.route((u) => u.hostname !== 'localhost' && !/fonts\.g/.test(u.hostname), (r) => r.abort())
 await ctx.addInitScript((theme) => {
   localStorage.setItem('portfolio-theme', theme)
   sessionStorage.setItem('portfolio-intro-seen', '1')
@@ -46,14 +48,14 @@ await ctx.addInitScript((theme) => {
   const Off = window.OfflineAudioContext
   window.__tapes = []
   window.AudioContext = class extends Off {
-    constructor() { super(2, 48000 * 100, 48000); window.__tapes.push(this) }
+    constructor() { super(2, 48000 * 120, 48000); window.__tapes.push(this) }
     get currentTime() { return clock() }
     get state() { return 'running' }
     resume() { return Promise.resolve() }
   }
   for (const K of [AudioBufferSourceNode, OscillatorNode, ConstantSourceNode]) {
     const start = K.prototype.start
-    K.prototype.start = function (at = clock(), ...a) { return start.call(this, at, ...a) }
+    K.prototype.start = function (at = clock(), ...a) { return start.call(this, at || clock(), ...a) }
   }
   // Unplugging something must not take it out of the recording, which is only drawn at the end.
   AudioNode.prototype.disconnect = () => {}
@@ -131,7 +133,7 @@ const kept = {}
 const near = async (name, sel, [t, r, bt, l]) => {
   const box = await page.locator(sel).first().boundingBox()
   const x = Math.max(0, box.x - l), yy = Math.max(0, box.y - t)
-  await page.screenshot({ path: `out/${PART}-${name}.png`, clip: { x, y: yy, width: Math.min(W - x, box.x + box.width + r - x), height: Math.min(H - yy, box.y + box.height + bt - yy) } })
+  await page.screenshot({ path: `${DIR}/${PART}-${name}.png`, clip: { x, y: yy, width: Math.min(W - x, box.x + box.width + r - x), height: Math.min(H - yy, box.y + box.height + bt - yy) } })
 }
 const look = async () => {
   if (!A.still) return
@@ -142,7 +144,7 @@ const look = async () => {
 }
 const frame = async () => {
   await page.evaluate((ms) => { window.__step(ms / 2); window.__step(ms / 2) }, 1000 / FPS)
-  await page.screenshot({ path: `out/frames/${String(n++).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 92, ...(clip ? { clip } : {}) })
+  await page.screenshot({ path: `${DIR}/frames/${String(n++).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 92, ...(clip ? { clip } : {}) })
   await look()
 }
 const hold = async (s) => { for (let i = 0; i < s * FPS; i++) await frame() }
@@ -209,23 +211,58 @@ PARTS.tour = async () => {
   await hit('.ft-name', 1.2)
   await hit('[aria-label="Back to top"]', 1.6)
 }
+PARTS.night = async () => {
+  await page.addStyleTag({ content: '#ptr{transition:opacity .3s}' })
+  await startAt('.st-kerb', TOUCH ? 0.3 : 0.42)
+  await hold(0.8)
+  await tapAt('.st-bike')
+  if (!TOUCH) await go([W * 0.62, H * 0.86], 0.5)
+  await hold(4.2)
+  await tapAt('.st-go')
+  for (let i = 0; i < 400 && !(await page.locator('.nr[data-ready]').count()); i++) await frame()
+  await page.evaluate(() => (document.getElementById('ptr').style.opacity = 0))
+  await hold(2.2)
+  const key = (k, d) => page.keyboard[d ? 'down' : 'up'](k)
+  const grab = async (d) => { if (TOUCH) { await page.mouse.move(W * 0.5, H * 0.45); await page.mouse[d ? 'down' : 'up']() } else await key('ArrowRight', d) }
+  await grab(true)
+  const at = () => page.evaluate(() => document.querySelector('.nr-slip-time b')?.textContent)
+  let t = 0, honk = 0
+  for (; t < 80 * FPS; t++) {
+    await frame()
+    const s = t / FPS
+    if (honk === 0 && s > 7) { honk++; if (TOUCH) await page.evaluate(() => document.querySelector('.nr-horn').click()); else await page.keyboard.press('h') }
+    if (honk === 1 && s > 17) { honk++; await grab(false) }
+    if (honk === 2 && s > 18.2) { honk++; await grab(true) }
+    if (honk === 3 && s > 30) { honk++; if (TOUCH) await page.evaluate(() => document.querySelector('.nr-horn').click()); else await page.keyboard.press('h') }
+    if (await page.locator('.nr[data-caught]').count()) break
+    if (t % 150 === 0) console.log(s.toFixed(0), await at())
+  }
+  await grab(false)
+  await hold(7)
+  await page.evaluate(() => (document.getElementById('ptr').style.opacity = 1))
+  await tapAt('.nr-hang')
+  await hold(4.5)
+}
 await PARTS[PART]()
 const seconds = n / FPS
+fs.mkdirSync(`${DIR}/stills`, { recursive: true })
+for (let i = 60; i < n; i += 45) fs.copyFileSync(`${DIR}/frames/${String(i).padStart(4, '0')}.jpg`, `${DIR}/stills/${String(i).padStart(4, '0')}.jpg`)
 const pcm = Buffer.from(await page.evaluate((s) => window.__record(s), seconds), 'base64')
-fs.writeFileSync('out/sound.pcm', pcm)
+fs.writeFileSync(`${DIR}/sound.pcm`, pcm)
 const pops = await page.evaluate(() => window.__pops)
 await b.close()
-const name = `out/${PART}-${W}-${THEME}`
-execSync(`ffmpeg -y -loglevel error -f s16le -ar 48000 -ac 2 -i out/sound.pcm ${name}.wav`)
-execSync(`ffmpeg -y -loglevel error -framerate ${FPS} -i out/frames/%04d.jpg -i ${name}.wav -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -c:a aac -b:a 160k -shortest ${name}.mp4`)
-fs.rmSync('out/frames', { recursive: true })
-fs.rmSync('out/sound.pcm')
+const name = `${DIR}/${PART}-${W}-${THEME}`
+execSync(`ffmpeg -y -loglevel error -f s16le -ar 48000 -ac 2 -i ${DIR}/sound.pcm ${name}.wav`)
+execSync(`ffmpeg -y -loglevel error -framerate ${FPS} -i ${DIR}/frames/%04d.jpg -i ${name}.wav -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k -shortest ${name}.mp4`)
+
+fs.rmSync(`${DIR}/sound.pcm`)
 // What was played, a tenth of a second at a time, in dB below full.
 const x = new Int16Array(pcm.buffer, pcm.byteOffset, pcm.length / 2)
 const db = (v) => (v > 1e-5 ? Math.round(20 * Math.log10(v)) : -99)
 const rows = []
 let peak = 0
 for (let i = 0; i + 9600 <= x.length; i += 9600) { let s = 0; for (let k = 0; k < 9600; k++) { const v = x[i + k] / 32768; s += v * v; peak = Math.max(peak, Math.abs(v)) } rows.push(db(Math.sqrt(s / 9600))) }
+fs.rmSync(`${DIR}/frames`, { recursive: true, force: true })
 console.log(name, n, 'frames', seconds.toFixed(1), 's, peak', db(peak), 'dB')
 console.log('level each 0.1 s:', rows.join(' '))
 // Each pop against the loudest jump near it.

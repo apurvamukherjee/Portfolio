@@ -229,7 +229,7 @@ html[data-riding] #root {
 }
 .nr-map {
   will-change: transform;
-  width: clamp(112px, 15vw, 208px);
+  width: clamp(104px, 12.5vw, 180px);
   rotate: -3deg;
   overflow: visible;
 }
@@ -390,6 +390,17 @@ html[data-riding] #root {
   }
   .nr-brake {
     width: 100%;
+  }
+}
+@media (max-width: 400px) {
+  .nr-dash {
+    gap: 0.5rem;
+  }
+  .nr-map {
+    width: 88px;
+  }
+  .nr-clock {
+    width: 88px;
   }
 }
 /* A phone on its side: the road needs the height. */

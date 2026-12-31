@@ -23,6 +23,8 @@ const PAVEMENT_Y = -18
 const HORIZON = -128
 /** No picture needs more than this many pixels to a unit, whatever the screen. Phones and tablets have less room for them. */
 const finest = () => (matchMedia('(pointer: coarse)').matches ? 1.6 : 2)
+/** Below this share of its pixels a machine has better things to do than the finest rain and the houses in the wet road. */
+const SPARE = 0.6
 /** How tall the bridge is, once he is on it. */
 const STEEL = 1180
 
@@ -378,7 +380,7 @@ export async function makePainter(canvas: HTMLCanvasElement, { sheets, dusk, onP
   function weather(s: RideState, dt: number, covered: number) {
     c.save()
     c.setTransform(1, 0, 0, 1, 0, 0)
-    for (const r of rain) {
+    for (const r of quality > SPARE ? rain : rain.slice(1)) {
       const k = sharp * r.size
       // What falls straight down comes at him slanting
       const along = s.v * 0.62 * view.scale
@@ -415,21 +417,43 @@ export async function makePainter(canvas: HTMLCanvasElement, { sheets, dusk, onP
   }
 
   let late = 0
-  let counted = -12
+  let counted = -3
   let took = 0
-  /** Fewer pixels, if frames keep coming late. Never more again: a picture that breathes is worse than a soft one. */
-  function keepUp(dt: number) {
-    if (++counted <= 0) return
+  let seenAt = 0
+  /** How long frames took with all their pixels, and how often they have been cut since. */
+  let first = 0
+  let cuts = 0
+  let settled = false
+  /**
+   * Fewer pixels, if frames keep coming late, as many as there was time for. If two cuts bring nothing, it
+   * is not the pixels (a phone saving its battery shows every other frame), and they all come back.
+   */
+  function keepUp() {
+    const now = performance.now()
+    const dt = (now - seenAt) / 1000
+    seenAt = now
+    if (settled || dt > 0.5 || ++counted <= 0) return
     took += dt
     if (dt > 0.0215) late++
-    if (counted < 24) return
-    if (late > 10 && quality > 0.45) {
-      // As many as there was time for, going by how long these took.
-      quality *= Math.max(0.62, Math.min(0.88, Math.sqrt((0.0172 * counted) / took)))
-      measure()
-    }
-    counted = late > 10 ? -6 : 0
+    // Half a second of a slow machine says as much as 24 frames of a quick one.
+    if (counted < 24 && (counted < 5 || took < 0.5)) return
+    const each = took / counted
+    const behind = late > counted * 0.42
+    counted = behind ? -3 : 0
     late = took = 0
+    if (cuts === 2) {
+      cuts++
+      if (each > first * 0.9) {
+        settled = true
+        quality = 1
+        return measure()
+      }
+    }
+    if (!behind || quality < 0.45) return
+    if (!cuts) first = each
+    cuts++
+    quality *= Math.max(0.5, Math.min(0.88, Math.sqrt(0.0172 / each)))
+    measure()
   }
 
   return {
@@ -450,7 +474,7 @@ export async function makePainter(canvas: HTMLCanvasElement, { sheets, dusk, onP
     /** `still` is a picture that stands on its own, not the next frame of a film. */
     paint(s: RideState, dt: number, still = false) {
       time += dt
-      if (!still) keepUp(dt)
+      if (!still) keepUp()
       const speed = s.v / TOP_SPEED
 
       // The camera sits a little ahead of him, and once he has been caught on film it lets him go.
@@ -536,14 +560,16 @@ export async function makePainter(canvas: HTMLCanvasElement, { sheets, dusk, onP
         c.restore()
       }
       // The houses again, upside down in the wet
-      c.save()
-      c.beginPath()
-      c.rect(-view.w / 2, 12, view.w, view.h)
-      c.clip()
-      c.globalAlpha = 0.2
-      c.scale(1, -0.62)
-      for (const h of shown) put(h.name, h.x, 40)
-      c.restore()
+      if (quality > SPARE) {
+        c.save()
+        c.beginPath()
+        c.rect(-view.w / 2, 12, view.w, view.h)
+        c.clip()
+        c.globalAlpha = 0.2
+        c.scale(1, -0.62)
+        for (const h of shown) put(h.name, h.x, 40)
+        c.restore()
+      }
       add(1, () => {
         for (const l of lamps) {
           const x = l.at - cam.x

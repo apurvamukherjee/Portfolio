@@ -1,5 +1,4 @@
 import { audio, noise } from '../../lib/sound'
-import { play } from '../../lib/foley'
 import { fetchEngine, IDLE, POP_S, POPS } from '../sections/street/engineSound'
 import engineNotes from './engineNotes.mp3'
 import { IDLE_RPM, LIMIT_RPM, TOP_SPEED, type RideState } from './ride'
@@ -52,7 +51,7 @@ export function startRideSound(): RideSound {
   if (!a) return silent
   const { ctx: c } = a
   const bus = c.createGain()
-  bus.gain.value = 0
+  bus.gain.setValueAtTime(0, c.currentTime)
   bus.gain.linearRampToValueAtTime(LEVEL, c.currentTime + 0.5)
   bus.connect(a.out)
   const pipe = c.createBiquadFilter()
@@ -160,5 +159,3 @@ export function startRideSound(): RideSound {
     },
   }
 }
-
-export { play as sound }
