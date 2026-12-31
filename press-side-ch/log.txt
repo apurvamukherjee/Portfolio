@@ -1,52 +1,70 @@
 == chromium 844x390-dark
 ok   no ride before the bike runs 
-ok   the tag is on the screen {"x":276.5843200683594,"y":20.14104461669922,"width":186.6435546875,"height":53.60059356689453}
-FAIL ran locator.tap: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.st-go').first()
-ok   no errors 
-== chromium 360x640-dark
-ok   no ride before the bike runs 
-ok   the tag is on the screen {"x":170.31869506835938,"y":145.79730224609375,"width":186.6435546875,"height":53.6005859375}
-     ready after 920 ms
+ok   the tag is on the screen {"x":462.8030700683594,"y":100.12541961669922,"width":186.64352416992188,"height":53.60059356689453}
+     ready after 911 ms
 ok   the page rests behind it 
-ok   the engine idles context running, level 0.032
+ok   the engine idles context running, level 0.033
 ok   he waits 
 ok   hold to ride 85 km/h
-ok   and it is louder level 0.164
-     frames: 45 fps, worst 33 ms canvas 720x1280
+ok   and it is louder level 0.163
+     frames: 60 fps, worst 17 ms canvas 1117x516
 ok   let go and he slows 34 km/h
 ok   the brake stops him 0 km/h
 ok   headlight off 
 ok   mute works on the way level 0.0000
-ok   and gives it back level 0.039
-FAIL nothing lies on anything else map/pedals
+ok   and gives it back level 0.031
+ok   nothing lies on anything else 
+     at the end: canvas 1117x516
+ok   the photo and its buttons fit 
+ok   ride again 
+ok   home again {"y0":13667,"y":13667,"focus":"st-bike","riding":false,"lock":"","held":""}
+ok   the bike is off 
+ok   and quiet level 0.0000
+ok   and starts again 
+ok   no sideways scroll 
+ok   no errors 
+== chromium 360x640-dark
+ok   no ride before the bike runs 
+ok   the tag is on the screen {"x":170.31869506835938,"y":145.79730224609375,"width":186.6435546875,"height":53.6005859375}
+     ready after 980 ms
+ok   the page rests behind it 
+ok   the engine idles context running, level 0.033
+ok   he waits 
+ok   hold to ride 85 km/h
+ok   and it is louder level 0.163
+     frames: 60 fps, worst 33 ms canvas 589x1047
+ok   let go and he slows 34 km/h
+ok   the brake stops him 0 km/h
+ok   headlight off 
+ok   mute works on the way level 0.0000
+ok   and gives it back level 0.032
+ok   nothing lies on anything else 
 ok   home again {"y0":17234,"y":17234,"focus":"st-bike","riding":false,"lock":"","held":""}
 ok   the bike is off 
 ok   and quiet level 0.0000
 ok   and starts again 
 ok   no sideways scroll 
 ok   no errors 
-== chromium 1440x900-light-still
+== chromium 320x568-dark
 ok   no ride before the bike runs 
-ok   the tag is on the screen {"x":522.0531005859375,"y":299.89105224609375,"width":186.6435546875,"height":53.6005859375}
-     ready after 845 ms
+FAIL the tag is on the screen {"x":151.52182006835938,"y":120.40666961669922,"width":186.6435546875,"height":53.60059356689453}
+     ready after 951 ms
 ok   the page rests behind it 
-ok   stops, not a ride 
-ok   the photo and its buttons fit 
-ok   ride again 
-ok   it hangs in the darkroom 
-ok   home again {"y0":9924,"y":10951,"focus":"ft-print ft-ridden focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2","riding":false,"lock":"","held":""}
-ok   no sideways scroll 
-ok   no errors 
-== chromium 390x844-dark-still
-ok   no ride before the bike runs 
-ok   the tag is on the screen {"x":184.41244506835938,"y":216.98480224609375,"width":186.6435546875,"height":53.6005859375}
-     ready after 861 ms
-ok   the page rests behind it 
-ok   stops, not a ride 
-ok   the photo and its buttons fit 
-ok   ride again 
-ok   it hangs in the darkroom 
-ok   home again {"y0":16841,"y":17782,"focus":"ft-print ft-ridden focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2","riding":false,"lock":"","held":""}
+ok   the engine idles context running, level 0.033
+ok   he waits 
+ok   hold to ride 85 km/h
+ok   and it is louder level 0.157
+     frames: 55 fps, worst 33 ms canvas 640x1136
+ok   let go and he slows 34 km/h
+ok   the brake stops him 0 km/h
+ok   headlight off 
+ok   mute works on the way level 0.0000
+ok   and gives it back level 0.034
+FAIL nothing lies on anything else off the edge
+ok   home again {"y0":18352,"y":18352,"focus":"st-bike","riding":false,"lock":"","held":""}
+ok   the bike is off 
+ok   and quiet level 0.0000
+ok   and starts again 
 ok   no sideways scroll 
 ok   no errors 
 2 BAD
