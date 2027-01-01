@@ -13,14 +13,14 @@ dist/assets/superbike-D71-05CG.mp3         216.02 kB
 dist/assets/NightRide-Dl2SDR2L.css           8.97 kB │ gzip:   3.01 kB
 dist/assets/index-LHBErzfH.css             231.87 kB │ gzip:  53.92 kB
 dist/assets/useLockBodyScroll-DNod8BtF.js    0.96 kB │ gzip:   0.54 kB
-dist/assets/CommandPalette-BTYvENob.js       3.99 kB │ gzip:   1.75 kB
-dist/assets/rideSound-CXjqpxhz.js            5.74 kB │ gzip:   2.81 kB
-dist/assets/Terminal-DJBjV0Lx.js             6.89 kB │ gzip:   2.89 kB
+dist/assets/CommandPalette-Kv-j9UW9.js       3.99 kB │ gzip:   1.75 kB
+dist/assets/rideSound-B6VPS3qf.js            5.74 kB │ gzip:   2.81 kB
+dist/assets/Terminal-B7Ttqibb.js             6.89 kB │ gzip:   2.89 kB
 dist/assets/react-Od-laFSK.js                8.34 kB │ gzip:   3.23 kB
-dist/assets/NightRide-zVDg_aCI.js           99.73 kB │ gzip:  40.69 kB
-dist/assets/index-B-jeF5IG.js              926.35 kB │ gzip: 309.61 kB
+dist/assets/NightRide-BuAStvYM.js           99.73 kB │ gzip:  40.68 kB
+dist/assets/index-bdzlqrnN.js              926.35 kB │ gzip: 309.60 kB
 
-[32m✓ built in 608ms[39m
+[32m✓ built in 849ms[39m
 [33m[plugin builtin:vite-reporter] 
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
