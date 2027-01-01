@@ -592,6 +592,14 @@ export async function makePainter(canvas: HTMLCanvasElement, { sheets, dusk, onP
       if (onBridge) for (let k = Math.ceil((cam.x - view.w / 2 - 200) / 800) * 800; k < cam.x + view.w / 2 + 200; k += 800) if (k > BRIDGE_AT) put('lamp', k - cam.x, PAVEMENT_Y, 0.92)
       wires()
 
+      if (day) {
+        // Evening light on the street, before he and the traffic are on it: what is black stays black.
+        c.globalCompositeOperation = 'soft-light'
+        c.fillStyle = `rgba(255,190,120,${0.6 * day})`
+        c.fillRect(-view.w / 2, -view.ground, view.w, view.h)
+        c.globalCompositeOperation = 'source-over'
+      }
+
       // The road, back lane first
       const x = s.x - cam.x
       const y = LANES[0] + (LANES[1] - LANES[0]) * s.lane
@@ -626,12 +634,6 @@ export async function makePainter(canvas: HTMLCanvasElement, { sheets, dusk, onP
       // Between him and you
       if (!still) cross(dt, s)
       if (onBridge) nearSteel()
-      if (day) {
-        c.globalCompositeOperation = 'soft-light'
-        c.fillStyle = `rgba(255,190,120,${0.6 * day})`
-        c.fillRect(-view.w / 2, -view.ground, view.w, view.h)
-        c.globalCompositeOperation = 'source-over'
-      }
       if (!still) rush(s)
       weather(s, dt, day)
       if (flash > 0) {
