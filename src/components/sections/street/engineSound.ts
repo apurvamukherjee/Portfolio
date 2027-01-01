@@ -19,15 +19,15 @@ export const RUN = {
   settled: 9,
 }
 /** The idle, which goes round. Both ends have the same few turns of the engine, to the sample, so the seam can't be heard. */
-const IDLE = [12.93898, 18.59304]
+export const IDLE = [12.93898, 18.59304]
 /** Three revs from idle and back to it: where each begins and ends, and where the throttle shuts. */
 const REVS = [
   [18.954, 20.272, 0.223],
   [20.522, 22.142, 0.26],
   [22.392, 24.328, 0.303],
 ]
-const POPS = [24.578, 25.378, 26.178, 26.978]
-const POP_S = 0.55
+export const POPS = [24.578, 25.378, 26.178, 26.978]
+export const POP_S = 0.55
 /** How long an idle takes to give way to a rev, and to come back. */
 const HANDOVER_S = 0.05
 const LEVEL = 0.52
