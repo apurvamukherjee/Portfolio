@@ -38,7 +38,7 @@ function bones(kind: string, x: number, y: number, z: number): [number, number, 
   if (kind === 'fore') return [FORE + arm, HAND + arm, 0.3]
   if (kind === 'shin') return [SHIN + leg, SHIN + leg, 0]
   if (kind === 'coat') {
-    const isArm = ease(-0.02, 0.07, along(body.SHOULDER, body.ELBOW)) * ease(0.125, 0.085, Math.min(off(body.SHOULDER, body.ELBOW), off(body.ELBOW, body.WRIST)))
+    const isArm = ease(-0.05, 0.13, along(body.SHOULDER, body.ELBOW)) * ease(0.17, 0.07, Math.min(off(body.SHOULDER, body.ELBOW), off(body.ELBOW, body.WRIST)))
     if (isArm > 0.98) return [ARM + arm, FORE + arm, ease(-0.045, 0.045, along(body.ELBOW, body.WRIST))]
     if (isArm > 0.01) return [TORSO, ARM + arm, isArm]
     return [HIPS, TORSO, ease(-0.04, 0.14, along(body.WAIST, body.NECK))]
