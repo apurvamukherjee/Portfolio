@@ -1,4 +1,4 @@
 0 1s
 300 42s
-frames 540 slowest 684 Failed to load resource: the server responded with a status of 404 (Not Found)
+frames 540 slowest 638 Failed to load resource: the server responded with a status of 404 (Not Found)
 Failed to load resource: the server responded with a status of 404 (Not Found)
