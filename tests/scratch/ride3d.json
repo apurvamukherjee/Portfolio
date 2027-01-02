@@ -1,7 +1,5 @@
 [
-{"name":"perf-chrome-laptop","mode":"perf","browser":"chrome","w":1440,"h":900,"dpr":2},
-{"name":"perf-chrome-phone","mode":"perf","browser":"chrome","w":390,"h":844,"dpr":3,"touch":1},
-{"name":"perf-webkit-laptop","mode":"perf","browser":"webkit","w":1440,"h":900,"dpr":2},
-{"name":"perf-webkit-tablet","mode":"perf","browser":"webkit","w":820,"h":1180,"dpr":2,"touch":1},
-{"name":"perf-firefox-laptop","mode":"perf","browser":"firefox","w":1440,"h":900,"dpr":1}
+{"name":"perf-chrome-headed","mode":"perf","browser":"chrome","w":1440,"h":800,"dpr":2,"headed":1},
+{"name":"perf-chrome-flat","mode":"perf","browser":"chrome","w":1440,"h":900,"dpr":2,"query":"?ride=side"},
+{"name":"perf-webkit-phone","mode":"perf","browser":"webkit","w":390,"h":844,"dpr":3,"touch":1}
 ]

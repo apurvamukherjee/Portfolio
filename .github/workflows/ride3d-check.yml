@@ -36,6 +36,7 @@ jobs:
       TO: ${{ matrix.run.to }}
       PLAN: ${{ matrix.run.plan }}
       QUERY: ${{ matrix.run.query }}
+      HEADED: ${{ matrix.run.headed }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

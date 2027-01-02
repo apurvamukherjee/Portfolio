@@ -4,7 +4,7 @@ import * as pw from 'playwright'
 const E = process.env, n = (k, d) => +(E[k] || d)
 const kind = E.BROWSER || 'chrome'
 const engine = kind === 'chrome' ? pw.chromium : pw[kind]
-const b = await engine.launch(kind === 'chrome' ? { channel: 'chrome', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] } : {})
+const b = await engine.launch(kind === 'chrome' ? { channel: 'chrome', headless: !E.HEADED, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] } : {})
 const [w, h, dpr] = [n('W', 1280), n('H', 720), n('DPR', 1)]
 const touch = !!E.TOUCH
 const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, ...(kind === 'firefox' ? {} : { hasTouch: touch, isMobile: touch }) })
@@ -17,10 +17,11 @@ if (E.MODE === 'film') {
     const raf = window.requestAnimationFrame.bind(window), real = performance.now.bind(performance)
     let own = false, t = 0, list = [], id = 0, timers = []
     const st = window.setTimeout.bind(window), ct = window.clearTimeout.bind(window)
-    window.__take = () => { t = real(); own = true }
-    window.requestAnimationFrame = (f) => own ? (list.push([++id + 1e6, f]), id + 1e6) : raf((n) => own ? list.push([++id + 1e6, f]) : f(n))
+    const pend = new Map()
+  window.__take = () => { t = real(); own = true; pend.forEach((f, i) => list.push([i, f])); pend.clear() }
+    window.requestAnimationFrame = (f) => { const i = ++id + 1e6; if (own) list.push([i, f]); else { pend.set(i, f); raf((n) => { if (pend.delete(i)) f(n) }) } return i }
     const caf = window.cancelAnimationFrame.bind(window)
-    window.cancelAnimationFrame = (i) => i > 1e6 ? (list = list.filter((l) => l[0] !== i)) : caf(i)
+    window.cancelAnimationFrame = (i) => { pend.delete(i); list = list.filter((l) => l[0] !== i); if (i < 1e6) caf(i) }
     performance.now = () => own ? t : real()
     window.setTimeout = (f, ms = 0, ...a) => own && ms > 40 ? (timers.push({ id: ++id + 1e6, at: t + ms, f: () => f(...a) }), id + 1e6) : st(f, ms, ...a)
     window.clearTimeout = (i) => i > 1e6 ? (timers = timers.filter((x) => x.id !== i)) : ct(i)
@@ -50,6 +51,10 @@ if (E.MODE === 'film') {
     window.__d = []; let last = 0
     const go = (t) => { if (last) window.__d.push([+t.toFixed(1), +(t - last).toFixed(2)]); last = t; requestAnimationFrame(go) }
     requestAnimationFrame(go)
+    window.__p = []; const from = performance.now(); let was = ''
+    const look = () => { const e = document.querySelector('.nr-wait span'); const v = document.querySelector('.nr[data-ready]') ? 'ready' : e ? e.style.scale : ''; if (v !== was) window.__p.push([(was = v), Math.round(performance.now() - from)]); if (v !== 'ready') setTimeout(look, 4) }
+    look()
+    if (window.PerformanceObserver) try { window.__l = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__l.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ entryTypes: ['longtask'] }) } catch {}
   })
   const began = Date.now()
   await p.goto(`http://localhost:5173/lab6.html${E.QUERY || ''}`)
@@ -68,7 +73,7 @@ if (E.MODE === 'film') {
   const d = (await p.evaluate(() => window.__d)).map((x) => x[1]).filter((v) => v < 2000)
   const s = [...d].sort((a, b) => a - b), q = (x) => s[Math.floor(x * (s.length - 1))]
   const parts = []; for (let i = 0; i < d.length; i += Math.ceil(d.length / 8)) { const a = d.slice(i, i + Math.ceil(d.length / 8)); parts.push((1000 / (a.reduce((x, y) => x + y, 0) / a.length)).toFixed(0)) }
-  const text = { kind, w, h, dpr, touch, gpu, ready, first, sizes: shots, frames: d.length, fps: +(1000 / (d.reduce((a, b) => a + b, 0) / d.length)).toFixed(1), median: q(0.5), p95: q(0.95), p99: q(0.99), worst: s.at(-1), long: d.filter((v) => v > 50).length, parts, view: await p.evaluate(() => document.querySelector('.nr-hint')?.textContent?.slice(0, 40)), said }
+  const text = { progress: await p.evaluate(() => window.__p.map((x) => x.join(' ')).join(' | ')), tasks: await p.evaluate(() => (window.__l || []).slice(0, 30).map((x) => x.join('+')).join(' ')), kind, w, h, dpr, touch, gpu, ready, first, sizes: shots, frames: d.length, fps: +(1000 / (d.reduce((a, b) => a + b, 0) / d.length)).toFixed(1), median: q(0.5), p95: q(0.95), p99: q(0.99), worst: s.at(-1), long: d.filter((v) => v > 50).length, parts, view: await p.evaluate(() => document.querySelector('.nr-hint')?.textContent?.slice(0, 40)), said }
   console.log(JSON.stringify(text, null, 1)); writeFileSync(`${out}/perf.json`, JSON.stringify(text, null, 1))
 }
 await b.close()
