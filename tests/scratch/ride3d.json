@@ -26,32 +26,6 @@
 "touch": 1
 },
 {
-"name": "film-phone-2",
-"mode": "film",
-"browser": "chrome",
-"w": 390,
-"h": 844,
-"dpr": 2,
-"fps": 30,
-"from": 36,
-"to": 54,
-"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]",
-"touch": 1
-},
-{
-"name": "film-phone-3",
-"mode": "film",
-"browser": "chrome",
-"w": 390,
-"h": 844,
-"dpr": 2,
-"fps": 30,
-"from": 54,
-"to": 71,
-"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]",
-"touch": 1
-},
-{
 "name": "door-chrome",
 "mode": "door",
 "browser": "chrome",
@@ -59,15 +33,6 @@
 "h": 800,
 "dpr": 2,
 "headed": 1
-},
-{
-"name": "door-webkit-phone",
-"mode": "door",
-"browser": "webkit",
-"w": 390,
-"h": 844,
-"dpr": 3,
-"touch": 1
 },
 {
 "name": "door-firefox",
