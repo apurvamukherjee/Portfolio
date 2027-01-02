@@ -138,30 +138,36 @@ export function bake(renderer: THREE.WebGLRenderer, size: number) {
   const scene = new THREE.Scene().add(quad)
   const camera = new THREE.Camera()
   const far = renderer.capabilities.getMaxAnisotropy()
-  const made: THREE.WebGLRenderTarget[] = []
+  const made: { target: THREE.WebGLRenderTarget; material: THREE.ShaderMaterial }[] = []
+  /** The picture is there at once, and empty until `paint`. */
   const draw = (code: string, out: string, wide: number) => {
     const target = new THREE.WebGLRenderTarget(wide, wide, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: Math.min(8, far) })
     const material = new THREE.ShaderMaterial({ vertexShader: 'void main(){ gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `uniform vec2 uSize;\n${TILE}\n${code}\n${out}`, uniforms: { uSize: { value: new THREE.Vector2(wide, wide) } }, depthTest: false, depthWrite: false })
-    quad.material = material
-    const before = renderer.getRenderTarget()
-    renderer.setRenderTarget(target)
-    renderer.render(scene, camera)
-    renderer.setRenderTarget(before)
-    material.dispose()
-    made.push(target)
+    made.push({ target, material })
     return target.texture
   }
   const ground = (code: string, wide = size): Ground => ({ skin: draw(code, SKIN, wide), shape: draw(code, SHAPE, wide) })
-  const baked = {
+  return {
     asphalt: ground(ASPHALT),
     paving: ground(PAVING, size / 2),
     grass: ground(GRASS),
     plaster: ground(PLASTER, size / 2),
     wear: draw(WEAR, WEAR_OUT, size),
     puff: draw('', PUFF, 256),
-    dispose: () => made.forEach((t) => t.dispose()),
+    materials: made.map((m) => m.material),
+    /** Once, when the shaders are ready. */
+    paint() {
+      const before = renderer.getRenderTarget()
+      for (const { target, material } of made) {
+        quad.material = material
+        renderer.setRenderTarget(target)
+        renderer.render(scene, camera)
+        material.dispose()
+      }
+      renderer.setRenderTarget(before)
+      quad.geometry.dispose()
+    },
+    dispose: () => made.forEach((m) => m.target.dispose()),
   }
-  quad.geometry.dispose()
-  return baked
 }
 export type Baked = ReturnType<typeof bake>

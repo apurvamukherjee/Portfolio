@@ -122,7 +122,7 @@ void main(){
   vec3 col=shade(s,vWay,v,vAt,vTurn);
   #ifndef TRAFFIC
   // a thin edge of sky round him, so black on black still reads
-  float rim=pow(1.-max(dot(n,v),0.),3.5)*vSky*(.35+.65*max(n.y,0.)); col+=rim*(uMid*1.1+uLow*.2+vec3(.012))*(1.-.6*coat);
+  float rim=pow(1.-max(dot(n,v),0.),3.5)*vSky*(.35+.65*max(n.y,0.)); col+=rim*min(uMid*1.1+uLow*.2+vec3(.012),vec3(.085))*(1.-.6*coat);
   #endif
   if(uFlip<0.){ gl_FragColor=vec4(air(col,vec3(vAt.x,-vAt.y,vAt.z),vWay),1.); return; }
   gl_FragColor=vec4(air(col,vAt,vWay),uMask);

@@ -48,16 +48,15 @@ export function startPacer(first: number, onShare: (share: number) => void) {
       const mean = sum / count
       sum = count = 0
       if (before && mean > before * 0.93 && mean > LATE_MS) {
-        useless++
-        if (useless > 1) {
-          go(Math.max(share, Math.min(1, share / 0.72)))
-          before = 0
-          calm = -1e9
+        if (++useless > 1 || share <= LEAST) {
+          // It was never the pixels. What he had at first, and no more asking.
+          calm = -Infinity
+          go(first)
           return
         }
       } else if (before) useless = 0
       before = 0
-      if (calm < -1e6) return
+      if (calm === -Infinity) return
       if (mean > LATE_MS && share > LEAST) {
         before = mean
         calm = 0

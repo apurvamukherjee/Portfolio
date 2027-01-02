@@ -166,7 +166,7 @@ export function buildAir(baked: Baked, { puffs, drops, marks }: { puffs: number;
         // Dragged along by a locked wheel, thrown back by one that spins.
         const carried = r.slip < 0 ? r.v * 0.82 : -2.5 - Math.random() * 3
         const big = 0.9 + Math.random() * 0.8
-        puff({ at: [r.side + (Math.random() - 0.5) * 0.16, 0.08, r.s - 0.1 - Math.random() * 0.3], v: [(Math.random() - 0.5) * 1.5, 0.5 + Math.random() * 0.9, carried * (0.75 + Math.random() * 0.35)], life: 1.2 + Math.random() * 1.2, from: 0.2, to: big * (0.9 + slide * 0.7), thick: 0.42 + 0.34 * slide, spray: false })
+        puff({ at: [r.side + (Math.random() - 0.5) * 0.16, 0.08, r.s - 0.1 - Math.random() * 0.3], v: [(Math.random() - 0.5) * 1.5, 0.5 + Math.random() * 0.9, carried * (0.75 + Math.random() * 0.35)], life: 1.2 + Math.random() * 1.2, from: 0.2, to: big * (0.9 + slide * 0.7), thick: 0.36 + 0.3 * slide, spray: false })
       }
       // ── And both of them on a wet road ──
       mist = r.v > 11 && slide < 0.5 ? Math.min(4, mist + dt * (8 + r.v * 1.05)) : 0

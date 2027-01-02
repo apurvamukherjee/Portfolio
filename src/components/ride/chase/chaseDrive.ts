@@ -124,20 +124,19 @@ export async function rideBehind({ road, dusk, still, onProgress, onFrame, onCha
   measure()
   fit(1)
   stage.setAir(PLACES[1].air)
-  stage.bakeWalls()
-  onProgress(0.62)
+  await stage.ready()
+  onProgress(0.66)
   await breathe()
   // Everything once, so that nothing is made ready in the middle of the ride; then a few against the clock.
   const done = new Uint8Array(4)
   const gl = renderer.getContext()
   const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, done)
-  await stage.ready()
-  for (const [i, at] of [6, 230, 706, 1222, 1790, 2452].entries()) {
+  for (const [i, at] of [6, 1222, 2452].entries()) {
     ride.put(at, 30)
     if (i === 1) stage.air.step({ ...ride.state, slip: 1 }, 0.1, [0, 1, 0])
     draw(ride.state, view.settle(ride.state, size.w / size.h))
     wait()
-    onProgress(0.66 + i * 0.05)
+    onProgress(0.76 + i * 0.1)
     await breathe()
     if (over) throw new Error('left')
   }
