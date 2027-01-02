@@ -1,13 +1,5 @@
 [
 {
-"name": "door-firefox",
-"mode": "door",
-"browser": "firefox",
-"w": 1440,
-"h": 900,
-"dpr": 1
-},
-{
 "name": "door-webkit-phone",
 "mode": "door",
 "browser": "webkit",
@@ -17,22 +9,52 @@
 "touch": 1
 },
 {
-"name": "door-chrome",
-"mode": "door",
+"name": "film-laptop-0",
+"mode": "film",
 "browser": "chrome",
-"w": 1440,
-"h": 800,
-"dpr": 2,
-"headed": 1
+"w": 1280,
+"h": 720,
+"dpr": 1.5,
+"fps": 30,
+"from": 0,
+"to": 18,
+"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]"
 },
 {
-"name": "perf-chrome-headed",
-"mode": "perf",
+"name": "film-laptop-1",
+"mode": "film",
 "browser": "chrome",
-"w": 1440,
-"h": 800,
-"dpr": 2,
-"headed": 1
+"w": 1280,
+"h": 720,
+"dpr": 1.5,
+"fps": 30,
+"from": 18,
+"to": 36,
+"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]"
+},
+{
+"name": "film-laptop-2",
+"mode": "film",
+"browser": "chrome",
+"w": 1280,
+"h": 720,
+"dpr": 1.5,
+"fps": 30,
+"from": 36,
+"to": 54,
+"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]"
+},
+{
+"name": "film-laptop-3",
+"mode": "film",
+"browser": "chrome",
+"w": 1280,
+"h": 720,
+"dpr": 1.5,
+"fps": 30,
+"from": 54,
+"to": 71,
+"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]"
 },
 {
 "name": "film-phone-0",
@@ -87,15 +109,6 @@
 "touch": 1
 },
 {
-"name": "perf-webkit-tablet",
-"mode": "perf",
-"browser": "webkit",
-"w": 820,
-"h": 1180,
-"dpr": 2,
-"touch": 1
-},
-{
 "name": "perf-webkit-phone",
 "mode": "perf",
 "browser": "webkit",
@@ -103,21 +116,5 @@
 "h": 844,
 "dpr": 3,
 "touch": 1
-},
-{
-"name": "perf-webkit-laptop",
-"mode": "perf",
-"browser": "webkit",
-"w": 1440,
-"h": 900,
-"dpr": 2
-},
-{
-"name": "perf-firefox-laptop",
-"mode": "perf",
-"browser": "firefox",
-"w": 1440,
-"h": 900,
-"dpr": 1
 }
 ]
