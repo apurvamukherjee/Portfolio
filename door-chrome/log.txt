@@ -1,18 +1,15 @@
-ok   chrome the bike runs 
-   round 1: ready after 6331 ms chaseDrive-CLIsXFhb.js 180, solids-CAu3KLIf.bin 551
-ok   chrome from behind 
-ok   chrome the sound runs running
-ok   chrome he rides 149 km/h
-ok   chrome mute 
-   said WebGL: INVALID_OPERATION: loseContext: context already lost
-ok   chrome back on the page 
-ok   chrome engine off or back to the street running running:0
-   round 2: ready after 8553 ms 
-ok   chrome from behind 
-ok   chrome the sound runs running
-ok   chrome he rides 149 km/h
-ok   chrome mute 
-   said WebGL: INVALID_OPERATION: loseContext: context already lost
-ok   chrome back on the page 
-ok   chrome engine off or back to the street running running:0
-all good
+FAIL chrome the bike runs 
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator('.st-go') to be visible
+
+    at /Users/runner/work/Portfolio/Portfolio/tests/scratch/door.mjs:21:44 {
+  log: [ "  - waiting for locator('.st-go') to be visible" ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
