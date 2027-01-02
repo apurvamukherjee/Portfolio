@@ -56,11 +56,18 @@ if (E.MODE === 'film') {
     look()
     if (window.PerformanceObserver) try { window.__l = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__l.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ entryTypes: ['longtask'] }) } catch {}
   })
+  // COST=1: each shader by itself, one after another, to see which are slow
+  if (E.COST) await p.addInitScript(() => {
+    window.__c = []; const G = WebGL2RenderingContext.prototype, link = G.linkProgram, src = G.shaderSource
+    G.shaderSource = function (s, t) { s.__t = t; return src.call(this, s, t) }
+    G.linkProgram = function (pr) { const t = performance.now(); link.call(this, pr); this.getProgramParameter(pr, this.LINK_STATUS); const f = this.getAttachedShaders(pr).map((s) => s.__t || '').sort((a, b) => b.length - a.length)[0]; const defs = [...f.matchAll(/#define (LAMPS|TRAFFIC|BONED|MIRROR|MIRRORED|SHADOW|RINGS|SEE|GLASS|TAPS|DEEP|WIDE|SPAN|OVER) ?([\w.]*)/g)].map((m) => m[1] + m[2]).join(','); window.__c.push([Math.round(performance.now() - t), f.length, defs, f.replace(/\s+/g, ' ').slice(-70)].join(' ')) }
+  })
   const began = Date.now()
   await p.goto(`http://localhost:5173/lab6.html${E.QUERY || ''}`)
   const gpu = await p.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const x = g && g.getExtension('WEBGL_debug_renderer_info'); return g ? (x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)) : 'no webgl2' })
   await p.waitForSelector('.nr[data-ready]')
   const ready = Date.now() - began
+  if (E.COST) { const c = await p.evaluate(() => window.__c); console.log('ready ' + ready + '\n' + c.join('\n')); await b.close(); process.exit(0) }
   await p.waitForTimeout(1500)
   await p.screenshot({ path: `${out}/start.png` })
   const size = () => p.evaluate(() => { const c = document.querySelector('.nr-road canvas'); return [c.width, c.height] })

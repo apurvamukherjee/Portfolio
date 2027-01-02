@@ -37,6 +37,7 @@ jobs:
       PLAN: ${{ matrix.run.plan }}
       QUERY: ${{ matrix.run.query }}
       SCALE: ${{ matrix.run.w == 1280 && '0.66667' || '1' }}
+      COST: ${{ matrix.run.cost }}
       HEADED: ${{ matrix.run.headed }}
     steps:
       - uses: actions/checkout@v4
