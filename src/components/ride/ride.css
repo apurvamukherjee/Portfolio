@@ -247,14 +247,10 @@ html[data-riding] #root {
   position: relative;
   width: clamp(104px, 11vw, 150px);
   justify-self: end;
+  container-type: inline-size;
 }
 .nr-clock svg {
   display: block;
-}
-.nr-clock .nr-clock-now {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
 }
 .nr-clock text {
   fill: var(--paper);
@@ -264,16 +260,37 @@ html[data-riding] #root {
   fill: #a9a493;
   font: 700 8px var(--type);
 }
-.nr-clock .nr-clock-speed {
-  fill: #ffd98a;
-  font: 800 19px var(--type);
-}
 .nr-clock .nr-clock-unit {
   fill: #a9a493;
   font: 700 6.500px var(--type);
 }
-.nr-clock .nr-clock-gear {
-  font: 700 9px var(--type);
+.nr-clock-speed,
+.nr-clock-gear {
+  position: absolute;
+  inset: 60.7% 0 auto;
+  display: flex;
+  justify-content: center;
+  color: #ffd98a;
+  font: 800 15.8cqw/1.5 var(--type);
+}
+.nr-clock-gear {
+  top: 55.4%;
+  color: var(--paper);
+  font-size: 7.5cqw;
+  font-weight: 700;
+}
+.nr-reel {
+  height: 1.5em;
+  overflow: hidden;
+}
+.nr-reel[hidden] {
+  display: none;
+}
+.nr-reel i {
+  display: block;
+  font-style: normal;
+  white-space: pre;
+  will-change: transform;
 }
 .nr-needle {
   position: absolute;

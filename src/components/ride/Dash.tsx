@@ -11,18 +11,24 @@ const SWEEP = 128
 const angle = (rpm: number) => -SWEEP + (Math.min(rpm, LIMIT_RPM + 500) / 13000) * SWEEP * 2
 const on = (r: number, deg: number) => `${(60 + Math.sin((deg * Math.PI) / 180) * r).toFixed(1)} ${(60 - Math.cos((deg * Math.PI) / 180) * r).toFixed(1)}`
 
+/** A strip of figures, one under the other, pushed up until this one shows. */
+const turned = (line: number) => `translateY(${-1.5 * line}em)`
+
 /** The bike's own clock: revs on the needle, speed in the window. */
 export function Clock({ ref }: { ref: Ref<Reading> }) {
   const needle = useRef<HTMLSpanElement>(null)
-  const speed = useRef<SVGTextElement>(null)
-  const gear = useRef<SVGTextElement>(null)
+  const speed = useRef<HTMLSpanElement>(null)
+  const gear = useRef<HTMLElement>(null)
   useImperativeHandle(ref, () => ({
     read({ rpm, kmh: exactly, gear: now }) {
       needle.current!.style.transform = `rotate(${angle(rpm).toFixed(1)}deg)`
-      const kmh = String(Math.round(exactly))
-      if (speed.current!.textContent !== kmh) speed.current!.textContent = kmh
-      const g = String(now || 'N')
-      if (gear.current!.textContent !== g) gear.current!.textContent = g
+      const kmh = Math.round(exactly)
+      ;[100, 10, 1].forEach((worth, i) => {
+        const reel = speed.current!.children[i] as HTMLElement
+        reel.hidden = kmh < worth && worth > 1
+        ;(reel.firstChild as HTMLElement).style.transform = turned(Math.floor(kmh / worth) % 10)
+      })
+      gear.current!.style.transform = turned(now)
     },
   }))
   return (
@@ -46,15 +52,17 @@ export function Clock({ ref }: { ref: Ref<Reading> }) {
           km/h
         </text>
       </svg>
-      {/* What changes on every frame is a thing of its own: the face behind it is never painted again. */}
-      <svg viewBox="0 0 120 120" className="nr-clock-now">
-        <text ref={speed} x="60" y="94" className="nr-clock-speed">
-          0
-        </text>
-        <text ref={gear} x="60" y="77" className="nr-clock-gear">
-          N
-        </text>
-      </svg>
+      {/* What changes on every frame is only ever moved, never painted again: a busy phone drops what it has to paint. */}
+      <span className="nr-reel nr-clock-gear">
+        <i ref={gear}>{'N123456'.split('').join('\n')}</i>
+      </span>
+      <span ref={speed} className="nr-clock-speed">
+        {[100, 10, 1].map((worth) => (
+          <span key={worth} className="nr-reel" hidden={worth > 1}>
+            <i>{'0123456789'.split('').join('\n')}</i>
+          </span>
+        ))}
+      </span>
       <span ref={needle} className="nr-needle" />
     </div>
   )
