@@ -87,7 +87,7 @@ void main(){
     float face=abs(vOwn.x); vec2 uv=vec2(0.); float k=0.; vec3 own=normalize(vOwnUp);
     if(own.x*sign(vOwn.x)>.45&&face>.05){ vec2 q=vOwn.x<0.?turnedOver(-vOwn.z,vOwn.y):vec2(-vOwn.z,vOwn.y); uv=vec2((q.x+.35)/1.95,q.y/1.3*.66667+.33333); k=1.; }
     else if(own.z<-.35&&-vOwn.z>1.2&&vOwn.y>.84){ uv=vec2(.2+(.5-vOwn.x/.3)*.16,(vOwn.y-.8)/.2*.3333); k=step(uv.y,.33); }
-    else if(own.y>.3&&face<.11&&-vOwn.z<1.){ uv=vec2(.36+(vOwn.x/.3+.5)*.3,(-vOwn.z+.25)/1.65*.3333); k=1.; }
+    else if(own.y>.3&&abs(vOwn.x)<.085){ float z=-vOwn.z; bool tail=z<.3; k=tail?step(-.2,z)*step(z,-.04):step(.55,z)*step(z,.8); uv=vec2(.36+(vOwn.x/.3+.5)*.3,(tail?(z+.2)/.16*.3:.33+(z-.55)/.25*.67)*.3333); }
     if(is(PLATE)){ float back_=vOwn.z>0.?1.:-1.; uv=vec2(.36+.065*((vOwn.y-(back_>0.?.643:.682))/(back_>0.?.1:.066)+.5),.17+.15*(.5-back_*vOwn.x/(back_>0.?.2:.17))); k=step(.5,own.z*back_); }
     bool painted=is(PLATE)||is(PAINT)||is(SATIN)||is(ALLOY)||is(GUNMETAL);
     if(is(ALLOY)&&(vOwn.y<.42||vOwn.y>.62)) k=0.;

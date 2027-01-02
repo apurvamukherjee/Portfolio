@@ -119,13 +119,16 @@ void main(){
   float oil=smoothstep(.56,.75,tfbm(uv+.44,9.))*exp(-pow((mod((uv.x-.5)*12.+1.85,3.7)-1.85)/.5,2.));
   gl_FragColor=vec4(tar,cut,low,max(oil,wheelway(uv.x)*.55));
 }`
-const SKIN = /* glsl */ `void main(){ vec2 uv=gl_FragCoord.xy/uSize; float h=high(uv); vec3 c; float r; look(uv,h,c,r); gl_FragColor=vec4(sqrt(c),clamp(h,0.,1.)); }`
-const SHAPE = /* glsl */ `void main(){ vec2 uv=gl_FragCoord.xy/uSize; vec2 e=vec2(1./uSize.x,0.);
-  float h=high(uv),hx=high(uv+e.xy)-high(uv-e.xy),hy=high(uv+e.yx)-high(uv-e.yx);
-  vec2 slope=vec2(hx,hy)*DEEP*uSize.x/(2.*WIDE);
-  float round_=0.; for(int i=0;i<8;i++){ float a=float(i)*.785; round_+=max(0.,high(uv+vec2(cos(a),sin(a))*3.5*e.x)-h); }
-  vec3 c; float r; look(uv,h,c,r);
-  gl_FragColor=vec4(clamp(slope*.5,-1.,1.)*.5+.5,r,clamp(1.-round_*.3,0.,1.)); }`
+const HEIGHT = /* glsl */ `void main(){ gl_FragColor=vec4(high(gl_FragCoord.xy/uSize),0.,0.,1.); }`
+// Both pictures in one go, from the heights alone: asking `high` at every point around takes the card seconds to make ready.
+const FINISH = /* glsl */ `
+layout(location=0) out vec4 skin; layout(location=1) out vec4 shape; uniform sampler2D uHigh;
+float at(float x,float y){ return texture(uHigh,(gl_FragCoord.xy+vec2(x,y))/uSize).r; }
+void main(){ vec2 uv=gl_FragCoord.xy/uSize; float h=at(0.,0.); vec3 c; float r; look(uv,h,c,r);
+  skin=vec4(sqrt(c),clamp(h,0.,1.));
+  vec2 slope=vec2(at(1.,0.)-at(-1.,0.),at(0.,1.)-at(0.,-1.))*DEEP*uSize.x/(2.*WIDE);
+  float round_=0.; for(int i=0;i<8;i++){ float a=float(i)*.785; round_+=max(0.,at(cos(a)*3.5,sin(a)*3.5)-h); }
+  shape=vec4(clamp(slope*.5,-1.,1.)*.5+.5,r,clamp(1.-round_*.3,0.,1.)); }`
 
 const PUFF = /* glsl */ `void main(){ vec2 uv=gl_FragCoord.xy/uSize; vec2 p=uv*2.-1.; float r=length(p);
   vec2 w=uv*3.+vec2(fbm(uv*5.),fbm(uv*5.+9.))*1.1; float n=fbm(w*1.6+3.);
@@ -138,22 +141,29 @@ export function bake(renderer: THREE.WebGLRenderer, size: number) {
   const scene = new THREE.Scene().add(quad)
   const camera = new THREE.Camera()
   const far = renderer.capabilities.getMaxAnisotropy()
-  const made: { target: THREE.WebGLRenderTarget; material: THREE.ShaderMaterial }[] = []
-  /** The picture is there at once, and empty until `paint`. */
-  const draw = (code: string, out: string, wide: number) => {
-    const target = new THREE.WebGLRenderTarget(wide, wide, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: Math.min(8, far) })
-    const material = new THREE.ShaderMaterial({ vertexShader: 'void main(){ gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `uniform vec2 uSize;\n${TILE}\n${code}\n${out}`, uniforms: { uSize: { value: new THREE.Vector2(wide, wide) } }, depthTest: false, depthWrite: false })
-    made.push({ target, material })
-    return target.texture
+  const made: { target: THREE.WebGLRenderTarget; material: THREE.ShaderMaterial; passing: boolean }[] = []
+  /** The pictures are there at once, and empty until `paint`. */
+  const draw = (code: string, out: string, wide: number, high?: THREE.Texture) => {
+    const passing = out === HEIGHT
+    const target = new THREE.WebGLRenderTarget(wide, wide, {
+      count: high ? 2 : 1, depthBuffer: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping,
+      ...(passing ? { type: THREE.HalfFloatType } : { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: Math.min(8, far) }),
+    })
+    const material = new THREE.ShaderMaterial({ vertexShader: 'void main(){ gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `uniform vec2 uSize;\n${TILE}\n${code}\n${out}`, uniforms: { uSize: { value: new THREE.Vector2(wide, wide) }, uHigh: { value: high ?? null } }, depthTest: false, depthWrite: false, glslVersion: high ? THREE.GLSL3 : null })
+    made.push({ target, material, passing })
+    return target.textures
   }
-  const ground = (code: string, wide = size): Ground => ({ skin: draw(code, SKIN, wide), shape: draw(code, SHAPE, wide) })
+  const ground = (code: string, wide = size): Ground => {
+    const [skin, shape] = draw(code, FINISH, wide, draw(code, HEIGHT, wide)[0])
+    return { skin, shape }
+  }
   return {
     asphalt: ground(ASPHALT),
     paving: ground(PAVING, size / 2),
     grass: ground(GRASS),
     plaster: ground(PLASTER, size / 2),
-    wear: draw(WEAR, WEAR_OUT, size),
-    puff: draw('', PUFF, 256),
+    wear: draw(WEAR, WEAR_OUT, size)[0],
+    puff: draw('', PUFF, 256)[0],
     materials: made.map((m) => m.material),
     /** Once, when the shaders are ready. */
     paint() {
@@ -166,6 +176,7 @@ export function bake(renderer: THREE.WebGLRenderer, size: number) {
       }
       renderer.setRenderTarget(before)
       quad.geometry.dispose()
+      made.filter((m) => m.passing).forEach((m) => m.target.dispose())
     },
     dispose: () => made.forEach((m) => m.target.dispose()),
   }
