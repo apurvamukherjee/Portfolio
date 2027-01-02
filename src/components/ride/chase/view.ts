@@ -52,7 +52,9 @@ export function startView() {
       // Pulling away it is left behind a little; on the brakes it runs up to him.
       surge = near(surge, clamp(r.pull / 10, -1.3, 1), r.pull < -3 ? 3.4 : 2, dt)
       open = near(open, k ** 1.45, 2.6, dt)
-      side = near(side, r.side, 3.6 + 4 * k, dt)
+      // However quick he is, a narrow picture has to keep him in it.
+      const slack = tall ? 0.35 : 1.2
+      side = clamp(near(side, r.side, 3.6 + 4 * k, dt), r.side - slack, r.side + slack)
       roll = near(roll, r.lean, 4, dt)
       jolt *= Math.exp(-7.5 * dt)
       // A wheel that slides is worth a look from higher up, and so is what it left on the road.
@@ -80,7 +82,7 @@ export function startView() {
       const across = Math.sin(az) * Math.cos(el) * far
       place(r.s + from - Math.cos(az) * Math.cos(el) * far, side + across + tremble(t, 0) * shake, high + Math.sin(el) * far + tremble(t, 3) * shake - jolt * 0.02, eye)
       // It looks down the road, unless there is something to see where he is.
-      const here = Math.max(1 - (1 - turn) ** 4, lifted * 0.72)
+      const here = Math.max(1 - (1 - turn) ** (tall ? 11 : 4), lifted * 0.72)
       place(r.s + mix(mix(8, 15, open), from, here), mix(side * 0.94 + tremble(t, 6) * shake * 1.6, side, here), mix(mix(1.02, 1.16, open) - tall * 0.5 + tremble(t, 9) * shake * 1.6 - surge * 0.1, mix(0.45, high + tall * 0.06, turn), here), aim)
       shot.fov = mix(wide(56 + 33 * open + surge * 3, aspect, mix(37, 60, open)), wide(36, aspect, 38), turn)
       shot.roll = (-roll * 0.27 + tremble(t, 12) * shake * 0.35) * (1 - turn)
