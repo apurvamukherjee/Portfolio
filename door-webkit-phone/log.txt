@@ -1,0 +1,91 @@
+ok   webkit the bike runs 
+   round 1: ready after 7099 ms chaseDrive-CLIsXFhb.js 180, solids-CAu3KLIf.bin 551
+ok   webkit from behind 
+ok   webkit the sound runs running
+ok   webkit he rides 149 km/h
+ok   webkit mute 
+   said WebGL: INVALID_OPERATION: loseContext: context already lost
+ok   webkit back on the page 
+ok   webkit engine off or back to the street running running:0
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.tap: Timeout 90000ms exceeded.
+Call log:
+  - waiting for getByText(/take it for a ride/i).first()
+    - locator resolved to <button type="button" class="st-go" data-cursor="ride">take it for a ride</button>
+  - attempting tap action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not stable
+    - retrying tap action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not stable
+    - retrying tap action
+      - waiting 100ms
+    3 × waiting for element to be visible, enabled and stable
+      - element is not stable
+    - retrying tap action
+      - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <header data-scrolled="true" class="site-header mx-auto flex h-16 items-center justify-between gap-3 rounded-full border px-3 md:px-5">…</header> from <div class="site-header-wrap sticky top-0 z-50 px-3 pt-2 notch:pt-11">…</div> subtree intercepts pointer events
+  - retrying tap action
+    - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <span class="case-tag-paper">…</span> from <div class="site-header-wrap sticky top-0 z-50 px-3 pt-2 notch:pt-11">…</div> subtree intercepts pointer events
+  - retrying tap action
+    - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+  - element was detached from the DOM, retrying
+
+    at /Users/runner/work/Portfolio/Portfolio/tests/scratch/door.mjs:23:70 {
+  log: [
+    '  - waiting for getByText(/take it for a ride/i).first()',
+    '    - locator resolved to <button type="button" class="st-go" data-cursor="ride">take it for a ride</button>',
+    '  - attempting tap action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not stable',
+    '    - retrying tap action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not stable',
+    '    - retrying tap action',
+    '      - waiting 100ms',
+    '    3 × waiting for element to be visible, enabled and stable',
+    '      - element is not stable',
+    '    - retrying tap action',
+    '      - waiting 500ms',
+    '    - waiting for element to be visible, enabled and stable',
+    '    - element is visible, enabled and stable',
+    '    - scrolling into view if needed',
+    '    - done scrolling',
+    '    - <header data-scrolled="true" class="site-header mx-auto flex h-16 items-center justify-between gap-3 rounded-full border px-3 md:px-5">…</header> from <div class="site-header-wrap sticky top-0 z-50 px-3 pt-2 notch:pt-11">…</div> subtree intercepts pointer events',
+    '  - retrying tap action',
+    '    - waiting 500ms',
+    '    - waiting for element to be visible, enabled and stable',
+    '    - element is visible, enabled and stable',
+    '    - scrolling into view if needed',
+    '    - done scrolling',
+    '    - <span class="case-tag-paper">…</span> from <div class="site-header-wrap sticky top-0 z-50 px-3 pt-2 notch:pt-11">…</div> subtree intercepts pointer events',
+    '  - retrying tap action',
+    '    - waiting 500ms',
+    '    - waiting for element to be visible, enabled and stable',
+    '    - element is visible, enabled and stable',
+    '    - scrolling into view if needed',
+    '    - done scrolling',
+    '  - element was detached from the DOM, retrying'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
