@@ -1,0 +1,41 @@
+ready 9507
+411 4258 DEEP.0075,WIDE2.6 oid main(){ gl_FragColor=vec4(high(gl_FragCoord.xy/uSize),0.,0.,1.); }
+182 4690 DEEP.0075,WIDE2.6 hape=vec4(clamp(slope*.5,-1.,1.)*.5+.5,r,clamp(1.-round_*.3,0.,1.)); }
+35 4280 DEEP.016,WIDE2.4 oid main(){ gl_FragColor=vec4(high(gl_FragCoord.xy/uSize),0.,0.,1.); }
+137 4712 DEEP.016,WIDE2.4 hape=vec4(clamp(slope*.5,-1.,1.)*.5+.5,r,clamp(1.-round_*.3,0.,1.)); }
+23 4259 DEEP.05,WIDE3.0 oid main(){ gl_FragColor=vec4(high(gl_FragCoord.xy/uSize),0.,0.,1.); }
+128 4691 DEEP.05,WIDE3.0 hape=vec4(clamp(slope*.5,-1.,1.)*.5+.5,r,clamp(1.-round_*.3,0.,1.)); }
+29 3857 DEEP.012,WIDE3.0 oid main(){ gl_FragColor=vec4(high(gl_FragCoord.xy/uSize),0.,0.,1.); }
+118 4289 DEEP.012,WIDE3.0 hape=vec4(clamp(slope*.5,-1.,1.)*.5+.5,r,clamp(1.-round_*.3,0.,1.)); }
+40 4618 DEEP.02,WIDE12.0 .5,2.)); gl_FragColor=vec4(tar,cut,low,max(oil,wheelway(uv.x)*.55)); }
+26 3576  n; gl_FragColor=vec4(clamp(vec2(hx,hy)*3.+p*.4,-1.,1.)*.5+.5,n,d*d); }
+118 2431  ))+at(vec2(0.,-2.))+at(vec2(0.,2.)))*.0625; gl_FragColor=vec4(c,1.); }
+131 2263  0?2.:1.); gl_FragColor=vec4(texture2D(uOver,vUv).rgb+c/16.*uMix,1.); }
+208 3629 TAPS8 028; c=mix(c,vec3(1.,.98,.95),uShot); gl_FragColor=vec4(c*uFade,1.); }
+228 14562 LAMPS1 .z),vWay),1.); return; } gl_FragColor=vec4(air(col,vAt,vWay),uMask); }
+185 14578 LAMPS1,BONED1 .z),vWay),1.); return; } gl_FragColor=vec4(air(col,vAt,vWay),uMask); }
+16 14549 LAMPS1 .z),vWay),1.); return; } gl_FragColor=vec4(air(col,vAt,vWay),uMask); }
+246 14580 LAMPS1,TRAFFIC1 .z),vWay),1.); return; } gl_FragColor=vec4(air(col,vAt,vWay),uMask); }
+175 11529 LAMPS2,SHADOW1,RINGS1 .a*uMirrored*min(1.,f*6.)); gl_FragColor=vec4(air(col,vAt,vWay),1.); }
+158 8556 LAMPS2 0.)); gl_FragColor=vec4(air(shade(s,vWay,v,vAt,vTurn),vAt,vWay),1.); }
+172 8040 LAMPS2 -4.); gl_FragColor=vec4(air(shade(s,vWay,v,vAt,vTurn),vAt,vWay),1.); }
+73 8167 LAMPS2 kyward(r)+bank,f); gl_FragColor=vec4(air(c,vAt,vec3(0.,30.,0.)),1.); }
+221 15714 LAMPS1 r=vec4(seen,1.); return; } gl_FragColor=vec4(air(seen,vAt,vWay),1.); }
+128 7701 LAMPS1 Way,v,vAt,vTurn); gl_FragColor=vec4(uFlat!=0.?c:air(c,vAt,vWay),1.); }
+102 2550  x(c,uHaze,1.-exp(-pow(far*uFog*.72,1.25))); gl_FragColor=vec4(c,1.); }
+163 7704 LAMPS1 gColor=vec4(air(shade(s,vWay,v,vAt,vTurn),vAt,vWay),clamp(a,0.,1.)); }
+54 18083  ndif #endif #endif #ifdef USE_FOG vFogDepth = - mvPosition.z; #endif }
+51 2439  ue*(ball+cone)*edge*exp(-vFar*uFog*1.3)*smoothstep(1.5,6.,vFar),0.); }
+104 8683 LAMPS2 loor(wq)+id+4.)))*.42; c=mix(c,body,in_); } gl_FragColor=vec4(c,1.); }
+12 14543 LAMPS1 .z),vWay),1.); return; } gl_FragColor=vec4(air(col,vAt,vWay),uMask); }
+8 14559 LAMPS1,BONED1 .z),vWay),1.); return; } gl_FragColor=vec4(air(col,vAt,vWay),uMask); }
+10 14561 LAMPS1,TRAFFIC1 .z),vWay),1.); return; } gl_FragColor=vec4(air(col,vAt,vWay),uMask); }
+61 7519 LAMPS2 5+uMid*.16,rim*(1.-core)); gl_FragColor=vec4(air(c,vAt,vec3(0.)),a); }
+97 7530 LAMPS1 Uv=q*.5+.5; vAt=spot.xyz; vWay=way; gl_Position=projectionMatrix*mv; }
+69 7190 LAMPS2 abs(vQ.y*2.-1.)); gl_FragColor=vec4(uMid*1.3+uTop*.6+uLampHue*.5,a); }
+45 2550  x(c,uHaze,1.-exp(-pow(far*uFog*.72,1.25))); gl_FragColor=vec4(c,1.); }
+36 18064  ndif #endif #endif #ifdef USE_FOG vFogDepth = - mvPosition.z; #endif }
+8 2439  ue*(ball+cone)*edge*exp(-vFar*uFog*1.3)*smoothstep(1.5,6.,vFar),0.); }
+10 7190 LAMPS2 abs(vQ.y*2.-1.)); gl_FragColor=vec4(uMid*1.3+uTop*.6+uLampHue*.5,a); }
+8 7519 LAMPS2 5+uMid*.16,rim*(1.-core)); gl_FragColor=vec4(air(c,vAt,vec3(0.)),a); }
+31 7511 LAMPS1 Uv=q*.5+.5; vAt=spot.xyz; vWay=way; gl_Position=projectionMatrix*mv; }
