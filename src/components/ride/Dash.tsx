@@ -1,10 +1,10 @@
 import { useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react'
-import { LIMIT_RPM, TOP_KMH, TOP_SPEED, type RideState } from './ride'
-import { BRIDGE_AT, BRIDGE_LONG } from './route'
+import type { Glance } from './drive'
+import { LIMIT_RPM } from './ride'
 
 /** Written to on every frame, straight into the drawing: nothing here is worth a render. */
 export interface Reading {
-  read: (s: Readonly<RideState>) => void
+  read: (glance: Glance) => void
 }
 
 const SWEEP = 128
@@ -17,11 +17,11 @@ export function Clock({ ref }: { ref: Ref<Reading> }) {
   const speed = useRef<SVGTextElement>(null)
   const gear = useRef<SVGTextElement>(null)
   useImperativeHandle(ref, () => ({
-    read(s) {
-      needle.current!.style.transform = `rotate(${angle(s.rpm).toFixed(1)}deg)`
-      const kmh = String(Math.round((s.v / TOP_SPEED) * TOP_KMH))
+    read({ rpm, kmh: exactly, gear: now }) {
+      needle.current!.style.transform = `rotate(${angle(rpm).toFixed(1)}deg)`
+      const kmh = String(Math.round(exactly))
       if (speed.current!.textContent !== kmh) speed.current!.textContent = kmh
-      const g = s.standing ? 'N' : String(s.gear + 1)
+      const g = String(now || 'N')
       if (gear.current!.textContent !== g) gear.current!.textContent = g
     },
   }))
@@ -74,8 +74,7 @@ export function MapScrap({ ref }: { ref: Ref<Reading> }) {
   }, [])
   const shown = useRef(-1)
   useImperativeHandle(ref, () => ({
-    read({ x }) {
-      const share = Math.min(1, x / (BRIDGE_AT + BRIDGE_LONG * 0.9))
+    read({ share }) {
       const i = Math.round(share * 120)
       if (i === shown.current) return
       shown.current = i
