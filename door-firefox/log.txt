@@ -1,33 +1,33 @@
-   said [JavaScript Warning: "WebGL context was lost." {file: "http://localhost:4173/assets/drive-DKTFQrB0.js" line: 2}]
+   said [JavaScript Warning: "WebGL context was lost." {file: "http://localhost:4173/assets/drive-0ygJKzMA.js" line: 2}]
 ok   firefox the bike runs 
    before 1 scroll 9936 tag 282 bike 360
    said THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
-   round 1: ready after 10256 ms chaseDrive-iXxfwx02.js 180, solids-CAu3KLIf.bin 551
+   round 1: ready after 8499 ms 
 ok   firefox from behind 
 ok   firefox the sound runs running
 ok   firefox he rides 149 km/h
 ok   firefox mute 
-   said [JavaScript Warning: "WebGL context was lost." {file: "http://localhost:4173/assets/chaseDrive-iXxfwx02.js" line: 4225}]
+   said [JavaScript Warning: "WebGL context was lost." {file: "http://localhost:4173/assets/chaseDrive-BqkRB0R7.js" line: 4225}]
    after scroll 9936 tag -1 bike 360
 ok   firefox back on the page 
 ok   firefox engine off or back to the street running running:0
    before 2 scroll 9936 tag 266 bike 360
-   round 2: ready after 4885 ms 
+   round 2: ready after 4378 ms 
 ok   firefox from behind 
 ok   firefox the sound runs running
-ok   firefox he rides 148 km/h
+ok   firefox he rides 147 km/h
 ok   firefox mute 
-   said [JavaScript Warning: "WebGL context was lost." {file: "http://localhost:4173/assets/chaseDrive-iXxfwx02.js" line: 4225}]
+   said [JavaScript Warning: "WebGL context was lost." {file: "http://localhost:4173/assets/chaseDrive-BqkRB0R7.js" line: 4225}]
    after scroll 9936 tag -1 bike 360
 ok   firefox back on the page 
 ok   firefox engine off or back to the street running running:0
    before 3 scroll 9936 tag 266 bike 360
-   round 3: ready after 4907 ms 
+   round 3: ready after 4563 ms 
 ok   firefox from behind 
 ok   firefox the sound runs running
-ok   firefox he rides 149 km/h
+ok   firefox he rides 148 km/h
 ok   firefox mute 
-   said [JavaScript Warning: "WebGL context was lost." {file: "http://localhost:4173/assets/chaseDrive-iXxfwx02.js" line: 4225}]
+   said [JavaScript Warning: "WebGL context was lost." {file: "http://localhost:4173/assets/chaseDrive-BqkRB0R7.js" line: 4225}]
    after scroll 9936 tag -1 bike 360
 ok   firefox back on the page 
 ok   firefox engine off or back to the street running running:0
