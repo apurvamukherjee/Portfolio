@@ -51,7 +51,7 @@ export function Clock({ ref }: { ref: Ref<Reading> }) {
         <text ref={speed} x="60" y="94" className="nr-clock-speed">
           0
         </text>
-        <text ref={gear} x="60" y="80" className="nr-clock-gear">
+        <text ref={gear} x="60" y="77" className="nr-clock-gear">
           N
         </text>
       </svg>
