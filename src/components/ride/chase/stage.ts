@@ -107,9 +107,16 @@ export function buildStage(renderer: THREE.WebGLRenderer, solids: Solids, grade:
   const clear = new THREE.Color(0)
   return {
     clear,
-    renderer, scene, camera, ground, city, machine, look, baked, heaven, traffic, air, bakeWalls,
-    /** Every shader, made ready without holding up the page. */
-    ready: () => renderer.compileAsync(scene, camera),
+    renderer, scene, camera, ground, city, machine, look, baked, heaven, traffic, air,
+    /** Every shader at once, without holding up the page, and then what is only drawn once. Call it before anything else. */
+    async ready() {
+      const all = new Set<THREE.Material>([...baked.materials, ...look.materials, ...mirrored.map((p) => p.mirror)])
+      scene.traverse((o) => 'material' in o && [o.material as THREE.Material].flat().forEach((m) => all.add(m)))
+      const sheet = new THREE.PlaneGeometry()
+      await renderer.compileAsync(new THREE.Scene().add(...[...all].map((m) => new THREE.Mesh(sheet, m))), camera)
+      baked.paint()
+      bakeWalls()
+    },
     /** `storm` is how much lightning there is in it. */
     setAir(a: Air, storm = 0) {
       const k = 1 + storm * 4.5

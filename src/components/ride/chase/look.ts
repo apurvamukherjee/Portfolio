@@ -56,6 +56,7 @@ export function buildLook(renderer: THREE.WebGLRenderer, options: { samples: num
   }
   return {
     scene,
+    materials: [down, up, final],
     uniforms: final.uniforms,
     setSize(w: number, h: number) {
       scene.setSize(w, h)
