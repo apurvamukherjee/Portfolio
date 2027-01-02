@@ -18,7 +18,7 @@ const ENGINE = [
 ]
 /** They all come out as loud as this. */
 const EVEN = 0.29
-const LEVEL = 0.8
+const LEVEL = 0.5
 /** Seconds a change takes, so that nothing clicks; and not every frame needs a new order. */
 const SOFT = 0.03
 const EVERY_S = 0.024
