@@ -1,0 +1,43 @@
+ok   firefox the bike runs 
+   said [JavaScript Warning: "WebGL context was lost." {file: "http://localhost:4173/assets/drive-BZ6yfgSJ.js" line: 2}]
+   said THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   round 1: ready after 9529 ms chaseDrive-CLIsXFhb.js 180, solids-CAu3KLIf.bin 551
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+ok   firefox from behind 
+ok   firefox the sound runs running
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+   said [JavaScript Warning: "WebGL warning: generateMipmap: Tex image TEXTURE_2D level 0 is incurring lazy initialization."]
+ok   firefox he rides 148 km/h
+ok   firefox mute 
+   said [JavaScript Warning: "WebGL context was lost." {file: "http://localhost:4173/assets/chaseDrive-CLIsXFhb.js" line: 4225}]
+ok   firefox back on the page 
+ok   firefox engine off or back to the street running running:0
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.waitForSelector: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator('.nr[data-ready]') to be visible
+
+    at /Users/runner/work/Portfolio/Portfolio/tests/scratch/door.mjs:24:11 {
+  log: [ "  - waiting for locator('.nr[data-ready]') to be visible" ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
