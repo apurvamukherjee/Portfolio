@@ -1,10 +1,10 @@
 0 0s
 300 2s
-600 5s
+600 4s
 900 7s
-1200 11s
-1500 14s
-1800 39s
-2100 79s
-frames 2130 slowest 1331 Failed to load resource: the server responded with a status of 404 (Not Found)
+1200 9s
+1500 11s
+1800 35s
+2100 73s
+frames 2130 slowest 1244 Failed to load resource: the server responded with a status of 404 (Not Found)
 Failed to load resource: the server responded with a status of 404 (Not Found)
