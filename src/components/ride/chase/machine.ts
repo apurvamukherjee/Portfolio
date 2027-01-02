@@ -259,17 +259,23 @@ function drawDecal(scale: number) {
   // Seen from above: the two red signs on the tank, the one on the tail, and what is on the nose
   into(CUTS.top, (w, h) => {
     const k = w / 0.3
-    const spot = (x: number, z: number, draw: () => void, long: number, turn = 0) => {
+    // Two strips of it: 16 cm of the tail, and 25 cm of the tank
+    const spot = (x: number, z: number, long: number, turn = 0) => {
+      const [from, deep, at, share] = z < 0.3 ? [-0.2, 0.16, 0, 0.3] : [0.55, 0.25, 0.33, 0.67]
       c.save()
-      c.translate(w / 2 + x * k, h - ((z + 0.25) / 1.65) * h)
-      c.scale(1, (h / 1.65) / k)
+      c.translate(w / 2 + x * k, h - (at + ((z - from) / deep) * share) * h)
+      c.scale(1, (share * h) / deep / k)
       c.rotate((turn * Math.PI) / 180)
-      c.scale(long * k, long * k)
-      draw()
+      c.scale((long * k) / 100, (long * k) / 100)
+      // By brush: each stroke lands heavy and leaves thin
+      for (const [x1, y1, x2, y2, heavy] of [[-42, -24, 40, -30, 12], [-32, -3, 30, -7, 10], [-48, 21, 48, 14, 13], [-15, -46, -19, 30, 12], [17, -44, 10, 46, 13], [-22, 24, -42, 46, 10], [20, 20, 44, 44, 12]]) {
+        const [dx, dy] = [x2 - x1, y2 - y1]
+        const l = Math.hypot(dx, dy)
+        const [nx, ny] = [(-dy / l) * heavy, (dx / l) * heavy]
+        shape(`M${x1 - nx * 0.5} ${y1 - ny * 0.5}Q${x1 - (dx / l) * heavy * 0.7} ${y1 - (dy / l) * heavy * 0.7} ${x1 + nx * 0.5} ${y1 + ny * 0.5}Q${x1 + dx * 0.5 + nx * 0.22} ${y1 + dy * 0.5 + ny * 0.22} ${x2 + nx * 0.36} ${y2 + ny * 0.36}L${x2 + (dx / l) * heavy * 0.5} ${y2 + (dy / l) * heavy * 0.5}L${x2 - nx * 0.3} ${y2 - ny * 0.3}Q${x1 + dx * 0.5 - nx * 0.3} ${y1 + dy * 0.5 - ny * 0.3} ${x1 - nx * 0.5} ${y1 - ny * 0.5}Z`, RED)
+      }
       c.restore()
     }
-    const strokes = 'M-40 -22H38M-30 -2H30M-44 22H44M-16 -44V40M18 -40L10 44M-34 40L-20 12M26 14L40 42'
-    const red = () => { c.strokeStyle = RED; c.lineWidth = 13; c.lineCap = 'round'; c.stroke(new Path2D(strokes)) }
     // Down its left edge, on its side: what the number plates say
     c.save()
     c.translate(w * 0.108, h * 0.265)
@@ -283,9 +289,9 @@ function drawDecal(scale: number) {
     c.textBaseline = 'middle'
     c.fillText('MASK 8975', 0, high * 0.04, long * 0.86)
     c.restore()
-    spot(0.04, 0.63, red, 0.085 / 100, 12)
-    spot(0.05, 0.735, red, 0.06 / 100, 20)
-    spot(0, -0.118, red, 0.07 / 100)
+    spot(0.034, 0.62, 0.07, 12)
+    spot(0.046, 0.722, 0.052, 20)
+    spot(0, -0.118, 0.06)
   })
   // On the nose, seen from the front: the name, and two white eyes like the man on the board
   into(CUTS.nose, (w, h) => {
