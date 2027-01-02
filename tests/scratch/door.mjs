@@ -20,7 +20,7 @@ await p.evaluate(() => scrollTo({ top: document.querySelector('.st-kerb').getBou
 await hit('.st-bike'); await wait(300); check('the bike runs', await p.locator('.st-ride[data-running]').count() === 1)
 const tag = p.locator('.st-go'); await tag.waitFor()
 const sizes = () => p.evaluate(() => performance.getEntriesByType('resource').filter((r) => /chase|solids/.test(r.name)).map((r) => r.name.split('/').pop() + ' ' + Math.round(r.encodedBodySize / 1000)))
-const kmh = () => p.evaluate(() => +document.querySelector('.nr-clock-speed')?.textContent)
+const kmh = () => p.evaluate(() => +[...document.querySelectorAll('.nr-clock-speed .nr-reel:not([hidden]) i')].map((e) => Math.round(-(parseFloat(e.style.transform.slice(11)) || 0) / 1.5)).join(''))
 const at = () => p.evaluate(() => `scroll ${Math.round(scrollY)} tag ${Math.round(document.querySelector('.st-go')?.getBoundingClientRect().top ?? -1)} bike ${Math.round(document.querySelector('.st-bike').getBoundingClientRect().top)}`)
 const state = () => p.evaluate(() => JSON.stringify({ nr: !!document.querySelector('.nr'), cls: document.querySelector('.nr')?.outerHTML.slice(0, 300), wait: document.querySelector('.nr-wait')?.outerHTML.slice(0, 300), canvases: [...document.querySelectorAll('.nr-road canvas')].map((c) => c.width + 'x' + c.height), running: !!document.querySelector('.st-ride[data-running]'), riding: document.documentElement.dataset.riding, hidden: document.hidden }))
 const ready = async () => { for (let i = 0; i < 30; i++) { if (await p.$('.nr[data-ready]')) return true; if (i % 5 === 4) console.log('   waiting', i + 1, 's', await state()); await wait(1000) } await p.screenshot({ path: 'out/stuck.png' }); return false }
