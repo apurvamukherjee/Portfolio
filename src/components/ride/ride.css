@@ -251,6 +251,11 @@ html[data-riding] #root {
 .nr-clock svg {
   display: block;
 }
+.nr-clock .nr-clock-now {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
 .nr-clock text {
   fill: var(--paper);
   text-anchor: middle;

@@ -42,17 +42,19 @@ export function Clock({ ref }: { ref: Ref<Reading> }) {
             </text>
           )
         })}
-        <text ref={speed} x="60" y="94" className="nr-clock-speed">
-          0
-        </text>
         <text x="60" y="104" className="nr-clock-unit">
           km/h
+        </text>
+      </svg>
+      {/* What changes on every frame is a thing of its own: the face behind it is never painted again. */}
+      <svg viewBox="0 0 120 120" className="nr-clock-now">
+        <text ref={speed} x="60" y="94" className="nr-clock-speed">
+          0
         </text>
         <text ref={gear} x="60" y="80" className="nr-clock-gear">
           N
         </text>
       </svg>
-      {/* Turned on every frame, so it is a thing of its own: the face behind it is never painted again. */}
       <span ref={needle} className="nr-needle" />
     </div>
   )
