@@ -1,0 +1,51 @@
+{
+ "progress": "0 1 1971 | 0.08 1 4145 | 0.3 1 4281 | 0.5 1 4952 | 0.76 1 12038 | 0.86 1 12222 | 0.96 1 12265 | ready 13272",
+ "tasks": "846+396 2470+84 2559+235 2814+1681 5012+102 5120+585 5794+1448 9813+659 10490+2375 12878+164 13104+129 13233+508 13742+356 22623+91 81261+246",
+ "kind": "chrome",
+ "w": 1440,
+ "h": 800,
+ "dpr": 2,
+ "touch": false,
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+ "ready": 14187,
+ "first": [
+  1390,
+  772
+ ],
+ "sizes": [
+  "1033x574",
+  "895x497",
+  "895x497",
+  "875x486",
+  "875x486",
+  "875x486",
+  "875x486",
+  "875x486",
+  "875x486",
+  "875x486",
+  "875x486",
+  "875x486"
+ ],
+ "frames": 3599,
+ "fps": 53,
+ "median": 16.7,
+ "p95": 18,
+ "p99": 34,
+ "worst": 1016.7,
+ "long": 20,
+ "parts": [
+  "57",
+  "52",
+  "60",
+  "60",
+  "51",
+  "60",
+  "52",
+  "41"
+ ],
+ "view": "hold ↑ or the mouse to ride, ← → steer, ",
+ "said": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}
