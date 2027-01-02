@@ -1,0 +1,66 @@
+name: Night ride check (scratch)
+on:
+  push:
+    branches: [check/night-ride-3d]
+concurrency:
+  group: ride3d
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      runs: ${{ steps.p.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "runs=$(tr -d '\n' < tests/scratch/ride3d.json)" >> "$GITHUB_OUTPUT"
+  look:
+    needs: plan
+    runs-on: macos-15
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ${{ fromJSON(needs.plan.outputs.runs) }}
+    env:
+      RUN: ${{ matrix.run.name }}
+      MODE: ${{ matrix.run.mode }}
+      BROWSER: ${{ matrix.run.browser }}
+      W: ${{ matrix.run.w }}
+      H: ${{ matrix.run.h }}
+      DPR: ${{ matrix.run.dpr }}
+      TOUCH: ${{ matrix.run.touch }}
+      FPS: ${{ matrix.run.fps }}
+      TO: ${{ matrix.run.to }}
+      PLAN: ${{ matrix.run.plan }}
+      QUERY: ${{ matrix.run.query }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: |
+          npm install --no-save --no-audit --no-fund playwright@1.66.1
+          if [ "$BROWSER" != chrome ]; then npx playwright install $BROWSER; fi
+          if [ "$MODE" = film ]; then which ffmpeg || brew install ffmpeg > /dev/null 2>&1 || true; fi
+      - run: |
+          mkdir -p out
+          npx vite --port 5173 --strictPort > /dev/null 2>&1 &
+          for i in $(seq 60); do curl -sf http://localhost:5173/lab6.html > /dev/null && break; sleep 1; done
+          node tests/scratch/ride3d.mjs 2>&1 | tee out/log.txt
+          if [ "$MODE" = film ]; then ffmpeg -v error -y -framerate $FPS -i out/f%05d.jpg -c:v libx264 -preset slow -crf 15 -pix_fmt yuv420p -movflags +faststart out/film.mp4; ls -la out/film.mp4; mkdir keep; for f in out/f*00.jpg; do cp $f keep/; done; rm -f out/f*.jpg; mv keep out/; fi
+      - if: always()
+        env:
+          URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          git config --global user.name "Apurva Mukherjee" && git config --global user.email "71991123+apurvamukherjee@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            rm -rf s && (git clone -q --depth 1 -b check/night-ride-3d-shots "$URL" s || (mkdir s && cd s && git init -q -b check/night-ride-3d-shots && git remote add origin "$URL"))
+            rm -rf "s/$RUN" && cp -r out "s/$RUN" && echo "${{ github.sha }}" > "s/$RUN/sha"
+            (cd s && git add -A && git commit -q -m "Night ride check" && git push -q origin check/night-ride-3d-shots) && break
+            sleep $((RANDOM % 6 + 1))
+          done
