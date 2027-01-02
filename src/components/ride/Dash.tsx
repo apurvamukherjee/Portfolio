@@ -1,28 +1,34 @@
 import { useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react'
-import { LIMIT_RPM, TOP_KMH, TOP_SPEED, type RideState } from './ride'
-import { BRIDGE_AT, BRIDGE_LONG } from './route'
+import type { Glance } from './drive'
+import { LIMIT_RPM } from './ride'
 
 /** Written to on every frame, straight into the drawing: nothing here is worth a render. */
 export interface Reading {
-  read: (s: Readonly<RideState>) => void
+  read: (glance: Glance) => void
 }
 
 const SWEEP = 128
 const angle = (rpm: number) => -SWEEP + (Math.min(rpm, LIMIT_RPM + 500) / 13000) * SWEEP * 2
 const on = (r: number, deg: number) => `${(60 + Math.sin((deg * Math.PI) / 180) * r).toFixed(1)} ${(60 - Math.cos((deg * Math.PI) / 180) * r).toFixed(1)}`
 
+/** A strip of figures, one under the other, pushed up until this one shows. */
+const turned = (line: number) => `translateY(${-1.5 * line}em)`
+
 /** The bike's own clock: revs on the needle, speed in the window. */
 export function Clock({ ref }: { ref: Ref<Reading> }) {
   const needle = useRef<HTMLSpanElement>(null)
-  const speed = useRef<SVGTextElement>(null)
-  const gear = useRef<SVGTextElement>(null)
+  const speed = useRef<HTMLSpanElement>(null)
+  const gear = useRef<HTMLElement>(null)
   useImperativeHandle(ref, () => ({
-    read(s) {
-      needle.current!.style.transform = `rotate(${angle(s.rpm).toFixed(1)}deg)`
-      const kmh = String(Math.round((s.v / TOP_SPEED) * TOP_KMH))
-      if (speed.current!.textContent !== kmh) speed.current!.textContent = kmh
-      const g = s.standing ? 'N' : String(s.gear + 1)
-      if (gear.current!.textContent !== g) gear.current!.textContent = g
+    read({ rpm, kmh: exactly, gear: now }) {
+      needle.current!.style.transform = `rotate(${angle(rpm).toFixed(1)}deg)`
+      const kmh = Math.round(exactly)
+      ;[100, 10, 1].forEach((worth, i) => {
+        const reel = speed.current!.children[i] as HTMLElement
+        reel.hidden = kmh < worth && worth > 1
+        ;(reel.firstChild as HTMLElement).style.transform = turned(Math.floor(kmh / worth) % 10)
+      })
+      gear.current!.style.transform = turned(now)
     },
   }))
   return (
@@ -42,17 +48,21 @@ export function Clock({ ref }: { ref: Ref<Reading> }) {
             </text>
           )
         })}
-        <text ref={speed} x="60" y="94" className="nr-clock-speed">
-          0
-        </text>
         <text x="60" y="104" className="nr-clock-unit">
           km/h
         </text>
-        <text ref={gear} x="60" y="80" className="nr-clock-gear">
-          N
-        </text>
       </svg>
-      {/* Turned on every frame, so it is a thing of its own: the face behind it is never painted again. */}
+      {/* What changes on every frame is only ever moved, never painted again: a busy phone drops what it has to paint. */}
+      <span className="nr-reel nr-clock-gear">
+        <i ref={gear}>{'N123456'.split('').join('\n')}</i>
+      </span>
+      <span ref={speed} className="nr-clock-speed">
+        {[100, 10, 1].map((worth) => (
+          <span key={worth} className="nr-reel" hidden={worth > 1}>
+            <i>{'0123456789'.split('').join('\n')}</i>
+          </span>
+        ))}
+      </span>
       <span ref={needle} className="nr-needle" />
     </div>
   )
@@ -74,8 +84,7 @@ export function MapScrap({ ref }: { ref: Ref<Reading> }) {
   }, [])
   const shown = useRef(-1)
   useImperativeHandle(ref, () => ({
-    read({ x }) {
-      const share = Math.min(1, x / (BRIDGE_AT + BRIDGE_LONG * 0.9))
+    read({ share }) {
       const i = Math.round(share * 120)
       if (i === shown.current) return
       shown.current = i

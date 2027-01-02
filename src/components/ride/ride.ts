@@ -6,7 +6,7 @@
 
 export const TOP_SPEED = 1000
 /** What the clock reads flat out. */
-export const TOP_KMH = 86
+export const TOP_KMH = 196
 export const IDLE_RPM = 1500
 export const LIMIT_RPM = 12500
 

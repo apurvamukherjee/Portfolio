@@ -1,5 +1,5 @@
-/** Sends for the ride and its engine. Asked for again, both are already here. */
+/** Sends for the ride, and for whatever its picture is made of. Asked for again, it is already here. */
 export const loadRide = () => {
-  void import('./rideSound').then((m) => m.fetchNotes())
+  void import('./drive').then((m) => m.prepareDrive())
   return import('./NightRide').then((m) => ({ default: m.NightRide }))
 }

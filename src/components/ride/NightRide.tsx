@@ -9,12 +9,13 @@ import { useUi } from '../../lib/ui'
 import { BikeInParts } from '../sections/street/Bike'
 import { Speaker } from '../shared/SoundToggle'
 import { Clock, MapScrap, type Reading } from './Dash'
-import { startDrive, type Caught, type Drive } from './drive'
+import { startDrive, type Caught, type Drive, type Options } from './drive'
 import { CHAPTERS } from './route'
 import './ride.css'
 
-/** How far a finger slides before he changes lane. */
+/** How far a finger slides before he changes lane, seen from the side; and until the bars are right over, from behind. */
 const SLIDE = 34
+const FULL_LOCK = 70
 const LEAVE_MS = 340
 
 /** The light everything opens from: the bike's own headlight if it is on the page, or the middle of it. */
@@ -39,8 +40,9 @@ const Key = ({ children }: { children: ReactNode }) => (
 
 /**
  * About a minute through Kolkata at night on my own bike, from the front door to the middle of Howrah
- * Bridge, where a camera is waiting. Hold to ride; let go and he rolls to a stop. With motion turned down
- * the same road is a set of still pictures.
+ * Bridge, where a camera is waiting. Hold to ride; let go and he rolls to a stop. Whoever is behind him steers
+ * with left and right; where the machine only carries the flat ride, seen from the side, right is the throttle.
+ * With motion turned down the same road is a set of still pictures.
  */
 export function NightRide({ dusk, onClose }: { dusk: boolean; onClose: () => void }) {
   const still = useReducedMotion() ?? false
@@ -48,7 +50,8 @@ export function NightRide({ dusk, onClose }: { dusk: boolean; onClose: () => voi
   const hang = useUi((s) => s.setRidePhoto)
   const [spot] = useState(lampSpot)
   const [swallowed, setSwallowed] = useState(still)
-  const [ready, setReady] = useState(false)
+  const [view, setView] = useState<Drive['view'] | null>(null)
+  const [plain, setPlain] = useState(false)
   const [closed, setClosed] = useState(false)
   const [progress, setProgress] = useState(0)
   const [chapter, setChapter] = useState(0)
@@ -58,7 +61,7 @@ export function NightRide({ dusk, onClose }: { dusk: boolean; onClose: () => voi
   const [caught, setCaught] = useState<Caught | null>(null)
   const [leaving, setLeaving] = useState(false)
   const root = useRef<HTMLDivElement>(null)
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const road = useRef<HTMLDivElement>(null)
   const sheets = useRef<HTMLDivElement>(null)
   const clock = useRef<Reading>(null)
   const map = useRef<Reading>(null)
@@ -69,15 +72,15 @@ export function NightRide({ dusk, onClose }: { dusk: boolean; onClose: () => voi
 
   useEffect(() => {
     let over = false
-    void startDrive({
-      canvas: canvas.current!,
+    const options: Options = {
+      road: road.current!,
       sheets: [...sheets.current!.querySelectorAll('svg')],
       dusk,
       still,
       onProgress: setProgress,
-      onFrame(s) {
-        clock.current?.read(s)
-        map.current?.read(s)
+      onFrame(glance) {
+        clock.current?.read(glance)
+        map.current?.read(glance)
       },
       onChapter: setChapter,
       onWaiting: setWaiting,
@@ -85,11 +88,20 @@ export function NightRide({ dusk, onClose }: { dusk: boolean; onClose: () => voi
         setCaught(shot)
         setCruising(false)
       },
-    }).then(
+    }
+    // The graphics card can walk out half way. Then he starts again, drawn flat.
+    const onLost = () => {
+      if (over) return
+      setView(null)
+      setCaught(null)
+      setCruising(false)
+      setPlain(true)
+    }
+    void startDrive(options, { plain, onLost }).then(
       (started) => {
         if (over) return started.stop()
         drive.current = started
-        setReady(true)
+        setView(started.view)
       },
       () => setClosed(true),
     )
@@ -98,7 +110,7 @@ export function NightRide({ dusk, onClose }: { dusk: boolean; onClose: () => voi
       drive.current?.stop()
       drive.current = null
     }
-  }, [dusk, still])
+  }, [dusk, still, plain])
 
   // Once the light has swallowed it, the page behind rests: nothing on it is laid out, painted or moved
   // until he is home, and then it is where it was and has the focus back.
@@ -163,7 +175,15 @@ export function NightRide({ dusk, onClose }: { dusk: boolean; onClose: () => voi
     if (on) setCruising(false)
   }
 
+  const ready = view !== null
+  const behind = view === 'behind'
   const riding = ready && !still && !caught && !leaving
+  // Both arrows held: the last one pressed has it, and the other takes over when it is let go.
+  const turns = useRef<number[]>([])
+  const turn = (way: -1 | 1, down: boolean) => {
+    turns.current = [...turns.current.filter((t) => t !== way), ...(down ? [way] : [])]
+    drive.current?.steer(turns.current.at(-1) ?? 0)
+  }
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return
     const down = e.type === 'keydown'
@@ -179,12 +199,16 @@ export function NightRide({ dusk, onClose }: { dusk: boolean; onClose: () => voi
     e.stopPropagation()
     if (!riding) return
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
-    if (key === 'ArrowRight' || key === 'd' || key === ' ') drive.current?.throttle(down)
-    else if (key === 'ArrowLeft' || key === 'a') brake(down)
-    else if (key === 'ArrowUp' || key === 'w') {
-      if (down && !e.repeat) drive.current?.steer(-1)
-    } else if (key === 'ArrowDown' || key === 's') {
-      if (down && !e.repeat) drive.current?.steer(1)
+    const [up, left, downward, right] = [key === 'ArrowUp' || key === 'w', key === 'ArrowLeft' || key === 'a', key === 'ArrowDown' || key === 's', key === 'ArrowRight' || key === 'd']
+    if (behind ? up : right || key === ' ') drive.current?.throttle(down)
+    else if (behind ? downward : left) brake(down)
+    else if (behind && (left || right)) {
+      if (!e.repeat) turn(left ? -1 : 1, down)
+    } else if (behind && key === ' ') {
+      drive.current?.slide(down)
+      if (down) setCruising(false)
+    } else if (!behind && (up || downward)) {
+      if (down && !e.repeat) drive.current?.steer(up ? -1 : 1)
     } else if (!down || e.repeat) return
     else if (key === 'h') drive.current?.horn()
     else if (key === 'l') {
@@ -205,18 +229,26 @@ export function NightRide({ dusk, onClose }: { dusk: boolean; onClose: () => voi
     }
   }, [])
 
-  // Anywhere on the road is the throttle; sliding up or down is the bars.
-  const finger = useRef<{ id: number; y: number } | null>(null)
+  // Anywhere on the road is the throttle, and sliding is the bars: across from behind him, up and down from the side.
+  const finger = useRef<{ id: number; x: number; y: number } | null>(null)
   const grab = (e: ReactPointerEvent<HTMLElement>) => {
     if (!riding || finger.current || e.button > 0) return
     audio()
-    finger.current = { id: e.pointerId, y: e.clientY }
+    finger.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
     e.currentTarget.setPointerCapture(e.pointerId)
     drive.current?.throttle(true)
   }
   const slide = (e: ReactPointerEvent) => {
     const at = finger.current
-    if (at?.id !== e.pointerId || Math.abs(e.clientY - at.y) < SLIDE) return
+    if (at?.id !== e.pointerId) return
+    if (behind) {
+      const way = (e.clientX - at.x) / FULL_LOCK
+      drive.current?.steer(Math.max(-1, Math.min(1, way)))
+      // The middle comes along, so that turning back is never a long way.
+      if (Math.abs(way) > 1) at.x = e.clientX - Math.sign(way) * FULL_LOCK
+      return
+    }
+    if (Math.abs(e.clientY - at.y) < SLIDE) return
     drive.current?.steer(e.clientY < at.y ? -1 : 1)
     at.y = e.clientY
   }
@@ -224,6 +256,7 @@ export function NightRide({ dusk, onClose }: { dusk: boolean; onClose: () => voi
     if (finger.current?.id !== e.pointerId) return
     finger.current = null
     drive.current?.throttle(false)
+    if (behind) drive.current?.steer(0)
   }
 
   const { time, place, note } = CHAPTERS[chapter]
@@ -245,8 +278,8 @@ export function NightRide({ dusk, onClose }: { dusk: boolean; onClose: () => voi
       <div ref={sheets} hidden>
         <BikeInParts />
       </div>
-      <canvas
-        ref={canvas}
+      <div
+        ref={road}
         className="nr-road"
         onPointerDown={grab}
         onPointerMove={slide}
@@ -310,9 +343,17 @@ export function NightRide({ dusk, onClose }: { dusk: boolean; onClose: () => voi
           <div className="nr-hands">
             <p className="nr-hint" data-shown={(waiting && riding) || undefined}>
               <span className="nr-if-keys">
-                hold <Key>→</Key> or the mouse to ride, <Key>↑</Key> <Key>↓</Key> change lane, <Key>H</Key> horn
+                {behind ? (
+                  <>
+                    hold <Key>↑</Key> or the mouse to ride, <Key>←</Key> <Key>→</Key> steer, <Key>↓</Key> brake, <Key>space</Key> slide
+                  </>
+                ) : (
+                  <>
+                    hold <Key>→</Key> or the mouse to ride, <Key>↑</Key> <Key>↓</Key> change lane, <Key>H</Key> horn
+                  </>
+                )}
               </span>
-              <span className="nr-if-touch">hold anywhere to ride, slide up or down to change lane</span>
+              <span className="nr-if-touch">hold anywhere to ride, slide {behind ? 'left or right to steer' : 'up or down to change lane'}</span>
             </p>
             <div className="nr-pedals">
               <button
