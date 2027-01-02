@@ -66,6 +66,7 @@ export async function rideBehind({ road, dusk, still, onProgress, onFrame, onCha
   const stage = buildStage(renderer, solids, grade)
   let over = false
   const drop = () => {
+    if (over) return
     over = true
     stage.dispose()
     renderer.dispose()
