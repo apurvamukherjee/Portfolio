@@ -36,6 +36,7 @@ jobs:
       TO: ${{ matrix.run.to }}
       PLAN: ${{ matrix.run.plan }}
       QUERY: ${{ matrix.run.query }}
+      SCALE: ${{ matrix.run.w == 1280 && '0.66667' || '1' }}
       HEADED: ${{ matrix.run.headed }}
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +54,7 @@ jobs:
           npx vite --port 5173 --strictPort > /dev/null 2>&1 &
           for i in $(seq 60); do curl -sf http://localhost:5173/lab6.html > /dev/null && break; sleep 1; done
           node tests/scratch/ride3d.mjs 2>&1 | tee out/log.txt
-          if [ "$MODE" = film ]; then ffmpeg -v error -y -framerate $FPS -i out/f%05d.jpg -c:v libx264 -preset slow -crf 15 -pix_fmt yuv420p -movflags +faststart out/film.mp4; ls -la out/film.mp4; mkdir keep; for f in out/f*00.jpg; do cp $f keep/; done; rm -f out/f*.jpg; mv keep out/; fi
+          if [ "$MODE" = film ]; then ffmpeg -v error -y -framerate $FPS -i out/f%05d.jpg -vf "scale=trunc(iw*$SCALE/2)*2:-2:flags=lanczos" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart out/film.mp4; ls -la out/film.mp4; mkdir keep; for f in out/f*00.jpg; do cp $f keep/; done; rm -f out/f*.jpg; mv keep out/; fi
       - if: always()
         env:
           URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
