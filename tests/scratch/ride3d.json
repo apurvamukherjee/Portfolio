@@ -1,7 +1,26 @@
 [
 {
-"name": "perf-chrome-headed",
+"name": "cost-webkit",
 "mode": "perf",
+"browser": "webkit",
+"w": 1280,
+"h": 720,
+"dpr": 1,
+"cost": 1
+},
+{
+"name": "cost-chrome",
+"mode": "perf",
+"browser": "chrome",
+"w": 1280,
+"h": 720,
+"dpr": 1,
+"cost": 1,
+"headed": 1
+},
+{
+"name": "door-chrome",
+"mode": "door",
 "browser": "chrome",
 "w": 1440,
 "h": 800,
@@ -9,48 +28,8 @@
 "headed": 1
 },
 {
-"name": "perf-webkit-laptop",
-"mode": "perf",
-"browser": "webkit",
-"w": 1440,
-"h": 900,
-"dpr": 2
-},
-{
-"name": "film-laptop",
-"mode": "film",
-"browser": "chrome",
-"w": 1280,
-"h": 720,
-"dpr": 1.5,
-"fps": 30,
-"to": 71,
-"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]"
-},
-{
-"name": "film-phone",
-"mode": "film",
-"browser": "chrome",
-"w": 390,
-"h": 844,
-"dpr": 2,
-"touch": 1,
-"fps": 30,
-"to": 71,
-"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]"
-},
-{
-"name": "perf-chrome-flat",
-"mode": "perf",
-"browser": "chrome",
-"w": 1440,
-"h": 900,
-"dpr": 2,
-"query": "?ride=side"
-},
-{
-"name": "perf-webkit-phone",
-"mode": "perf",
+"name": "door-webkit-phone",
+"mode": "door",
 "browser": "webkit",
 "w": 390,
 "h": 844,
@@ -58,11 +37,111 @@
 "touch": 1
 },
 {
-"name": "perf-firefox-laptop",
-"mode": "perf",
+"name": "door-firefox",
+"mode": "door",
 "browser": "firefox",
 "w": 1440,
 "h": 900,
 "dpr": 1
+},
+{
+"name": "film-laptop-0",
+"mode": "film",
+"browser": "chrome",
+"w": 1280,
+"h": 720,
+"dpr": 1.5,
+"fps": 30,
+"from": 0,
+"to": 18,
+"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]"
+},
+{
+"name": "film-laptop-1",
+"mode": "film",
+"browser": "chrome",
+"w": 1280,
+"h": 720,
+"dpr": 1.5,
+"fps": 30,
+"from": 18,
+"to": 36,
+"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]"
+},
+{
+"name": "film-laptop-2",
+"mode": "film",
+"browser": "chrome",
+"w": 1280,
+"h": 720,
+"dpr": 1.5,
+"fps": 30,
+"from": 36,
+"to": 54,
+"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]"
+},
+{
+"name": "film-laptop-3",
+"mode": "film",
+"browser": "chrome",
+"w": 1280,
+"h": 720,
+"dpr": 1.5,
+"fps": 30,
+"from": 54,
+"to": 71,
+"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]"
+},
+{
+"name": "film-phone-0",
+"mode": "film",
+"browser": "chrome",
+"w": 390,
+"h": 844,
+"dpr": 2,
+"fps": 30,
+"from": 0,
+"to": 18,
+"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]",
+"touch": 1
+},
+{
+"name": "film-phone-1",
+"mode": "film",
+"browser": "chrome",
+"w": 390,
+"h": 844,
+"dpr": 2,
+"fps": 30,
+"from": 18,
+"to": 36,
+"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]",
+"touch": 1
+},
+{
+"name": "film-phone-2",
+"mode": "film",
+"browser": "chrome",
+"w": 390,
+"h": 844,
+"dpr": 2,
+"fps": 30,
+"from": 36,
+"to": 54,
+"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]",
+"touch": 1
+},
+{
+"name": "film-phone-3",
+"mode": "film",
+"browser": "chrome",
+"w": 390,
+"h": 844,
+"dpr": 2,
+"fps": 30,
+"from": 54,
+"to": 71,
+"plan": "[[0,[]],[2.6,[\"ArrowUp\"]],[9.2,[\"ArrowUp\",\"ArrowLeft\"]],[9.8,[\"ArrowUp\"]],[11.4,[\"ArrowUp\",\"ArrowRight\"]],[12.1,[\"ArrowUp\"]],[17,[\"ArrowDown\",\"ArrowLeft\"]],[17.5,[\"ArrowDown\"]],[19.3,[\"ArrowUp\"]],[22.6,[\"ArrowUp\",\" \",\"ArrowRight\"]],[23.7,[\"ArrowUp\"]]]",
+"touch": 1
 }
 ]

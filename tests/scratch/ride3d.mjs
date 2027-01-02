@@ -14,6 +14,7 @@ p.on('pageerror', (e) => said.push('ERR ' + e.message)); p.on('console', (m) => 
 const out = 'out'; mkdirSync(out, { recursive: true })
 if (E.MODE === 'film') {
   await p.addInitScript(() => {
+    let seed = 7; Math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0), seed / 4294967296)
     const raf = window.requestAnimationFrame.bind(window), real = performance.now.bind(performance)
     let own = false, t = 0, list = [], id = 0, timers = []
     const st = window.setTimeout.bind(window), ct = window.clearTimeout.bind(window)
@@ -29,7 +30,7 @@ if (E.MODE === 'film') {
   })
   await p.goto(`http://localhost:5173/lab6.html?ride=behind${E.QUERY || ''}`)
   await p.waitForSelector('.nr[data-ready]'); await p.waitForTimeout(1500)
-  const plan = JSON.parse(E.PLAN), fps = n('FPS', 30), to = Math.round(n('TO', 68) * fps)
+  const plan = JSON.parse(E.PLAN), fps = n('FPS', 30), to = Math.round(n('TO', 68) * fps), from = Math.round(n('FROM', 0) * fps)
   await p.evaluate(() => window.__take())
   const held = new Set(); let was = null
   const began = Date.now(); let slowest = 0
@@ -40,7 +41,7 @@ if (E.MODE === 'film') {
     if (want.join() !== was) { was = want.join(); await p.waitForTimeout(30) }
     const a = Date.now()
     await p.evaluate((ms) => window.__step(ms), 1000 / fps)
-    await p.screenshot({ path: `${out}/f${String(k).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 93, animations: 'allow', caret: 'initial' })
+    if (k >= from) await p.screenshot({ path: `${out}/f${String(k - from).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 93, animations: 'allow', caret: 'initial' })
     slowest = Math.max(slowest, Date.now() - a)
     if (k % 300 === 0) console.log(k, ((Date.now() - began) / 1000).toFixed(0) + 's')
   }
