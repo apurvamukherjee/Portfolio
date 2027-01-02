@@ -1,15 +1,30 @@
-FAIL chrome the bike runs 
-node:internal/modules/run_main:123
-    triggerUncaughtException(
-    ^
-
-locator.waitFor: Timeout 90000ms exceeded.
-Call log:
-  - waiting for locator('.st-go') to be visible
-
-    at /Users/runner/work/Portfolio/Portfolio/tests/scratch/door.mjs:21:44 {
-  log: [ "  - waiting for locator('.st-go') to be visible" ],
-  name: 'TimeoutError'
-}
-
-Node.js v22.24.0
+ok   chrome the bike runs 
+   before 1 scroll 9906 tag 242 bike 320
+   waiting 5 s {"nr":true,"cls":"<div role=\"dialog\" aria-modal=\"true\" aria-label=\"A night ride through Kolkata\" tabindex=\"-1\" class=\"nr\" style=\"--x: 705.5625px; --y: 406.734375px;\"><div hidden=\"\"><svg viewBox=\"-22 -14 1760 1020\" data-bike=\"behind\"><defs><pattern id=\"bk-carbon\" width=\"10\" height=\"10\" patternUnits=\"userSpaceOnUse\" pa","wait":"<p role=\"status\" class=\"nr-wait\">Kicking the stand up…<span aria-hidden=\"true\" style=\"scale: 0.76 1;\"></span></p>","canvases":["1940x1082"],"running":false,"riding":"","hidden":false}
+   round 1: ready after 7420 ms 
+ok   chrome from behind 
+ok   chrome the sound runs running
+ok   chrome he rides 149 km/h
+ok   chrome mute 
+   after scroll 9906 tag -1 bike 320
+ok   chrome back on the page 
+ok   chrome engine off or back to the street running running:0
+   before 2 scroll 9906 tag 226 bike 320
+   round 2: ready after 4180 ms 
+ok   chrome from behind 
+ok   chrome the sound runs running
+ok   chrome he rides 148 km/h
+ok   chrome mute 
+   after scroll 9906 tag -1 bike 320
+ok   chrome back on the page 
+ok   chrome engine off or back to the street running running:0
+   before 3 scroll 9906 tag 226 bike 320
+   round 3: ready after 3852 ms 
+ok   chrome from behind 
+ok   chrome the sound runs running
+ok   chrome he rides 148 km/h
+ok   chrome mute 
+   after scroll 9906 tag -1 bike 320
+ok   chrome back on the page 
+ok   chrome engine off or back to the street running running:0
+all good
